@@ -52,7 +52,7 @@ beforeEach(function (): void {
 });
 
 it('registra la atención completa y marca la cita como completada', function (): void {
-    $cita = CitaFactory::new()->confirmada()->create(['motivo' => 'Revisión anual']);
+    $cita = CitaFactory::new()->enCurso()->confirmada()->create(['motivo' => 'Revisión anual']);
 
     $atencion = registroAtender($cita, ['fecha_atencion' => '2026-12-01T09:30']);
 
@@ -82,7 +82,7 @@ it('registra la atención completa y marca la cita como completada', function ()
 });
 
 it('hereda el motivo de la cita cuando viene vacío', function (): void {
-    $cita = CitaFactory::new()->create(['motivo' => 'Vómito recurrente']);
+    $cita = CitaFactory::new()->enCurso()->create(['motivo' => 'Vómito recurrente']);
 
     $atencion = registroAtender($cita, ['fecha_atencion' => '2026-12-01T09:30', 'motivo' => null]);
 
@@ -90,7 +90,7 @@ it('hereda el motivo de la cita cuando viene vacío', function (): void {
 });
 
 it('conserva el motivo propio de la atención cuando se indica', function (): void {
-    $cita = CitaFactory::new()->create(['motivo' => 'Vómito recurrente']);
+    $cita = CitaFactory::new()->enCurso()->create(['motivo' => 'Vómito recurrente']);
 
     $atencion = registroAtender($cita, ['fecha_atencion' => '2026-12-01T09:30', 'motivo' => 'Diarrea aguda']);
 
@@ -98,7 +98,7 @@ it('conserva el motivo propio de la atención cuando se indica', function (): vo
 });
 
 it('no registra signos vitales si no se captura ningún dato', function (): void {
-    $atencion = registroAtender(CitaFactory::new()->create(), [
+    $atencion = registroAtender(CitaFactory::new()->enCurso()->create(), [
         'fecha_atencion' => '2026-12-01T09:30',
         'peso_kg' => null,
         'temperatura_c' => null,
@@ -108,7 +108,7 @@ it('no registra signos vitales si no se captura ningún dato', function (): void
 });
 
 it('registra los signos vitales capturados con sus observaciones', function (): void {
-    $atencion = registroAtender(CitaFactory::new()->create(), [
+    $atencion = registroAtender(CitaFactory::new()->enCurso()->create(), [
         'fecha_atencion' => '2026-12-01T09:30',
         'peso_kg' => '12.5',
         'temperatura_c' => null,
@@ -125,7 +125,7 @@ it('registra los signos vitales capturados con sus observaciones', function (): 
 });
 
 it('registra la recomendación de hospitalización', function (): void {
-    $atencion = registroAtender(CitaFactory::new()->create(), [
+    $atencion = registroAtender(CitaFactory::new()->enCurso()->create(), [
         'fecha_atencion' => '2026-12-01T09:30',
         'hospitalizacion_recomendada' => '1',
     ]);

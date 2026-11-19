@@ -28,6 +28,15 @@ class Profesional extends Model
         return $this->hasMany(HorarioProfesional::class, 'profesional_id');
     }
 
+    /**
+     * Bloqueos de agenda propios del profesional (no incluye los cierres
+     * generales de la clínica, cuyo `profesional_id` es nulo).
+     */
+    public function bloqueos(): HasMany
+    {
+        return $this->hasMany(BloqueoAgenda::class, 'profesional_id');
+    }
+
     public function citas(): HasMany
     {
         return $this->hasMany(Cita::class, 'profesional_id');

@@ -78,6 +78,12 @@ class ClinicaService
                 ]);
             }
 
+            if (! $cita->puedeAtenderse()) {
+                throw ValidationException::withMessages([
+                    'cita' => 'La cita podrá atenderse a partir del '.$cita->atendibleDesde()->format('d/m/Y H:i').'.',
+                ]);
+            }
+
             if ($vacunas->count() !== count($data['vacunas_aplicadas'] ?? [])) {
                 throw ValidationException::withMessages([
                     'vacunas_aplicadas' => 'Una o más vacunas seleccionadas ya no están disponibles.',
@@ -161,17 +167,29 @@ class ClinicaService
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * Agrega una nueva versión de la nota clínica a una atención abierta.
+     *
+     * La atención se bloquea y debe seguir abierta dentro de la transacción; si se
+     * cerró entretanto se lanza ModelNotFoundException (404). La recomendación de
+     * hospitalización solo cambia cuando la solicitud la envía con un valor explícito.
+     *
+     * @param  array{contenido: string, hospitalizacion_recomendada?: bool|int|string|null}  $data
      */
     public function appendNote(Atencion $atencion, Profesional $profesional, User $user, array $data): NotaClinica
     {
         return DB::transaction(function () use ($atencion, $profesional, $user, $data): NotaClinica {
-            $atencion = Atencion::query()->whereKey($atencion->id)->lockForUpdate()->firstOrFail();
+            $atencion = Atencion::query()
+                ->whereKey($atencion->id)
+                ->where('estado', 'abierta')
+                ->lockForUpdate()
+                ->firstOrFail();
             $notaAnterior = $atencion->notas()->orderByDesc('version')->firstOrFail();
 
-            $atencion->update([
-                'hospitalizacion_recomendada' => (bool) ($data['hospitalizacion_recomendada'] ?? false),
-            ]);
+            if (isset($data['hospitalizacion_recomendada'])) {
+                $atencion->update([
+                    'hospitalizacion_recomendada' => (bool) $data['hospitalizacion_recomendada'],
+                ]);
+            }
 
             return $atencion->notas()->create([
                 'profesional_id' => $profesional->id,

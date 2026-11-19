@@ -111,7 +111,7 @@ describe('completeSurgery', function (): void {
 describe('recordAppointment', function (): void {
     it('revierte la atención y la primera vacuna si la segunda no tiene existencias', function (): void {
         $this->travelTo(CarbonImmutable::parse('2026-12-02 10:30:00'));
-        $cita = CitaFactory::new()->create();
+        $cita = CitaFactory::new()->enCurso()->create();
         $vacunaConStock = ProductoFactory::new()->vacuna()->conStock(5)->create();
         $vacunaSinStock = ProductoFactory::new()->vacuna()->create();
         $vacunas = CatalogoVacuna::query()
@@ -144,7 +144,7 @@ describe('recordAppointment', function (): void {
 
     it('descuenta una dosis por vacuna y registra la vacunación con su lote', function (): void {
         $this->travelTo(CarbonImmutable::parse('2026-12-02 10:30:00'));
-        $cita = CitaFactory::new()->create();
+        $cita = CitaFactory::new()->enCurso()->create();
         $producto = ProductoFactory::new()->vacuna()->conStock(5)->create();
         $vacunas = CatalogoVacuna::query()->where('producto_id', $producto->id)->get();
 

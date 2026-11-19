@@ -33,10 +33,18 @@ class AtencionController extends Controller
         return view('portal.atenciones.index', compact('citas'));
     }
 
-    public function create(Request $request, Cita $cita): View
+    public function create(Request $request, Cita $cita): View|RedirectResponse
     {
         $profesional = $this->authenticatedProfessional($request);
         $this->ensureCitaCanBeAttended($cita, $profesional);
+
+        if (! $cita->puedeAtenderse()) {
+            return redirect()
+                ->route('portal.atenciones.index')
+                ->withErrors([
+                    'cita' => 'La cita podrá atenderse a partir del '.$cita->atendibleDesde()->format('d/m/Y H:i').'.',
+                ]);
+        }
 
         $cita->load(['mascota:id,nombre,especie', 'propietario:id,nombre', 'servicios:id,nombre']);
         $vacunas = CatalogoVacuna::query()
@@ -131,7 +139,10 @@ class AtencionController extends Controller
 
         $historial = $atencion->mascota->atenciones()
             ->whereKeyNot($atencion->id)
-            ->with(['notas' => fn (HasMany $query) => $query->orderByDesc('version')->limit(1)])
+            ->with([
+                'profesional:id,nombre,apellido',
+                'notas' => fn (HasMany $query) => $query->orderByDesc('version')->limit(1),
+            ])
             ->orderByDesc('fecha_atencion')
             ->get();
 
@@ -141,7 +152,10 @@ class AtencionController extends Controller
     public function storeNote(Request $request, Atencion $atencion, ClinicaService $clinicaService): RedirectResponse
     {
         $profesional = $this->authenticatedProfessional($request);
-        abort_unless($atencion->profesional_id === $profesional->id, 404);
+        abort_unless(
+            $atencion->profesional_id === $profesional->id && $atencion->estado === 'abierta',
+            404,
+        );
 
         $data = $request->validate([
             'contenido' => ['required', 'string', 'max:10000'],

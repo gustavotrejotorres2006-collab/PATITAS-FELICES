@@ -32,7 +32,10 @@ class HospitalizacionService
      */
     private const DURACION_MAXIMA_CIRUGIA_MINUTOS = 720;
 
-    public function __construct(private InventarioService $inventarioService) {}
+    public function __construct(
+        private InventarioService $inventarioService,
+        private DisponibilidadAgendaService $disponibilidadAgendaService,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -58,6 +61,12 @@ class HospitalizacionService
                 ->whereKey($data['atencion_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($attention->estado !== 'abierta') {
+                throw ValidationException::withMessages([
+                    'atencion_id' => 'La atención está cerrada y no admite nuevos procedimientos.',
+                ]);
+            }
 
             if ($attention->notas()->doesntExist()) {
                 throw ValidationException::withMessages([
@@ -111,6 +120,9 @@ class HospitalizacionService
             $start = CarbonImmutable::parse($data['programada_at']);
             $duration = (int) $data['duracion_minutos'];
             $end = $start->addMinutes($duration);
+
+            $this->disponibilidadAgendaService->ensureAvailable($professionals, $start, $end, 'programada_at');
+
             // Intervalo bloqueado por la nueva cirugía, incluido el margen de separación.
             $blockedStart = $start->subMinutes(self::SEPARACION_QUIRURGICA_MINUTOS);
             $blockedEnd = $end->addMinutes(self::SEPARACION_QUIRURGICA_MINUTOS);
@@ -255,6 +267,12 @@ class HospitalizacionService
         return DB::transaction(function () use ($attention, $space, $user): Hospitalizacion {
             $attention = Atencion::query()->whereKey($attention->id)->lockForUpdate()->firstOrFail();
 
+            if ($attention->estado !== 'abierta') {
+                throw ValidationException::withMessages([
+                    'atencion_id' => 'La atención está cerrada y no admite nuevos procedimientos.',
+                ]);
+            }
+
             if (! $attention->hospitalizacion_recomendada) {
                 throw ValidationException::withMessages([
                     'atencion_id' => 'La atención debe recomendar hospitalización antes del ingreso.',
@@ -316,6 +334,17 @@ class HospitalizacionService
                 ]);
             }
 
+            $attention = Atencion::query()
+                ->whereKey($hospitalization->atencion_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($attention->estado !== 'abierta') {
+                throw ValidationException::withMessages([
+                    'hospitalizacion' => 'La atención está cerrada y no admite nuevas notas de monitoreo.',
+                ]);
+            }
+
             $lastMonitoring = $hospitalization->monitoreos()
                 ->orderByDesc('registrada_at')
                 ->orderByDesc('id')
@@ -340,7 +369,6 @@ class HospitalizacionService
                 'nota_progreso' => $data['nota_progreso'],
             ]);
 
-            $attention = $hospitalization->atencion;
             $previousNote = $attention->notas()->orderByDesc('version')->firstOrFail();
             $attention->notas()->create([
                 'profesional_id' => $attention->profesional_id,

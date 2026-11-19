@@ -55,7 +55,7 @@ dataset('generadores de folio', [
         )->folio;
     }],
     'atención ATN-' => ['ATN', function (): string {
-        $cita = CitaFactory::new()->create();
+        $cita = CitaFactory::new()->enCurso()->create();
 
         return app(ClinicaService::class)->recordAppointment(
             $cita,

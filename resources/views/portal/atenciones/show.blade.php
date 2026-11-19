@@ -126,6 +126,7 @@
                 </article>
             @endforeach
         </div>
+        @if ($atencion->estado === 'abierta')
         <form method="POST" action="{{ route('portal.atenciones.notas.store', $atencion) }}" class="mt-6 flex flex-col gap-4 border-t border-outline-variant/40 pt-5">
             @csrf
             <div class="flex flex-col gap-2">
@@ -142,6 +143,12 @@
                 Agregar nueva versión
             </button>
         </form>
+        @else
+        <p role="note" class="mt-6 flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+            Esta atención está cerrada y no admite nuevas notas.
+        </p>
+        @endif
     </section>
 
     <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
@@ -154,6 +161,7 @@
                         <span class="text-xs font-semibold text-error">Hospitalización recomendada</span>
                     @endif
                 </div>
+                <p class="mt-1 text-xs text-on-surface-variant">Atendió: {{ trim(($registro->profesional?->nombre ?? '').' '.($registro->profesional?->apellido ?? '')) ?: 'Sin profesional asignado' }}</p>
                 @if ($registro->notas->first())
                     <p class="mt-2 whitespace-pre-line text-sm leading-6 text-on-surface-variant">{{ $registro->notas->first()->contenido }}</p>
                 @endif

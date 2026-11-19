@@ -404,10 +404,10 @@ describe('inicio de sesión', function (): void {
         $usuario->role->update(['activo' => false]);
 
         $this->post(route('login.store'), ['email' => $usuario->email, 'password' => 'password'])
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors(['email' => 'Las credenciales proporcionadas no son válidas.']);
 
         $this->assertGuest();
-    })->skip('HALLAZGO H-5: AuthService::login() solo exige users.estado = activo y autentica a usuarios con rol inactivo');
+    });
 });
 
 describe('asignación masiva al actualizar un profesional (H-8)', function (): void {

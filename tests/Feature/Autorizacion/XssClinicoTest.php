@@ -80,7 +80,7 @@ it('escapa la nota de progreso del monitoreo en el tablero hospitalario', functi
 
 it('escapa el motivo de la cita en el formulario de atención', function (string $carga, string $escapada): void {
     $profesional = xssVeterinario();
-    $cita = CitaFactory::new()->create(['profesional_id' => $profesional->id, 'motivo' => $carga]);
+    $cita = CitaFactory::new()->enCurso()->create(['profesional_id' => $profesional->id, 'motivo' => $carga]);
 
     $this->actingAs($profesional->user)
         ->get(route('portal.atenciones.create', $cita))

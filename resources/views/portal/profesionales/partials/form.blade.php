@@ -34,7 +34,7 @@
             @if (isset($profesional) && $profesional->user)
                 Deja la contraseña vacía para conservar la actual.
             @else
-                La contraseña debe tener al menos 8 caracteres.
+                La contraseña debe tener al menos 12 caracteres y confirmarse.
             @endif
         </p>
         <div class="grid gap-5 sm:grid-cols-2">
@@ -45,8 +45,12 @@
             </div>
             <div class="flex flex-col gap-2">
                 <label for="usuario_password" class="text-sm font-semibold text-primary">{{ isset($profesional) && $profesional->user ? 'Nueva contraseña (opcional)' : 'Contraseña inicial' }}</label>
-                <input id="usuario_password" name="usuario_password" type="password" minlength="8" autocomplete="new-password" class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('usuario_password') aria-invalid="true" aria-describedby="usuario-password-error" @enderror>
+                <input id="usuario_password" name="usuario_password" type="password" minlength="12" autocomplete="new-password" class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('usuario_password') aria-invalid="true" aria-describedby="usuario-password-error" @enderror>
                 @error('usuario_password') <p id="usuario-password-error" class="text-sm text-error">{{ $message }}</p> @enderror
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="usuario_password_confirmation" class="text-sm font-semibold text-primary">{{ isset($profesional) && $profesional->user ? 'Confirmar nueva contraseña' : 'Confirmar contraseña' }}</label>
+                <input id="usuario_password_confirmation" name="usuario_password_confirmation" type="password" minlength="12" autocomplete="new-password" class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('usuario_password') aria-invalid="true" aria-describedby="usuario-password-error" @enderror>
             </div>
         </div>
     </fieldset>

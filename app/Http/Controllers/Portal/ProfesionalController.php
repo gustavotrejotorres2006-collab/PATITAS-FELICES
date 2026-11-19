@@ -181,8 +181,8 @@ class ProfesionalController extends Controller
                 Rule::unique('users', 'email')->ignore($profesional?->user_id),
             ],
             'usuario_password' => $profesional?->user_id
-                ? ['nullable', 'string', 'min:8']
-                : ['required_with:usuario_email', 'string', 'min:8'],
+                ? ['nullable', 'string', 'min:12', 'confirmed']
+                : ['required_with:usuario_email', 'string', 'min:12', 'confirmed'],
         ];
 
         if ($withSchedule) {
@@ -199,6 +199,9 @@ class ProfesionalController extends Controller
             'nombre.required' => 'El nombre del profesional es obligatorio.',
             'cedula_profesional.unique' => 'Ya existe un profesional con esa cédula.',
             'especialidades.*.exists' => 'Selecciona especialidades registradas.',
+            'usuario_password.required_with' => 'Indica una contraseña para la cuenta del profesional.',
+            'usuario_password.min' => 'La contraseña debe tener al menos 12 caracteres.',
+            'usuario_password.confirmed' => 'Las contraseñas no coinciden.',
         ]);
 
         if ($withSchedule) {

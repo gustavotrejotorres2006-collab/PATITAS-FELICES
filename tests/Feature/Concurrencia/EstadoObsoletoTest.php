@@ -196,7 +196,7 @@ it('d6: rechaza cancelar una cita obsoleta que en la base de datos ya está comp
         ->toThrow(ValidationException::class, 'Solo se pueden cancelar citas pendientes o confirmadas.');
 
     expect($citaObsoleta->fresh()->estado)->toBe('completada');
-})->skip('HALLAZGO H-2: CitaService::cancel() valida el estado de la instancia en memoria y cancela citas ya completadas en la base de datos');
+});
 
 describe('d7: cirugía y cita compitiendo por el mismo hueco', function (): void {
     it('rechaza la cita si la cirugía del profesional se registró primero', function (): void {

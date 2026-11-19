@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Especialidad;
 use App\Models\Profesional;
 use App\Models\User;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -84,6 +85,39 @@ class ProfesionalFactory extends Factory
             $profesional->especialidades()->syncWithoutDetaching([
                 $especialidad->id => ['created_at' => now(), 'updated_at' => now()],
             ]);
+        });
+    }
+
+    /**
+     * Crea un horario activo por cada día indicado (ISO-8601: 1 = lunes … 7 = domingo)
+     * con el mismo tramo `H:i`. Los días repetidos se ignoran para no duplicar
+     * horarios del mismo día. Un profesional sin horarios activos no tiene
+     * restricción horaria.
+     *
+     * @param  list<int>  $dias
+     */
+    public function conHorario(array $dias = [1, 2, 3, 4, 5, 6, 7], string $inicio = '08:00', string $fin = '20:00'): static
+    {
+        return $this->afterCreating(function (Profesional $profesional) use ($dias, $inicio, $fin): void {
+            foreach (array_unique($dias) as $dia) {
+                HorarioProfesionalFactory::new()
+                    ->dia((int) $dia)
+                    ->entre($inicio, $fin)
+                    ->create(['profesional_id' => $profesional->id]);
+            }
+        });
+    }
+
+    /**
+     * Crea un bloqueo de agenda del profesional en el intervalo indicado.
+     */
+    public function conBloqueo(DateTimeInterface $inicio, DateTimeInterface $fin): static
+    {
+        return $this->afterCreating(function (Profesional $profesional) use ($inicio, $fin): void {
+            BloqueoAgendaFactory::new()
+                ->paraProfesional($profesional)
+                ->entre($inicio, $fin)
+                ->create();
         });
     }
 }

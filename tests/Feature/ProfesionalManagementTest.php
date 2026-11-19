@@ -71,7 +71,8 @@ class ProfesionalManagementTest extends TestCase
                 'apellido' => 'Méndez',
                 'estado' => 'activo',
                 'usuario_email' => 'laura@example.test',
-                'usuario_password' => 'segura1234',
+                'usuario_password' => 'ClaveSegura2026',
+                'usuario_password_confirmation' => 'ClaveSegura2026',
             ]);
         $response->assertSessionHasNoErrors();
 
@@ -81,7 +82,7 @@ class ProfesionalManagementTest extends TestCase
 
         $this->assertSame($veterinarian->id, $professional->user_id);
         $this->assertSame('Veterinario', $veterinarian->role->nombre);
-        $this->assertTrue(Hash::check('segura1234', $veterinarian->password));
+        $this->assertTrue(Hash::check('ClaveSegura2026', $veterinarian->password));
         $this->assertDatabaseHas('roles', [
             'nombre' => 'Veterinario',
             'activo' => true,
@@ -103,7 +104,8 @@ class ProfesionalManagementTest extends TestCase
                 'apellido' => 'Méndez',
                 'estado' => 'activo',
                 'usuario_email' => 'laura@example.test',
-                'usuario_password' => 'segura1234',
+                'usuario_password' => 'ClaveSegura2026',
+                'usuario_password_confirmation' => 'ClaveSegura2026',
             ]);
 
         $response->assertRedirect(route('portal.profesionales.create'))

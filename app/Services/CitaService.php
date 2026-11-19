@@ -17,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class CitaService
 {
+    public function __construct(private DisponibilidadAgendaService $disponibilidadAgendaService) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -71,10 +73,22 @@ class CitaService
             $motivo,
             $userId,
         ): Cita {
-            Profesional::query()
+            $profesionalBloqueado = Profesional::query()
                 ->whereKey($profesional->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            Mascota::query()
+                ->whereKey($mascota->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->disponibilidadAgendaService->ensureAvailable(
+                [$profesionalBloqueado],
+                $inicio,
+                $fin,
+                'inicio',
+            );
 
             $cirugiasCercanas = Cirugia::query()
                 ->where('estado', 'programada')
@@ -123,6 +137,19 @@ class CitaService
                         'inicio' => 'El profesional necesita más tiempo de separación respecto a otra cita.',
                     ]);
                 }
+            }
+
+            $mascotaTieneCitaSolapada = Cita::query()
+                ->where('mascota_id', $mascota->id)
+                ->where('estado', '!=', 'cancelada')
+                ->where('inicio', '<', $fin->toDateTimeString())
+                ->where('fin', '>', $inicio->toDateTimeString())
+                ->exists();
+
+            if ($mascotaTieneCitaSolapada) {
+                throw ValidationException::withMessages([
+                    'mascota_id' => 'La mascota ya tiene una cita que se cruza con ese horario.',
+                ]);
             }
 
             $recargoFueraDeHorario = $inicio->format('H:i') < '08:00'
@@ -196,15 +223,28 @@ class CitaService
         return $cita->fresh();
     }
 
+    /**
+     * Cancela la cita bloqueando su fila, de modo que dos solicitudes
+     * concurrentes no puedan cancelar una cita que ya cambió de estado.
+     *
+     * @throws ValidationException
+     */
     public function cancel(Cita $cita): Cita
     {
-        if (! in_array($cita->estado, ['pendiente', 'confirmada'], true)) {
-            throw ValidationException::withMessages([
-                'cita' => 'Solo se pueden cancelar citas pendientes o confirmadas.',
-            ]);
-        }
+        DB::transaction(function () use ($cita): void {
+            $citaBloqueada = Cita::query()
+                ->whereKey($cita->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $cita->update(['estado' => 'cancelada']);
+            if (! in_array($citaBloqueada->estado, ['pendiente', 'confirmada'], true)) {
+                throw ValidationException::withMessages([
+                    'cita' => 'Solo se pueden cancelar citas pendientes o confirmadas.',
+                ]);
+            }
+
+            $citaBloqueada->update(['estado' => 'cancelada']);
+        }, attempts: 3);
 
         return $cita->refresh();
     }

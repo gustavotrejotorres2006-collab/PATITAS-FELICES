@@ -6,11 +6,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class, RefreshDatabase::class);
+uses(TestCase::class, RefreshDatabase::class);
 
 it('autentica a un usuario con credenciales válidas', function (): void {
-    $user = User::factory()->create([
+    $user = User::factory()->administrador()->create([
         'email' => 'vet@patitasfelices.test',
         'password' => Hash::make('secret123'),
     ]);
@@ -27,7 +28,7 @@ it('autentica a un usuario con credenciales válidas', function (): void {
 });
 
 it('rechaza credenciales incorrectas', function (): void {
-    User::factory()->create([
+    User::factory()->administrador()->create([
         'email' => 'vet@patitasfelices.test',
         'password' => Hash::make('secret123'),
     ]);

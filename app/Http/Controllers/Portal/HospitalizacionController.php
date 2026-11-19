@@ -142,8 +142,9 @@ class HospitalizacionController extends Controller
 
     public function storeSurgery(Request $request, HospitalizacionService $service): RedirectResponse
     {
+        $this->authenticatedProfessional($request);
         $data = $request->validate([
-            'atencion_id' => ['required', 'integer', Rule::exists('atenciones', 'id')],
+            'atencion_id' => ['required', 'integer'],
             'espacio_id' => [
                 'required',
                 'integer',
@@ -163,7 +164,7 @@ class HospitalizacionController extends Controller
                 'different:cirujano_id',
                 Rule::exists('profesionales', 'id')->where('estado', 'activo'),
             ],
-            'propietario_id' => ['nullable', 'integer', Rule::exists('propietarios', 'id')],
+            'propietario_id' => ['nullable', 'integer'],
             'programada_at' => ['required', 'date_format:Y-m-d\TH:i', 'after_or_equal:now'],
             'duracion_minutos' => ['required', 'integer', 'between:15,720'],
             'consentimiento_firmado' => ['required', 'accepted'],
@@ -223,8 +224,9 @@ class HospitalizacionController extends Controller
 
     public function storeHospitalization(Request $request, HospitalizacionService $service): RedirectResponse
     {
+        $this->authenticatedProfessional($request);
         $data = $request->validate([
-            'atencion_id' => ['required', 'integer', Rule::exists('atenciones', 'id')],
+            'atencion_id' => ['required', 'integer'],
             'espacio_id' => [
                 'required',
                 'integer',
@@ -283,6 +285,7 @@ class HospitalizacionController extends Controller
         EspacioClinico $espacio,
         HospitalizacionService $service,
     ): RedirectResponse {
+        $this->authenticatedProfessional($request);
         $service->disinfect($espacio, $request->user());
 
         return redirect()

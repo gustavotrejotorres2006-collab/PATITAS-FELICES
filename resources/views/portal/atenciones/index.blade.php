@@ -12,6 +12,16 @@
 @endsection
 
 @section('content')
+    @if ($errors->any())
+        <div role="alert" class="mb-5 rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <ul class="list-inside list-disc">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <section>
         <p class="max-w-3xl leading-7 text-on-surface-variant">Solo se muestran las citas asignadas a tu perfil. Los expedientes y notas clínicas son confidenciales y no se pueden eliminar.</p>
     </section>
@@ -59,10 +69,17 @@
                                     @endforelse
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-4 text-right">
-                                    <a href="{{ route('portal.atenciones.create', $cita) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                        Atender
-                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
-                                    </a>
+                                    @if ($cita->puedeAtenderse())
+                                        <a href="{{ route('portal.atenciones.create', $cita) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                                            Atender
+                                            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                                        </a>
+                                    @else
+                                        <span aria-disabled="true" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-surface-container-low px-4 py-2 text-sm font-semibold text-on-surface-variant">
+                                            <span class="material-symbols-outlined text-lg" aria-hidden="true">schedule</span>
+                                            Disponible desde {{ $cita->atendibleDesde()->format('d/m/Y H:i') }}
+                                        </span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

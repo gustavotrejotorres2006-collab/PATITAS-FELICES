@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -10,11 +11,27 @@ use Illuminate\Validation\ValidationException;
 class AuthService
 {
     /**
+     * Autentica al usuario solo si su cuenta está activa y tiene un rol activo.
+     *
+     * Todo rechazo devuelve el mismo mensaje genérico para no revelar si la
+     * cuenta existe, está inactiva o carece de rol (evita la enumeración de cuentas).
+     *
      * @param  array<string, mixed>  $credentials
+     *
+     * @throws ValidationException
      */
     public function login(array $credentials): User
     {
-        if (! Auth::attempt(array_merge($credentials, ['estado' => 'activo']))) {
+        $authenticated = Auth::attempt([
+            ...$credentials,
+            'estado' => 'activo',
+            fn (Builder $query) => $query->whereHas(
+                'role',
+                fn (Builder $role) => $role->where('activo', true),
+            ),
+        ]);
+
+        if (! $authenticated) {
             throw ValidationException::withMessages([
                 'email' => ['Las credenciales proporcionadas no son válidas.'],
             ]);

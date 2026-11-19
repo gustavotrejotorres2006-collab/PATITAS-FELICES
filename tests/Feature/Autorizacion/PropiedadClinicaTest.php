@@ -156,8 +156,7 @@ describe('veterinario sin profesional activo', function (): void {
 
         expect($espacio->fresh()->estado)->toBe('limpieza')
             ->and($espacio->fresh()->desinfectado_por)->toBeNull();
-    })->with('veterinario sin profesional activo')
-        ->skip('HALLAZGO H-1: HospitalizacionController::disinfect() no verifica el profesional activo del veterinario');
+    })->with('veterinario sin profesional activo');
 });
 
 describe('expedientes y notas', function (): void {
@@ -198,7 +197,7 @@ describe('expedientes y notas', function (): void {
         expect($atencionCerrada->notas()->count())->toBe(1)
             ->and($atencionCerrada->fresh()->hospitalizacion_recomendada)->toBeFalse();
         $this->assertDatabaseMissing('notas_clinicas', ['contenido' => 'Nota tardía']);
-    })->skip('HALLAZGO H-3a: ClinicaService::appendNote() no verifica el estado de la atención y versiona notas de atenciones cerradas');
+    });
 });
 
 describe('registro de atenciones', function (): void {
@@ -357,7 +356,7 @@ describe('atención inexistente frente a atención ajena (H-4)', function (): vo
             ->assertNotFound();
 
         $this->assertDatabaseCount('cirugias', 0);
-    })->skip('HALLAZGO H-4: atencion_id inexistente devuelve error de validación (302/422) y uno ajeno 404, lo que revela qué atenciones existen');
+    });
 
     it('responde igual al internar con una atención inexistente o ajena', function (): void {
         $profesional = propiedadVeterinario();
@@ -371,7 +370,7 @@ describe('atención inexistente frente a atención ajena (H-4)', function (): vo
             ->assertNotFound();
 
         $this->assertDatabaseCount('hospitalizaciones', 0);
-    })->skip('HALLAZGO H-4: atencion_id inexistente devuelve error de validación (302/422) y uno ajeno 404, lo que revela qué atenciones existen');
+    });
 });
 
 it('no altera las notas ajenas al registrar la nota propia', function (): void {
@@ -454,10 +453,10 @@ describe('atención cerrada (H-3)', function (): void {
 
         $this->actingAs($profesional->user)
             ->post(route('portal.cirugias.store'), propiedadDatosCirugia($atencionCerrada->id, $profesional))
-            ->assertSessionHasErrors('atencion_id');
+            ->assertSessionHasErrors(['atencion_id' => 'La atención está cerrada y no admite nuevos procedimientos.']);
 
         $this->assertDatabaseCount('cirugias', 0);
-    })->skip('HALLAZGO H-3: HospitalizacionService::scheduleSurgery() no verifica el estado de la atención y programa cirugías sobre atenciones cerradas');
+    });
 
     it('rechaza internar con una atención cerrada propia sin ocupar la cama', function (): void {
         $profesional = propiedadVeterinario();
@@ -466,11 +465,11 @@ describe('atención cerrada (H-3)', function (): void {
 
         $this->actingAs($profesional->user)
             ->post(route('portal.hospitalizaciones.store'), ['atencion_id' => $atencionCerrada->id, 'espacio_id' => $cama->id])
-            ->assertSessionHasErrors('atencion_id');
+            ->assertSessionHasErrors(['atencion_id' => 'La atención está cerrada y no admite nuevos procedimientos.']);
 
         $this->assertDatabaseCount('hospitalizaciones', 0);
         expect($cama->fresh()->estado)->toBe('disponible');
-    })->skip('HALLAZGO H-3: HospitalizacionService::admit() no verifica el estado de la atención e interna atenciones cerradas');
+    });
 });
 
 /**
@@ -607,7 +606,8 @@ describe('propietario inexistente frente a propietario ajeno (H-11)', function (
         ])->assertSessionHasErrors('propietario_id');
         $errorInexistente = session('errors')->get('propietario_id');
 
-        expect($errorInexistente)->toBe($errorAjeno);
+        expect($errorInexistente)->toBe($errorAjeno)
+            ->and($errorAjeno)->toBe(['El consentimiento debe corresponder al propietario de la atención.']);
         $this->assertDatabaseCount('cirugias', 0);
-    })->skip('HALLAZGO H-11: propietario_id inexistente falla en la regla exists y uno ajeno en scheduleSurgery() con otro mensaje, lo que revela qué propietarios existen');
+    });
 });
