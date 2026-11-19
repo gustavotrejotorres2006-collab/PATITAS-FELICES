@@ -14,12 +14,17 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 class CitaService
 {
     public function __construct(private DisponibilidadAgendaService $disponibilidadAgendaService) {}
 
     /**
+     * Crea una cita directamente con los datos recibidos.
+     *
+     * @deprecated No aplica las reglas de agenda/clínicas; usar `schedule()`/`cancel()`/`recordAppointment()`. Se conserva por compatibilidad con pruebas existentes.
+     *
      * @param  array<string, mixed>  $data
      */
     public function create(array $data): Cita
@@ -28,7 +33,24 @@ class CitaService
     }
 
     /**
+     * Agenda una cita aplicando las reglas de agenda dentro de una transacción
+     * que bloquea al profesional y a la mascota.
+     *
+     * - Disponibilidad del profesional (estado, jornada y bloqueos) mediante
+     *   `DisponibilidadAgendaService`.
+     * - Separación respecto a cirugías (90 min) y a otras citas del
+     *   profesional (30 min, o 90 si la cita existente incluye cirugía).
+     * - Solapamiento por mascota (R4): compara solo citas contra citas; las
+     *   cirugías u hospitalizaciones de la mascota no se consideran, por
+     *   decisión del usuario.
+     * - Recargo del 30 % cuando la cita inicia antes de las 08:00, termina
+     *   después de las 20:00 o cruza la medianoche. Aplica también cuando la
+     *   clínica opera las 24 horas (`clinica.opera_24_horas`), como recargo
+     *   nocturno/fuera de horario.
+     *
      * @param  Collection<int, Servicio>  $servicios
+     *
+     * @throws ValidationException
      */
     public function schedule(
         Mascota $mascota,
@@ -214,10 +236,21 @@ class CitaService
     }
 
     /**
+     * Actualiza atributos de la cita que no afectan a la agenda (por ejemplo,
+     * `estado`).
+     *
+     * @deprecated No aplica las reglas de agenda/clínicas; usar `schedule()`/`cancel()`/`recordAppointment()`. Se conserva por compatibilidad con pruebas existentes.
+     *
      * @param  array<string, mixed>  $data
+     *
+     * @throws InvalidArgumentException Si se intenta cambiar el horario, el profesional o la mascota.
      */
     public function update(Cita $cita, array $data): Cita
     {
+        if (array_intersect_key($data, array_flip(['inicio', 'fin', 'profesional_id', 'mascota_id'])) !== []) {
+            throw new InvalidArgumentException('Usa schedule() para cambiar el horario, el profesional o la mascota de una cita.');
+        }
+
         $cita->update($data);
 
         return $cita->fresh();

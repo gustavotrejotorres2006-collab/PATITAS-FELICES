@@ -163,7 +163,7 @@ class CitaController extends Controller
             $propietario,
             $profesional,
             $servicios,
-            CarbonImmutable::createFromFormat('Y-m-d\TH:i', $data['inicio']),
+            CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $data['inicio']),
             (bool) ($data['urgente'] ?? false),
             $data['motivo'] ?? null,
             (int) $request->user()->getKey(),

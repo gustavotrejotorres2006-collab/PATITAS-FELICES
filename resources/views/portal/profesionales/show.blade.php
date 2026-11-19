@@ -34,9 +34,7 @@
                     Cuenta clínica:
                     <span class="font-semibold text-primary">{{ $profesional->user?->email ?? 'Sin cuenta vinculada' }}</span>
                 </p>
-                <span class="{{ $profesional->estado === 'activo' ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant' }} w-fit rounded-full px-3 py-1 text-xs font-bold">
-                    {{ $profesional->estado === 'activo' ? 'Activo' : 'Inactivo' }}
-                </span>
+                @include('portal.profesionales.partials.estado-agenda', ['profesional' => $profesional])
             </div>
             <div class="flex flex-wrap gap-2">
                 @forelse ($profesional->especialidades as $especialidad)
@@ -52,17 +50,24 @@
                 <h3 class="text-xl font-bold text-primary">Horario semanal</h3>
                 <p class="mt-1 text-sm text-on-surface-variant">Días y horas en los que este profesional puede atender.</p>
             </div>
-            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                @foreach ($dias as $numeroDia => $nombreDia)
-                    @php($horario = $profesional->horarios->firstWhere('dia_semana', $numeroDia))
-                    <article class="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest p-4">
-                        <span class="font-semibold text-primary">{{ $nombreDia }}</span>
-                        <span class="text-sm {{ $horario?->activo ? 'text-on-surface' : 'text-on-surface-variant' }}">
-                            {{ $horario?->activo ? substr($horario->hora_inicio, 0, 5).' – '.substr($horario->hora_fin, 0, 5) : 'Sin atención' }}
-                        </span>
-                    </article>
-                @endforeach
-            </div>
+            @if ($profesional->horarios->contains(fn ($horario) => (bool) $horario->activo))
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($dias as $numeroDia => $nombreDia)
+                        @php($horario = $profesional->horarios->firstWhere('dia_semana', $numeroDia))
+                        <article class="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest p-4">
+                            <span class="font-semibold text-primary">{{ $nombreDia }}</span>
+                            <span class="text-sm {{ $horario?->activo ? 'text-on-surface' : 'text-on-surface-variant' }}">
+                                {{ $horario?->activo ? substr($horario->hora_inicio, 0, 5).' – '.substr($horario->hora_fin, 0, 5) : 'Sin atención' }}
+                            </span>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <p role="note" class="flex items-center gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest p-4 text-sm text-on-surface-variant">
+                    <span class="material-symbols-outlined text-lg text-secondary" aria-hidden="true">{{ $profesional->estado === 'activo' ? 'event_available' : 'event_busy' }}</span>
+                    {{ $profesional->estado === 'activo' ? 'Sin horarios configurados: se puede agendar a cualquier hora.' : 'Profesional inactivo: no está disponible para agendar.' }}
+                </p>
+            @endif
         </section>
     </section>
 @endsection

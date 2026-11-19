@@ -22,6 +22,10 @@ use Illuminate\Validation\ValidationException;
 class ClinicaService
 {
     /**
+     * Crea una atención directamente con los datos recibidos.
+     *
+     * @deprecated No aplica las reglas de agenda/clínicas; usar `schedule()`/`cancel()`/`recordAppointment()`. Se conserva por compatibilidad con pruebas existentes.
+     *
      * @param  array<string, mixed>  $data
      */
     public function createAtencion(array $data): Atencion
@@ -97,7 +101,7 @@ class ClinicaService
                 'propietario_id' => $cita->propietario_id,
                 'profesional_id' => $profesional->id,
                 'creado_por' => $user->id,
-                'fecha_atencion' => CarbonImmutable::createFromFormat('Y-m-d\TH:i', $data['fecha_atencion']),
+                'fecha_atencion' => CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $data['fecha_atencion']),
                 'estado' => 'abierta',
                 'motivo' => $data['motivo'] ?? $cita->motivo,
                 'hospitalizacion_recomendada' => (bool) ($data['hospitalizacion_recomendada'] ?? false),

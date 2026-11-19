@@ -38,7 +38,10 @@ class ProfesionalController extends Controller
 
         $profesionales = Profesional::query()
             ->with('especialidades:id,nombre')
-            ->withCount('citas')
+            ->withCount([
+                'citas',
+                'horarios as horarios_activos_count' => fn (Builder $query) => $query->where('activo', true),
+            ])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('nombre', 'like', "%{$search}%")
@@ -125,6 +128,8 @@ class ProfesionalController extends Controller
         unset($data['especialidades'], $data['horarios'], $data['usuario_email'], $data['usuario_password']);
 
         DB::transaction(function () use ($profesional, $data, $especialidades, $horarios, $usuarioEmail, $usuarioPassword): void {
+            Profesional::query()->whereKey($profesional->getKey())->lockForUpdate()->firstOrFail();
+
             $profesional->update($data);
             $profesional->especialidades()->sync($especialidades);
 

@@ -8,24 +8,42 @@ use App\Models\Profesional;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Verifica que un intervalo de agenda respete la jornada semanal
+ * Verifica que un intervalo de agenda respete el estado, la jornada semanal
  * (`horarios_profesional`) y los bloqueos (`bloqueos_agenda`) de uno o
  * varios profesionales.
  */
 class DisponibilidadAgendaService
 {
     /**
+     * Representación interna de las 24:00 (fin del día natural). Se compara
+     * como texto con horas `H:i:s`, por lo que siempre es mayor que cualquier
+     * hora real del día.
+     */
+    private const FIN_DEL_DIA = '24:00:00';
+
+    /**
      * Comprueba que el intervalo [inicio, fin] esté disponible para todos los
      * profesionales indicados.
      *
-     * - Un profesional sin horarios activos no tiene restricción de jornada.
+     * - Un profesional inactivo nunca está disponible para agendar.
+     * - Un profesional activo sin horarios activos no tiene restricción de
+     *   jornada (agenda libre).
      * - Un profesional con horarios activos solo admite intervalos que caigan
-     *   el mismo día dentro de un horario de ese día de la semana (ISO 1-7).
+     *   dentro de sus franjas. Con `clinica.opera_24_horas` desactivado, el
+     *   intervalo debe iniciar y terminar el mismo día dentro de una franja de
+     *   ese día de la semana (ISO 1-7); con la opción activada, el intervalo
+     *   puede cruzar la medianoche y cada tramo diario debe caber en una
+     *   franja de su propio día.
      * - Cualquier bloqueo del profesional, o de toda la clínica
      *   (`profesional_id` nulo), que se cruce con el intervalo lo rechaza.
+     *
+     * Las instancias recibidas deben ser las obtenidas con `lockForUpdate()`
+     * dentro de la transacción del llamador, para que el estado evaluado sea
+     * el vigente.
      *
      * @param  iterable<int, Profesional>  $profesionales
      *
@@ -43,6 +61,12 @@ class DisponibilidadAgendaService
         $profesionalIds = [];
 
         foreach ($profesionales as $profesional) {
+            if ($profesional->estado !== 'activo') {
+                throw ValidationException::withMessages([
+                    $campo => 'El profesional seleccionado está inactivo y no está disponible para agendar.',
+                ]);
+            }
+
             $profesionalIds[] = (int) $profesional->getKey();
         }
 
@@ -58,7 +82,7 @@ class DisponibilidadAgendaService
 
     /**
      * Rechaza el intervalo si algún profesional con horarios activos no tiene
-     * una jornada que lo contenga por completo.
+     * franjas que lo contengan por completo.
      *
      * Las horas se normalizan en PHP a `H:i:s` porque SQLite conserva el
      * valor TIME tal como se guardó ('09:00') y MariaDB lo devuelve con
@@ -81,10 +105,8 @@ class DisponibilidadAgendaService
             ->get(['profesional_id', 'dia_semana', 'hora_inicio', 'hora_fin'])
             ->groupBy('profesional_id');
 
-        $diaSemana = $inicio->isoWeekday();
-        $horaInicio = $inicio->format('H:i:s');
-        $horaFin = $fin->format('H:i:s');
-        $mismoDia = $inicio->isSameDay($fin);
+        $opera24Horas = (bool) config('clinica.opera_24_horas', false);
+        $segmentos = $this->dailySegments($inicio, $fin, $opera24Horas);
 
         foreach ($profesionalIds as $profesionalId) {
             $horarios = $horariosPorProfesional->get($profesionalId);
@@ -93,18 +115,106 @@ class DisponibilidadAgendaService
                 continue;
             }
 
-            $cabeEnJornada = $mismoDia && $horarios->contains(
-                fn (HorarioProfesional $horario): bool => $horario->dia_semana === $diaSemana
-                    && $this->normalizeTime((string) $horario->hora_inicio) <= $horaInicio
-                    && $this->normalizeTime((string) $horario->hora_fin) >= $horaFin,
-            );
-
-            if (! $cabeEnJornada) {
+            if (! $this->segmentsFitSchedule($segmentos, $horarios, $opera24Horas)) {
                 throw ValidationException::withMessages([
                     $campo => 'El horario solicitado está fuera de la jornada del profesional.',
                 ]);
             }
         }
+    }
+
+    /**
+     * Divide el intervalo en tramos por día natural.
+     *
+     * - Sin operación 24 horas: devuelve un único tramo si el intervalo inicia
+     *   y termina el mismo día, o una lista vacía (intervalo no admisible).
+     * - Con operación 24 horas: devuelve `[inicio, 24:00)`, los días
+     *   intermedios completos `[00:00, 24:00)` y `[00:00, fin]`. Un fin
+     *   exactamente a las 00:00 cuenta como las 24:00 del día anterior y no
+     *   genera un tramo vacío.
+     *
+     * @return list<array{dia: int, inicio: string, fin: string}>
+     */
+    private function dailySegments(CarbonImmutable $inicio, CarbonImmutable $fin, bool $opera24Horas): array
+    {
+        if (! $opera24Horas) {
+            if (! $inicio->isSameDay($fin)) {
+                return [];
+            }
+
+            return [[
+                'dia' => $inicio->isoWeekday(),
+                'inicio' => $inicio->format('H:i:s'),
+                'fin' => $fin->format('H:i:s'),
+            ]];
+        }
+
+        $segmentos = [];
+        $cursor = $inicio;
+
+        while ($cursor->startOfDay()->lt($fin->startOfDay())) {
+            $segmentos[] = [
+                'dia' => $cursor->isoWeekday(),
+                'inicio' => $cursor->format('H:i:s'),
+                'fin' => self::FIN_DEL_DIA,
+            ];
+
+            $cursor = $cursor->addDay()->startOfDay();
+        }
+
+        if ($segmentos === [] || $fin->gt($cursor)) {
+            $segmentos[] = [
+                'dia' => $cursor->isoWeekday(),
+                'inicio' => $cursor->format('H:i:s'),
+                'fin' => $fin->format('H:i:s'),
+            ];
+        }
+
+        return $segmentos;
+    }
+
+    /**
+     * Indica si cada tramo diario cabe en alguna franja activa de su propio
+     * día de la semana. Una lista de tramos vacía nunca cabe.
+     *
+     * @param  list<array{dia: int, inicio: string, fin: string}>  $segmentos
+     * @param  Collection<int, HorarioProfesional>  $horarios
+     */
+    private function segmentsFitSchedule(array $segmentos, Collection $horarios, bool $opera24Horas): bool
+    {
+        if ($segmentos === []) {
+            return false;
+        }
+
+        foreach ($segmentos as $segmento) {
+            $cabeEnFranja = $horarios->contains(
+                fn (HorarioProfesional $horario): bool => $horario->dia_semana === $segmento['dia']
+                    && $this->normalizeTime((string) $horario->hora_inicio) <= $segmento['inicio']
+                    && $this->scheduleEndTime((string) $horario->hora_fin, $opera24Horas) >= $segmento['fin'],
+            );
+
+            if (! $cabeEnFranja) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Devuelve la hora de fin de una franja normalizada a `H:i:s`. Con
+     * operación 24 horas, una franja que termina a las 23:59 (o 23:59:59) se
+     * trata como abierta hasta las 24:00.
+     */
+    private function scheduleEndTime(string $horaFin, bool $opera24Horas): string
+    {
+        $horaFin = $this->normalizeTime($horaFin);
+
+        if ($opera24Horas && str_starts_with($horaFin, '23:59:')) {
+            return self::FIN_DEL_DIA;
+        }
+
+        return $horaFin;
     }
 
     /**

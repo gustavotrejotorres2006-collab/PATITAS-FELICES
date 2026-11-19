@@ -65,9 +65,7 @@
                         <span class="text-xs text-on-surface-variant">{{ $profesional->citas_count }} citas registradas</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="{{ $profesional->estado === 'activo' ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant' }} rounded-full px-3 py-1 text-xs font-bold">
-                            {{ $profesional->estado === 'activo' ? 'Activo' : 'Inactivo' }}
-                        </span>
+                        @include('portal.profesionales.partials.estado-agenda', ['profesional' => $profesional])
                         <a href="{{ route('portal.profesionales.edit', $profesional) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar

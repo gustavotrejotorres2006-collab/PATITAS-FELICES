@@ -29,7 +29,15 @@
 
             <fieldset class="flex flex-col gap-4 border-t border-outline-variant/40 pt-6">
                 <legend class="px-1 text-lg font-bold text-primary">Horario semanal</legend>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-medium text-on-surface-variant">Estado actual de la agenda:</span>
+                    @include('portal.profesionales.partials.estado-agenda', ['profesional' => $profesional])
+                </div>
                 <p class="text-sm text-on-surface-variant">Activa los días de atención e indica el horario de inicio y fin.</p>
+                <p class="text-sm text-on-surface-variant">Si no marcas ningún día, el profesional queda con agenda libre. Para que no reciba citas, cambia su estado a Inactivo.</p>
+                @if (config('clinica.opera_24_horas'))
+                    <p class="text-sm text-on-surface-variant">La clínica opera 24 horas: un horario que termina a las 23:59 se considera abierto hasta medianoche y puede continuar con el horario del día siguiente.</p>
+                @endif
                 <div class="flex flex-col gap-3">
                     @foreach ($dias as $numeroDia => $nombreDia)
                         @php
