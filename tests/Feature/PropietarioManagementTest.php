@@ -216,7 +216,50 @@ class PropietarioManagementTest extends TestCase
             ->get(route('portal.propietarios.mascotas.create', $owner))
             ->assertNotFound();
 
+        $this->actingAs($administrator)
+            ->post(route('portal.propietarios.mascotas.store', $owner), [
+                'nombre' => 'Moka',
+                'especie' => 'perro',
+                'sexo' => 'hembra',
+                'fecha_nacimiento' => '2023-02-10',
+                'microchip' => 'CHIP-INACTIVO',
+            ])
+            ->assertNotFound();
+
         $this->assertDatabaseCount('mascotas', 0);
+        $this->assertDatabaseCount('mascota_propietario', 0);
+    }
+
+    public function test_active_owner_detail_offers_the_pet_registration_link(): void
+    {
+        $administrator = $this->createAdministrator();
+        $owner = $this->createOwner(['estado' => 'activo']);
+
+        $this->actingAs($administrator)
+            ->get(route('portal.propietarios.show', $owner))
+            ->assertOk()
+            ->assertSee(route('portal.propietarios.mascotas.create', $owner), false)
+            ->assertSee('Registrar mascota')
+            ->assertSee('Usa “Registrar mascota” para agregar la primera.')
+            ->assertDontSee('Propietario inactivo: no se pueden registrar mascotas nuevas.');
+
+        $this->actingAs($administrator)
+            ->get(route('portal.propietarios.mascotas.create', $owner))
+            ->assertOk();
+    }
+
+    public function test_inactive_owner_detail_hides_the_pet_registration_link(): void
+    {
+        $administrator = $this->createAdministrator();
+        $owner = $this->createOwner(['estado' => 'inactivo']);
+
+        $this->actingAs($administrator)
+            ->get(route('portal.propietarios.show', $owner))
+            ->assertOk()
+            ->assertDontSee(route('portal.propietarios.mascotas.create', $owner), false)
+            ->assertSee('Propietario inactivo: no se pueden registrar mascotas nuevas.')
+            ->assertSee('Todavía no hay mascotas registradas para este propietario.')
+            ->assertDontSee('Usa “Registrar mascota” para agregar la primera.');
     }
 
     public function test_pet_search_matches_owner_and_pet_names(): void

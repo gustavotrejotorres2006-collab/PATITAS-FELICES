@@ -51,10 +51,17 @@
                     <h2 class="text-xl font-bold text-primary">Mascotas</h2>
                     <p class="mt-1 text-sm text-on-surface-variant">Mascotas vinculadas a este propietario.</p>
                 </div>
-                <a href="{{ route('portal.propietarios.mascotas.create', $propietario) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-                    Registrar mascota
-                </a>
+                @if ($propietario->estado === 'activo')
+                    <a href="{{ route('portal.propietarios.mascotas.create', $propietario) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+                        Registrar mascota
+                    </a>
+                @else
+                    <p role="note" class="flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                        Propietario inactivo: no se pueden registrar mascotas nuevas.
+                    </p>
+                @endif
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -70,7 +77,9 @@
                 @empty
                     <div class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-8 text-center sm:col-span-2 xl:col-span-3">
                         <p class="font-semibold text-primary">Todavía no hay mascotas registradas para este propietario.</p>
-                        <p class="mt-1 text-sm text-on-surface-variant">Usa “Registrar mascota” para agregar la primera.</p>
+                        @if ($propietario->estado === 'activo')
+                            <p class="mt-1 text-sm text-on-surface-variant">Usa “Registrar mascota” para agregar la primera.</p>
+                        @endif
                     </div>
                 @endforelse
             </div>
