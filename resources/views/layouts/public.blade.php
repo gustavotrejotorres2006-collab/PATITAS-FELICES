@@ -7,10 +7,10 @@
 
         <title>@yield('title', 'Patitas Felices') · Patitas Felices</title>
 
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
+        @include('layouts.partials.material-symbols')
 
         @fonts
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite('resources/css/app.css')
         @stack('head')
     </head>
     <body class="min-h-screen bg-surface font-sans text-on-surface antialiased">
