@@ -12,6 +12,7 @@ use App\Models\Profesional;
 use App\Models\User;
 use App\Services\HospitalizacionService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,26 +25,28 @@ class HospitalizacionController extends Controller
     public function index(Request $request): View
     {
         $professional = $this->authenticatedProfessional($request);
-        $attentionQuery = Atencion::query()
+        $openAttentions = Atencion::query()
             ->where('estado', 'abierta')
             ->whereNotNull('propietario_id')
             ->whereHas('notas')
             ->when(
                 $professional,
                 fn (Builder $query) => $query->where('profesional_id', $professional->id),
-            );
-        $attentionRelations = ['mascota:id,nombre,especie', 'propietario:id,nombre', 'profesional:id,nombre,apellido'];
-        $admissionAttentions = (clone $attentionQuery)
-            ->where('hospitalizacion_recomendada', true)
-            ->whereDoesntHave('hospitalizaciones', fn (Builder $query) => $query->where('estado', 'internada'))
-            ->with($attentionRelations)
+            )
+            ->withExists([
+                'hospitalizaciones as tiene_hospitalizacion_internada' => fn (Builder $query) => $query->where('estado', 'internada'),
+                'cirugias as tiene_cirugia_programada' => fn (Builder $query) => $query->where('estado', 'programada'),
+            ])
+            ->with(['mascota:id,nombre,especie', 'propietario:id,nombre'])
             ->orderByDesc('fecha_atencion')
             ->get();
-        $surgeryAttentions = (clone $attentionQuery)
-            ->whereDoesntHave('cirugias', fn (Builder $query) => $query->where('estado', 'programada'))
-            ->with($attentionRelations)
-            ->orderByDesc('fecha_atencion')
-            ->get();
+        $admissionAttentions = $openAttentions
+            ->filter(fn (Atencion $attention): bool => $attention->hospitalizacion_recomendada === true
+                && ! $attention->tiene_hospitalizacion_internada)
+            ->values();
+        $surgeryAttentions = $openAttentions
+            ->filter(fn (Atencion $attention): bool => ! $attention->tiene_cirugia_programada)
+            ->values();
         $hospitalizaciones = Hospitalizacion::query()
             ->where('estado', 'internada')
             ->when(
@@ -95,16 +98,18 @@ class HospitalizacionController extends Controller
             ->orderBy('nombre')
             ->orderBy('apellido')
             ->get(['id', 'nombre', 'apellido']);
-        $productos = Producto::query()
-            ->where('estado', 'activo')
-            ->whereHas('lotes', fn (Builder $query) => $query
-                ->where('estado', 'disponible')
-                ->where('cantidad_disponible', '>', 0)
-                ->where(fn (Builder $query) => $query
-                    ->whereNull('fecha_caducidad')
-                    ->orWhereDate('fecha_caducidad', '>=', today())))
-            ->orderBy('nombre')
-            ->get(['id', 'nombre', 'unidad_base']);
+        $productos = $this->hasSurgeryReadyToComplete($cirugias)
+            ? Producto::query()
+                ->where('estado', 'activo')
+                ->whereHas('lotes', fn (Builder $query) => $query
+                    ->where('estado', 'disponible')
+                    ->where('cantidad_disponible', '>', 0)
+                    ->where(fn (Builder $query) => $query
+                        ->whereNull('fecha_caducidad')
+                        ->orWhereDate('fecha_caducidad', '>=', today())))
+                ->orderBy('nombre')
+                ->get(['id', 'nombre', 'unidad_base'])
+            : new EloquentCollection;
         $espaciosDisponibles = $espacios->where('estado', 'disponible');
         $hospitalizacionesVencidas = $hospitalizaciones
             ->filter(fn (Hospitalizacion $hospitalization): bool => $hospitalization->monitoreoVencido())
@@ -291,6 +296,25 @@ class HospitalizacionController extends Controller
         return redirect()
             ->route('portal.hospitalizaciones.index')
             ->with('success', 'La desinfección quedó registrada y el espacio está disponible.');
+    }
+
+    /**
+     * Indica si alguna cirugía programada ya muestra el formulario de cierre con
+     * insumos (la vista lo muestra cuando `now() >= programada_at`).
+     *
+     * Se añade un margen de un minuto para que el catálogo de productos esté
+     * disponible aunque la hora programada se alcance entre la ejecución del
+     * controlador y el renderizado de la vista.
+     *
+     * @param  EloquentCollection<int, Cirugia>  $surgeries
+     */
+    private function hasSurgeryReadyToComplete(EloquentCollection $surgeries): bool
+    {
+        $threshold = now()->addMinute();
+
+        return $surgeries->contains(
+            fn (Cirugia $surgery): bool => $threshold->greaterThanOrEqualTo($surgery->programada_at),
+        );
     }
 
     private function authenticatedProfessional(Request $request): ?Profesional
