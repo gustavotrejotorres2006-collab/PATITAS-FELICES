@@ -31,12 +31,11 @@ class CitaController extends Controller
                 'mascota:id,nombre',
                 'propietario:id,nombre',
                 'profesional:id,nombre,apellido',
-                'servicios:id,nombre,categoria_id',
-                'servicios.categoria:id,nombre',
+                'servicios:id,nombre',
             ])
             ->when(
                 isset($filters['fecha']),
-                fn (Builder $query) => $query->whereDate('inicio', $filters['fecha']),
+                fn (Builder $query) => $this->whereStartsOnDate($query, $filters['fecha']),
             )
             ->orderBy('inicio')
             ->orderByDesc('urgente')
@@ -181,6 +180,21 @@ class CitaController extends Controller
         return redirect()
             ->route('portal.citas.index')
             ->with('success', 'La cita se canceló y el horario quedó disponible.');
+    }
+
+    /**
+     * Filtra las citas cuyo inicio cae en el día indicado mediante un rango
+     * semiabierto [00:00:00 del día, 00:00:00 del día siguiente), equivalente a
+     * `whereDate` pero sin envolver la columna en una función, de modo que el
+     * índice sobre `inicio` pueda aprovecharse.
+     */
+    private function whereStartsOnDate(Builder $query, string $fecha): Builder
+    {
+        $startOfDay = CarbonImmutable::createFromFormat('!Y-m-d', $fecha);
+
+        return $query
+            ->where('inicio', '>=', $startOfDay)
+            ->where('inicio', '<', $startOfDay->addDay());
     }
 
     private function servicePriority(Servicio $servicio): int
