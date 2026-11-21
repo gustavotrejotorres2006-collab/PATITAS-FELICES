@@ -271,7 +271,7 @@ class InventarioService
                     'cantidad_disponible' => $newQuantity,
                     'estado' => $lotUnits === $consumedUnits ? 'agotado' : 'disponible',
                 ]);
-                $movements->push(MovimientoInventario::query()->create([
+                $movement = MovimientoInventario::query()->create([
                     'producto_id' => $lockedProduct->id,
                     'lote_id' => $lot->id,
                     'tipo' => 'salida',
@@ -281,7 +281,9 @@ class InventarioService
                     'referencia_id' => $referenciaId,
                     'motivo' => $motivo,
                     'usuario_id' => $user?->id,
-                ]));
+                ]);
+                $movement->setRelation('lote', $lot);
+                $movements->push($movement);
             }
 
             return $movements;

@@ -104,6 +104,7 @@ class AtencionController extends Controller
         $vacunas = CatalogoVacuna::query()
             ->whereIn('id', $data['vacunas_aplicadas'] ?? [])
             ->where('activo', true)
+            ->with('producto')
             ->get();
 
         $atencion = $clinicaService->recordAppointment(
@@ -131,7 +132,7 @@ class AtencionController extends Controller
             'cita',
             'signosVitales',
             'notas' => fn (HasMany $query) => $query
-                ->with(['autor:id,name', 'profesional:id,nombre,apellido'])
+                ->with('autor:id,name')
                 ->orderBy('version'),
             'diagnosticos.diagnostico',
             'vacunaciones.vacuna',
