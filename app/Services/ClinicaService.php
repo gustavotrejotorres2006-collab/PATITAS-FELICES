@@ -58,6 +58,12 @@ class ClinicaService
     }
 
     /**
+     * Registra la atención de una cita y aplica las vacunas indicadas.
+     *
+     * La relación `producto` de las vacunas se recarga con `load` dentro de la
+     * transacción, para validar el estado actual del producto (no uno leído
+     * antes de iniciarla), con una sola consulta para todas las vacunas.
+     *
      * @param  array<string, mixed>  $data
      * @param  Collection<int, CatalogoVacuna>  $vacunas
      */
@@ -137,6 +143,8 @@ class ClinicaService
                 unset($vitales['observaciones_vitales']);
                 SignosVitales::query()->create($vitales);
             }
+
+            $vacunas->load('producto');
 
             foreach ($vacunas as $vacuna) {
                 if (! $vacuna->producto || $vacuna->producto->estado !== 'activo') {
