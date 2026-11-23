@@ -239,6 +239,12 @@
             <h2 id="scheduled-surgeries-heading" class="text-lg font-bold text-primary">Cirugías programadas</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Al cerrar cada cirugía se descuentan los insumos por lote FIFO y el quirófano queda pendiente de desinfección.</p>
         </div>
+        {{-- Las opciones de insumos se renderizan (escapadas) una sola vez y se reutilizan en los tres selects de cada cirugía. --}}
+        @php
+            $opcionesInsumos = new \Illuminate\Support\HtmlString(
+                view('portal.hospitalizaciones.partials.opciones-insumos', ['productos' => $productos])->render()
+            );
+        @endphp
         @forelse ($cirugias as $surgery)
             <article class="grid gap-5 border-b border-outline-variant/40 px-5 py-5 last:border-b-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)]">
                 <div>
@@ -259,9 +265,7 @@
                                 <label class="sr-only" for="supply-{{ $surgery->id }}-{{ $index }}">Insumo {{ $index + 1 }}</label>
                                 <select id="supply-{{ $surgery->id }}-{{ $index }}" name="insumos[{{ $index }}][producto_id]" class="min-h-10 rounded-lg border border-outline-variant bg-surface px-3 text-sm text-on-surface">
                                     <option value="">Sin insumo adicional</option>
-                                    @foreach ($productos as $product)
-                                        <option value="{{ $product->id }}">{{ $product->nombre }} ({{ $product->unidad_base }})</option>
-                                    @endforeach
+                                    {{ $opcionesInsumos }}
                                 </select>
                                 <label class="sr-only" for="quantity-{{ $surgery->id }}-{{ $index }}">Cantidad del insumo {{ $index + 1 }}</label>
                                 <input id="quantity-{{ $surgery->id }}-{{ $index }}" type="number" name="insumos[{{ $index }}][cantidad]" min="0.001" max="1000000" step="0.001" placeholder="Cantidad" class="min-h-10 rounded-lg border border-outline-variant bg-surface px-3 text-sm text-on-surface">
@@ -284,47 +288,88 @@
             <p class="mt-1 text-sm text-on-surface-variant">Los quirófanos y camas solo vuelven a estar disponibles después de registrar su desinfección.</p>
         </div>
         @if ($esAdministrador)
-            <form method="POST" action="{{ route('portal.espacios.store') }}" class="grid gap-4 border-b border-outline-variant/40 px-5 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.6fr)_auto] sm:items-end sm:px-6">
-                @csrf
-                <div class="flex flex-col gap-2">
-                    <label for="space-name" class="text-sm font-semibold text-primary">Nombre del espacio</label>
-                    <input id="space-name" name="nombre" value="{{ old('nombre') }}" maxlength="150" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
-                </div>
-                <div class="flex flex-col gap-2">
-                    <label for="space-type" class="text-sm font-semibold text-primary">Tipo</label>
-                    <select id="space-type" name="tipo" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
-                        <option value="quirofano" @selected(old('tipo') === 'quirofano')>Quirófano</option>
-                        <option value="hospitalizacion" @selected(old('tipo') === 'hospitalizacion')>Hospitalización</option>
-                    </select>
-                </div>
-                <button type="submit" class="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary">Agregar espacio</button>
-            </form>
-        @endif
-        <div class="divide-y divide-outline-variant/40">
-            @forelse ($espacios as $space)
-                <div class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <div>
-                        <p class="font-semibold text-on-surface">{{ $space->nombre }}</p>
-                        <p class="mt-1 text-sm text-on-surface-variant">
-                            {{ $space->tipo === 'quirofano' ? 'Quirófano' : 'Hospitalización' }}
-                            · Estado:
-                            <span class="font-semibold">{{ ucfirst($space->estado) }}</span>
-                            @if ($space->desinfectado_at)
-                                · Desinfectado {{ $space->desinfectado_at->format('d/m/Y H:i') }}
-                            @endif
-                        </p>
+            <details class="group border-b border-outline-variant/40" @if ($errors->hasAny(['nombre', 'tipo'])) open @endif>
+                <summary class="flex min-h-12 cursor-pointer list-none items-center gap-2 px-5 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary sm:px-6 [&::-webkit-details-marker]:hidden">
+                    <span class="material-symbols-outlined transition-transform group-open:rotate-45" aria-hidden="true">add</span>
+                    Agregar espacio
+                </summary>
+                <form method="POST" action="{{ route('portal.espacios.store') }}" class="grid gap-4 px-5 pb-5 pt-2 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.6fr)_auto] sm:items-end sm:px-6">
+                    @csrf
+                    <div class="flex flex-col gap-2">
+                        <label for="space-name" class="text-sm font-semibold text-primary">Nombre del espacio</label>
+                        <input id="space-name" name="nombre" value="{{ old('nombre') }}" maxlength="150" required @error('nombre') aria-invalid="true" @enderror class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
                     </div>
-                    @if ($space->estado === 'limpieza')
-                        <form method="POST" action="{{ route('portal.espacios.desinfectar', $space) }}">
-                            @csrf
-                            <button type="submit" class="min-h-10 rounded-lg bg-secondary-container px-4 py-2 text-sm font-bold text-on-secondary-container">Registrar desinfección</button>
-                        </form>
-                    @endif
-                </div>
-            @empty
-                <p class="px-5 py-8 text-center text-sm text-on-surface-variant">Todavía no hay espacios clínicos registrados.</p>
-            @endforelse
-        </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="space-type" class="text-sm font-semibold text-primary">Tipo</label>
+                        <select id="space-type" name="tipo" required @error('tipo') aria-invalid="true" @enderror class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                            <option value="quirofano" @selected(old('tipo') === 'quirofano')>Quirófano</option>
+                            <option value="hospitalizacion" @selected(old('tipo') === 'hospitalizacion')>Hospitalización</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary">Agregar espacio</button>
+                </form>
+            </details>
+        @endif
+        @php
+            $gruposDeEspacios = [
+                'quirofano' => ['Quirófanos', 'quirófano', 'quirófanos'],
+                'hospitalizacion' => ['Hospitalización', 'espacio', 'espacios'],
+            ];
+            $estadosDeEspacio = [
+                'disponible' => ['Disponible', 'disponible', 'disponibles', 'bg-secondary-container/60 text-on-secondary-container'],
+                'ocupado' => ['Ocupado', 'ocupado', 'ocupados', 'bg-surface-container-highest text-primary'],
+                'limpieza' => ['En limpieza', 'en limpieza', 'en limpieza', 'bg-error-container text-on-error-container'],
+            ];
+            $espaciosPorTipo = $espacios->groupBy('tipo');
+        @endphp
+        @if ($espacios->isEmpty())
+            <p class="px-5 py-8 text-center text-sm text-on-surface-variant">Todavía no hay espacios clínicos registrados.</p>
+        @else
+            <div class="flex flex-col gap-6 px-5 py-5 sm:px-6">
+                @foreach ($gruposDeEspacios as $tipo => [$tituloGrupo, $singularGrupo, $pluralGrupo])
+                    @php($espaciosDelGrupo = $espaciosPorTipo->get($tipo, collect()))
+                    @continue($espaciosDelGrupo->isEmpty())
+                    <section aria-labelledby="spaces-{{ $tipo }}-heading">
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <h3 id="spaces-{{ $tipo }}-heading" class="font-bold text-on-surface">
+                                {{ $tituloGrupo }}
+                                <span class="font-normal text-on-surface-variant">({{ $espaciosDelGrupo->count() }} {{ $espaciosDelGrupo->count() === 1 ? $singularGrupo : $pluralGrupo }})</span>
+                            </h3>
+                            <ul class="flex flex-wrap gap-2" aria-label="Resumen por estado de {{ mb_strtolower($tituloGrupo) }}">
+                                @foreach ($estadosDeEspacio as $estado => [$etiquetaEstado, $singularEstado, $pluralEstado, $clasesEstado])
+                                    @php($totalEstado = $espaciosDelGrupo->where('estado', $estado)->count())
+                                    <li class="rounded-full px-3 py-1 text-xs font-semibold {{ $clasesEstado }}">
+                                        {{ $totalEstado }} {{ $totalEstado === 1 ? $singularEstado : $pluralEstado }}
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                            @foreach ($espaciosDelGrupo as $space)
+                                @php([$etiquetaEstado, , , $clasesEstado] = $estadosDeEspacio[$space->estado] ?? [ucfirst($space->estado), '', '', 'bg-surface-container text-on-surface-variant'])
+                                <li class="flex flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface p-4">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <p class="min-w-0 break-words font-semibold text-on-surface">{{ $space->nombre }}</p>
+                                        <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $clasesEstado }}">
+                                            <span class="sr-only">Estado: </span>{{ $etiquetaEstado }}
+                                        </span>
+                                    </div>
+                                    @if ($space->desinfectado_at)
+                                        <p class="text-xs text-on-surface-variant">Desinfectado {{ $space->desinfectado_at->format('d/m/Y H:i') }}</p>
+                                    @endif
+                                    @if ($space->estado === 'limpieza')
+                                        <form method="POST" action="{{ route('portal.espacios.desinfectar', $space) }}" class="mt-auto">
+                                            @csrf
+                                            <button type="submit" class="min-h-10 w-full rounded-lg bg-secondary-container px-4 py-2 text-sm font-bold text-on-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Registrar desinfección</button>
+                                        </form>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endforeach
+            </div>
+        @endif
     </section>
 
     @if ($hospitalizaciones->isNotEmpty())
