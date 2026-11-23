@@ -43,11 +43,13 @@
  * Material Symbols Outlined servida localmente (subconjunto generado por Google Fonts
  * con `icon_names`; ver resources/fonts/material-symbols.json y `npm run iconos:actualizar`).
  *
- * Las declaraciones son copia literal del CSS de Google Fonts. Se dejan deliberadamente
- * FUERA de cualquier `@layer`: antes la hoja de Google se cargaba como CSS sin capa, y
- * las reglas sin capa tienen prioridad sobre `@layer base`/`@layer utilities`. Mantenerlas
- * sin capa conserva exactamente la cascada anterior (p. ej. `font-size: 24px` sigue
- * prevaleciendo sobre `text-lg`, `text-2xl`, etc. aplicadas al mismo elemento).
+ * Las declaraciones son copia del CSS de Google Fonts salvo `font-size`. El `@font-face` y
+ * la clase se dejan FUERA de cualquier `@layer` (como la hoja de Google, que se cargaba sin
+ * capa), excepto el tamaño: `font-size: 24px` se declara en `@layer base` como valor por
+ * defecto para que las utilidades de tamaño (`text-lg`, `text-2xl`, `text-4xl`, etc.)
+ * puestas en el mismo elemento prevalezcan, porque `@layer utilities` va después de
+ * `@layer base`. Sin utilidad, el icono se sigue viendo a 24px. `line-height: 1` sigue sin
+ * capa a propósito: la utilidad cambia el tamaño, pero no la altura de línea del icono.
  */
 @font-face {
     font-family: 'Material Symbols Outlined';
@@ -61,7 +63,6 @@
     font-family: 'Material Symbols Outlined';
     font-weight: normal;
     font-style: normal;
-    font-size: 24px;
     line-height: 1;
     letter-spacing: normal;
     text-transform: none;
@@ -71,4 +72,10 @@
     direction: ltr;
     -webkit-font-feature-settings: 'liga';
     -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+    .material-symbols-outlined {
+        font-size: 24px;
+    }
 }
