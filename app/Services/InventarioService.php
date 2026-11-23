@@ -30,6 +30,13 @@ class InventarioService
     }
 
     /**
+     * Productos cuyo stock vigente es inferior a su stock mínimo.
+     *
+     * La subconsulta SQL aplica el mismo criterio que el scope
+     * `LoteInventario::vigente()`; se conserva en crudo (con bindings) porque
+     * se compara contra columnas de `productos` dentro de un `WHERE`, algo que
+     * el scope no expresa sin cambiar la forma de la consulta.
+     *
      * @return Collection<int, Producto>
      */
     public function lowStockProducts(): Collection
@@ -43,6 +50,13 @@ class InventarioService
     }
 
     /**
+     * Productos de vacuna activos cuyo stock vigente es igual o inferior al 15 % de su stock óptimo.
+     *
+     * La subconsulta SQL aplica el mismo criterio que el scope
+     * `LoteInventario::vigente()`; se conserva en crudo (con bindings) porque
+     * se compara contra columnas de `productos` dentro de un `WHERE`, algo que
+     * el scope no expresa sin cambiar la forma de la consulta.
+     *
      * @return Collection<int, Producto>
      */
     public function criticalVaccineProducts(): Collection
@@ -58,10 +72,7 @@ class InventarioService
             ->with('vacuna')
             ->withSum([
                 'lotes as stock_actual' => fn (Builder $query) => $query
-                    ->where('estado', 'disponible')
-                    ->where(fn (Builder $query) => $query
-                        ->whereNull('fecha_caducidad')
-                        ->orWhereDate('fecha_caducidad', '>=', today())),
+                    ->vigente(),
             ], 'cantidad_disponible')
             ->orderBy('nombre')
             ->get();
@@ -234,11 +245,8 @@ class InventarioService
 
             $lots = LoteInventario::query()
                 ->where('producto_id', $lockedProduct->id)
-                ->where('estado', 'disponible')
+                ->vigente()
                 ->where('cantidad_disponible', '>', 0)
-                ->where(fn (Builder $query) => $query
-                    ->whereNull('fecha_caducidad')
-                    ->orWhereDate('fecha_caducidad', '>=', today()))
                 ->orderByRaw('CASE WHEN fecha_caducidad IS NULL THEN 1 ELSE 0 END')
                 ->orderBy('fecha_caducidad')
                 ->orderBy('created_at')

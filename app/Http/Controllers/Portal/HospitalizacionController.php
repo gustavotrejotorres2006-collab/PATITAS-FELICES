@@ -102,11 +102,8 @@ class HospitalizacionController extends Controller
             ? Producto::query()
                 ->where('estado', 'activo')
                 ->whereHas('lotes', fn (Builder $query) => $query
-                    ->where('estado', 'disponible')
-                    ->where('cantidad_disponible', '>', 0)
-                    ->where(fn (Builder $query) => $query
-                        ->whereNull('fecha_caducidad')
-                        ->orWhereDate('fecha_caducidad', '>=', today())))
+                    ->vigente()
+                    ->where('cantidad_disponible', '>', 0))
                 ->orderBy('nombre')
                 ->get(['id', 'nombre', 'unidad_base'])
             : new EloquentCollection;

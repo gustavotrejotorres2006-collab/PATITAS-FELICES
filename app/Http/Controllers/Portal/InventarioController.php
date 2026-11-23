@@ -24,10 +24,7 @@ class InventarioController extends Controller
             ->with(['categoria:id,nombre', 'vacuna:id,nombre'])
             ->withSum([
                 'lotes as stock_actual' => fn (Builder $query) => $query
-                    ->where('estado', 'disponible')
-                    ->where(fn (Builder $query) => $query
-                        ->whereNull('fecha_caducidad')
-                        ->orWhereDate('fecha_caducidad', '>=', today())),
+                    ->vigente(),
             ], 'cantidad_disponible')
             ->orderBy('nombre')
             ->paginate(15);
@@ -186,10 +183,7 @@ class InventarioController extends Controller
             ->with(['categoria:id,nombre', 'vacuna:id,nombre'])
             ->withSum([
                 'lotes as stock_actual' => fn (Builder $query) => $query
-                    ->where('estado', 'disponible')
-                    ->where(fn (Builder $query) => $query
-                        ->whereNull('fecha_caducidad')
-                        ->orWhereDate('fecha_caducidad', '>=', today())),
+                    ->vigente(),
             ], 'cantidad_disponible')
             ->orderBy('nombre')
             ->get();

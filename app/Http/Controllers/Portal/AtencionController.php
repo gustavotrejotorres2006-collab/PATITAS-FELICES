@@ -52,11 +52,8 @@ class AtencionController extends Controller
             ->whereHas('producto', fn (Builder $query) => $query
                 ->where('estado', 'activo')
                 ->whereHas('lotes', fn (Builder $query) => $query
-                    ->where('estado', 'disponible')
-                    ->where('cantidad_disponible', '>', 0)
-                    ->where(fn (Builder $query) => $query
-                        ->whereNull('fecha_caducidad')
-                        ->orWhereDate('fecha_caducidad', '>=', today()))))
+                    ->vigente()
+                    ->where('cantidad_disponible', '>', 0)))
             ->with('producto')
             ->orderBy('nombre')
             ->get(['id', 'nombre', 'especie', 'producto_id']);
