@@ -20,11 +20,26 @@ use Illuminate\View\View;
 
 class CitaController extends Controller
 {
+    /**
+     * Muestra la agenda de citas paginada.
+     *
+     * - Con `fecha`: solo las citas de ese día, en orden cronológico.
+     * - Con `periodo=anteriores` (y sin `fecha`): las citas anteriores a hoy,
+     *   de la más reciente a la más antigua.
+     * - Sin filtros: las citas desde hoy en adelante, en orden cronológico.
+     *
+     * Si llegan `fecha` y `periodo` a la vez, prevalece `fecha`.
+     */
     public function index(Request $request): View
     {
         $filters = $request->validate([
             'fecha' => ['nullable', 'date_format:Y-m-d'],
+            'periodo' => ['nullable', Rule::in(['anteriores'])],
         ]);
+
+        $fecha = $filters['fecha'] ?? null;
+        $periodo = $fecha === null ? ($filters['periodo'] ?? null) : null;
+        $startOfToday = today()->startOfDay();
 
         $citas = Cita::query()
             ->with([
@@ -34,10 +49,13 @@ class CitaController extends Controller
                 'servicios:id,nombre',
             ])
             ->when(
-                isset($filters['fecha']),
-                fn (Builder $query) => $this->whereStartsOnDate($query, $filters['fecha']),
+                $fecha !== null,
+                fn (Builder $query) => $this->whereStartsOnDate($query, $fecha),
+                fn (Builder $query) => $periodo === 'anteriores'
+                    ? $query->where('inicio', '<', $startOfToday)
+                    : $query->where('inicio', '>=', $startOfToday),
             )
-            ->orderBy('inicio')
+            ->orderBy('inicio', $periodo === 'anteriores' ? 'desc' : 'asc')
             ->orderByDesc('urgente')
             ->orderBy('id')
             ->paginate(15)
@@ -45,7 +63,8 @@ class CitaController extends Controller
 
         return view('portal.citas.index', [
             'citas' => $citas,
-            'fecha' => $filters['fecha'] ?? '',
+            'fecha' => $fecha ?? '',
+            'periodo' => $periodo,
         ]);
     }
 

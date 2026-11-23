@@ -34,23 +34,49 @@
         </div>
     @endif
 
-    <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    {{-- Con una fecha filtrada no hay periodo activo; sin fecha, «Próximas» es el predeterminado. --}}
+    @php($periodoActivo = $fecha !== '' ? null : (($periodo ?? null) === 'anteriores' ? 'anteriores' : 'proximas'))
+
+    <section class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
             <p class="text-sm leading-6 text-on-surface-variant">Prioridad al programar: urgencia, cirugía, revisión, limpieza dental y corte o baño.</p>
             <p class="mt-1 text-sm leading-6 text-on-surface-variant">Las citas fuera del horario regular de 8:00 a 20:00 incluyen un recargo del 30%.</p>
         </div>
-        <form method="GET" action="{{ route('portal.citas.index') }}" class="flex flex-wrap items-end gap-3">
-            <div class="flex flex-col gap-2">
-                <label for="fecha" class="text-sm font-semibold text-primary">Filtrar por fecha</label>
-                <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
-            </div>
-            <button type="submit" class="min-h-11 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                Aplicar
-            </button>
-            @if ($fecha !== '')
-                <a href="{{ route('portal.citas.index') }}" class="min-h-11 content-center rounded-lg px-3 text-sm font-semibold text-secondary underline">Quitar filtro</a>
-            @endif
-        </form>
+        <div class="flex flex-wrap items-end gap-4">
+            <nav aria-label="Periodo de la agenda" class="flex flex-col gap-2">
+                <span class="text-sm font-semibold text-primary">Mostrar citas</span>
+                <ul class="flex min-h-11 items-center gap-1 rounded-lg border border-outline-variant bg-surface p-1">
+                    @foreach ([
+                        'proximas' => ['Próximas', route('portal.citas.index')],
+                        'anteriores' => ['Anteriores', route('portal.citas.index', ['periodo' => 'anteriores'])],
+                    ] as $opcionPeriodo => [$etiquetaPeriodo, $urlPeriodo])
+                        <li>
+                            <a href="{{ $urlPeriodo }}"
+                                @if ($periodoActivo === $opcionPeriodo) aria-current="page" @endif
+                                @class([
+                                    'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
+                                    'bg-primary-container text-on-primary' => $periodoActivo === $opcionPeriodo,
+                                    'text-primary hover:bg-surface-container-low' => $periodoActivo !== $opcionPeriodo,
+                                ])>
+                                {{ $etiquetaPeriodo }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </nav>
+            <form method="GET" action="{{ route('portal.citas.index') }}" class="flex flex-wrap items-end gap-3">
+                <div class="flex flex-col gap-2">
+                    <label for="fecha" class="text-sm font-semibold text-primary">Filtrar por fecha</label>
+                    <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                </div>
+                <button type="submit" class="min-h-11 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    Aplicar
+                </button>
+                @if ($fecha !== '')
+                    <a href="{{ route('portal.citas.index') }}" class="min-h-11 content-center rounded-lg px-3 text-sm font-semibold text-secondary underline">Quitar filtro</a>
+                @endif
+            </form>
+        </div>
     </section>
 
     <section aria-label="Citas programadas" class="mt-6 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
@@ -58,8 +84,16 @@
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>
                     <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">event_busy</span>
-                    <p class="mt-2 font-semibold text-primary">No hay citas para mostrar</p>
-                    <p class="mt-1 text-sm text-on-surface-variant">Prueba otra fecha o agrega una cita a la agenda.</p>
+                    @if ($periodoActivo === null)
+                        <p class="mt-2 font-semibold text-primary">No hay citas para mostrar</p>
+                        <p class="mt-1 text-sm text-on-surface-variant">Prueba otra fecha o agrega una cita a la agenda.</p>
+                    @elseif ($periodoActivo === 'anteriores')
+                        <p class="mt-2 font-semibold text-primary">No hay citas anteriores</p>
+                        <p class="mt-1 text-sm text-on-surface-variant">Las citas cuya fecha ya pasó aparecerán aquí.</p>
+                    @else
+                        <p class="mt-2 font-semibold text-primary">No hay citas próximas</p>
+                        <p class="mt-1 text-sm text-on-surface-variant">Agrega una cita a la agenda o consulta las citas anteriores.</p>
+                    @endif
                 </div>
             </div>
         @else
