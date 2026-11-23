@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureLazyLoadingDetection();
+        $this->configureDevCommands();
 
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->string('email')->lower()->toString();
@@ -38,6 +40,21 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(20)->by('ip:'.$request->ip()),
             ];
         });
+    }
+
+    /**
+     * Excluye el proceso de cola (`queue:listen`) de `php artisan dev`.
+     *
+     * La aplicación no despacha trabajos ni define clases `ShouldQueue`, y
+     * `queue:listen` arranca el framework completo cada pocos segundos, lo que
+     * consume CPU y memoria en desarrollo sin aportar nada. La lista de
+     * exclusiones solo se consulta al ejecutar `dev`/`dev:list`, por lo que
+     * declararla en `boot()` es efectiva. Si en el futuro se usan colas, debe
+     * eliminarse esta llamada.
+     */
+    private function configureDevCommands(): void
+    {
+        DevCommands::except('queue');
     }
 
     /**
