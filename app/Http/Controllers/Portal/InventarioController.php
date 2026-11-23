@@ -18,6 +18,13 @@ use Illuminate\View\View;
 
 class InventarioController extends Controller
 {
+    /**
+     * Muestra el panel de inventario.
+     *
+     * La tabla de productos se pagina, mientras que los selectores de
+     * «Recibir compra» y «Registrar consumo» reciben una colección aparte con
+     * todos los productos activos, que son los únicos que acepta la validación.
+     */
     public function index(InventarioService $inventarioService): View
     {
         $productos = Producto::query()
@@ -28,6 +35,10 @@ class InventarioController extends Controller
             ], 'cantidad_disponible')
             ->orderBy('nombre')
             ->paginate(15);
+        $productosSeleccionables = Producto::query()
+            ->where('estado', 'activo')
+            ->orderBy('nombre')
+            ->get(['id', 'codigo', 'nombre', 'unidad_base']);
         $productosCriticos = $inventarioService->criticalVaccineProducts();
         $categorias = CategoriaProducto::query()->where('activo', true)->orderBy('nombre')->get();
         $vacunas = CatalogoVacuna::query()
@@ -42,6 +53,7 @@ class InventarioController extends Controller
 
         return view('portal.inventario.index', compact(
             'productos',
+            'productosSeleccionables',
             'productosCriticos',
             'categorias',
             'vacunas',

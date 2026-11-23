@@ -102,13 +102,14 @@
             <p class="mt-1 text-sm text-on-surface-variant">Vincula las vacunas clínicas con su producto de inventario para descontar existencias al aplicarlas.</p>
             <form method="POST" action="{{ route('portal.inventario.productos.store') }}" class="mt-5 grid gap-4 sm:grid-cols-2">
                 @csrf
+                <input type="hidden" name="formulario" value="producto">
                 <div class="flex flex-col gap-2">
                     <label for="codigo" class="text-sm font-semibold text-primary">Código</label>
                     <input id="codigo" name="codigo" value="{{ old('codigo') }}" required maxlength="100" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="nombre" class="text-sm font-semibold text-primary">Nombre</label>
-                    <input id="nombre" name="nombre" value="{{ old('nombre') }}" required maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="nombre" name="nombre" value="{{ old('formulario') === 'producto' ? old('nombre') : '' }}" required maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
@@ -172,9 +173,10 @@
                 <h2 class="text-lg font-bold text-primary">Registrar proveedor</h2>
                 <form method="POST" action="{{ route('portal.inventario.proveedores.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
                     @csrf
+                    <input type="hidden" name="formulario" value="proveedor">
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
                         Nombre
-                        <input name="nombre" value="{{ old('nombre') }}" required maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <input name="nombre" value="{{ old('formulario') === 'proveedor' ? old('nombre') : '' }}" required maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
                     </label>
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
                         Teléfono
@@ -210,7 +212,7 @@
                         Producto
                         <select name="detalles[0][producto_id]" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
                             <option value="">Selecciona un producto</option>
-                            @foreach ($productos as $producto)
+                            @foreach ($productosSeleccionables as $producto)
                                 <option value="{{ $producto->id }}">{{ $producto->codigo }} · {{ $producto->nombre }}</option>
                             @endforeach
                         </select>
@@ -248,7 +250,7 @@
                         Producto
                         <select name="producto_id" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
                             <option value="">Selecciona un producto</option>
-                            @foreach ($productos as $producto)
+                            @foreach ($productosSeleccionables as $producto)
                                 <option value="{{ $producto->id }}">{{ $producto->codigo }} · {{ $producto->nombre }}</option>
                             @endforeach
                         </select>
