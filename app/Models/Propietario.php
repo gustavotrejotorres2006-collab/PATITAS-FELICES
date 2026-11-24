@@ -50,19 +50,28 @@ class Propietario extends Model
 
     /**
      * Busca propietarios cuyo código, nombre, apellido, teléfono o correo
-     * contengan el término indicado (LIKE con bindings).
+     * contengan el término indicado (LIKE con bindings). Los comodines `%` y
+     * `_` y la barra invertida del término se escapan para que se busquen
+     * literalmente (`ESCAPE '\'`, portable entre SQLite y MariaDB).
      */
     #[Scope]
     protected function buscar(Builder $query, string $termino): void
     {
-        $patron = "%{$termino}%";
+        $patron = '%'.self::escaparLike($termino).'%';
 
         $query->where(function (Builder $query) use ($patron): void {
-            $query->where('propietarios.codigo', 'like', $patron)
-                ->orWhere('propietarios.nombre', 'like', $patron)
-                ->orWhere('propietarios.apellido', 'like', $patron)
-                ->orWhere('propietarios.telefono', 'like', $patron)
-                ->orWhere('propietarios.email', 'like', $patron);
+            foreach (['codigo', 'nombre', 'apellido', 'telefono', 'email'] as $columna) {
+                $query->orWhereRaw("propietarios.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
+            }
         });
+    }
+
+    /**
+     * Escapa `\`, `%` y `_` para usar el término como texto literal dentro de
+     * un patrón LIKE con `ESCAPE '\'`.
+     */
+    public static function escaparLike(string $termino): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $termino);
     }
 }

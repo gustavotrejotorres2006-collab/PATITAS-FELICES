@@ -22,7 +22,7 @@
     <section class="flex flex-col gap-5">
         <div class="flex flex-col gap-2">
             <h2 class="text-2xl font-bold text-primary">Directorio de propietarios</h2>
-            <p class="text-on-surface-variant">{{ ($puedeEditar ?? true) ? 'Busca y administra los datos de contacto de tus clientes.' : 'Busca o registra clientes y consulta sus mascotas.' }}</p>
+            <p class="text-on-surface-variant">{{ ($puedeEditar ?? false) ? 'Busca y administra los datos de contacto de tus clientes.' : 'Busca o registra clientes y consulta sus mascotas.' }}</p>
         </div>
 
         <form method="GET" action="{{ route('portal.propietarios.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
@@ -56,7 +56,7 @@
                         <span class="break-all">{{ $propietario->email ?: 'Sin correo' }}</span>
                     </div>
                     <p class="text-sm text-on-surface-variant">{{ $propietario->mascotas_count }} {{ $propietario->mascotas_count === 1 ? 'mascota' : 'mascotas' }}</p>
-                    @if ($puedeEditar ?? true)
+                    @if ($puedeEditar ?? false)
                         <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar

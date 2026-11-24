@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\StoreCitaRequest;
 use App\Models\Cita;
+use App\Models\Mascota;
 use App\Models\Profesional;
 use App\Models\Propietario;
 use App\Models\Servicio;
@@ -78,6 +79,10 @@ class CitaController extends Controller
      * propietario seleccionado (por `old()` o por la query `propietario_id`),
      * sus mascotas activas y, si se envió `buscar_propietario` con al menos
      * dos caracteres, las coincidencias de la búsqueda.
+     *
+     * Si el formulario vuelve con errores en modo «propietario nuevo»
+     * (`old('propietario_modo') === 'nuevo'`), no se preselecciona ningún
+     * propietario existente. Pasa `especies` y `sexos` al parcial de mascota.
      */
     public function create(
         Request $request,
@@ -89,7 +94,10 @@ class CitaController extends Controller
             'buscar_propietario' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $propietarioId = old('propietario_id') ?? $request->integer('propietario_id') ?: null;
+        $propietarioEsNuevo = old('propietario_modo') === 'nuevo';
+        $propietarioId = $propietarioEsNuevo
+            ? null
+            : (old('propietario_id') ?? $request->integer('propietario_id') ?: null);
         $busquedaPropietario = trim((string) $request->query('buscar_propietario'));
 
         $propietarioSeleccionado = filter_var($propietarioId, FILTER_VALIDATE_INT) !== false
@@ -136,17 +144,46 @@ class CitaController extends Controller
             'coincidenciasPropietario',
             'profesionales',
             'servicios',
-        ));
+        ) + [
+            'especies' => Mascota::ESPECIES,
+            'sexos' => Mascota::SEXOS,
+        ]);
     }
 
     /**
-     * Registra la cita validada y la agrega a la agenda.
+     * Registra la cita validada y la agrega a la agenda. En modo «propietario
+     * nuevo», si el teléfono o el correo coinciden con otro propietario y no
+     * se confirmó que es otra persona, vuelve al formulario con las
+     * coincidencias sin crear nada.
      */
-    public function store(StoreCitaRequest $request, RegistroCitaService $registroCitaService): RedirectResponse
-    {
+    public function store(
+        StoreCitaRequest $request,
+        RegistroCitaService $registroCitaService,
+        PropietarioService $propietarioService,
+    ): RedirectResponse {
+        $datos = $request->datosCita();
+
+        if ($datos['propietario_nuevo'] !== null && ! $request->boolean('confirmar_posible_duplicado')) {
+            $duplicados = $propietarioService->posiblesDuplicados(
+                $datos['propietario_nuevo']['telefono'] ?? null,
+                $datos['propietario_nuevo']['email'] ?? null,
+            );
+
+            if ($duplicados->isNotEmpty()) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'posible_duplicado' => PropietarioService::MENSAJE_POSIBLE_DUPLICADO,
+                    ])
+                    ->with('posiblesDuplicados', $propietarioService->resumenDuplicados($duplicados, $datos['propietario_nuevo']));
+            }
+        }
+
         $registroCitaService->registrar(
-            $request->datosCita(),
+            $datos,
             (int) $request->user()->getKey(),
+            $request->ip(),
+            $request->userAgent(),
         );
 
         return redirect()

@@ -47,6 +47,14 @@ class User extends Authenticatable
         };
     }
 
+    /**
+     * Indica si el usuario tiene el rol de Administrador (sin distinguir mayúsculas).
+     */
+    public function esAdministrador(): bool
+    {
+        return strtolower($this->role?->nombre ?? '') === 'administrador';
+    }
+
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'role_id');

@@ -47,6 +47,8 @@ class CitaService
      *   después de las 20:00 o cruza la medianoche. Aplica también cuando la
      *   clínica opera las 24 horas (`clinica.opera_24_horas`), como recargo
      *   nocturno/fuera de horario.
+     * - Mascota activa: el bloqueo de la mascota exige `estado = activo` y que
+     *   no esté eliminada (el *global scope* de `SoftDeletes` la excluye).
      * - Pertenencia: dentro de la transacción, tras bloquear la mascota, se
      *   comprueba que el propietario siga activo y vinculado (vínculo activo)
      *   a la mascota.
@@ -105,10 +107,17 @@ class CitaService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            Mascota::query()
+            $mascotaActiva = Mascota::query()
                 ->whereKey($mascota->id)
+                ->where('estado', 'activo')
                 ->lockForUpdate()
-                ->firstOrFail();
+                ->first(['id']);
+
+            if ($mascotaActiva === null) {
+                throw ValidationException::withMessages([
+                    'mascota_id' => 'La mascota seleccionada ya no está activa.',
+                ]);
+            }
 
             $propietarioVinculado = $mascota->propietarios()
                 ->whereKey($propietario->id)

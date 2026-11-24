@@ -29,18 +29,20 @@ class MascotaController extends Controller
                 'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
             ])
             ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(function (Builder $query) use ($search): void {
-                    $query->where('codigo', 'like', "%{$search}%")
-                        ->orWhere('nombre', 'like', "%{$search}%")
-                        ->orWhere('especie', 'like', "%{$search}%")
-                        ->orWhere('microchip', 'like', "%{$search}%")
-                        ->orWhereHas('propietarios', function (Builder $query) use ($search): void {
-                            $query->where('mascota_propietario.estado', 'activo')
-                                ->where(function (Builder $query) use ($search): void {
-                                    $query->where('propietarios.nombre', 'like', "%{$search}%")
-                                        ->orWhere('propietarios.apellido', 'like', "%{$search}%");
-                                });
-                        });
+                $patron = '%'.Propietario::escaparLike($search).'%';
+
+                $query->where(function (Builder $query) use ($patron): void {
+                    foreach (['codigo', 'nombre', 'especie', 'microchip'] as $columna) {
+                        $query->orWhereRaw("mascotas.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
+                    }
+
+                    $query->orWhereHas('propietarios', function (Builder $query) use ($patron): void {
+                        $query->where('mascota_propietario.estado', 'activo')
+                            ->where(function (Builder $query) use ($patron): void {
+                                $query->whereRaw('propietarios.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
+                                    ->orWhereRaw('propietarios.apellido LIKE ? ESCAPE ?', [$patron, '\\']);
+                            });
+                    });
                 });
             })
             ->orderBy('nombre')
@@ -72,7 +74,13 @@ class MascotaController extends Controller
 
     public function update(MascotaRequest $request, Mascota $mascota): RedirectResponse
     {
-        $this->mascotaService->update($mascota, $request->datosMascota());
+        $this->mascotaService->update(
+            $mascota,
+            $request->datosMascota(),
+            $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
 
         return redirect()
             ->route('portal.mascotas.show', $mascota)
@@ -118,6 +126,6 @@ class MascotaController extends Controller
      */
     private function puedeEditar(Request $request): bool
     {
-        return strtolower($request->user()?->role?->nombre ?? '') === 'administrador';
+        return $request->user()?->esAdministrador() ?? false;
     }
 }

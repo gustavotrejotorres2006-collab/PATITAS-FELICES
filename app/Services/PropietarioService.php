@@ -11,6 +11,11 @@ use Illuminate\Support\Str;
 class PropietarioService
 {
     /**
+     * Mensaje de error cuando el alta coincide con un propietario existente.
+     */
+    public const MENSAJE_POSIBLE_DUPLICADO = 'Ya existe un propietario registrado con el mismo teléfono o correo. Revisa las coincidencias: selecciona el existente o confirma que se trata de otra persona.';
+
+    /**
      * Número máximo de coincidencias que devuelve `posiblesDuplicados()`.
      */
     private const LIMITE_DUPLICADOS = 10;
@@ -140,12 +145,68 @@ class PropietarioService
     }
 
     /**
+     * Actualiza el propietario y, si cambió algún campo, registra
+     * `propietario_actualizado` en la auditoría con los nombres de los
+     * campos modificados (nunca sus valores).
+     *
      * @param  array<string, mixed>  $data
      */
-    public function update(Propietario $propietario, array $data): Propietario
-    {
-        $propietario->update($data);
+    public function update(
+        Propietario $propietario,
+        array $data,
+        ?int $userId = null,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Propietario {
+        return DB::transaction(function () use ($propietario, $data, $userId, $ip, $userAgent): Propietario {
+            $propietario->update($data);
 
-        return $propietario->fresh();
+            $this->auditoriaService->registrarEdicion(
+                'propietario_actualizado',
+                'propietario',
+                $propietario,
+                $userId,
+                $ip,
+                $userAgent,
+            );
+
+            return $propietario->fresh();
+        }, attempts: 3);
+    }
+
+    /**
+     * Convierte las coincidencias de `posiblesDuplicados()` en un arreglo
+     * serializable para la sesión, indicando por qué dato coincide cada una.
+     *
+     * @param  Collection<int, Propietario>  $duplicados
+     * @param  array<string, mixed>  $datos  Datos del propietario que se intentó registrar.
+     * @return list<array{id: int, codigo: string, nombre_completo: string, telefono: ?string, email: ?string, estado: string, coincide_por: list<'telefono'|'correo'>}>
+     */
+    public function resumenDuplicados(Collection $duplicados, array $datos): array
+    {
+        $digitos = $this->soloDigitos($datos['telefono'] ?? null);
+        $correo = Str::lower(trim((string) ($datos['email'] ?? '')));
+
+        return $duplicados->map(function (Propietario $duplicado) use ($digitos, $correo): array {
+            $coincidePor = [];
+
+            if ($digitos !== '' && $this->soloDigitos($duplicado->telefono) === $digitos) {
+                $coincidePor[] = 'telefono';
+            }
+
+            if ($correo !== '' && Str::lower((string) $duplicado->email) === $correo) {
+                $coincidePor[] = 'correo';
+            }
+
+            return [
+                'id' => $duplicado->id,
+                'codigo' => $duplicado->codigo,
+                'nombre_completo' => trim($duplicado->nombre.' '.$duplicado->apellido),
+                'telefono' => $duplicado->telefono,
+                'email' => $duplicado->email,
+                'estado' => $duplicado->estado,
+                'coincide_por' => $coincidePor,
+            ];
+        })->values()->all();
     }
 }

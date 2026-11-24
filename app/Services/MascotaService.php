@@ -51,13 +51,33 @@ class MascotaService
     }
 
     /**
+     * Actualiza la mascota y, si cambió algún campo, registra
+     * `mascota_actualizada` en la auditoría con los nombres de los campos
+     * modificados (nunca sus valores).
+     *
      * @param  array<string, mixed>  $data
      */
-    public function update(Mascota $mascota, array $data): Mascota
-    {
-        $mascota->update($data);
+    public function update(
+        Mascota $mascota,
+        array $data,
+        ?int $userId = null,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Mascota {
+        return DB::transaction(function () use ($mascota, $data, $userId, $ip, $userAgent): Mascota {
+            $mascota->update($data);
 
-        return $mascota->fresh();
+            $this->auditoriaService->registrarEdicion(
+                'mascota_actualizada',
+                'mascota',
+                $mascota,
+                $userId,
+                $ip,
+                $userAgent,
+            );
+
+            return $mascota->fresh();
+        }, attempts: 3);
     }
 
     /**

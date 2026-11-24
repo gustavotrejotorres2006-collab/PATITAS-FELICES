@@ -7,10 +7,8 @@ use App\Http\Requests\Portal\PropietarioRequest;
 use App\Models\Propietario;
 use App\Services\PropietarioService;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PropietarioController extends Controller
@@ -66,9 +64,9 @@ class PropietarioController extends Controller
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'posible_duplicado' => 'Ya existe un propietario registrado con el mismo teléfono o correo. Revisa las coincidencias: selecciona el existente o confirma que se trata de otra persona.',
+                        'posible_duplicado' => PropietarioService::MENSAJE_POSIBLE_DUPLICADO,
                     ])
-                    ->with('posiblesDuplicados', $this->resumenDuplicados($duplicados, $datos));
+                    ->with('posiblesDuplicados', $this->propietarioService->resumenDuplicados($duplicados, $datos));
             }
         }
 
@@ -112,7 +110,13 @@ class PropietarioController extends Controller
 
     public function update(PropietarioRequest $request, Propietario $propietario): RedirectResponse
     {
-        $this->propietarioService->update($propietario, $request->datosPropietario());
+        $this->propietarioService->update(
+            $propietario,
+            $request->datosPropietario(),
+            $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
 
         return redirect()
             ->route('portal.propietarios.show', $propietario)
@@ -124,42 +128,6 @@ class PropietarioController extends Controller
      */
     private function puedeEditar(Request $request): bool
     {
-        return strtolower($request->user()?->role?->nombre ?? '') === 'administrador';
-    }
-
-    /**
-     * Convierte las coincidencias en un arreglo serializable para la sesión,
-     * indicando por qué dato coincide cada una.
-     *
-     * @param  Collection<int, Propietario>  $duplicados
-     * @param  array<string, mixed>  $datos
-     * @return list<array{id: int, codigo: string, nombre_completo: string, telefono: ?string, email: ?string, estado: string, coincide_por: list<'telefono'|'correo'>}>
-     */
-    private function resumenDuplicados(Collection $duplicados, array $datos): array
-    {
-        $digitos = $this->propietarioService->soloDigitos($datos['telefono'] ?? null);
-        $correo = Str::lower(trim((string) ($datos['email'] ?? '')));
-
-        return $duplicados->map(function (Propietario $duplicado) use ($digitos, $correo): array {
-            $coincidePor = [];
-
-            if ($digitos !== '' && $this->propietarioService->soloDigitos($duplicado->telefono) === $digitos) {
-                $coincidePor[] = 'telefono';
-            }
-
-            if ($correo !== '' && Str::lower((string) $duplicado->email) === $correo) {
-                $coincidePor[] = 'correo';
-            }
-
-            return [
-                'id' => $duplicado->id,
-                'codigo' => $duplicado->codigo,
-                'nombre_completo' => trim($duplicado->nombre.' '.$duplicado->apellido),
-                'telefono' => $duplicado->telefono,
-                'email' => $duplicado->email,
-                'estado' => $duplicado->estado,
-                'coincide_por' => $coincidePor,
-            ];
-        })->values()->all();
+        return $request->user()?->esAdministrador() ?? false;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Auditoria;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Registra eventos en la bitácora de auditoría (`auditoria`).
@@ -35,6 +36,40 @@ class AuditoriaService
             'ip' => $ip,
             'user_agent' => $userAgent,
         ]);
+    }
+
+    /**
+     * Registra la edición de un modelo recién guardado solo si cambió algún
+     * campo. Guarda los nombres de los campos modificados (según
+     * `getChanges()`, sin `updated_at`), nunca sus valores.
+     */
+    public function registrarEdicion(
+        string $accion,
+        string $entidad,
+        Model $modelo,
+        ?int $userId,
+        ?string $ip,
+        ?string $userAgent,
+    ): ?Auditoria {
+        $campos = array_values(array_diff(
+            array_map('strval', array_keys($modelo->getChanges())),
+            [$modelo->getUpdatedAtColumn()],
+        ));
+
+        if ($campos === []) {
+            return null;
+        }
+
+        return $this->registrar(
+            $accion,
+            $entidad,
+            (int) $modelo->getKey(),
+            null,
+            ['campos' => $campos],
+            $userId,
+            $ip,
+            $userAgent,
+        );
     }
 
     /**

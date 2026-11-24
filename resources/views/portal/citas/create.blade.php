@@ -24,9 +24,33 @@
         $claseNumeroPaso = 'grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-sm font-bold text-on-primary';
         $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';
 
+        /* Lee un valor anterior como texto; descarta arreglos u otros tipos inesperados. */
+        $textoAnterior = fn (string $clave): string => is_scalar(old($clave)) ? trim((string) old($clave)) : '';
+
+        /*
+         * Modo del propietario: «existente» (buscador) o «nuevo» (alta junto con la cita).
+         * Sin JS, el enlace «Registrar propietario nuevo» recarga con ?nuevo_cliente=1.
+         */
+        $propietarioModo = $textoAnterior('propietario_modo') ?: (request()->boolean('nuevo_cliente') ? 'nuevo' : 'existente');
+        $propietarioModo = in_array($propietarioModo, ['existente', 'nuevo'], true) ? $propietarioModo : 'existente';
+        $esPropietarioNuevo = $propietarioModo === 'nuevo';
+        $propietarioSeleccionado = $esPropietarioNuevo ? null : $propietarioSeleccionado;
+        $posiblesDuplicados = session('posiblesDuplicados', []);
+
+        /*
+         * Modo de la mascota: un propietario nuevo obliga a registrar una mascota nueva.
+         * Si el propietario existente no tiene mascotas activas, se propone la alta por defecto.
+         */
+        $sinMascotasDisponibles = $propietarioSeleccionado && $mascotasDelPropietario->isEmpty();
+        $mascotaModo = $esPropietarioNuevo
+            ? 'nueva'
+            : ($textoAnterior('mascota_modo') ?: ((request()->boolean('mascota_nueva') || $sinMascotasDisponibles) ? 'nueva' : 'existente'));
+        $mascotaModo = in_array($mascotaModo, ['existente', 'nueva'], true) ? $mascotaModo : 'existente';
+        $esMascotaNueva = $mascotaModo === 'nueva';
+
         $busquedaPropietario = (string) ($busquedaPropietario ?? '');
         $busquedaSuficiente = mb_strlen(trim($busquedaPropietario)) >= 2;
-        $propietarioIdActual = $propietarioSeleccionado?->id ?? old('propietario_id');
+        $propietarioIdActual = $esPropietarioNuevo ? '' : ($propietarioSeleccionado?->id ?? old('propietario_id'));
 
         $serviciosSeleccionados = old('servicios', []);
         $serviciosSeleccionados = is_array($serviciosSeleccionados)
@@ -34,7 +58,19 @@
             : [];
 
         /* Valores iniciales del resumen; el JS los actualiza en vivo. */
-        $resumenMascota = $mascotasDelPropietario->firstWhere('id', (int) old('mascota_id'));
+        $nombrePropietarioNuevo = trim($textoAnterior('propietario_nuevo.nombre').' '.$textoAnterior('propietario_nuevo.apellido'));
+        $resumenPropietario = match (true) {
+            $esPropietarioNuevo => $nombrePropietarioNuevo !== '' ? "{$nombrePropietarioNuevo} (propietario nuevo)" : 'Propietario nuevo (sin nombre)',
+            $propietarioSeleccionado !== null => trim($propietarioSeleccionado->nombre.' '.$propietarioSeleccionado->apellido),
+            default => 'Sin seleccionar',
+        };
+        $nombreMascotaNueva = $textoAnterior('mascota_nueva.nombre');
+        $resumenMascota = $esMascotaNueva
+            ? ($nombreMascotaNueva !== '' ? "{$nombreMascotaNueva} (mascota nueva)" : 'Mascota nueva (sin nombre)')
+            : ($mascotasDelPropietario->firstWhere('id', (int) old('mascota_id'))?->nombre ?? 'Sin seleccionar');
+
+        $claseBotonSecundario = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+        $claseOpcionModo = 'flex min-h-12 items-start gap-3 rounded-lg border border-outline-variant/50 px-3 py-3 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:ring-2 has-focus-visible:ring-secondary/40';
         $resumenProfesional = $profesionales->firstWhere('id', (int) old('profesional_id'));
         $resumenServicios = $servicios->filter(fn ($servicio): bool => in_array((string) $servicio->id, $serviciosSeleccionados, true));
         $resumenInicio = preg_match('/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/', (string) old('inicio'), $partesInicio)
@@ -81,7 +117,7 @@
                 </a>
             </div>
 
-            <div id="buscador-propietario-bloque" class="flex flex-col gap-3" @if ($propietarioSeleccionado) hidden @endif>
+            <div id="buscador-propietario-bloque" class="flex flex-col gap-3" @if ($propietarioSeleccionado || $esPropietarioNuevo) hidden @endif>
                 <form id="form-buscar-propietario" method="GET" action="{{ route('portal.citas.create') }}" role="search" class="flex flex-col gap-2">
                     <label for="buscar_propietario" class="text-sm font-semibold text-primary">Buscar propietario por nombre, código o teléfono</label>
                     <div class="flex flex-col gap-2 sm:flex-row">
@@ -127,30 +163,108 @@
                     </li>
                 @endforeach</ul>
 
-                {{-- HUECO (unidad posterior): aquí irá la acción «Registrar propietario nuevo». No implementar todavía. --}}
+                <div class="flex flex-col gap-2 border-t border-outline-variant/40 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-on-surface-variant">¿El cliente aún no está registrado?</p>
+                    <a id="registrar-propietario-nuevo" href="{{ route('portal.citas.create', ['nuevo_cliente' => 1]) }}" aria-controls="bloque-propietario-nuevo" class="{{ $claseBotonSecundario }}">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
+                        Registrar propietario nuevo
+                    </a>
+                </div>
             </div>
 
+            {{--
+                Alta del propietario junto con la cita. Queda fuera de #form-cita (el buscador GET no
+                puede anidarse), por eso cada control declara form="form-cita". El fieldset deshabilitado
+                excluye estos campos del envío y de la validación del navegador cuando no aplica.
+            --}}
+            <fieldset id="bloque-propietario-nuevo" class="flex min-w-0 flex-col gap-4" @disabled(! $esPropietarioNuevo) @if (! $esPropietarioNuevo) hidden @endif>
+                <legend class="mb-3 text-sm font-bold text-primary">Datos del propietario nuevo</legend>
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-on-surface-variant">Registra sus datos de contacto o vuelve al buscador.</p>
+                    <a id="buscar-propietario-existente" href="{{ route('portal.citas.create') }}" aria-controls="buscador-propietario-bloque" class="{{ $claseBotonSecundario }}">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
+                        Buscar un propietario existente
+                    </a>
+                </div>
+
+                @if (! empty($posiblesDuplicados))
+                    @include('portal.propietarios.partials.aviso-duplicados', ['posiblesDuplicados' => $posiblesDuplicados, 'usarEnCita' => true])
+                @endif
+
+                @include('portal.propietarios.partials.form', [
+                    'prefijo' => 'propietario_nuevo',
+                    'propietario' => null,
+                    'esAlta' => true,
+                    'formulario' => 'form-cita',
+                ])
+
+                @if (! empty($posiblesDuplicados))
+                    <label for="confirmar_posible_duplicado" class="flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm font-semibold text-primary has-focus-visible:ring-2 has-focus-visible:ring-secondary/40">
+                        <input id="confirmar_posible_duplicado" name="confirmar_posible_duplicado" form="form-cita" type="checkbox" value="1" @checked(old('confirmar_posible_duplicado')) @error('confirmar_posible_duplicado') aria-invalid="true" aria-describedby="confirmar_posible_duplicado-error" @enderror class="mt-0.5 size-5 rounded border-outline-variant accent-primary">
+                        Confirmo que es una persona distinta y quiero registrarla
+                    </label>
+                    @error('confirmar_posible_duplicado') <p id="confirmar_posible_duplicado-error" class="text-sm text-error">{{ $message }}</p> @enderror
+                @endif
+
+                <p class="text-xs leading-5 text-on-surface-variant">El código del cliente se asignará automáticamente al guardar la cita. Registra su mascota en el paso 2.</p>
+            </fieldset>
+
+            @error('propietario_modo') <p id="propietario_modo-error" class="text-sm text-error">{{ $message }}</p> @enderror
             @error('propietario_id') <p id="propietario_id-error" class="text-sm text-error">{{ $message }}</p> @enderror
         </fieldset>
 
         <form id="form-cita" method="POST" action="{{ route('portal.citas.store') }}" class="grid gap-6 lg:grid-cols-2">
             @csrf
             <input type="hidden" id="propietario_id" name="propietario_id" value="{{ $propietarioIdActual }}">
+            <input type="hidden" id="propietario_modo" name="propietario_modo" value="{{ $propietarioModo }}">
 
-            {{-- Paso 2: Mascota del propietario seleccionado. --}}
-            <fieldset class="{{ $clasePaso }} lg:col-span-2">
+            {{-- Paso 2: Mascota del propietario seleccionado o alta de una mascota nueva. --}}
+            <fieldset id="paso-mascota" class="{{ $clasePaso }} lg:col-span-2">
                 <legend class="{{ $claseLeyenda }} px-1">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">2</span>
                     <span><span class="sr-only">Paso 2: </span>Mascota</span>
                 </legend>
 
-                <div class="flex flex-col gap-2">
+                {{-- Con un propietario nuevo solo cabe registrar una mascota nueva: el selector se oculta y «existente» queda deshabilitado. --}}
+                <fieldset id="selector-modo-mascota" class="flex min-w-0 flex-col gap-2" @if ($esPropietarioNuevo) hidden @endif @error('mascota_modo') aria-describedby="mascota_modo-error" @enderror>
+                    <legend class="mb-2 text-sm font-semibold text-primary">¿Qué mascota se atenderá?</legend>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <label class="{{ $claseOpcionModo }}">
+                            <input type="radio" id="mascota_modo_existente" name="mascota_modo" value="existente" @checked(! $esMascotaNueva) @disabled($esPropietarioNuevo) class="mt-0.5 size-4 accent-primary">
+                            <span class="min-w-0">
+                                <span class="block font-semibold">Mascota registrada</span>
+                                <span class="block text-xs text-on-surface-variant">Elige una de las mascotas activas del propietario.</span>
+                            </span>
+                        </label>
+                        <label class="{{ $claseOpcionModo }}">
+                            <input type="radio" id="mascota_modo_nueva" name="mascota_modo" value="nueva" @checked($esMascotaNueva) class="mt-0.5 size-4 accent-primary">
+                            <span class="min-w-0">
+                                <span class="block font-semibold">Registrar mascota nueva</span>
+                                <span class="block text-xs text-on-surface-variant">Da de alta a la mascota junto con la cita.</span>
+                            </span>
+                        </label>
+                    </div>
+                    <noscript>
+                        <p class="text-xs leading-5 text-on-surface-variant">
+                            Sin JavaScript, al cambiar de opción los campos se habilitan después de enviar.
+                            @if ($propietarioSeleccionado)
+                                También puedes <a href="{{ route('portal.citas.create', $esMascotaNueva ? ['propietario_id' => $propietarioSeleccionado->id] : ['propietario_id' => $propietarioSeleccionado->id, 'mascota_nueva' => 1]) }}" class="font-semibold text-primary underline">{{ $esMascotaNueva ? 'elegir una mascota registrada' : 'registrar una mascota nueva' }}</a>.
+                            @endif
+                        </p>
+                    </noscript>
+                </fieldset>
+
+                <p id="nota-mascota-obligatoria" class="rounded-lg bg-secondary-container/40 px-4 py-3 text-sm text-on-surface" @if (! $esPropietarioNuevo) hidden @endif>Como el propietario es nuevo, registra aquí a su mascota.</p>
+
+                @error('mascota_modo') <p id="mascota_modo-error" class="text-sm text-error">{{ $message }}</p> @enderror
+
+                <div id="bloque-mascota-existente" class="flex flex-col gap-2" @if ($esMascotaNueva) hidden @endif>
                     <label for="mascota_id" class="text-sm font-semibold text-primary">Mascota <span aria-hidden="true">*</span></label>
                     <select
                         id="mascota_id"
                         name="mascota_id"
                         required
-                        @disabled(! $propietarioSeleccionado || $mascotasDelPropietario->isEmpty())
+                        @disabled(! $propietarioSeleccionado || $mascotasDelPropietario->isEmpty() || $esMascotaNueva)
                         aria-describedby="estado-mascotas @error('mascota_id') mascota_id-error @enderror"
                         @error('mascota_id') aria-invalid="true" @enderror
                         class="{{ $claseCampo }}"
@@ -166,11 +280,17 @@
                             @endforeach
                         @endif
                     </select>
-                    <p id="estado-mascotas" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden">@if ($propietarioSeleccionado && $mascotasDelPropietario->isEmpty())Este propietario no tiene mascotas activas registradas.@endif</p>
+                    <p id="estado-mascotas" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden">@if ($sinMascotasDisponibles)Este propietario no tiene mascotas activas registradas. Registra una mascota nueva.@endif</p>
                     @error('mascota_id') <p id="mascota_id-error" class="text-sm text-error">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- HUECO (unidad posterior): aquí irá la acción «Mascota nueva». No implementar todavía. --}}
+                <fieldset id="bloque-mascota-nueva" class="flex min-w-0 flex-col gap-4" @disabled(! $esMascotaNueva) @if (! $esMascotaNueva) hidden @endif>
+                    <legend class="mb-3 text-sm font-bold text-primary">Datos de la mascota nueva</legend>
+                    @include('portal.mascotas.partials.form', [
+                        'prefijo' => 'mascota_nueva',
+                        'mascota' => null,
+                    ])
+                </fieldset>
             </fieldset>
 
             {{-- Paso 3: Servicios. --}}
@@ -267,11 +387,11 @@
                 <dl id="resumen-cita" class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                     <div class="min-w-0">
                         <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Propietario</dt>
-                        <dd id="resumen-propietario" class="font-semibold text-on-surface">{{ $propietarioSeleccionado ? trim($propietarioSeleccionado->nombre.' '.$propietarioSeleccionado->apellido) : 'Sin seleccionar' }}</dd>
+                        <dd id="resumen-propietario" class="font-semibold text-on-surface">{{ $resumenPropietario }}</dd>
                     </div>
                     <div class="min-w-0">
                         <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Mascota</dt>
-                        <dd id="resumen-mascota" class="font-semibold text-on-surface">{{ $resumenMascota?->nombre ?? 'Sin seleccionar' }}</dd>
+                        <dd id="resumen-mascota" class="font-semibold text-on-surface">{{ $resumenMascota }}</dd>
                     </div>
                     <div class="min-w-0 sm:col-span-2">
                         <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Servicios</dt>
@@ -315,6 +435,19 @@
             const tarjeta = document.getElementById('tarjeta-propietario');
             const enlaceCambiar = document.getElementById('cambiar-propietario');
             const inputPropietario = document.getElementById('propietario_id');
+            const inputModoPropietario = document.getElementById('propietario_modo');
+            const enlaceRegistrarNuevo = document.getElementById('registrar-propietario-nuevo');
+            const enlaceBuscarExistente = document.getElementById('buscar-propietario-existente');
+            const bloquePropietarioNuevo = document.getElementById('bloque-propietario-nuevo');
+            const campoNombreNuevo = document.getElementById('propietario_nuevo_nombre');
+            const campoApellidoNuevo = document.getElementById('propietario_nuevo_apellido');
+            const selectorModoMascota = document.getElementById('selector-modo-mascota');
+            const radioMascotaExistente = document.getElementById('mascota_modo_existente');
+            const radioMascotaNueva = document.getElementById('mascota_modo_nueva');
+            const notaMascotaObligatoria = document.getElementById('nota-mascota-obligatoria');
+            const bloqueMascotaExistente = document.getElementById('bloque-mascota-existente');
+            const bloqueMascotaNueva = document.getElementById('bloque-mascota-nueva');
+            const campoNombreMascotaNueva = document.getElementById('mascota_nueva_nombre');
             const selectMascota = document.getElementById('mascota_id');
             const estadoMascotas = document.getElementById('estado-mascotas');
             const formCita = document.getElementById('form-cita');
@@ -339,9 +472,12 @@
             let temporizadorBusqueda = null;
             let controladorBusqueda = null;
             let controladorMascotas = null;
-            let nombrePropietario = resumen.propietario.textContent.trim() === sinSeleccionar
-                ? ''
-                : resumen.propietario.textContent.trim();
+            let nombrePropietario = inputPropietario.value
+                ? tarjeta.querySelector('[data-propietario-nombre]').textContent.trim()
+                : '';
+
+            const esPropietarioNuevo = () => inputModoPropietario.value === 'nuevo';
+            const hayMascotasDisponibles = () => Array.from(selectMascota.options).some((opcion) => opcion.value !== '');
 
             const capitalizar = (texto) => texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : '';
 
@@ -354,12 +490,22 @@
 
             /* Resumen en vivo del paso 7. */
             const actualizarResumen = () => {
-                resumen.propietario.textContent = nombrePropietario || sinSeleccionar;
+                if (esPropietarioNuevo()) {
+                    const nombreNuevo = [campoNombreNuevo.value, campoApellidoNuevo.value].map((parte) => parte.trim()).filter(Boolean).join(' ');
+                    resumen.propietario.textContent = nombreNuevo ? `${nombreNuevo} (propietario nuevo)` : 'Propietario nuevo (sin nombre)';
+                } else {
+                    resumen.propietario.textContent = nombrePropietario || sinSeleccionar;
+                }
 
-                const opcionMascota = selectMascota.selectedOptions[0];
-                resumen.mascota.textContent = selectMascota.value && opcionMascota
-                    ? opcionMascota.textContent.split(' · ')[0]
-                    : sinSeleccionar;
+                if (radioMascotaNueva.checked) {
+                    const nombreMascota = campoNombreMascotaNueva.value.trim();
+                    resumen.mascota.textContent = nombreMascota ? `${nombreMascota} (mascota nueva)` : 'Mascota nueva (sin nombre)';
+                } else {
+                    const opcionMascota = selectMascota.selectedOptions[0];
+                    resumen.mascota.textContent = selectMascota.value && opcionMascota
+                        ? opcionMascota.textContent.split(' · ')[0]
+                        : sinSeleccionar;
+                }
 
                 const serviciosMarcados = checksServicios.filter((check) => check.checked).map((check) => check.dataset.nombre);
                 resumen.servicios.textContent = serviciosMarcados.length ? serviciosMarcados.join(', ') : sinSeleccionar;
@@ -372,6 +518,33 @@
                 resumen.inicio.textContent = partes ? `${partes[3]}/${partes[2]}/${partes[1]} ${partes[4]}` : sinSeleccionar;
 
                 resumen.urgente.textContent = checkUrgente.checked ? 'Sí, prioridad máxima' : 'No';
+            };
+
+            /*
+             * Muestra el selector de mascotas o el alta de una mascota nueva según el radio marcado.
+             * El fieldset deshabilitado excluye sus campos del envío y de la validación del navegador.
+             */
+            const aplicarModoMascota = () => {
+                const esNueva = radioMascotaNueva.checked;
+                bloqueMascotaNueva.hidden = ! esNueva;
+                bloqueMascotaNueva.disabled = ! esNueva;
+                bloqueMascotaExistente.hidden = esNueva;
+                selectMascota.disabled = esNueva || ! hayMascotasDisponibles();
+                actualizarResumen();
+            };
+
+            /* Un propietario nuevo obliga a registrar una mascota nueva. */
+            const aplicarRestriccionMascota = () => {
+                const esNuevo = esPropietarioNuevo();
+                selectorModoMascota.hidden = esNuevo;
+                notaMascotaObligatoria.hidden = ! esNuevo;
+                radioMascotaExistente.disabled = esNuevo;
+
+                if (esNuevo) {
+                    radioMascotaNueva.checked = true;
+                }
+
+                aplicarModoMascota();
             };
 
             /* Deja el selector de mascotas en un estado sin opciones válidas. */
@@ -405,7 +578,9 @@
                     const { data: mascotas } = await respuesta.json();
 
                     if (! Array.isArray(mascotas) || mascotas.length === 0) {
-                        reiniciarMascotas('Sin mascotas activas', 'Este propietario no tiene mascotas activas registradas.');
+                        reiniciarMascotas('Sin mascotas activas', 'Este propietario no tiene mascotas activas registradas. Registra una mascota nueva.');
+                        radioMascotaNueva.checked = true;
+                        aplicarModoMascota();
                         return;
                     }
 
@@ -414,11 +589,10 @@
                         [mascota.nombre, capitalizar(mascota.especie), mascota.raza].filter(Boolean).join(' · '),
                     ));
                     selectMascota.replaceChildren(crearOpcion('', 'Selecciona una mascota'), ...opciones);
-                    selectMascota.disabled = false;
                     estadoMascotas.textContent = mascotas.length === 1
                         ? '1 mascota disponible.'
                         : `${mascotas.length} mascotas disponibles.`;
-                    actualizarResumen();
+                    aplicarModoMascota();
                 } catch (error) {
                     if (error.name === 'AbortError') {
                         return;
@@ -436,8 +610,34 @@
                 tarjeta.querySelector('[data-propietario-telefono]').textContent = telefono || 'Sin teléfono';
                 tarjeta.hidden = false;
                 bloqueBuscador.hidden = true;
+                radioMascotaExistente.checked = true;
+                aplicarModoMascota();
                 enlaceCambiar.focus();
                 cargarMascotas(id);
+            };
+
+            /*
+             * Alterna entre buscar un propietario existente y registrar uno nuevo. En ambos casos
+             * se descarta la selección previa para no enviar un propietario_id que no corresponde.
+             */
+            const establecerModoPropietario = (modo) => {
+                const esNuevo = modo === 'nuevo';
+                controladorMascotas?.abort();
+                inputModoPropietario.value = modo;
+                inputPropietario.value = '';
+                nombrePropietario = '';
+                tarjeta.hidden = true;
+                bloqueBuscador.hidden = esNuevo;
+                bloquePropietarioNuevo.hidden = ! esNuevo;
+                bloquePropietarioNuevo.disabled = ! esNuevo;
+                reiniciarMascotas('Selecciona primero un propietario');
+
+                if (! esNuevo) {
+                    radioMascotaExistente.checked = true;
+                }
+
+                aplicarRestriccionMascota();
+                (esNuevo ? campoNombreNuevo : inputBusqueda).focus();
             };
 
             /* Pinta los resultados de la búsqueda como botones (sin innerHTML). */
@@ -543,13 +743,25 @@
 
             enlaceCambiar.addEventListener('click', (evento) => {
                 evento.preventDefault();
-                controladorMascotas?.abort();
-                inputPropietario.value = '';
-                nombrePropietario = '';
-                tarjeta.hidden = true;
-                bloqueBuscador.hidden = false;
-                reiniciarMascotas('Selecciona primero un propietario');
-                inputBusqueda.focus();
+                establecerModoPropietario('existente');
+            });
+
+            enlaceRegistrarNuevo.addEventListener('click', (evento) => {
+                evento.preventDefault();
+                establecerModoPropietario('nuevo');
+            });
+
+            enlaceBuscarExistente.addEventListener('click', (evento) => {
+                evento.preventDefault();
+                establecerModoPropietario('existente');
+            });
+
+            [radioMascotaExistente, radioMascotaNueva].forEach((radio) => {
+                radio.addEventListener('change', aplicarModoMascota);
+            });
+
+            [campoNombreNuevo, campoApellidoNuevo, campoNombreMascotaNueva].forEach((campo) => {
+                campo.addEventListener('input', actualizarResumen);
             });
 
             [selectMascota, selectProfesional, inputInicio, checkUrgente, ...checksServicios].forEach((campo) => {
@@ -569,7 +781,7 @@
                 textoBoton.textContent = 'Confirmar cita';
             });
 
-            actualizarResumen();
+            aplicarRestriccionMascota();
         })();
     </script>
 @endsection

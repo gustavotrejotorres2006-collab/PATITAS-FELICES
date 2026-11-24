@@ -70,7 +70,8 @@
     </div>
     <div class="flex flex-col gap-2 sm:col-span-2">
         <label for="{{ $campoId('observaciones') }}" class="text-sm font-semibold text-primary">Observaciones</label>
-        <textarea id="{{ $campoId('observaciones') }}" name="{{ $campoNombre('observaciones') }}" rows="4" maxlength="5000" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error($campoClave('observaciones')) aria-invalid="true" aria-describedby="{{ $campoError('observaciones') }}" @enderror>{{ old($campoClave('observaciones'), $modeloMascota->observaciones ?? '') }}</textarea>
+        <textarea id="{{ $campoId('observaciones') }}" name="{{ $campoNombre('observaciones') }}" rows="4" maxlength="5000" aria-describedby="{{ $campoId('observaciones') }}-ayuda @error($campoClave('observaciones')) {{ $campoError('observaciones') }} @enderror" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error($campoClave('observaciones')) aria-invalid="true" @enderror>{{ old($campoClave('observaciones'), $modeloMascota->observaciones ?? '') }}</textarea>
+        <p id="{{ $campoId('observaciones') }}-ayuda" class="text-xs leading-5 text-on-surface-variant">Solo datos administrativos o de manejo (p. ej., carácter, cuidados al recibirla). La información clínica se registra en la atención.</p>
         @error($campoClave('observaciones')) <p id="{{ $campoError('observaciones') }}" class="text-sm text-error">{{ $message }}</p> @enderror
     </div>
     <label for="{{ $campoId('esterilizado') }}" class="flex min-h-12 items-center gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm font-semibold text-primary sm:col-span-2">
