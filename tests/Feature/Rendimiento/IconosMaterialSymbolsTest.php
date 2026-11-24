@@ -204,6 +204,13 @@ it('declara la fuente en app.css fuera de cualquier @layer', function (): void {
 });
 
 it('precarga la fuente local en los layouts público y del portal sin usar Google Fonts', function (): void {
+    /*
+     * Un `public/hot` del servidor de desarrollo de Vite haría que `Vite::asset()` y
+     * `@vite` apunten al servidor en lugar de al manifest de `public/build`: se usa un
+     * archivo «hot» inexistente para que la prueba no dependa del entorno.
+     */
+    Vite::useHotFile(storage_path('framework/testing/hot-inexistente'));
+
     $ruta = Vite::asset('resources/fonts/material-symbols-outlined.woff2');
     $precarga = '/<link\b(?=[^>]*\brel="preload")(?=[^>]*\bas="font")(?=[^>]*\btype="font\/woff2")'
         .'(?=[^>]*\bhref="'.preg_quote($ruta, '/').'")[^>]*>/';
