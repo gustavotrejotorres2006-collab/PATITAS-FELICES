@@ -4,8 +4,11 @@
  * Matriz de acceso por rol definida en `routes/web.php` y aplicada por
  * `App\Http\Middleware\RoleMiddleware`:
  *
- * - Portal administrativo (dashboard, inventario, propietarios, mascotas,
- *   profesionales, especialidades): solo Administrador.
+ * - Portal administrativo (dashboard, inventario, edición de propietarios y de
+ *   mascotas, profesionales, especialidades): solo Administrador.
+ * - Registro de clientes en recepción (listado, alta y ficha de propietarios,
+ *   alta de mascotas para un propietario, listado y ficha de mascotas):
+ *   Administrador y Recepcionista.
  * - Citas (index, create, store, cancelar y los endpoints JSON de búsqueda de
  *   propietarios y de sus mascotas): Administrador y Recepcionista.
  * - Atenciones y expedientes: solo Veterinario.
@@ -96,16 +99,8 @@ dataset('rutas administrativas', [
     'inventario.proveedores.store' => [fn (): array => ['post', route('portal.inventario.proveedores.store')]],
     'inventario.compras.store' => [fn (): array => ['post', route('portal.inventario.compras.store')]],
     'inventario.consumos.store' => [fn (): array => ['post', route('portal.inventario.consumos.store')]],
-    'propietarios.index' => [fn (): array => ['get', route('portal.propietarios.index')]],
-    'propietarios.create' => [fn (): array => ['get', route('portal.propietarios.create')]],
-    'propietarios.store' => [fn (): array => ['post', route('portal.propietarios.store')]],
-    'propietarios.show' => [fn (): array => ['get', route('portal.propietarios.show', PropietarioFactory::new()->create())]],
     'propietarios.edit' => [fn (): array => ['get', route('portal.propietarios.edit', PropietarioFactory::new()->create())]],
     'propietarios.update' => [fn (): array => ['put', route('portal.propietarios.update', PropietarioFactory::new()->create())]],
-    'propietarios.mascotas.create' => [fn (): array => ['get', route('portal.propietarios.mascotas.create', PropietarioFactory::new()->create())]],
-    'propietarios.mascotas.store' => [fn (): array => ['post', route('portal.propietarios.mascotas.store', PropietarioFactory::new()->create())]],
-    'mascotas.index' => [fn (): array => ['get', route('portal.mascotas.index')]],
-    'mascotas.show' => [fn (): array => ['get', route('portal.mascotas.show', MascotaFactory::new()->conPropietario()->create())]],
     'mascotas.edit' => [fn (): array => ['get', route('portal.mascotas.edit', MascotaFactory::new()->conPropietario()->create())]],
     'mascotas.update' => [fn (): array => ['put', route('portal.mascotas.update', MascotaFactory::new()->conPropietario()->create())]],
     'profesionales.index' => [fn (): array => ['get', route('portal.profesionales.index')]],
@@ -119,6 +114,17 @@ dataset('rutas administrativas', [
     'especialidades.store' => [fn (): array => ['post', route('portal.especialidades.store')]],
     'especialidades.edit' => [fn (): array => ['get', route('portal.especialidades.edit', matrizEspecialidad())]],
     'especialidades.update' => [fn (): array => ['put', route('portal.especialidades.update', matrizEspecialidad())]],
+]);
+
+dataset('rutas de clientes en recepción', [
+    'propietarios.index' => [fn (): array => ['get', route('portal.propietarios.index')]],
+    'propietarios.create' => [fn (): array => ['get', route('portal.propietarios.create')]],
+    'propietarios.store' => [fn (): array => ['post', route('portal.propietarios.store')]],
+    'propietarios.show' => [fn (): array => ['get', route('portal.propietarios.show', PropietarioFactory::new()->create())]],
+    'propietarios.mascotas.create' => [fn (): array => ['get', route('portal.propietarios.mascotas.create', PropietarioFactory::new()->create())]],
+    'propietarios.mascotas.store' => [fn (): array => ['post', route('portal.propietarios.mascotas.store', PropietarioFactory::new()->create())]],
+    'mascotas.index' => [fn (): array => ['get', route('portal.mascotas.index')]],
+    'mascotas.show' => [fn (): array => ['get', route('portal.mascotas.show', MascotaFactory::new()->conPropietario()->create())]],
 ]);
 
 dataset('rutas de citas', [
@@ -225,7 +231,7 @@ function matrizGetConSesion(TestCase $prueba, string $idSesion, string $url): Te
 }
 
 describe('invitados', function (): void {
-    foreach (['rutas administrativas', 'rutas de citas', 'rutas veterinarias', 'rutas hospitalarias'] as $grupo) {
+    foreach (['rutas administrativas', 'rutas de clientes en recepción', 'rutas de citas', 'rutas veterinarias', 'rutas hospitalarias'] as $grupo) {
         it("redirige al login a un invitado en las {$grupo}", function (array $ruta): void {
             [$metodo, $url] = $ruta;
 
@@ -280,6 +286,40 @@ describe('portal administrativo', function (): void {
         'profesionales.show' => [fn (): string => route('portal.profesionales.show', ProfesionalFactory::new()->veterinario()->create())],
         'profesionales.edit' => [fn (): string => route('portal.profesionales.edit', ProfesionalFactory::new()->veterinario()->create())],
         'especialidades.edit' => [fn (): string => route('portal.especialidades.edit', matrizEspecialidad())],
+    ]);
+});
+
+describe('clientes en recepción', function (): void {
+    it('rechaza desde el middleware a los roles distintos de Administrador y Recepcionista', function (string $rol, array $ruta): void {
+        [$metodo, $url] = $ruta;
+
+        $this->actingAs(matrizUsuarioConProfesional($rol))
+            ->{$metodo}($url)
+            ->assertForbidden()
+            ->assertSee(matrizMensajeDelMiddleware());
+    })->with(['Veterinario', 'Propietario'])->with('rutas de clientes en recepción');
+
+    it('permite a la Recepcionista abrir el directorio, las altas y las fichas de clientes', function (string $url): void {
+        $this->actingAs(matrizUsuario('Recepcionista'))
+            ->get($url)
+            ->assertOk();
+    })->with([
+        'propietarios.index' => [fn (): string => route('portal.propietarios.index')],
+        'propietarios.create' => [fn (): string => route('portal.propietarios.create')],
+        'propietarios.show' => [fn (): string => route('portal.propietarios.show', PropietarioFactory::new()->create())],
+        'propietarios.mascotas.create' => [fn (): string => route('portal.propietarios.mascotas.create', PropietarioFactory::new()->create())],
+        'mascotas.index' => [fn (): string => route('portal.mascotas.index')],
+        'mascotas.show' => [fn (): string => route('portal.mascotas.show', MascotaFactory::new()->conPropietario()->create())],
+    ]);
+
+    it('deja pasar a la Recepcionista hasta la validación de las altas', function (string $url, string $campoObligatorio): void {
+        $this->actingAs(matrizUsuario('Recepcionista'))
+            ->post($url)
+            ->assertRedirect()
+            ->assertSessionHasErrors($campoObligatorio);
+    })->with([
+        'propietarios.store' => [fn (): string => route('portal.propietarios.store'), 'nombre'],
+        'propietarios.mascotas.store' => [fn (): string => route('portal.propietarios.mascotas.store', PropietarioFactory::new()->create()), 'nombre'],
     ]);
 });
 

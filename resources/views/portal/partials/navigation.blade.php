@@ -6,13 +6,14 @@
     $agenda = ['route' => 'portal.citas.index', 'label' => 'Agenda', 'icon' => 'calendar_month', 'active' => request()->routeIs('portal.citas.*')];
     $expedientes = ['route' => 'portal.atenciones.index', 'label' => 'Atención clínica', 'icon' => 'medical_information', 'active' => request()->routeIs('portal.atenciones.*')];
     $hospitalizaciones = ['route' => 'portal.hospitalizaciones.index', 'label' => 'Quirófano y hospitalización', 'icon' => 'local_hospital', 'active' => request()->routeIs('portal.hospitalizaciones.*', 'portal.cirugias.*', 'portal.espacios.*')];
+    $propietarios = ['route' => 'portal.propietarios.index', 'label' => 'Propietarios', 'icon' => 'group', 'active' => request()->routeIs('portal.propietarios.*')];
     $links = match (true) {
-        $esRecepcionista => [$agenda],
+        $esRecepcionista => [$agenda, $propietarios],
         $esVeterinario => [$expedientes, $hospitalizaciones],
         default => [
             ['route' => 'portal.dashboard', 'label' => 'Resumen', 'icon' => 'space_dashboard', 'active' => request()->routeIs('portal.dashboard')],
             ...($esAdministrador ? [['route' => 'portal.inventario.index', 'label' => 'Inventario', 'icon' => 'inventory_2', 'active' => request()->routeIs('portal.inventario.*')]] : []),
-            ['route' => 'portal.propietarios.index', 'label' => 'Propietarios', 'icon' => 'group', 'active' => request()->routeIs('portal.propietarios.*')],
+            $propietarios,
             ['route' => 'portal.mascotas.index', 'label' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('portal.mascotas.*', 'portal.propietarios.mascotas.*')],
             ['route' => 'portal.profesionales.index', 'label' => 'Profesionales', 'icon' => 'medical_services', 'active' => request()->routeIs('portal.profesionales.*', 'portal.especialidades.*')],
             $agenda,

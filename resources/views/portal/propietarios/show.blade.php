@@ -5,7 +5,7 @@
 @section('page-heading', $propietario->nombre.' '.$propietario->apellido)
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <a href="{{ route('portal.dashboard') }}" class="font-semibold text-primary">Inicio</a>
+        <a href="{{ route(auth()->user()?->portalHomeRouteName() ?? 'portal.citas.index') }}" class="font-semibold text-primary">Inicio</a>
         <span aria-hidden="true"> / </span>
         <a href="{{ route('portal.propietarios.index') }}" class="font-semibold text-primary">Propietarios</a>
         <span aria-hidden="true"> / </span>
@@ -14,10 +14,20 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
-        Editar
-    </a>
+    <div class="flex flex-wrap items-center gap-2">
+        @if ($propietario->estado === 'activo')
+            <a href="{{ route('portal.citas.create', ['propietario_id' => $propietario->id]) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
+                Agendar cita
+            </a>
+        @endif
+        @if ($puedeEditar ?? true)
+            <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                Editar
+            </a>
+        @endif
+    </div>
 @endsection
 
 @section('content')
@@ -52,7 +62,7 @@
                     <p class="mt-1 text-sm text-on-surface-variant">Mascotas vinculadas a este propietario.</p>
                 </div>
                 @if ($propietario->estado === 'activo')
-                    <a href="{{ route('portal.propietarios.mascotas.create', $propietario) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="{{ route('portal.propietarios.mascotas.create', request()->boolean('volver_a_cita') ? [$propietario, 'volver_a_cita' => 1] : $propietario) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                         Registrar mascota
                     </a>

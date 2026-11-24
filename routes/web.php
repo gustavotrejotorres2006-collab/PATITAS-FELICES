@@ -45,20 +45,14 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::post('inventario/consumos', [InventarioController::class, 'storeConsumption'])->name('inventario.consumos.store');
         Route::get('inventario/reportes', [InventarioController::class, 'report'])->name('inventario.reportes');
 
-        Route::resource('propietarios', PropietarioController::class)->except(['destroy']);
-        Route::resource('mascotas', MascotaController::class)
-            ->only(['index', 'show', 'edit', 'update']);
+        Route::resource('propietarios', PropietarioController::class)->only(['edit', 'update']);
+        Route::resource('mascotas', MascotaController::class)->only(['edit', 'update']);
         Route::resource('profesionales', ProfesionalController::class)
             ->except(['destroy'])
             ->parameters(['profesionales' => 'profesional']);
         Route::resource('especialidades', EspecialidadController::class)
             ->except(['show', 'destroy'])
             ->parameters(['especialidades' => 'especialidad']);
-
-        Route::get('propietarios/{propietario}/mascotas/create', [MascotaController::class, 'create'])
-            ->name('propietarios.mascotas.create');
-        Route::post('propietarios/{propietario}/mascotas', [MascotaController::class, 'store'])
-            ->name('propietarios.mascotas.store');
     });
 
 Route::middleware(['auth', 'role:Administrador,Recepcionista'])
@@ -71,6 +65,14 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
             Route::get('citas/propietarios/{propietario}/mascotas', [AgendaClienteController::class, 'mascotas'])
                 ->name('citas.propietarios.mascotas');
         });
+
+        Route::resource('propietarios', PropietarioController::class)
+            ->only(['index', 'create', 'store', 'show']);
+        Route::resource('mascotas', MascotaController::class)->only(['index', 'show']);
+        Route::get('propietarios/{propietario}/mascotas/create', [MascotaController::class, 'create'])
+            ->name('propietarios.mascotas.create');
+        Route::post('propietarios/{propietario}/mascotas', [MascotaController::class, 'store'])
+            ->name('propietarios.mascotas.store');
 
         Route::resource('citas', CitaController::class)
             ->only(['index', 'create', 'store']);

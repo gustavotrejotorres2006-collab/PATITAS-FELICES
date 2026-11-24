@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\MascotaRequest;
 use App\Models\Mascota;
 use App\Models\Propietario;
 use App\Services\MascotaService;
@@ -10,14 +11,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MascotaController extends Controller
 {
-    private const ESPECIES = ['perro', 'gato', 'ave', 'conejo', 'reptil', 'otro'];
-
     public function __construct(private MascotaService $mascotaService) {}
 
     public function index(Request $request): View
@@ -50,16 +47,22 @@ class MascotaController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('portal.mascotas.index', compact('mascotas', 'search'));
+        $puedeEditar = $this->puedeEditar($request);
+
+        return view('portal.mascotas.index', compact('mascotas', 'search', 'puedeEditar'));
     }
 
-    public function show(Mascota $mascota): View
+    /**
+     * Ficha administrativa de la mascota (sin atenciones ni datos clínicos).
+     */
+    public function show(Request $request, Mascota $mascota): View
     {
         $mascota->load([
             'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
         ]);
+        $puedeEditar = $this->puedeEditar($request);
 
-        return view('portal.mascotas.show', compact('mascota'));
+        return view('portal.mascotas.show', compact('mascota', 'puedeEditar'));
     }
 
     public function edit(Mascota $mascota): View
@@ -67,9 +70,9 @@ class MascotaController extends Controller
         return view('portal.mascotas.edit', compact('mascota'));
     }
 
-    public function update(Request $request, Mascota $mascota): RedirectResponse
+    public function update(MascotaRequest $request, Mascota $mascota): RedirectResponse
     {
-        $this->mascotaService->update($mascota, $this->validatedPetData($request, $mascota));
+        $this->mascotaService->update($mascota, $request->datosMascota());
 
         return redirect()
             ->route('portal.mascotas.show', $mascota)
@@ -83,17 +86,27 @@ class MascotaController extends Controller
         return view('portal.mascotas.create', compact('propietario'));
     }
 
-    public function store(Request $request, Propietario $propietario): RedirectResponse
+    /**
+     * Registra una mascota y la vincula como principal con el propietario.
+     * Con `volver_a_cita` continúa en el formulario de nueva cita.
+     */
+    public function store(MascotaRequest $request, Propietario $propietario): RedirectResponse
     {
         abort_if($propietario->estado !== 'activo', 404);
 
-        $data = $this->validatedPetData($request);
-        $data['esterilizado'] = $request->boolean('esterilizado');
+        $this->mascotaService->registrarParaPropietario(
+            $propietario,
+            $request->datosMascota(),
+            $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
 
-        DB::transaction(function () use ($data, $propietario): void {
-            $mascota = $this->mascotaService->create($data);
-            $this->mascotaService->assignOwner($mascota, $propietario, true);
-        });
+        if ($request->boolean('volver_a_cita')) {
+            return redirect()
+                ->route('portal.citas.create', ['propietario_id' => $propietario->id])
+                ->with('success', 'La mascota se registró y quedó asociada al propietario. Continúa con la cita.');
+        }
 
         return redirect()
             ->route('portal.propietarios.show', $propietario)
@@ -101,34 +114,10 @@ class MascotaController extends Controller
     }
 
     /**
-     * @return array<string, mixed>
+     * Indica si el usuario autenticado puede editar mascotas (solo Administrador).
      */
-    private function validatedPetData(Request $request, ?Mascota $mascota = null): array
+    private function puedeEditar(Request $request): bool
     {
-        $data = $request->validate([
-            'nombre' => ['required', 'string', 'max:255'],
-            'especie' => ['required', 'string', Rule::in(self::ESPECIES)],
-            'raza' => ['nullable', 'string', 'max:255'],
-            'sexo' => ['nullable', Rule::in(['macho', 'hembra', 'no_especificado'])],
-            'fecha_nacimiento' => ['nullable', 'date', 'before_or_equal:today'],
-            'color' => ['nullable', 'string', 'max:255'],
-            'microchip' => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('mascotas', 'microchip')->ignore($mascota),
-            ],
-            'esterilizado' => ['sometimes', 'boolean'],
-            'observaciones' => ['nullable', 'string', 'max:5000'],
-        ], [
-            'nombre.required' => 'El nombre de la mascota es obligatorio.',
-            'especie.in' => 'Selecciona una especie válida.',
-            'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
-            'microchip.unique' => 'Ya existe una mascota registrada con ese microchip.',
-        ]);
-
-        $data['esterilizado'] = $request->boolean('esterilizado');
-
-        return $data;
+        return strtolower($request->user()?->role?->nombre ?? '') === 'administrador';
     }
 }

@@ -14,6 +14,20 @@ class Mascota extends Model
 {
     use SoftDeletes;
 
+    /**
+     * Especies que se pueden registrar para una mascota.
+     *
+     * @var list<string>
+     */
+    public const ESPECIES = ['perro', 'gato', 'ave', 'conejo', 'reptil', 'otro'];
+
+    /**
+     * Valores admitidos para el sexo de una mascota.
+     *
+     * @var list<string>
+     */
+    public const SEXOS = ['macho', 'hembra', 'no_especificado'];
+
     protected $table = 'mascotas';
 
     protected $fillable = [

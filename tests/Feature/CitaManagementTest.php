@@ -202,7 +202,7 @@ class CitaManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Agenda de citas')
             ->assertSee('Nueva cita')
-            ->assertDontSee('Propietarios');
+            ->assertSee(route('portal.propietarios.index'), false);
 
         $this->get(route('portal.citas.create'))
             ->assertOk()

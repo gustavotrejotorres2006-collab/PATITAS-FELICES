@@ -5,7 +5,7 @@
 @section('page-heading', $mascota->nombre)
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <a href="{{ route('portal.dashboard') }}" class="font-semibold text-primary">Inicio</a>
+        <a href="{{ route(auth()->user()?->portalHomeRouteName() ?? 'portal.citas.index') }}" class="font-semibold text-primary">Inicio</a>
         <span aria-hidden="true"> / </span>
         <a href="{{ route('portal.mascotas.index') }}" class="font-semibold text-primary">Mascotas</a>
         <span aria-hidden="true"> / </span>
@@ -14,10 +14,12 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
-        Editar ficha
-    </a>
+    @if ($puedeEditar ?? true)
+        <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+            Editar ficha
+        </a>
+    @endif
 @endsection
 
 @section('content')

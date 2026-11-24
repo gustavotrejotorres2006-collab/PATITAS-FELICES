@@ -20,9 +20,34 @@ class PropietarioManagementTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    public function test_non_administrator_cannot_manage_owners_or_pets(): void
+    public function test_receptionist_can_view_and_register_but_not_edit_owners_or_pets(): void
     {
         $role = Role::query()->create(['nombre' => 'Recepcionista']);
+        $user = User::factory()->create(['role_id' => $role->id, 'estado' => 'activo']);
+        $owner = $this->createOwner();
+        $pet = $this->createPet($owner);
+
+        $this->actingAs($user);
+
+        $this->get(route('portal.propietarios.index'))->assertOk();
+        $this->get(route('portal.propietarios.create'))->assertOk();
+        $this->get(route('portal.propietarios.show', $owner))->assertOk();
+        $this->get(route('portal.propietarios.mascotas.create', $owner))->assertOk();
+        $this->get(route('portal.mascotas.index'))->assertOk();
+        $this->get(route('portal.mascotas.show', $pet))->assertOk();
+
+        $this->get(route('portal.propietarios.edit', $owner))->assertForbidden();
+        $this->put(route('portal.propietarios.update', $owner), ['nombre' => 'Alterado'])->assertForbidden();
+        $this->get(route('portal.mascotas.edit', $pet))->assertForbidden();
+        $this->put(route('portal.mascotas.update', $pet), ['nombre' => 'Alterado', 'especie' => 'perro'])->assertForbidden();
+
+        $this->assertSame('María', $owner->refresh()->nombre);
+        $this->assertSame('Luna', $pet->refresh()->nombre);
+    }
+
+    public function test_veterinarian_cannot_manage_owners_or_pets(): void
+    {
+        $role = Role::query()->create(['nombre' => 'Veterinario']);
         $user = User::factory()->create(['role_id' => $role->id, 'estado' => 'activo']);
 
         $this->actingAs($user)
