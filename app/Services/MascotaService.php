@@ -34,6 +34,20 @@ class MascotaService
     }
 
     /**
+     * Mascotas activas con vínculo activo con el propietario, ordenadas por
+     * nombre, con las columnas necesarias para agendar una cita.
+     *
+     * @return Collection<int, Mascota>
+     */
+    public function activasDePropietario(Propietario $propietario): Collection
+    {
+        return Mascota::query()
+            ->activaDePropietario($propietario->id)
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'especie', 'raza']);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function update(Mascota $mascota, array $data): Mascota

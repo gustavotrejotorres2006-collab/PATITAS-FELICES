@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -35,5 +37,32 @@ class Propietario extends Model
     public function citas(): HasMany
     {
         return $this->hasMany(Cita::class, 'propietario_id');
+    }
+
+    /**
+     * Limita la consulta a los propietarios activos.
+     */
+    #[Scope]
+    protected function activo(Builder $query): void
+    {
+        $query->where('propietarios.estado', 'activo');
+    }
+
+    /**
+     * Busca propietarios cuyo código, nombre, apellido, teléfono o correo
+     * contengan el término indicado (LIKE con bindings).
+     */
+    #[Scope]
+    protected function buscar(Builder $query, string $termino): void
+    {
+        $patron = "%{$termino}%";
+
+        $query->where(function (Builder $query) use ($patron): void {
+            $query->where('propietarios.codigo', 'like', $patron)
+                ->orWhere('propietarios.nombre', 'like', $patron)
+                ->orWhere('propietarios.apellido', 'like', $patron)
+                ->orWhere('propietarios.telefono', 'like', $patron)
+                ->orWhere('propietarios.email', 'like', $patron);
+        });
     }
 }

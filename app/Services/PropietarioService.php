@@ -32,6 +32,23 @@ class PropietarioService
     }
 
     /**
+     * Busca propietarios activos por código, nombre, apellido, teléfono o
+     * correo, ordenados por nombre y limitados a `$limite` resultados.
+     *
+     * @return Collection<int, Propietario>
+     */
+    public function buscar(string $termino, int $limite = 20): Collection
+    {
+        return Propietario::query()
+            ->activo()
+            ->buscar($termino)
+            ->orderBy('nombre')
+            ->orderBy('apellido')
+            ->limit($limite)
+            ->get(['id', 'codigo', 'nombre', 'apellido', 'telefono']);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function update(Propietario $propietario, array $data): Propietario

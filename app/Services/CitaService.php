@@ -47,6 +47,9 @@ class CitaService
      *   después de las 20:00 o cruza la medianoche. Aplica también cuando la
      *   clínica opera las 24 horas (`clinica.opera_24_horas`), como recargo
      *   nocturno/fuera de horario.
+     * - Pertenencia: dentro de la transacción, tras bloquear la mascota, se
+     *   comprueba que el propietario siga activo y vinculado (vínculo activo)
+     *   a la mascota.
      *
      * @param  Collection<int, Servicio>  $servicios
      *
@@ -61,6 +64,7 @@ class CitaService
         bool $urgente,
         ?string $motivo,
         int $userId,
+        ?string $observaciones = null,
     ): Cita {
         if ($servicios->isEmpty()) {
             throw ValidationException::withMessages([
@@ -94,6 +98,7 @@ class CitaService
             $urgente,
             $motivo,
             $userId,
+            $observaciones,
         ): Cita {
             $profesionalBloqueado = Profesional::query()
                 ->whereKey($profesional->id)
@@ -104,6 +109,18 @@ class CitaService
                 ->whereKey($mascota->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $propietarioVinculado = $mascota->propietarios()
+                ->whereKey($propietario->id)
+                ->where('propietarios.estado', 'activo')
+                ->wherePivot('estado', 'activo')
+                ->exists();
+
+            if (! $propietarioVinculado) {
+                throw ValidationException::withMessages([
+                    'propietario_id' => 'El propietario seleccionado no está vinculado a esta mascota.',
+                ]);
+            }
 
             $this->disponibilidadAgendaService->ensureAvailable(
                 [$profesionalBloqueado],
@@ -188,6 +205,7 @@ class CitaService
                 'estado' => 'pendiente',
                 'urgente' => $urgente,
                 'motivo' => $motivo,
+                'observaciones' => $observaciones,
                 'creado_por' => $userId,
             ]);
 

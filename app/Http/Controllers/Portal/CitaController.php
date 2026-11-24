@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\StoreCitaRequest;
 use App\Models\Cita;
-use App\Models\Mascota;
 use App\Models\Profesional;
 use App\Models\Propietario;
 use App\Models\Servicio;
 use App\Services\CitaService;
+use App\Services\MascotaService;
+use App\Services\PropietarioService;
+use App\Services\RegistroCitaService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CitaController extends Controller
@@ -68,21 +71,41 @@ class CitaController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        $mascotas = Mascota::query()
-            ->where('estado', 'activo')
-            ->whereHas('propietarios', function (Builder $query): void {
-                $query->where('propietarios.estado', 'activo')
-                    ->wherePivot('estado', 'activo');
-            })
-            ->orderBy('nombre')
-            ->get(['id', 'nombre', 'especie']);
+    /**
+     * Muestra el formulario guiado de nueva cita (propietario → mascota).
+     *
+     * No carga todas las mascotas ni todos los propietarios: solo el
+     * propietario seleccionado (por `old()` o por la query `propietario_id`),
+     * sus mascotas activas y, si se envió `buscar_propietario` con al menos
+     * dos caracteres, las coincidencias de la búsqueda.
+     */
+    public function create(
+        Request $request,
+        PropietarioService $propietarioService,
+        MascotaService $mascotaService,
+    ): View {
+        $request->validate([
+            'propietario_id' => ['nullable', 'integer'],
+            'buscar_propietario' => ['nullable', 'string', 'max:100'],
+        ]);
 
-        $propietarios = Propietario::query()
-            ->where('estado', 'activo')
-            ->orderBy('nombre')
-            ->get(['id', 'nombre']);
+        $propietarioId = old('propietario_id') ?? $request->integer('propietario_id') ?: null;
+        $busquedaPropietario = trim((string) $request->query('buscar_propietario'));
+
+        $propietarioSeleccionado = filter_var($propietarioId, FILTER_VALIDATE_INT) !== false
+            ? Propietario::query()
+                ->activo()
+                ->whereKey((int) $propietarioId)
+                ->first(['id', 'codigo', 'nombre', 'apellido', 'telefono'])
+            : null;
+
+        $mascotasDelPropietario = $propietarioSeleccionado !== null
+            ? $mascotaService->activasDePropietario($propietarioSeleccionado)
+            : new Collection;
+
+        $coincidenciasPropietario = mb_strlen($busquedaPropietario) >= 2
+            ? $propietarioService->buscar($busquedaPropietario)
+            : new Collection;
 
         $profesionales = Profesional::query()
             ->where('estado', 'activo')
@@ -107,83 +130,22 @@ class CitaController extends Controller
             ->values();
 
         return view('portal.citas.create', compact(
-            'mascotas',
-            'propietarios',
+            'propietarioSeleccionado',
+            'mascotasDelPropietario',
+            'busquedaPropietario',
+            'coincidenciasPropietario',
             'profesionales',
             'servicios',
         ));
     }
 
-    public function store(Request $request, CitaService $citaService): RedirectResponse
+    /**
+     * Registra la cita validada y la agrega a la agenda.
+     */
+    public function store(StoreCitaRequest $request, RegistroCitaService $registroCitaService): RedirectResponse
     {
-        $data = $request->validate([
-            'propietario_id' => [
-                'required',
-                'integer',
-                Rule::exists('propietarios', 'id')->where('estado', 'activo'),
-            ],
-            'mascota_id' => [
-                'required',
-                'integer',
-                Rule::exists('mascotas', 'id')
-                    ->where('estado', 'activo')
-                    ->whereNull('deleted_at'),
-            ],
-            'profesional_id' => [
-                'required',
-                'integer',
-                Rule::exists('profesionales', 'id')->where('estado', 'activo'),
-            ],
-            'servicios' => ['required', 'array', 'min:1'],
-            'servicios.*' => [
-                'required',
-                'integer',
-                'distinct',
-                Rule::exists('servicios', 'id')
-                    ->where('activo', true)
-                    ->whereNull('deleted_at'),
-            ],
-            'inicio' => ['required', 'date_format:Y-m-d\TH:i', 'after_or_equal:now'],
-            'urgente' => ['nullable', 'boolean'],
-            'motivo' => ['nullable', 'string', 'max:2000'],
-        ], [
-            'inicio.after_or_equal' => 'La fecha y hora de la cita deben ser actuales o futuras.',
-            'servicios.required' => 'Selecciona al menos un servicio.',
-            'servicios.min' => 'Selecciona al menos un servicio.',
-        ]);
-
-        $propietario = Propietario::query()->findOrFail($data['propietario_id']);
-        $mascota = Mascota::query()->findOrFail($data['mascota_id']);
-
-        if (! $mascota->propietarios()
-            ->where('propietarios.id', $propietario->id)
-            ->wherePivot('estado', 'activo')
-            ->exists()) {
-            throw ValidationException::withMessages([
-                'propietario_id' => 'El propietario seleccionado no está vinculado a esta mascota.',
-            ]);
-        }
-
-        $profesional = Profesional::query()->findOrFail($data['profesional_id']);
-        $servicios = Servicio::query()
-            ->whereKey($data['servicios'])
-            ->with('categoria')
-            ->get();
-
-        if ($servicios->count() !== count($data['servicios'])) {
-            throw ValidationException::withMessages([
-                'servicios' => 'Uno o más servicios ya no están disponibles.',
-            ]);
-        }
-
-        $citaService->schedule(
-            $mascota,
-            $propietario,
-            $profesional,
-            $servicios,
-            CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $data['inicio']),
-            (bool) ($data['urgente'] ?? false),
-            $data['motivo'] ?? null,
+        $registroCitaService->registrar(
+            $request->datosCita(),
             (int) $request->user()->getKey(),
         );
 

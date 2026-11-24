@@ -14,11 +14,37 @@
 @endsection
 
 @section('content')
-    <form method="POST" action="{{ route('portal.citas.store') }}" class="max-w-4xl rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
-        @csrf
+    @php
+        /*
+         * Clases compartidas por los controles del formulario. La variante aria-invalid
+         * resalta el borde cuando el campo tiene un error de validación.
+         */
+        $claseCampo = 'min-h-12 w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant aria-invalid:border-error';
+        $claseLeyenda = 'flex items-center gap-3 text-base font-bold text-primary';
+        $claseNumeroPaso = 'grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-sm font-bold text-on-primary';
+        $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';
 
+        $busquedaPropietario = (string) ($busquedaPropietario ?? '');
+        $busquedaSuficiente = mb_strlen(trim($busquedaPropietario)) >= 2;
+        $propietarioIdActual = $propietarioSeleccionado?->id ?? old('propietario_id');
+
+        $serviciosSeleccionados = old('servicios', []);
+        $serviciosSeleccionados = is_array($serviciosSeleccionados)
+            ? array_map('strval', $serviciosSeleccionados)
+            : [];
+
+        /* Valores iniciales del resumen; el JS los actualiza en vivo. */
+        $resumenMascota = $mascotasDelPropietario->firstWhere('id', (int) old('mascota_id'));
+        $resumenProfesional = $profesionales->firstWhere('id', (int) old('profesional_id'));
+        $resumenServicios = $servicios->filter(fn ($servicio): bool => in_array((string) $servicio->id, $serviciosSeleccionados, true));
+        $resumenInicio = preg_match('/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/', (string) old('inicio'), $partesInicio)
+            ? "{$partesInicio[3]}/{$partesInicio[2]}/{$partesInicio[1]} {$partesInicio[4]}"
+            : null;
+    @endphp
+
+    <div class="flex max-w-4xl flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
         @if ($errors->any())
-            <div role="alert" class="mb-6 rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
                 <ul class="list-inside list-disc">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -27,64 +53,137 @@
             </div>
         @endif
 
-        <div class="grid gap-5 sm:grid-cols-2">
-            <label class="flex min-h-12 items-center gap-3 rounded-lg bg-error-container/50 px-4 py-3 text-sm font-semibold text-on-error-container sm:col-span-2">
-                <input type="checkbox" name="urgente" value="1" @checked(old('urgente')) class="size-4 accent-error">
-                Urgencia (prioridad máxima)
-            </label>
+        <p class="text-sm leading-6 text-on-surface-variant">Completa los pasos en orden. Los campos marcados con <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
 
-            <div class="flex flex-col gap-2">
-                <label for="mascota_id" class="text-sm font-semibold text-primary">Mascota <span aria-hidden="true">*</span></label>
-                <select id="mascota_id" name="mascota_id" required class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
-                    <option value="">Selecciona una mascota</option>
-                    @foreach ($mascotas as $mascota)
-                        <option value="{{ $mascota->id }}" @selected((string) old('mascota_id') === (string) $mascota->id)>{{ $mascota->nombre }} · {{ ucfirst($mascota->especie) }}</option>
-                    @endforeach
-                </select>
-                @error('mascota_id') <p class="text-sm text-error">{{ $message }}</p> @enderror
+        {{-- Paso 1: Propietario. El buscador es un formulario GET independiente (no anidado) para funcionar sin JS. --}}
+        <fieldset
+            id="paso-propietario"
+            class="{{ $clasePaso }}"
+            data-url-buscar="{{ route('portal.citas.propietarios.buscar') }}"
+            data-url-mascotas="{{ route('portal.citas.propietarios.mascotas', ['propietario' => '__ID__']) }}"
+        >
+            <legend class="{{ $claseLeyenda }} px-1">
+                <span class="{{ $claseNumeroPaso }}" aria-hidden="true">1</span>
+                <span><span class="sr-only">Paso 1: </span>Propietario <span aria-hidden="true">*</span></span>
+            </legend>
+
+            <div id="tarjeta-propietario" class="flex flex-col gap-3 rounded-lg bg-secondary-container/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" @if (! $propietarioSeleccionado) hidden @endif>
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Propietario seleccionado</p>
+                    <p data-propietario-nombre class="font-bold text-on-surface">{{ $propietarioSeleccionado ? trim($propietarioSeleccionado->nombre.' '.$propietarioSeleccionado->apellido) : '' }}</p>
+                    <p class="text-sm text-on-surface-variant">
+                        Código <span data-propietario-codigo>{{ $propietarioSeleccionado?->codigo }}</span>
+                        · Teléfono <span data-propietario-telefono>{{ $propietarioSeleccionado?->telefono ?: 'Sin teléfono' }}</span>
+                    </p>
+                </div>
+                <a id="cambiar-propietario" href="{{ route('portal.citas.create') }}" class="min-h-11 shrink-0 content-center rounded-lg px-4 py-2 text-center text-sm font-semibold text-primary underline transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    Cambiar propietario
+                </a>
             </div>
 
-            <div class="flex flex-col gap-2">
-                <label for="propietario_id" class="text-sm font-semibold text-primary">Propietario <span aria-hidden="true">*</span></label>
-                <select id="propietario_id" name="propietario_id" required class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
-                    <option value="">Selecciona un propietario</option>
-                    @foreach ($propietarios as $propietario)
-                        <option value="{{ $propietario->id }}" @selected((string) old('propietario_id') === (string) $propietario->id)>{{ $propietario->nombre }}</option>
-                    @endforeach
-                </select>
-                @error('propietario_id') <p class="text-sm text-error">{{ $message }}</p> @enderror
+            <div id="buscador-propietario-bloque" class="flex flex-col gap-3" @if ($propietarioSeleccionado) hidden @endif>
+                <form id="form-buscar-propietario" method="GET" action="{{ route('portal.citas.create') }}" role="search" class="flex flex-col gap-2">
+                    <label for="buscar_propietario" class="text-sm font-semibold text-primary">Buscar propietario por nombre, código o teléfono</label>
+                    <div class="flex flex-col gap-2 sm:flex-row">
+                        <input
+                            id="buscar_propietario"
+                            name="buscar_propietario"
+                            type="search"
+                            value="{{ $busquedaPropietario }}"
+                            minlength="2"
+                            maxlength="100"
+                            autocomplete="off"
+                            aria-describedby="ayuda-buscar-propietario estado-busqueda-propietario @error('propietario_id') propietario_id-error @enderror"
+                            aria-controls="resultados-propietario"
+                            class="{{ $claseCampo }} sm:flex-1"
+                        >
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-secondary-container px-5 py-2 text-sm font-semibold text-on-secondary-container transition-colors hover:bg-secondary hover:text-on-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                            <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
+                            Buscar
+                        </button>
+                    </div>
+                    <p id="ayuda-buscar-propietario" class="text-xs leading-5 text-on-surface-variant">Escribe al menos 2 caracteres. Solo se muestran propietarios activos.</p>
+                </form>
+
+                <p id="estado-busqueda-propietario" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden">@if ($busquedaSuficiente && $coincidenciasPropietario->isEmpty())No se encontraron propietarios activos que coincidan con «{{ $busquedaPropietario }}».@elseif ($busquedaPropietario !== '' && ! $busquedaSuficiente)Escribe al menos 2 caracteres para buscar.@endif</p>
+
+                <ul id="resultados-propietario" aria-label="Propietarios encontrados" class="flex flex-col gap-2 empty:hidden">@foreach ($coincidenciasPropietario as $coincidencia)
+                    <li class="flex flex-col gap-2 rounded-lg border border-outline-variant/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span class="min-w-0">
+                            <span class="block font-semibold text-on-surface">{{ trim($coincidencia->nombre.' '.$coincidencia->apellido) }}</span>
+                            <span class="block text-xs text-on-surface-variant">Código {{ $coincidencia->codigo }} · Teléfono {{ $coincidencia->telefono ?: 'Sin teléfono' }}</span>
+                        </span>
+                        <a
+                            href="{{ route('portal.citas.create', ['propietario_id' => $coincidencia->id]) }}"
+                            data-seleccionar-propietario
+                            data-id="{{ $coincidencia->id }}"
+                            data-nombre="{{ trim($coincidencia->nombre.' '.$coincidencia->apellido) }}"
+                            data-codigo="{{ $coincidencia->codigo }}"
+                            data-telefono="{{ $coincidencia->telefono }}"
+                            class="min-h-11 shrink-0 content-center rounded-lg bg-primary-container px-4 py-2 text-center text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                        >
+                            Seleccionar<span class="sr-only"> a {{ trim($coincidencia->nombre.' '.$coincidencia->apellido) }}</span>
+                        </a>
+                    </li>
+                @endforeach</ul>
+
+                {{-- HUECO (unidad posterior): aquí irá la acción «Registrar propietario nuevo». No implementar todavía. --}}
             </div>
 
-            <div class="flex flex-col gap-2">
-                <label for="profesional_id" class="text-sm font-semibold text-primary">Profesional <span aria-hidden="true">*</span></label>
-                <select id="profesional_id" name="profesional_id" required class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
-                    <option value="">Selecciona un profesional</option>
-                    @foreach ($profesionales as $profesional)
-                        <option value="{{ $profesional->id }}" @selected((string) old('profesional_id') === (string) $profesional->id)>{{ trim($profesional->nombre.' '.$profesional->apellido) }}</option>
-                    @endforeach
-                </select>
-                @error('profesional_id') <p class="text-sm text-error">{{ $message }}</p> @enderror
-            </div>
+            @error('propietario_id') <p id="propietario_id-error" class="text-sm text-error">{{ $message }}</p> @enderror
+        </fieldset>
 
-            <div class="flex flex-col gap-2">
-                <label for="inicio" class="text-sm font-semibold text-primary">Fecha y hora de inicio <span aria-hidden="true">*</span></label>
-                <input id="inicio" name="inicio" type="datetime-local" value="{{ old('inicio') }}" min="{{ now()->format('Y-m-d\TH:i') }}" required class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
-                @error('inicio') <p class="text-sm text-error">{{ $message }}</p> @enderror
-            </div>
+        <form id="form-cita" method="POST" action="{{ route('portal.citas.store') }}" class="grid gap-6 lg:grid-cols-2">
+            @csrf
+            <input type="hidden" id="propietario_id" name="propietario_id" value="{{ $propietarioIdActual }}">
 
-            <fieldset class="flex flex-col gap-2 sm:col-span-2">
-                <legend class="text-sm font-semibold text-primary">Servicios <span aria-hidden="true">*</span></legend>
-                <p class="text-xs leading-5 text-on-surface-variant">El horario se calcula con la duración de los servicios. Cirugía requiere 90 minutos de separación; los demás servicios, 30 minutos.</p>
+            {{-- Paso 2: Mascota del propietario seleccionado. --}}
+            <fieldset class="{{ $clasePaso }} lg:col-span-2">
+                <legend class="{{ $claseLeyenda }} px-1">
+                    <span class="{{ $claseNumeroPaso }}" aria-hidden="true">2</span>
+                    <span><span class="sr-only">Paso 2: </span>Mascota</span>
+                </legend>
+
+                <div class="flex flex-col gap-2">
+                    <label for="mascota_id" class="text-sm font-semibold text-primary">Mascota <span aria-hidden="true">*</span></label>
+                    <select
+                        id="mascota_id"
+                        name="mascota_id"
+                        required
+                        @disabled(! $propietarioSeleccionado || $mascotasDelPropietario->isEmpty())
+                        aria-describedby="estado-mascotas @error('mascota_id') mascota_id-error @enderror"
+                        @error('mascota_id') aria-invalid="true" @enderror
+                        class="{{ $claseCampo }}"
+                    >
+                        @if (! $propietarioSeleccionado)
+                            <option value="">Selecciona primero un propietario</option>
+                        @elseif ($mascotasDelPropietario->isEmpty())
+                            <option value="">Sin mascotas activas</option>
+                        @else
+                            <option value="">Selecciona una mascota</option>
+                            @foreach ($mascotasDelPropietario as $mascota)
+                                <option value="{{ $mascota->id }}" @selected((string) old('mascota_id') === (string) $mascota->id)>{{ $mascota->nombre }} · {{ ucfirst((string) $mascota->especie) }}@if ($mascota->raza) · {{ $mascota->raza }}@endif</option>
+                            @endforeach
+                        @endif
+                    </select>
+                    <p id="estado-mascotas" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden">@if ($propietarioSeleccionado && $mascotasDelPropietario->isEmpty())Este propietario no tiene mascotas activas registradas.@endif</p>
+                    @error('mascota_id') <p id="mascota_id-error" class="text-sm text-error">{{ $message }}</p> @enderror
+                </div>
+
+                {{-- HUECO (unidad posterior): aquí irá la acción «Mascota nueva». No implementar todavía. --}}
+            </fieldset>
+
+            {{-- Paso 3: Servicios. --}}
+            <fieldset class="{{ $clasePaso }} lg:col-span-2" aria-describedby="ayuda-servicios @error('servicios') servicios-error @enderror @error('servicios.*') servicios-item-error @enderror">
+                <legend class="{{ $claseLeyenda }} px-1">
+                    <span class="{{ $claseNumeroPaso }}" aria-hidden="true">3</span>
+                    <span><span class="sr-only">Paso 3: </span>Servicios <span aria-hidden="true">*</span></span>
+                </legend>
+                <p id="ayuda-servicios" class="text-xs leading-5 text-on-surface-variant">El horario se calcula con la duración de los servicios. Cirugía requiere 90 minutos de separación; los demás servicios, 30 minutos.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
-                    @php
-                        $serviciosSeleccionados = old('servicios', []);
-                        $serviciosSeleccionados = is_array($serviciosSeleccionados)
-                            ? array_map('strval', $serviciosSeleccionados)
-                            : [];
-                    @endphp
                     @forelse ($servicios as $servicio)
-                        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low">
-                            <input type="checkbox" name="servicios[]" value="{{ $servicio->id }}" @checked(in_array((string) $servicio->id, $serviciosSeleccionados, true)) class="size-4 accent-primary">
+                        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-focus-visible:ring-2 has-focus-visible:ring-secondary/40">
+                            <input type="checkbox" name="servicios[]" value="{{ $servicio->id }}" data-nombre="{{ $servicio->nombre }}" @checked(in_array((string) $servicio->id, $serviciosSeleccionados, true)) class="size-4 accent-primary">
                             <span class="min-w-0 flex-1">
                                 <span class="block font-semibold">{{ $servicio->nombre }}</span>
                                 <span class="block text-xs text-on-surface-variant">{{ $servicio->categoria?->nombre ?? 'Sin categoría' }} · {{ $servicio->duracion_minutos }} min · ${{ number_format((float) $servicio->precio, 2) }}</span>
@@ -94,25 +193,383 @@
                         <p class="rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">No hay servicios activos disponibles.</p>
                     @endforelse
                 </div>
-                @error('servicios') <p class="text-sm text-error">{{ $message }}</p> @enderror
-                @error('servicios.*') <p class="text-sm text-error">{{ $message }}</p> @enderror
+                @error('servicios') <p id="servicios-error" class="text-sm text-error">{{ $message }}</p> @enderror
+                @error('servicios.*') <p id="servicios-item-error" class="text-sm text-error">{{ $message }}</p> @enderror
             </fieldset>
 
-            <div class="flex flex-col gap-2 sm:col-span-2">
-                <label for="motivo" class="text-sm font-semibold text-primary">Motivo u observaciones</label>
-                <textarea id="motivo" name="motivo" rows="3" maxlength="2000" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('motivo') }}</textarea>
-                @error('motivo') <p class="text-sm text-error">{{ $message }}</p> @enderror
-            </div>
+            {{-- Paso 4: Profesional. --}}
+            <fieldset class="{{ $clasePaso }}">
+                <legend class="{{ $claseLeyenda }} px-1">
+                    <span class="{{ $claseNumeroPaso }}" aria-hidden="true">4</span>
+                    <span><span class="sr-only">Paso 4: </span>Profesional</span>
+                </legend>
+                <div class="flex flex-col gap-2">
+                    <label for="profesional_id" class="text-sm font-semibold text-primary">Profesional <span aria-hidden="true">*</span></label>
+                    <select id="profesional_id" name="profesional_id" required @error('profesional_id') aria-invalid="true" aria-describedby="profesional_id-error" @enderror class="{{ $claseCampo }}">
+                        <option value="">Selecciona un profesional</option>
+                        @foreach ($profesionales as $profesional)
+                            <option value="{{ $profesional->id }}" @selected((string) old('profesional_id') === (string) $profesional->id)>{{ trim($profesional->nombre.' '.$profesional->apellido) }}</option>
+                        @endforeach
+                    </select>
+                    @error('profesional_id') <p id="profesional_id-error" class="text-sm text-error">{{ $message }}</p> @enderror
+                </div>
+            </fieldset>
 
-        </div>
+            {{-- Paso 5: Fecha y hora. --}}
+            <fieldset class="{{ $clasePaso }}">
+                <legend class="{{ $claseLeyenda }} px-1">
+                    <span class="{{ $claseNumeroPaso }}" aria-hidden="true">5</span>
+                    <span><span class="sr-only">Paso 5: </span>Fecha y hora</span>
+                </legend>
+                <div class="flex flex-col gap-2">
+                    <label for="inicio" class="text-sm font-semibold text-primary">Fecha y hora de inicio <span aria-hidden="true">*</span></label>
+                    <input id="inicio" name="inicio" type="datetime-local" value="{{ old('inicio') }}" min="{{ now()->format('Y-m-d\TH:i') }}" required @error('inicio') aria-invalid="true" aria-describedby="inicio-error" @enderror class="{{ $claseCampo }}">
+                    @error('inicio') <p id="inicio-error" class="text-sm text-error">{{ $message }}</p> @enderror
+                </div>
+            </fieldset>
 
-        <div class="mt-8 flex flex-wrap gap-3 border-t border-outline-variant/40 pt-5">
-            <button type="submit" class="min-h-11 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                Agregar a la agenda
-            </button>
-            <a href="{{ route('portal.citas.index') }}" class="min-h-11 content-center rounded-lg px-5 py-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low">
-                Cancelar
-            </a>
-        </div>
-    </form>
+            {{-- Paso 6: Motivo, observaciones y urgencia. --}}
+            <fieldset class="{{ $clasePaso }} lg:col-span-2">
+                <legend class="{{ $claseLeyenda }} px-1">
+                    <span class="{{ $claseNumeroPaso }}" aria-hidden="true">6</span>
+                    <span><span class="sr-only">Paso 6: </span>Motivo, observaciones y urgencia</span>
+                </legend>
+
+                <label class="flex min-h-12 items-center gap-3 rounded-lg bg-error-container/50 px-4 py-3 text-sm font-semibold text-on-error-container has-focus-visible:ring-2 has-focus-visible:ring-error/40">
+                    <input type="checkbox" id="urgente" name="urgente" value="1" @checked(old('urgente')) @error('urgente') aria-invalid="true" aria-describedby="urgente-error" @enderror class="size-4 accent-error">
+                    Urgencia (prioridad máxima)
+                </label>
+                @error('urgente') <p id="urgente-error" class="text-sm text-error">{{ $message }}</p> @enderror
+
+                <div class="grid gap-4 lg:grid-cols-2">
+                    <div class="flex flex-col gap-2">
+                        <label for="motivo" class="text-sm font-semibold text-primary">Motivo de la cita</label>
+                        <textarea id="motivo" name="motivo" rows="3" maxlength="2000" @error('motivo') aria-invalid="true" aria-describedby="motivo-error" @enderror class="{{ $claseCampo }}">{{ old('motivo') }}</textarea>
+                        @error('motivo') <p id="motivo-error" class="text-sm text-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="observaciones" class="text-sm font-semibold text-primary">Observaciones</label>
+                        <textarea id="observaciones" name="observaciones" rows="3" maxlength="2000" aria-describedby="ayuda-observaciones @error('observaciones') observaciones-error @enderror" @error('observaciones') aria-invalid="true" @enderror class="{{ $claseCampo }}">{{ old('observaciones') }}</textarea>
+                        <p id="ayuda-observaciones" class="text-xs leading-5 text-on-surface-variant">Indicaciones para el equipo (máximo 2000 caracteres).</p>
+                        @error('observaciones') <p id="observaciones-error" class="text-sm text-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </fieldset>
+
+            {{-- Paso 7: Resumen y confirmación. --}}
+            <section aria-labelledby="titulo-resumen" class="{{ $clasePaso }} bg-surface-container-low lg:col-span-2">
+                <h2 id="titulo-resumen" class="{{ $claseLeyenda }}">
+                    <span class="{{ $claseNumeroPaso }}" aria-hidden="true">7</span>
+                    <span><span class="sr-only">Paso 7: </span>Resumen y confirmación</span>
+                </h2>
+
+                <dl id="resumen-cita" class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                    <div class="min-w-0">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Propietario</dt>
+                        <dd id="resumen-propietario" class="font-semibold text-on-surface">{{ $propietarioSeleccionado ? trim($propietarioSeleccionado->nombre.' '.$propietarioSeleccionado->apellido) : 'Sin seleccionar' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Mascota</dt>
+                        <dd id="resumen-mascota" class="font-semibold text-on-surface">{{ $resumenMascota?->nombre ?? 'Sin seleccionar' }}</dd>
+                    </div>
+                    <div class="min-w-0 sm:col-span-2">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Servicios</dt>
+                        <dd id="resumen-servicios" class="font-semibold text-on-surface">{{ $resumenServicios->isNotEmpty() ? $resumenServicios->pluck('nombre')->join(', ') : 'Sin seleccionar' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Profesional</dt>
+                        <dd id="resumen-profesional" class="font-semibold text-on-surface">{{ $resumenProfesional ? trim($resumenProfesional->nombre.' '.$resumenProfesional->apellido) : 'Sin seleccionar' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Fecha y hora</dt>
+                        <dd id="resumen-inicio" class="font-semibold text-on-surface">{{ $resumenInicio ?? 'Sin seleccionar' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Urgencia</dt>
+                        <dd id="resumen-urgente" class="font-semibold text-on-surface">{{ old('urgente') ? 'Sí, prioridad máxima' : 'No' }}</dd>
+                    </div>
+                </dl>
+
+                <div class="flex flex-wrap gap-3 border-t border-outline-variant/40 pt-4">
+                    <button id="confirmar-cita" type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+                        <span data-texto-boton>Confirmar cita</span>
+                    </button>
+                    <a href="{{ route('portal.citas.index') }}" class="min-h-11 content-center rounded-lg px-5 py-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        Cancelar
+                    </a>
+                </div>
+            </section>
+        </form>
+    </div>
+
+    <script>
+        (() => {
+            const pasoPropietario = document.getElementById('paso-propietario');
+            const formBusqueda = document.getElementById('form-buscar-propietario');
+            const inputBusqueda = document.getElementById('buscar_propietario');
+            const bloqueBuscador = document.getElementById('buscador-propietario-bloque');
+            const estadoBusqueda = document.getElementById('estado-busqueda-propietario');
+            const listaResultados = document.getElementById('resultados-propietario');
+            const tarjeta = document.getElementById('tarjeta-propietario');
+            const enlaceCambiar = document.getElementById('cambiar-propietario');
+            const inputPropietario = document.getElementById('propietario_id');
+            const selectMascota = document.getElementById('mascota_id');
+            const estadoMascotas = document.getElementById('estado-mascotas');
+            const formCita = document.getElementById('form-cita');
+            const botonConfirmar = document.getElementById('confirmar-cita');
+            const textoBoton = botonConfirmar.querySelector('[data-texto-boton]');
+            const selectProfesional = document.getElementById('profesional_id');
+            const inputInicio = document.getElementById('inicio');
+            const checkUrgente = document.getElementById('urgente');
+            const checksServicios = Array.from(formCita.querySelectorAll('input[name="servicios[]"]'));
+            const resumen = {
+                propietario: document.getElementById('resumen-propietario'),
+                mascota: document.getElementById('resumen-mascota'),
+                servicios: document.getElementById('resumen-servicios'),
+                profesional: document.getElementById('resumen-profesional'),
+                inicio: document.getElementById('resumen-inicio'),
+                urgente: document.getElementById('resumen-urgente'),
+            };
+            const urlBuscar = pasoPropietario.dataset.urlBuscar;
+            const urlMascotas = pasoPropietario.dataset.urlMascotas;
+            const cabeceras = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+            const sinSeleccionar = 'Sin seleccionar';
+            let temporizadorBusqueda = null;
+            let controladorBusqueda = null;
+            let controladorMascotas = null;
+            let nombrePropietario = resumen.propietario.textContent.trim() === sinSeleccionar
+                ? ''
+                : resumen.propietario.textContent.trim();
+
+            const capitalizar = (texto) => texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : '';
+
+            const crearOpcion = (valor, texto) => {
+                const opcion = document.createElement('option');
+                opcion.value = valor;
+                opcion.textContent = texto;
+                return opcion;
+            };
+
+            /* Resumen en vivo del paso 7. */
+            const actualizarResumen = () => {
+                resumen.propietario.textContent = nombrePropietario || sinSeleccionar;
+
+                const opcionMascota = selectMascota.selectedOptions[0];
+                resumen.mascota.textContent = selectMascota.value && opcionMascota
+                    ? opcionMascota.textContent.split(' · ')[0]
+                    : sinSeleccionar;
+
+                const serviciosMarcados = checksServicios.filter((check) => check.checked).map((check) => check.dataset.nombre);
+                resumen.servicios.textContent = serviciosMarcados.length ? serviciosMarcados.join(', ') : sinSeleccionar;
+
+                resumen.profesional.textContent = selectProfesional.value
+                    ? selectProfesional.selectedOptions[0].textContent.trim()
+                    : sinSeleccionar;
+
+                const partes = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(inputInicio.value);
+                resumen.inicio.textContent = partes ? `${partes[3]}/${partes[2]}/${partes[1]} ${partes[4]}` : sinSeleccionar;
+
+                resumen.urgente.textContent = checkUrgente.checked ? 'Sí, prioridad máxima' : 'No';
+            };
+
+            /* Deja el selector de mascotas en un estado sin opciones válidas. */
+            const reiniciarMascotas = (textoOpcion, mensaje = '') => {
+                selectMascota.replaceChildren(crearOpcion('', textoOpcion));
+                selectMascota.disabled = true;
+                estadoMascotas.textContent = mensaje;
+                actualizarResumen();
+            };
+
+            const cargarMascotas = async (propietarioId) => {
+                controladorMascotas?.abort();
+                controladorMascotas = new AbortController();
+                reiniciarMascotas('Cargando mascotas…', 'Cargando mascotas…');
+
+                try {
+                    const respuesta = await fetch(urlMascotas.replace('__ID__', encodeURIComponent(propietarioId)), {
+                        headers: cabeceras,
+                        signal: controladorMascotas.signal,
+                    });
+
+                    if (respuesta.status === 404) {
+                        reiniciarMascotas('Selecciona primero un propietario', 'El propietario seleccionado ya no está activo. Elige otro.');
+                        return;
+                    }
+
+                    if (! respuesta.ok) {
+                        throw new Error(`HTTP ${respuesta.status}`);
+                    }
+
+                    const { data: mascotas } = await respuesta.json();
+
+                    if (! Array.isArray(mascotas) || mascotas.length === 0) {
+                        reiniciarMascotas('Sin mascotas activas', 'Este propietario no tiene mascotas activas registradas.');
+                        return;
+                    }
+
+                    const opciones = mascotas.map((mascota) => crearOpcion(
+                        String(mascota.id),
+                        [mascota.nombre, capitalizar(mascota.especie), mascota.raza].filter(Boolean).join(' · '),
+                    ));
+                    selectMascota.replaceChildren(crearOpcion('', 'Selecciona una mascota'), ...opciones);
+                    selectMascota.disabled = false;
+                    estadoMascotas.textContent = mascotas.length === 1
+                        ? '1 mascota disponible.'
+                        : `${mascotas.length} mascotas disponibles.`;
+                    actualizarResumen();
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
+
+                    reiniciarMascotas('No se pudieron cargar las mascotas', 'No se pudieron cargar las mascotas. Vuelve a seleccionar el propietario o recarga la página.');
+                }
+            };
+
+            const seleccionarPropietario = ({ id, nombre, codigo, telefono }) => {
+                inputPropietario.value = id;
+                nombrePropietario = nombre;
+                tarjeta.querySelector('[data-propietario-nombre]').textContent = nombre;
+                tarjeta.querySelector('[data-propietario-codigo]').textContent = codigo || '';
+                tarjeta.querySelector('[data-propietario-telefono]').textContent = telefono || 'Sin teléfono';
+                tarjeta.hidden = false;
+                bloqueBuscador.hidden = true;
+                enlaceCambiar.focus();
+                cargarMascotas(id);
+            };
+
+            /* Pinta los resultados de la búsqueda como botones (sin innerHTML). */
+            const mostrarResultados = (propietarios) => {
+                const elementos = propietarios.map((propietario) => {
+                    const item = document.createElement('li');
+                    item.className = 'flex flex-col gap-2 rounded-lg border border-outline-variant/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between';
+
+                    const datos = document.createElement('span');
+                    datos.className = 'min-w-0';
+                    const nombre = document.createElement('span');
+                    nombre.className = 'block font-semibold text-on-surface';
+                    nombre.textContent = propietario.nombre_completo;
+                    const detalle = document.createElement('span');
+                    detalle.className = 'block text-xs text-on-surface-variant';
+                    detalle.textContent = `Código ${propietario.codigo ?? ''} · Teléfono ${propietario.telefono || 'Sin teléfono'}`;
+                    datos.append(nombre, detalle);
+
+                    const boton = document.createElement('button');
+                    boton.type = 'button';
+                    boton.className = 'min-h-11 shrink-0 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+                    boton.textContent = 'Seleccionar';
+                    boton.setAttribute('aria-label', `Seleccionar a ${propietario.nombre_completo}`);
+                    boton.addEventListener('click', () => seleccionarPropietario({
+                        id: String(propietario.id),
+                        nombre: propietario.nombre_completo,
+                        codigo: propietario.codigo,
+                        telefono: propietario.telefono,
+                    }));
+
+                    item.append(datos, boton);
+                    return item;
+                });
+
+                listaResultados.replaceChildren(...elementos);
+            };
+
+            const buscarPropietarios = async () => {
+                const termino = inputBusqueda.value.trim();
+                controladorBusqueda?.abort();
+
+                if (termino.length < 2) {
+                    listaResultados.replaceChildren();
+                    estadoBusqueda.textContent = termino.length === 0 ? '' : 'Escribe al menos 2 caracteres para buscar.';
+                    return;
+                }
+
+                controladorBusqueda = new AbortController();
+                estadoBusqueda.textContent = 'Buscando…';
+
+                try {
+                    const url = new URL(urlBuscar, window.location.origin);
+                    url.searchParams.set('q', termino);
+                    const respuesta = await fetch(url, { headers: cabeceras, signal: controladorBusqueda.signal });
+
+                    if (! respuesta.ok) {
+                        throw new Error(`HTTP ${respuesta.status}`);
+                    }
+
+                    const { data: propietarios } = await respuesta.json();
+                    const lista = Array.isArray(propietarios) ? propietarios : [];
+                    mostrarResultados(lista);
+                    estadoBusqueda.textContent = lista.length === 0
+                        ? `No se encontraron propietarios activos que coincidan con «${termino}».`
+                        : (lista.length === 1 ? '1 propietario encontrado.' : `${lista.length} propietarios encontrados.`);
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
+
+                    listaResultados.replaceChildren();
+                    estadoBusqueda.textContent = 'No se pudo completar la búsqueda. Intenta de nuevo.';
+                }
+            };
+
+            inputBusqueda.addEventListener('input', () => {
+                window.clearTimeout(temporizadorBusqueda);
+                temporizadorBusqueda = window.setTimeout(buscarPropietarios, 300);
+            });
+
+            formBusqueda.addEventListener('submit', (evento) => {
+                evento.preventDefault();
+                window.clearTimeout(temporizadorBusqueda);
+                buscarPropietarios();
+            });
+
+            /* Los enlaces «Seleccionar» renderizados por el servidor también se resuelven sin recargar. */
+            listaResultados.addEventListener('click', (evento) => {
+                const enlace = evento.target.closest('a[data-seleccionar-propietario]');
+
+                if (! enlace) {
+                    return;
+                }
+
+                evento.preventDefault();
+                seleccionarPropietario({
+                    id: enlace.dataset.id,
+                    nombre: enlace.dataset.nombre,
+                    codigo: enlace.dataset.codigo,
+                    telefono: enlace.dataset.telefono,
+                });
+            });
+
+            enlaceCambiar.addEventListener('click', (evento) => {
+                evento.preventDefault();
+                controladorMascotas?.abort();
+                inputPropietario.value = '';
+                nombrePropietario = '';
+                tarjeta.hidden = true;
+                bloqueBuscador.hidden = false;
+                reiniciarMascotas('Selecciona primero un propietario');
+                inputBusqueda.focus();
+            });
+
+            [selectMascota, selectProfesional, inputInicio, checkUrgente, ...checksServicios].forEach((campo) => {
+                campo.addEventListener('change', actualizarResumen);
+            });
+            inputInicio.addEventListener('input', actualizarResumen);
+
+            /* Evita el doble envío; el backend sigue validando todo. */
+            formCita.addEventListener('submit', () => {
+                botonConfirmar.disabled = true;
+                textoBoton.textContent = 'Guardando…';
+            });
+
+            /* Si el navegador restaura la página desde la caché (botón Atrás), reactiva el botón. */
+            window.addEventListener('pageshow', () => {
+                botonConfirmar.disabled = false;
+                textoBoton.textContent = 'Confirmar cita';
+            });
+
+            actualizarResumen();
+        })();
+    </script>
 @endsection

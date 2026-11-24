@@ -6,7 +6,8 @@
  *
  * - Portal administrativo (dashboard, inventario, propietarios, mascotas,
  *   profesionales, especialidades): solo Administrador.
- * - Citas (index, create, store, cancelar): Administrador y Recepcionista.
+ * - Citas (index, create, store, cancelar y los endpoints JSON de búsqueda de
+ *   propietarios y de sus mascotas): Administrador y Recepcionista.
  * - Atenciones y expedientes: solo Veterinario.
  * - Hospitalizaciones, cirugías y espacios clínicos: Administrador y Veterinario.
  *
@@ -125,6 +126,8 @@ dataset('rutas de citas', [
     'citas.create' => [fn (): array => ['get', route('portal.citas.create')]],
     'citas.store' => [fn (): array => ['post', route('portal.citas.store')]],
     'citas.cancelar' => [fn (): array => ['patch', route('portal.citas.cancelar', CitaFactory::new()->create())]],
+    'citas.propietarios.buscar' => [fn (): array => ['get', route('portal.citas.propietarios.buscar', ['q' => 'Ana'])]],
+    'citas.propietarios.mascotas' => [fn (): array => ['get', route('portal.citas.propietarios.mascotas', PropietarioFactory::new()->create())]],
 ]);
 
 dataset('rutas veterinarias', [

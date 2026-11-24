@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -63,5 +65,19 @@ class Mascota extends Model
     public function atenciones(): HasMany
     {
         return $this->hasMany(Atencion::class, 'mascota_id');
+    }
+
+    /**
+     * Limita la consulta a las mascotas activas (sin eliminación lógica) que
+     * mantienen un vínculo activo con el propietario indicado.
+     */
+    #[Scope]
+    protected function activaDePropietario(Builder $query, int $propietarioId): void
+    {
+        $query->where('mascotas.estado', 'activo')
+            ->whereHas('propietarios', function (Builder $query) use ($propietarioId): void {
+                $query->whereKey($propietarioId)
+                    ->where('mascota_propietario.estado', 'activo');
+            });
     }
 }

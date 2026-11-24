@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\EspecialidadController;
@@ -64,6 +65,13 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
     ->prefix('portal')
     ->name('portal.')
     ->group(function (): void {
+        Route::middleware('throttle:60,1')->group(function (): void {
+            Route::get('citas/propietarios/buscar', [AgendaClienteController::class, 'buscarPropietarios'])
+                ->name('citas.propietarios.buscar');
+            Route::get('citas/propietarios/{propietario}/mascotas', [AgendaClienteController::class, 'mascotas'])
+                ->name('citas.propietarios.mascotas');
+        });
+
         Route::resource('citas', CitaController::class)
             ->only(['index', 'create', 'store']);
         Route::patch('citas/{cita}/cancelar', [CitaController::class, 'cancel'])
