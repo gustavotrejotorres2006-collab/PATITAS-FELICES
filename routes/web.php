@@ -10,6 +10,7 @@ use App\Http\Controllers\Portal\InventarioController;
 use App\Http\Controllers\Portal\MascotaController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
+use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use App\Services\InventarioService;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,15 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::get('inventario/reportes', [InventarioController::class, 'report'])->name('inventario.reportes');
 
         Route::resource('propietarios', PropietarioController::class)->only(['edit', 'update']);
+        Route::get('propietarios/{propietario}/vinculacion', [VinculacionPropietarioController::class, 'create'])
+            ->middleware('throttle:vinculacion-consulta')
+            ->name('propietarios.vinculacion.create');
+        Route::middleware('throttle:vinculacion-escritura')->group(function (): void {
+            Route::post('propietarios/{propietario}/vinculaciones', [VinculacionPropietarioController::class, 'store'])
+                ->name('propietarios.vinculaciones.store');
+            Route::post('vinculaciones/{vinculacion}/revertir', [VinculacionPropietarioController::class, 'revert'])
+                ->name('vinculaciones.revertir');
+        });
         Route::resource('mascotas', MascotaController::class)->only(['edit', 'update']);
         Route::resource('profesionales', ProfesionalController::class)
             ->except(['destroy'])
@@ -59,7 +69,7 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
     ->prefix('portal')
     ->name('portal.')
     ->group(function (): void {
-        Route::middleware('throttle:60,1')->group(function (): void {
+        Route::middleware('throttle:agenda-clientes')->group(function (): void {
             Route::get('citas/propietarios/buscar', [AgendaClienteController::class, 'buscarPropietarios'])
                 ->name('citas.propietarios.buscar');
             Route::get('citas/propietarios/{propietario}/mascotas', [AgendaClienteController::class, 'mascotas'])

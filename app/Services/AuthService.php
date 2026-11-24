@@ -11,10 +11,19 @@ use Illuminate\Validation\ValidationException;
 class AuthService
 {
     /**
+     * Mensaje para las cuentas de cliente (rol «Propietario»), que aún no
+     * tienen acceso al portal del personal.
+     */
+    public const MENSAJE_CUENTA_CLIENTE = 'Tu cuenta de cliente todavía no tiene acceso a este portal.';
+
+    /**
      * Autentica al usuario solo si su cuenta está activa y tiene un rol activo.
      *
      * Todo rechazo devuelve el mismo mensaje genérico para no revelar si la
      * cuenta existe, está inactiva o carece de rol (evita la enumeración de cuentas).
+     * La única excepción es la cuenta de cliente (rol «Propietario»): solo
+     * después de validar la contraseña se informa que no tiene acceso al
+     * portal, y nunca se inicia su sesión.
      *
      * @param  array<string, mixed>  $credentials
      *
@@ -22,14 +31,29 @@ class AuthService
      */
     public function login(array $credentials): User
     {
-        $authenticated = Auth::attempt([
-            ...$credentials,
-            'estado' => 'activo',
-            fn (Builder $query) => $query->whereHas(
-                'role',
-                fn (Builder $role) => $role->where('activo', true),
-            ),
-        ]);
+        $esCuentaCliente = false;
+
+        $authenticated = Auth::attemptWhen(
+            [
+                ...$credentials,
+                'estado' => 'activo',
+                fn (Builder $query) => $query->whereHas(
+                    'role',
+                    fn (Builder $role) => $role->where('activo', true),
+                ),
+            ],
+            function (User $user) use (&$esCuentaCliente): bool {
+                $esCuentaCliente = $user->esPropietario();
+
+                return ! $esCuentaCliente;
+            },
+        );
+
+        if ($esCuentaCliente) {
+            throw ValidationException::withMessages([
+                'email' => [self::MENSAJE_CUENTA_CLIENTE],
+            ]);
+        }
 
         if (! $authenticated) {
             throw ValidationException::withMessages([

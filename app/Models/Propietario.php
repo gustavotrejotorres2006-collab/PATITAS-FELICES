@@ -16,7 +16,13 @@ class Propietario extends Model
 
     protected $table = 'propietarios';
 
-    protected $fillable = ['user_id', 'codigo', 'nombre', 'apellido', 'telefono', 'email', 'direccion', 'estado'];
+    /**
+     * Atributos asignables masivamente. `user_id` queda fuera a propósito: la
+     * cuenta del propietario solo la asigna o retira `VinculacionPropietarioService`.
+     *
+     * @var list<string>
+     */
+    protected $fillable = ['codigo', 'nombre', 'apellido', 'telefono', 'email', 'direccion', 'estado'];
 
     protected $casts = [
         'deleted_at' => 'datetime',
@@ -37,6 +43,25 @@ class Propietario extends Model
     public function citas(): HasMany
     {
         return $this->hasMany(Cita::class, 'propietario_id');
+    }
+
+    /**
+     * Bitácora de vinculaciones con cuentas de usuario, de la más reciente a la más antigua.
+     */
+    public function vinculaciones(): HasMany
+    {
+        return $this->hasMany(VinculacionPropietario::class, 'propietario_id')
+            ->orderByDesc('vinculaciones_propietario.created_at')
+            ->orderByDesc('vinculaciones_propietario.id');
+    }
+
+    /**
+     * Limita la consulta a los propietarios que aún no están vinculados a una cuenta.
+     */
+    #[Scope]
+    protected function sinCuenta(Builder $query): void
+    {
+        $query->whereNull('propietarios.user_id');
     }
 
     /**

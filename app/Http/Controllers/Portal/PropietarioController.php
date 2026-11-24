@@ -90,6 +90,7 @@ class PropietarioController extends Controller
 
     /**
      * Ficha del propietario con sus mascotas de vínculo activo (sin datos clínicos).
+     * Solo el Administrador ve la vinculación activa con una cuenta de cliente.
      */
     public function show(Request $request, Propietario $propietario): View
     {
@@ -99,8 +100,12 @@ class PropietarioController extends Controller
                 ->orderBy('mascotas.nombre'),
         ]);
         $puedeEditar = $this->puedeEditar($request);
+        $puedeVincular = $puedeEditar;
+        $vinculacionActiva = $puedeVincular
+            ? $propietario->vinculaciones()->activa()->with('cuenta:id,name,email')->first()
+            : null;
 
-        return view('portal.propietarios.show', compact('propietario', 'puedeEditar'));
+        return view('portal.propietarios.show', compact('propietario', 'puedeEditar', 'puedeVincular', 'vinculacionActiva'));
     }
 
     public function edit(Propietario $propietario): View

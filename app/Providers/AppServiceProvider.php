@@ -40,6 +40,36 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(20)->by('ip:'.$request->ip()),
             ];
         });
+
+        $this->configurePortalRateLimiters();
+    }
+
+    /**
+     * Define los limitadores con nombre del portal, cada uno con su propio contador.
+     *
+     * Los middleware `throttle:N,1` sin nombre identifican al usuario
+     * autenticado solo por su id, de modo que todas las rutas que los usan
+     * comparten contador: consultar la pantalla de vinculación agotaba el cupo
+     * de las escrituras. Con un prefijo propio en cada clave, cada grupo de
+     * rutas lleva su cuenta por usuario (o por IP si no hay sesión).
+     *
+     * - `agenda-clientes`: JSON de búsqueda de propietarios y sus mascotas, 60/min.
+     * - `vinculacion-consulta`: pantalla de vinculación, 30/min.
+     * - `vinculacion-escritura`: vincular y deshacer una vinculación, 10/min.
+     */
+    private function configurePortalRateLimiters(): void
+    {
+        RateLimiter::for('agenda-clientes', function (Request $request): Limit {
+            return Limit::perMinute(60)->by('agenda-clientes|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('vinculacion-consulta', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('vinculacion-consulta|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('vinculacion-escritura', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('vinculacion-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
     }
 
     /**

@@ -55,6 +55,30 @@
             </div>
         </article>
 
+        @if ($puedeVincular ?? false)
+            @php
+                $vinculacionActiva = $vinculacionActiva ?? null;
+            @endphp
+            <section aria-labelledby="cuenta-cliente-titulo" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <div>
+                    <h2 id="cuenta-cliente-titulo" class="text-xl font-bold text-primary">Cuenta de cliente</h2>
+                    @if ($vinculacionActiva)
+                        <p class="mt-1 font-semibold text-on-surface">{{ $vinculacionActiva->cuenta?->name ?? 'Cuenta no disponible' }}</p>
+                        <p class="break-all text-sm text-on-surface-variant">{{ $vinculacionActiva->cuenta?->email }}</p>
+                        @if ($vinculacionActiva->vinculada_at)
+                            <p class="mt-1 text-sm text-on-surface-variant">Vinculada desde el {{ $vinculacionActiva->vinculada_at->format('d/m/Y H:i') }}</p>
+                        @endif
+                    @else
+                        <p class="mt-1 text-sm text-on-surface-variant">Sin cuenta vinculada</p>
+                    @endif
+                </div>
+                <a href="{{ route('portal.propietarios.vinculacion.create', $propietario) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $vinculacionActiva ? 'edit' : 'person_add' }}</span>
+                    {{ $vinculacionActiva ? 'Gestionar vinculación' : 'Vincular con una cuenta' }}
+                </a>
+            </section>
+        @endif
+
         <section class="flex flex-col gap-4">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>

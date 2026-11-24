@@ -52,6 +52,10 @@ class DemoDataSeeder extends Seeder
             ['nombre' => 'Veterinario'],
             ['descripcion' => 'Atención clínica y hospitalaria', 'activo' => true],
         );
+        Role::query()->updateOrCreate(
+            ['nombre' => 'Propietario'],
+            ['descripcion' => 'Cliente con acceso a sus mascotas', 'activo' => true],
+        );
 
         $administrator = $this->user(
             'Administración Demo',
