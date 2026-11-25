@@ -10,7 +10,8 @@
  *   alta de mascotas para un propietario, listado y ficha de mascotas):
  *   Administrador y Recepcionista.
  * - Citas (index, create, store, cancelar y los endpoints JSON de búsqueda de
- *   propietarios y de sus mascotas): Administrador y Recepcionista.
+ *   propietarios, de sus mascotas y de horarios disponibles): Administrador y
+ *   Recepcionista.
  * - Atenciones y expedientes: solo Veterinario.
  * - Hospitalizaciones, cirugías y espacios clínicos: Administrador y Veterinario.
  *
@@ -34,6 +35,7 @@ use Database\Factories\EspacioClinicoFactory;
 use Database\Factories\MascotaFactory;
 use Database\Factories\ProfesionalFactory;
 use Database\Factories\PropietarioFactory;
+use Database\Factories\ServicioFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -134,6 +136,11 @@ dataset('rutas de citas', [
     'citas.cancelar' => [fn (): array => ['patch', route('portal.citas.cancelar', CitaFactory::new()->create())]],
     'citas.propietarios.buscar' => [fn (): array => ['get', route('portal.citas.propietarios.buscar', ['q' => 'Ana'])]],
     'citas.propietarios.mascotas' => [fn (): array => ['get', route('portal.citas.propietarios.mascotas', PropietarioFactory::new()->create())]],
+    'citas.horarios-disponibles' => [fn (): array => ['get', route('portal.citas.horarios-disponibles', [
+        'profesional_id' => ProfesionalFactory::new()->create()->id,
+        'fecha' => today()->addDay()->format('Y-m-d'),
+        'servicios' => [ServicioFactory::new()->create()->id],
+    ])]],
 ]);
 
 dataset('rutas veterinarias', [
@@ -338,6 +345,13 @@ describe('citas', function (): void {
             ->get(route($nombreRuta))
             ->assertOk();
     })->with(['Administrador', 'Recepcionista'])->with(['portal.citas.index', 'portal.citas.create']);
+
+    it('deja pasar hasta la validación la consulta de horarios disponibles', function (string $rol): void {
+        $this->actingAs(matrizUsuario($rol))
+            ->getJson(route('portal.citas.horarios-disponibles'))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['profesional_id', 'fecha', 'servicios']);
+    })->with(['Administrador', 'Recepcionista']);
 
     it('permite a la Recepcionista cancelar una cita pendiente', function (): void {
         $cita = CitaFactory::new()->create();

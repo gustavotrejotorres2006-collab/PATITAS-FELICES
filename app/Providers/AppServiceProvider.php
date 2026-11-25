@@ -53,7 +53,11 @@ class AppServiceProvider extends ServiceProvider
      * de las escrituras. Con un prefijo propio en cada clave, cada grupo de
      * rutas lleva su cuenta por usuario (o por IP si no hay sesión).
      *
-     * - `agenda-clientes`: JSON de búsqueda de propietarios y sus mascotas, 60/min.
+     * - `agenda-clientes`: JSON de búsqueda de propietarios y de las mascotas
+     *   de un propietario (`portal.citas.propietarios.*`), 60/min.
+     * - `agenda-horarios`: JSON de horarios disponibles
+     *   (`portal.citas.horarios-disponibles`), 30/min. Tiene cupo propio porque
+     *   cada consulta evalúa la agenda completa del día del profesional.
      * - `vinculacion-consulta`: pantalla de vinculación, 30/min.
      * - `vinculacion-escritura`: vincular y deshacer una vinculación, 10/min.
      */
@@ -61,6 +65,10 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('agenda-clientes', function (Request $request): Limit {
             return Limit::perMinute(60)->by('agenda-clientes|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('agenda-horarios', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('agenda-horarios|'.($request->user()?->id ?? $request->ip()));
         });
 
         RateLimiter::for('vinculacion-consulta', function (Request $request): Limit {

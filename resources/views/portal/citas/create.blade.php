@@ -335,12 +335,33 @@
                 </div>
             </fieldset>
 
-            {{-- Paso 5: Fecha y hora. --}}
-            <fieldset class="{{ $clasePaso }}">
+            {{--
+                Paso 5: Fecha y hora. La consulta de horarios es una mejora progresiva: el bloque
+                permanece oculto sin JS y el campo «inicio» se sigue capturando a mano (el backend
+                valida la disponibilidad al guardar). El día auxiliar no tiene «name», no se envía.
+            --}}
+            <fieldset id="paso-horario" class="{{ $clasePaso }}" data-url-horarios="{{ route('portal.citas.horarios-disponibles') }}">
                 <legend class="{{ $claseLeyenda }} px-1">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">5</span>
                     <span><span class="sr-only">Paso 5: </span>Fecha y hora</span>
                 </legend>
+
+                <div id="consulta-horarios" class="flex flex-col gap-3" hidden>
+                    <div class="flex flex-col gap-2">
+                        <label for="fecha_horarios" class="text-sm font-semibold text-primary">Día de la cita</label>
+                        <div class="flex flex-col gap-2 sm:flex-row">
+                            <input id="fecha_horarios" type="date" value="{{ $partesInicio ? "{$partesInicio[1]}-{$partesInicio[2]}-{$partesInicio[3]}" : '' }}" min="{{ now()->format('Y-m-d') }}" aria-describedby="ayuda-horarios estado-horarios" class="{{ $claseCampo }} sm:flex-1">
+                            <button id="consultar-horarios" type="button" aria-controls="horarios-disponibles" class="{{ $claseBotonSecundario }}">
+                                <span class="material-symbols-outlined text-xl" aria-hidden="true">schedule</span>
+                                Consultar horarios disponibles
+                            </button>
+                        </div>
+                        <p id="ayuda-horarios" class="text-xs leading-5 text-on-surface-variant">Elige profesional, servicios y día; luego selecciona un horario para rellenar la fecha y hora de inicio.</p>
+                    </div>
+                    <p id="estado-horarios" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden"></p>
+                    <div id="horarios-disponibles" role="group" aria-label="Horarios disponibles" class="flex flex-wrap gap-2 empty:hidden"></div>
+                </div>
+
                 <div class="flex flex-col gap-2">
                     <label for="inicio" class="text-sm font-semibold text-primary">Fecha y hora de inicio <span aria-hidden="true">*</span></label>
                     <input id="inicio" name="inicio" type="datetime-local" value="{{ old('inicio') }}" min="{{ now()->format('Y-m-d\TH:i') }}" required @error('inicio') aria-invalid="true" aria-describedby="inicio-error" @enderror class="{{ $claseCampo }}">
@@ -465,13 +486,23 @@
                 inicio: document.getElementById('resumen-inicio'),
                 urgente: document.getElementById('resumen-urgente'),
             };
+            const pasoHorario = document.getElementById('paso-horario');
+            const bloqueConsultaHorarios = document.getElementById('consulta-horarios');
+            const inputFechaHorarios = document.getElementById('fecha_horarios');
+            const botonConsultarHorarios = document.getElementById('consultar-horarios');
+            const estadoHorarios = document.getElementById('estado-horarios');
+            const listaHorarios = document.getElementById('horarios-disponibles');
             const urlBuscar = pasoPropietario.dataset.urlBuscar;
             const urlMascotas = pasoPropietario.dataset.urlMascotas;
+            const urlHorarios = pasoHorario.dataset.urlHorarios;
             const cabeceras = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
             const sinSeleccionar = 'Sin seleccionar';
+            const claseChipHorario = 'inline-flex min-h-11 min-w-20 items-center justify-center rounded-lg border border-outline-variant bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary aria-pressed:hover:bg-primary';
             let temporizadorBusqueda = null;
             let controladorBusqueda = null;
             let controladorMascotas = null;
+            let controladorHorarios = null;
+            let fechaHorariosMostrados = '';
             let nombrePropietario = inputPropietario.value
                 ? tarjeta.querySelector('[data-propietario-nombre]').textContent.trim()
                 : '';
@@ -520,6 +551,183 @@
                 resumen.urgente.textContent = checkUrgente.checked ? 'Sí, prioridad máxima' : 'No';
             };
 
+            /* Consulta de horarios disponibles del paso 5 (mejora progresiva). */
+            const formatearFecha = (fecha) => {
+                const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+                return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : fecha;
+            };
+
+            const unirConY = (elementos) => elementos.length > 1
+                ? `${elementos.slice(0, -1).join(', ')} y ${elementos[elementos.length - 1]}`
+                : (elementos[0] ?? '');
+
+            /* Marca como pulsado solo el horario que coincide con el valor actual de «inicio». */
+            const sincronizarHorarioMarcado = () => {
+                Array.from(listaHorarios.children).forEach((chip) => {
+                    chip.setAttribute('aria-pressed', String(inputInicio.value === `${fechaHorariosMostrados}T${chip.dataset.hora}`));
+                });
+            };
+
+            /*
+             * Descarta los horarios mostrados (y cualquier consulta en curso) cuando cambian los
+             * datos de los que dependen, para no ofrecer resultados obsoletos.
+             */
+            const invalidarHorarios = () => {
+                const habiaResultados = listaHorarios.childElementCount > 0 || controladorHorarios !== null;
+                controladorHorarios?.abort();
+                controladorHorarios = null;
+                fechaHorariosMostrados = '';
+                listaHorarios.replaceChildren();
+                bloqueConsultaHorarios.removeAttribute('aria-busy');
+                estadoHorarios.textContent = habiaResultados ? 'Los datos de la cita cambiaron. Vuelve a consultar los horarios disponibles.' : '';
+            };
+
+            /* Mascota existente seleccionada (solo entonces se envía mascota_id). */
+            const mascotaExistenteSeleccionada = () => ! esPropietarioNuevo()
+                && radioMascotaExistente.checked
+                && ! selectMascota.disabled
+                && selectMascota.value !== '';
+
+            /* Extrae el primer mensaje comprensible de una respuesta de validación 422. */
+            const primerMensajeValidacion = async (respuesta) => {
+                try {
+                    const cuerpo = await respuesta.json();
+                    const primerError = Object.values(cuerpo?.errors ?? {}).flat().find((mensaje) => typeof mensaje === 'string');
+                    return primerError || (typeof cuerpo?.message === 'string' && cuerpo.message) || null;
+                } catch {
+                    return null;
+                }
+            };
+
+            const seleccionarHorario = (fecha, hora) => {
+                inputInicio.value = `${fecha}T${hora}`;
+                inputInicio.removeAttribute('aria-invalid');
+                inputInicio.dispatchEvent(new Event('change', { bubbles: true }));
+                sincronizarHorarioMarcado();
+                estadoHorarios.textContent = `Horario seleccionado: ${formatearFecha(fecha)} a las ${hora}.`;
+            };
+
+            const mostrarHorarios = (fecha, horarios, duracionMinutos) => {
+                fechaHorariosMostrados = fecha;
+                listaHorarios.setAttribute('aria-label', `Horarios disponibles el ${formatearFecha(fecha)}`);
+
+                const chips = horarios.map((hora) => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = claseChipHorario;
+                    chip.dataset.hora = hora;
+                    chip.textContent = hora;
+                    chip.setAttribute('aria-pressed', 'false');
+                    chip.addEventListener('click', () => seleccionarHorario(fecha, hora));
+                    return chip;
+                });
+
+                listaHorarios.replaceChildren(...chips);
+                sincronizarHorarioMarcado();
+
+                const duracion = Number.isInteger(duracionMinutos) ? ` (duración estimada: ${duracionMinutos} min)` : '';
+                estadoHorarios.textContent = horarios.length === 1
+                    ? `1 horario disponible el ${formatearFecha(fecha)}${duracion}. Selecciónalo para usarlo.`
+                    : `${horarios.length} horarios disponibles el ${formatearFecha(fecha)}${duracion}. Selecciona uno.`;
+            };
+
+            const consultarHorarios = async () => {
+                invalidarHorarios();
+
+                const fecha = inputFechaHorarios.value;
+                const serviciosMarcados = checksServicios.filter((check) => check.checked).map((check) => check.value);
+                const faltantes = [];
+
+                if (! selectProfesional.value) {
+                    faltantes.push('elegir un profesional (paso 4)');
+                }
+                if (serviciosMarcados.length === 0) {
+                    faltantes.push('seleccionar al menos un servicio (paso 3)');
+                }
+                if (! /^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+                    faltantes.push('indicar el día de la cita');
+                }
+
+                if (faltantes.length > 0) {
+                    estadoHorarios.textContent = `Para consultar horarios falta ${unirConY(faltantes)}.`;
+                    return;
+                }
+
+                const controlador = new AbortController();
+                controladorHorarios = controlador;
+                bloqueConsultaHorarios.setAttribute('aria-busy', 'true');
+                estadoHorarios.textContent = 'Consultando horarios…';
+
+                try {
+                    const url = new URL(urlHorarios, window.location.origin);
+                    url.searchParams.set('profesional_id', selectProfesional.value);
+                    url.searchParams.set('fecha', fecha);
+                    serviciosMarcados.forEach((servicioId) => url.searchParams.append('servicios[]', servicioId));
+                    if (mascotaExistenteSeleccionada()) {
+                        url.searchParams.set('mascota_id', selectMascota.value);
+                    }
+
+                    const respuesta = await fetch(url, {
+                        headers: cabeceras,
+                        credentials: 'same-origin',
+                        signal: controlador.signal,
+                    });
+
+                    if (respuesta.status === 422) {
+                        const mensaje = await primerMensajeValidacion(respuesta);
+                        estadoHorarios.textContent = mensaje || 'Revisa los datos de la cita e inténtalo de nuevo.';
+                        return;
+                    }
+
+                    if (respuesta.status === 429) {
+                        estadoHorarios.textContent = 'Demasiadas consultas, espera un momento e inténtalo de nuevo.';
+                        return;
+                    }
+
+                    if (! respuesta.ok) {
+                        throw new Error(`HTTP ${respuesta.status}`);
+                    }
+
+                    const { data } = await respuesta.json();
+                    const horarios = (Array.isArray(data?.horarios) ? data.horarios : [])
+                        .filter((hora) => typeof hora === 'string' && /^\d{2}:\d{2}$/.test(hora));
+
+                    if (horarios.length === 0) {
+                        estadoHorarios.textContent = 'No hay horarios disponibles ese día para el profesional y los servicios elegidos.';
+                        return;
+                    }
+
+                    mostrarHorarios(fecha, horarios, data?.duracion_minutos);
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
+
+                    estadoHorarios.textContent = 'No se pudieron consultar los horarios. Revisa tu conexión e inténtalo de nuevo, o escribe la fecha y hora a mano.';
+                } finally {
+                    if (controladorHorarios === controlador) {
+                        controladorHorarios = null;
+                        bloqueConsultaHorarios.removeAttribute('aria-busy');
+                    }
+                }
+            };
+
+            /*
+             * Si se escribe «inicio» a mano: un día distinto actualiza el día consultado (y descarta
+             * los horarios); el mismo día solo sincroniza el horario marcado.
+             */
+            const alCambiarInicio = () => {
+                const fechaInicio = inputInicio.value.slice(0, 10);
+
+                if (/^\d{4}-\d{2}-\d{2}$/.test(fechaInicio) && fechaInicio !== inputFechaHorarios.value) {
+                    inputFechaHorarios.value = fechaInicio;
+                    invalidarHorarios();
+                    return;
+                }
+
+                sincronizarHorarioMarcado();
+            };
+
             /*
              * Muestra el selector de mascotas o el alta de una mascota nueva según el radio marcado.
              * El fieldset deshabilitado excluye sus campos del envío y de la validación del navegador.
@@ -530,6 +738,7 @@
                 bloqueMascotaNueva.disabled = ! esNueva;
                 bloqueMascotaExistente.hidden = esNueva;
                 selectMascota.disabled = esNueva || ! hayMascotasDisponibles();
+                invalidarHorarios();
                 actualizarResumen();
             };
 
@@ -552,6 +761,7 @@
                 selectMascota.replaceChildren(crearOpcion('', textoOpcion));
                 selectMascota.disabled = true;
                 estadoMascotas.textContent = mensaje;
+                invalidarHorarios();
                 actualizarResumen();
             };
 
@@ -768,6 +978,14 @@
                 campo.addEventListener('change', actualizarResumen);
             });
             inputInicio.addEventListener('input', actualizarResumen);
+
+            /* Cambios que vuelven obsoletos los horarios mostrados. */
+            [selectMascota, selectProfesional, inputFechaHorarios, ...checksServicios].forEach((campo) => {
+                campo.addEventListener('change', invalidarHorarios);
+            });
+            inputInicio.addEventListener('change', alCambiarInicio);
+            botonConsultarHorarios.addEventListener('click', consultarHorarios);
+            bloqueConsultaHorarios.hidden = false;
 
             /* Evita el doble envío; el backend sigue validando todo. */
             formCita.addEventListener('submit', () => {

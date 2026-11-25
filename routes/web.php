@@ -76,6 +76,10 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
                 ->name('citas.propietarios.mascotas');
         });
 
+        Route::get('citas/horarios-disponibles', [AgendaClienteController::class, 'horariosDisponibles'])
+            ->middleware('throttle:agenda-horarios')
+            ->name('citas.horarios-disponibles');
+
         Route::resource('propietarios', PropietarioController::class)
             ->only(['index', 'create', 'store', 'show']);
         Route::resource('mascotas', MascotaController::class)->only(['index', 'show']);

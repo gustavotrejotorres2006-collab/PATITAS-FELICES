@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\HorariosDisponiblesRequest;
 use App\Models\Mascota;
+use App\Models\Profesional;
 use App\Models\Propietario;
+use App\Models\Servicio;
+use App\Services\CitaService;
 use App\Services\MascotaService;
 use App\Services\PropietarioService;
 use Illuminate\Http\JsonResponse;
@@ -12,7 +16,7 @@ use Illuminate\Http\Request;
 
 /**
  * Endpoints JSON de apoyo al formulario guiado de nueva cita: búsqueda de
- * propietarios y mascotas activas de un propietario.
+ * propietarios, mascotas activas de un propietario y horarios disponibles.
  */
 class AgendaClienteController extends Controller
 {
@@ -57,6 +61,34 @@ class AgendaClienteController extends Controller
                     'especie' => $mascota->especie,
                     'raza' => $mascota->raza,
                 ])->values(),
+        ]);
+    }
+
+    /**
+     * Sugiere las horas de inicio libres de un profesional en una fecha para
+     * los servicios seleccionados, con las mismas reglas que
+     * `CitaService::schedule()`. Es informativo: el registro vuelve a validar.
+     *
+     * Respuesta: `{"data": {"fecha", "duracion_minutos", "intervalo_minutos", "horarios": ["HH:MM"]}}`.
+     * No expone datos de otras citas, mascotas ni propietarios.
+     */
+    public function horariosDisponibles(HorariosDisponiblesRequest $request, CitaService $citaService): JsonResponse
+    {
+        $datos = $request->datosConsulta();
+
+        $profesional = Profesional::query()->findOrFail($datos['profesional_id']);
+        $servicios = Servicio::query()
+            ->whereKey($datos['servicios'])
+            ->with('categoria')
+            ->get();
+
+        return response()->json([
+            'data' => $citaService->horariosDisponibles(
+                $profesional,
+                $servicios,
+                $datos['fecha'],
+                $datos['mascota_id'],
+            ),
         ]);
     }
 }

@@ -99,28 +99,84 @@ class DisponibilidadAgendaService
         CarbonImmutable $fin,
         string $campo,
     ): void {
-        $horariosPorProfesional = HorarioProfesional::query()
-            ->whereIn('profesional_id', $profesionalIds)
-            ->where('activo', true)
-            ->get(['profesional_id', 'dia_semana', 'hora_inicio', 'hora_fin'])
-            ->groupBy('profesional_id');
-
-        $opera24Horas = (bool) config('clinica.opera_24_horas', false);
-        $segmentos = $this->dailySegments($inicio, $fin, $opera24Horas);
+        $horariosPorProfesional = $this->horariosActivosPorProfesional($profesionalIds);
 
         foreach ($profesionalIds as $profesionalId) {
-            $horarios = $horariosPorProfesional->get($profesionalId);
+            $horarios = $horariosPorProfesional->get($profesionalId, new Collection);
 
-            if ($horarios === null || $horarios->isEmpty()) {
-                continue;
-            }
-
-            if (! $this->segmentsFitSchedule($segmentos, $horarios, $opera24Horas)) {
+            if (! $this->cabeEnJornada($horarios, $inicio, $fin)) {
                 throw ValidationException::withMessages([
                     $campo => 'El horario solicitado está fuera de la jornada del profesional.',
                 ]);
             }
         }
+    }
+
+    /**
+     * Carga las franjas activas de los profesionales indicados, agrupadas por
+     * `profesional_id`, en una única consulta.
+     *
+     * @param  list<int>  $profesionalIds
+     * @return Collection<int, Collection<int, HorarioProfesional>>
+     */
+    public function horariosActivosPorProfesional(array $profesionalIds): Collection
+    {
+        return HorarioProfesional::query()
+            ->whereIn('profesional_id', $profesionalIds)
+            ->where('activo', true)
+            ->get(['profesional_id', 'dia_semana', 'hora_inicio', 'hora_fin'])
+            ->groupBy('profesional_id')
+            ->toBase();
+    }
+
+    /**
+     * Indica si el intervalo cabe en la jornada definida por las franjas
+     * activas de un profesional, según `clinica.opera_24_horas`.
+     *
+     * Sin franjas activas no hay restricción de jornada (agenda libre).
+     *
+     * @param  iterable<int, HorarioProfesional>  $horarios
+     */
+    public function cabeEnJornada(iterable $horarios, CarbonInterface $inicio, CarbonInterface $fin): bool
+    {
+        $horarios = Collection::make($horarios);
+
+        if ($horarios->isEmpty()) {
+            return true;
+        }
+
+        $opera24Horas = (bool) config('clinica.opera_24_horas', false);
+        $segmentos = $this->dailySegments(
+            CarbonImmutable::instance($inicio),
+            CarbonImmutable::instance($fin),
+            $opera24Horas,
+        );
+
+        return $this->segmentsFitSchedule($segmentos, $horarios, $opera24Horas);
+    }
+
+    /**
+     * Indica si el intervalo está libre para un profesional, aplicando en
+     * memoria las mismas comprobaciones que `ensureAvailable()` (estado,
+     * jornada y bloqueos) sobre datos ya cargados.
+     *
+     * Es de uso informativo (por ejemplo, para sugerir horarios): no bloquea
+     * filas, por lo que la autoridad final sigue siendo `ensureAvailable()`
+     * dentro de la transacción de quien agenda.
+     *
+     * @param  iterable<int, HorarioProfesional>  $horarios  Franjas activas del profesional.
+     * @param  iterable<int, BloqueoAgenda>  $bloqueos  Bloqueos del profesional y de la clínica.
+     */
+    public function intervaloDisponible(
+        Profesional $profesional,
+        CarbonInterface $inicio,
+        CarbonInterface $fin,
+        iterable $horarios,
+        iterable $bloqueos,
+    ): bool {
+        return $profesional->estado === 'activo'
+            && $this->cabeEnJornada($horarios, $inicio, $fin)
+            && ! $this->cruzaBloqueo($bloqueos, $inicio, $fin);
     }
 
     /**
@@ -231,20 +287,47 @@ class DisponibilidadAgendaService
         CarbonImmutable $fin,
         string $campo,
     ): void {
-        $bloqueado = BloqueoAgenda::query()
+        $bloqueos = $this->bloqueosQuery($profesionalIds, $inicio, $fin)->get(['inicio', 'fin']);
+
+        if ($this->cruzaBloqueo($bloqueos, $inicio, $fin)) {
+            throw ValidationException::withMessages([
+                $campo => 'La agenda del profesional está bloqueada en ese horario.',
+            ]);
+        }
+    }
+
+    /**
+     * Consulta los bloqueos de los profesionales indicados, o de toda la
+     * clínica (`profesional_id` nulo), que se cruzan con el intervalo.
+     *
+     * @param  list<int>  $profesionalIds
+     * @return Builder<BloqueoAgenda>
+     */
+    public function bloqueosQuery(array $profesionalIds, CarbonInterface $inicio, CarbonInterface $fin): Builder
+    {
+        return BloqueoAgenda::query()
             ->where('inicio', '<', $fin->toDateTimeString())
             ->where('fin', '>', $inicio->toDateTimeString())
             ->where(function (Builder $query) use ($profesionalIds): void {
                 $query->whereIn('profesional_id', $profesionalIds)
                     ->orWhereNull('profesional_id');
-            })
-            ->exists();
+            });
+    }
 
-        if ($bloqueado) {
-            throw ValidationException::withMessages([
-                $campo => 'La agenda del profesional está bloqueada en ese horario.',
-            ]);
+    /**
+     * Indica si algún bloqueo se cruza con el intervalo [inicio, fin).
+     *
+     * @param  iterable<int, BloqueoAgenda>  $bloqueos
+     */
+    public function cruzaBloqueo(iterable $bloqueos, CarbonInterface $inicio, CarbonInterface $fin): bool
+    {
+        foreach ($bloqueos as $bloqueo) {
+            if ($bloqueo->inicio->lt($fin) && $bloqueo->fin->gt($inicio)) {
+                return true;
+            }
         }
+
+        return false;
     }
 
     /**

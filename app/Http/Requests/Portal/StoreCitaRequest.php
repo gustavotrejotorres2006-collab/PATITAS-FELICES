@@ -100,7 +100,7 @@ class StoreCitaRequest extends FormRequest
                 'integer',
                 Rule::exists('profesionales', 'id')->where('estado', 'activo'),
             ],
-            'servicios' => ['required', 'array', 'min:1'],
+            'servicios' => ['required', 'array', 'min:1', 'max:20'],
             'servicios.*' => [
                 'required',
                 'integer',
@@ -131,6 +131,7 @@ class StoreCitaRequest extends FormRequest
             'inicio.after_or_equal' => 'La fecha y hora de la cita deben ser actuales o futuras.',
             'servicios.required' => 'Selecciona al menos un servicio.',
             'servicios.min' => 'Selecciona al menos un servicio.',
+            'servicios.max' => 'Selecciona como máximo 20 servicios.',
         ];
     }
 

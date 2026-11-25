@@ -5,6 +5,7 @@
  *
  * Cada grupo de rutas lleva su propio contador por usuario:
  * - `agenda-clientes` (60/min): JSON `portal.citas.propietarios.buscar` y `.mascotas`.
+ * - `agenda-horarios` (30/min): JSON `portal.citas.horarios-disponibles`.
  * - `vinculacion-consulta` (30/min): `portal.propietarios.vinculacion.create`.
  * - `vinculacion-escritura` (10/min): `portal.propietarios.vinculaciones.store`
  *   y `portal.vinculaciones.revertir`, que comparten cupo entre sí.
@@ -14,7 +15,9 @@
  */
 
 use App\Models\VinculacionPropietario;
+use Database\Factories\ProfesionalFactory;
 use Database\Factories\PropietarioFactory;
+use Database\Factories\ServicioFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VinculacionPropietarioFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -37,6 +40,40 @@ function limitadoresDatosReversion(): array
 {
     return ['motivo_reversion' => 'Se vinculó la cuenta de otra persona.', 'confirmacion' => '1'];
 }
+
+/**
+ * URL válida de la consulta de horarios disponibles para mañana.
+ */
+function limitadoresUrlHorarios(): string
+{
+    return route('portal.citas.horarios-disponibles', [
+        'profesional_id' => ProfesionalFactory::new()->create()->id,
+        'fecha' => today()->addDay()->format('Y-m-d'),
+        'servicios' => [ServicioFactory::new()->create()->id],
+    ]);
+}
+
+it('bloquea con 429 la consulta 31 de horarios disponibles sin consumir el cupo de la agenda de clientes', function (): void {
+    $urlHorarios = limitadoresUrlHorarios();
+
+    foreach (range(1, 30) as $intento) {
+        $this->getJson($urlHorarios)->assertOk();
+    }
+
+    $this->getJson($urlHorarios)->assertTooManyRequests();
+    $this->getJson(route('portal.citas.propietarios.buscar', ['q' => 'Cliente']))->assertOk();
+});
+
+it('no bloquea la consulta de horarios tras agotar el cupo de la agenda de clientes', function (): void {
+    $urlAgenda = route('portal.citas.propietarios.buscar', ['q' => 'Cliente']);
+
+    foreach (range(1, 60) as $intento) {
+        $this->getJson($urlAgenda)->assertOk();
+    }
+
+    $this->getJson($urlAgenda)->assertTooManyRequests();
+    $this->getJson(limitadoresUrlHorarios())->assertOk();
+});
 
 it('permite vincular después de diez consultas a la pantalla de vinculación', function (): void {
     $cuenta = UserFactory::new()->conRol('Propietario')->create(['email' => 'cliente@example.com']);
