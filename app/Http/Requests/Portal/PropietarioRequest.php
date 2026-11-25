@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Portal;
 
+use App\Models\Propietario;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,7 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Valida el alta (POST) y la edición (PUT/PATCH) de un propietario desde el
  * portal. En el alta el teléfono es obligatorio; en la edición sigue siendo
- * opcional para no bloquear registros antiguos que no lo tienen.
+ * opcional para no bloquear registros antiguos que no lo tienen, y un teléfono
+ * heredado que se reenvía sin cambios no se vuelve a validar con el formato actual.
  */
 class PropietarioRequest extends FormRequest
 {
@@ -33,10 +35,16 @@ class PropietarioRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $reglas = [
             ...self::reglas('', $this->isMethod('POST')),
             'volver_a_cita' => ['nullable', 'boolean'],
         ];
+
+        if ($this->conservaTelefonoGuardado()) {
+            $reglas['telefono'] = ['nullable', 'string', 'max:50'];
+        }
+
+        return $reglas;
     }
 
     /**
@@ -123,6 +131,30 @@ class PropietarioRequest extends FormRequest
     public function datosPropietario(): array
     {
         return $this->safe()->only(['nombre', 'apellido', 'telefono', 'email', 'direccion']);
+    }
+
+    /**
+     * Indica si la petición es una edición que reenvía, sin modificarlo, el
+     * teléfono ya guardado del propietario de la ruta.
+     *
+     * Conserva los datos heredados: los propietarios registrados antes de las
+     * reglas de formato actuales (p. ej. `555-001`) pueden editar el resto de
+     * sus datos sin verse obligados a corregir el teléfono. Si el teléfono
+     * cambia, o se trata de un alta, se aplican las reglas completas.
+     */
+    private function conservaTelefonoGuardado(): bool
+    {
+        if ($this->isMethod('POST')) {
+            return false;
+        }
+
+        $propietario = $this->route('propietario');
+
+        if (! $propietario instanceof Propietario || ! is_string($propietario->telefono)) {
+            return false;
+        }
+
+        return $this->input('telefono') === $propietario->telefono;
     }
 
     /**

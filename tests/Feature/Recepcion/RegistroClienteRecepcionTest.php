@@ -161,6 +161,61 @@ describe('alta de propietario', function (): void {
         expect($propietario->refresh()->nombre)->toBe('Nombre editado');
     });
 
+    it('permite editar a un propietario conservando su teléfono heredado', function (): void {
+        $propietario = PropietarioFactory::new()->create(['telefono' => '555-001']);
+
+        $this->actingAs(UserFactory::new()->administrador()->create())
+            ->put(route('portal.propietarios.update', $propietario), [
+                'nombre' => $propietario->nombre,
+                'telefono' => '555-001',
+                'direccion' => 'Nueva dirección 42',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('portal.propietarios.show', $propietario));
+
+        $propietario->refresh();
+
+        expect($propietario->telefono)->toBe('555-001')
+            ->and($propietario->direccion)->toBe('Nueva dirección 42');
+    });
+
+    it('valida el formato completo cuando se cambia un teléfono heredado', function (): void {
+        $propietario = PropietarioFactory::new()->create(['telefono' => '555-001']);
+
+        $this->actingAs(UserFactory::new()->administrador()->create())
+            ->put(route('portal.propietarios.update', $propietario), [
+                'nombre' => $propietario->nombre,
+                'telefono' => '123',
+            ])
+            ->assertSessionHasErrors('telefono');
+
+        expect($propietario->refresh()->telefono)->toBe('555-001');
+    });
+
+    it('acepta reemplazar un teléfono heredado por uno válido', function (): void {
+        $propietario = PropietarioFactory::new()->create(['telefono' => '555-001']);
+
+        $this->actingAs(UserFactory::new()->administrador()->create())
+            ->put(route('portal.propietarios.update', $propietario), [
+                'nombre' => $propietario->nombre,
+                'telefono' => '55 1234 5678',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('portal.propietarios.show', $propietario));
+
+        expect($propietario->refresh()->telefono)->toBe('55 1234 5678');
+    });
+
+    it('exige al menos 7 dígitos en el alta aunque el teléfono coincida con uno heredado', function (): void {
+        PropietarioFactory::new()->create(['telefono' => '555-001']);
+
+        $this->actingAs(recepcionRecepcionista())
+            ->post(route('portal.propietarios.store'), recepcionDatosPropietario(['telefono' => '555-001']))
+            ->assertSessionHasErrors('telefono');
+
+        expect(Propietario::query()->count())->toBe(1);
+    });
+
     it('conserva los datos capturados cuando la validación falla', function (): void {
         $this->actingAs(recepcionRecepcionista())
             ->from(route('portal.propietarios.create'))
