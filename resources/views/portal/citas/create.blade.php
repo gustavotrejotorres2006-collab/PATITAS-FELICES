@@ -349,8 +349,9 @@
                 <div id="consulta-horarios" class="flex flex-col gap-3" hidden>
                     <div class="flex flex-col gap-2">
                         <label for="fecha_horarios" class="text-sm font-semibold text-primary">Día de la cita</label>
-                        <div class="flex flex-col gap-2 sm:flex-row">
-                            <input id="fecha_horarios" type="date" value="{{ $partesInicio ? "{$partesInicio[1]}-{$partesInicio[2]}-{$partesInicio[3]}" : '' }}" min="{{ now()->format('Y-m-d') }}" aria-describedby="ayuda-horarios estado-horarios" class="{{ $claseCampo }} sm:flex-1">
+                        {{-- flex-wrap: en columnas estrechas el botón pasa a la línea siguiente en lugar de desbordar el paso. --}}
+                        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                            <input id="fecha_horarios" type="date" value="{{ $partesInicio ? "{$partesInicio[1]}-{$partesInicio[2]}-{$partesInicio[3]}" : '' }}" min="{{ now()->format('Y-m-d') }}" aria-describedby="ayuda-horarios estado-horarios" class="{{ $claseCampo }} sm:min-w-0 sm:flex-1 sm:basis-48">
                             <button id="consultar-horarios" type="button" aria-controls="horarios-disponibles" class="{{ $claseBotonSecundario }}">
                                 <span class="material-symbols-outlined text-xl" aria-hidden="true">schedule</span>
                                 Consultar horarios disponibles
