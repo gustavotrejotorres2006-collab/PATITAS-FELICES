@@ -21,7 +21,7 @@
     $vinculacionActiva = $vinculacionActiva ?? null;
     $nombreCompleto = trim($propietario->nombre.' '.$propietario->apellido);
     $claseCampo = 'min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
-    $claseBotonPrimario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+    $claseBotonPrimario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70';
     $metodos = [
         VinculacionPropietario::METODO_CORREO_COINCIDENTE => 'Correo coincidente',
         VinculacionPropietario::METODO_PRESENCIAL => 'Verificación presencial',
@@ -135,7 +135,7 @@
                     </div>
                 </dl>
 
-                <form method="POST" action="{{ route('portal.vinculaciones.revertir', $vinculacionActiva) }}" class="flex flex-col gap-4 border-t border-outline-variant/40 pt-5">
+                <form method="POST" action="{{ route('portal.vinculaciones.revertir', $vinculacionActiva) }}" data-confirmacion="¿Deshacer la vinculación de la ficha {{ $propietario->codigo }} con la cuenta {{ $vinculacionActiva->cuenta?->email ?? 'actual' }}? La ficha quedará sin cuenta; no se elimina ningún registro." class="flex flex-col gap-4 border-t border-outline-variant/40 pt-5">
                     @csrf
                     <h3 class="text-lg font-bold text-primary">Deshacer la vinculación</h3>
                     <p class="text-sm text-on-surface-variant">La ficha volverá a quedar sin cuenta. Ningún registro clínico ni administrativo se elimina.</p>
@@ -154,7 +154,7 @@
                     </div>
                     <div class="flex flex-wrap justify-end gap-3">
                         <a href="{{ route('portal.propietarios.show', $propietario) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-error px-5 py-2 text-sm font-semibold text-on-error transition-colors hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-error px-5 py-2 text-sm font-semibold text-on-error transition-colors hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
                             Deshacer vinculación
                         </button>
                     </div>
@@ -179,7 +179,7 @@
                                 $idConfirmacion = 'confirmacion-correo-'.$candidato->id;
                             @endphp
                             <li class="rounded-xl border border-outline-variant/50 p-4">
-                                <form method="POST" action="{{ route('portal.propietarios.vinculaciones.store', $propietario) }}" class="flex flex-col gap-4">
+                                <form method="POST" action="{{ route('portal.propietarios.vinculaciones.store', $propietario) }}" data-confirmacion="¿Vincular la ficha {{ $propietario->codigo }} ({{ $nombreCompleto }}) con la cuenta {{ $candidato->email }}? La operación queda registrada en el historial." class="flex flex-col gap-4">
                                     @csrf
                                     <input type="hidden" name="user_id" value="{{ $candidato->id }}">
                                     <input type="hidden" name="metodo_verificacion" value="{{ VinculacionPropietario::METODO_CORREO_COINCIDENTE }}">
@@ -231,7 +231,7 @@
                     @php
                         $enviado = $esFormularioEnviado(VinculacionPropietario::METODO_PRESENCIAL, $cuentaEncontrada->id);
                     @endphp
-                    <form method="POST" action="{{ route('portal.propietarios.vinculaciones.store', $propietario) }}" class="flex flex-col gap-4 rounded-xl border border-outline-variant/50 p-4">
+                    <form method="POST" action="{{ route('portal.propietarios.vinculaciones.store', $propietario) }}" data-confirmacion="¿Vincular la ficha {{ $propietario->codigo }} ({{ $nombreCompleto }}) con la cuenta {{ $cuentaEncontrada->email }} tras la verificación presencial? La operación queda registrada en el historial." class="flex flex-col gap-4 rounded-xl border border-outline-variant/50 p-4">
                         @csrf
                         <input type="hidden" name="user_id" value="{{ $cuentaEncontrada->id }}">
                         <input type="hidden" name="metodo_verificacion" value="{{ VinculacionPropietario::METODO_PRESENCIAL }}">

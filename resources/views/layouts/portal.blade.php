@@ -99,5 +99,7 @@
                 </footer>
             </div>
         </div>
+
+        @include('portal.partials.confirmacion')
     </body>
 </html>

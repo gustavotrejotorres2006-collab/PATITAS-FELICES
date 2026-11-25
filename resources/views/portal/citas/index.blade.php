@@ -140,11 +140,13 @@
                                 </td>
                                 <td class="px-5 py-4 text-right">
                                     @if (in_array($cita->estado, ['pendiente', 'confirmada'], true))
-                                        <form method="POST" action="{{ route('portal.citas.cancelar', $cita) }}">
+                                        @php($referenciaCita = $cita->folio ?: "de {$cita->mascota->nombre} del {$cita->inicio->format('d/m/Y H:i')}")
+                                        {{-- La confirmación y el bloqueo del doble envío los aplica portal.partials.confirmacion. --}}
+                                        <form method="POST" action="{{ route('portal.citas.cancelar', $cita) }}" data-confirmacion="¿Cancelar la cita {{ $referenciaCita }}? Esta acción no se puede deshacer.">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold text-error transition-colors hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                                Cancelar
+                                            <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold text-error transition-colors hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
+                                                Cancelar<span class="sr-only"> la cita {{ $referenciaCita }}</span>
                                             </button>
                                         </form>
                                     @endif
