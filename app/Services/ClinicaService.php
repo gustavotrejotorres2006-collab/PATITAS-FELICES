@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\Vacunacion;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,6 +22,13 @@ use Illuminate\Validation\ValidationException;
 
 class ClinicaService
 {
+    /**
+     * Rechazo de una cita ya atendida o ajena al profesional. También se usa
+     * cuando el índice único `atenciones.cita_id` detecta una segunda atención
+     * de la misma cita escrita sin el candado de la cita.
+     */
+    private const MENSAJE_CITA_NO_ATENDIBLE = 'Esta cita ya fue atendida o no está asignada a tu perfil.';
+
     /**
      * El valor por defecto conserva la construcción directa (`new ClinicaService`)
      * que usan pruebas heredadas; el contenedor inyecta la instancia registrada.
@@ -92,7 +100,7 @@ class ClinicaService
                 || $cita->atenciones()->exists()
             ) {
                 throw ValidationException::withMessages([
-                    'cita' => 'Esta cita ya fue atendida o no está asignada a tu perfil.',
+                    'cita' => self::MENSAJE_CITA_NO_ATENDIBLE,
                 ]);
             }
 
@@ -108,18 +116,24 @@ class ClinicaService
                 ]);
             }
 
-            $atencion = Atencion::query()->create([
-                'folio' => 'ATN-'.Str::upper((string) Str::ulid()),
-                'cita_id' => $cita->id,
-                'mascota_id' => $cita->mascota_id,
-                'propietario_id' => $cita->propietario_id,
-                'profesional_id' => $profesional->id,
-                'creado_por' => $user->id,
-                'fecha_atencion' => CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $data['fecha_atencion']),
-                'estado' => 'abierta',
-                'motivo' => $data['motivo'] ?? $cita->motivo,
-                'hospitalizacion_recomendada' => (bool) ($data['hospitalizacion_recomendada'] ?? false),
-            ]);
+            try {
+                $atencion = Atencion::query()->create([
+                    'folio' => 'ATN-'.Str::upper((string) Str::ulid()),
+                    'cita_id' => $cita->id,
+                    'mascota_id' => $cita->mascota_id,
+                    'propietario_id' => $cita->propietario_id,
+                    'profesional_id' => $profesional->id,
+                    'creado_por' => $user->id,
+                    'fecha_atencion' => CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $data['fecha_atencion']),
+                    'estado' => 'abierta',
+                    'motivo' => $data['motivo'] ?? $cita->motivo,
+                    'hospitalizacion_recomendada' => (bool) ($data['hospitalizacion_recomendada'] ?? false),
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                throw ValidationException::withMessages([
+                    'cita' => self::MENSAJE_CITA_NO_ATENDIBLE,
+                ]);
+            }
 
             AtencionDiagnostico::query()->create([
                 'atencion_id' => $atencion->id,

@@ -132,11 +132,6 @@ class CitaManagementTest extends TestCase
     {
         $administrator = $this->createUserWithRole('Administrador');
         [$owner, $pet] = $this->createPetAndOwner();
-        $pet->propietarios()->attach($owner, [
-            'es_principal' => true,
-            'fecha_inicio' => now()->toDateString(),
-            'estado' => 'activo',
-        ]);
         $surgeon = $this->createProfessional();
         $anesthesiologist = $this->createProfessional();
         $attention = Atencion::query()->create([

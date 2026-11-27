@@ -10,6 +10,7 @@ use App\Services\UserService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,8 @@ class ProfesionalController extends Controller
         6 => 'Sábado',
         7 => 'Domingo',
     ];
+
+    private const MENSAJE_CEDULA_DUPLICADA = 'Ya existe un profesional con esa cédula.';
 
     public function __construct(private UserService $userService) {}
 
@@ -77,7 +80,7 @@ class ProfesionalController extends Controller
         $usuarioPassword = $data['usuario_password'] ?? null;
         unset($data['especialidades'], $data['usuario_email'], $data['usuario_password']);
 
-        $profesional = DB::transaction(function () use ($request, $data, $especialidades, $usuarioEmail, $usuarioPassword): Profesional {
+        $profesional = $this->guardarSinDuplicarCedula(fn (): Profesional => DB::transaction(function () use ($request, $data, $especialidades, $usuarioEmail, $usuarioPassword): Profesional {
             $profesional = Profesional::query()->create($data);
             $profesional->especialidades()->sync($especialidades);
 
@@ -86,7 +89,7 @@ class ProfesionalController extends Controller
             }
 
             return $profesional;
-        });
+        }));
 
         return redirect()
             ->route('portal.profesionales.edit', $profesional)
@@ -130,7 +133,7 @@ class ProfesionalController extends Controller
         $usuarioPassword = $data['usuario_password'] ?? null;
         unset($data['especialidades'], $data['horarios'], $data['usuario_email'], $data['usuario_password']);
 
-        DB::transaction(function () use ($request, $profesional, $data, $especialidades, $horarios, $usuarioEmail, $usuarioPassword): void {
+        $this->guardarSinDuplicarCedula(fn () => DB::transaction(function () use ($request, $profesional, $data, $especialidades, $horarios, $usuarioEmail, $usuarioPassword): void {
             Profesional::query()->whereKey($profesional->getKey())->lockForUpdate()->firstOrFail();
 
             $profesional->update($data);
@@ -154,7 +157,7 @@ class ProfesionalController extends Controller
                     'activo' => true,
                 ]);
             }
-        });
+        }));
 
         return redirect()
             ->route('portal.profesionales.show', $profesional)
@@ -211,7 +214,7 @@ class ProfesionalController extends Controller
 
         $data = $request->validate($rules, [
             'nombre.required' => 'El nombre del profesional es obligatorio.',
-            'cedula_profesional.unique' => 'Ya existe un profesional con esa cédula.',
+            'cedula_profesional.unique' => self::MENSAJE_CEDULA_DUPLICADA,
             'especialidades.*.exists' => 'Selecciona especialidades registradas.',
             'usuario_password.required_with' => 'Indica una contraseña para la cuenta del profesional.',
             'usuario_password.min' => 'La contraseña debe tener al menos 12 caracteres.',
@@ -242,6 +245,32 @@ class ProfesionalController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * Ejecuta la escritura y traduce la violación del índice único de
+     * `profesionales.cedula_profesional` (dos altas o ediciones simultáneas con
+     * la misma cédula que superaron la validación) en un error de validación.
+     * Cualquier otra violación de unicidad se propaga sin cambios.
+     *
+     * @template TResultado
+     *
+     * @param  callable(): TResultado  $escritura
+     * @return TResultado
+     *
+     * @throws ValidationException
+     */
+    private function guardarSinDuplicarCedula(callable $escritura): mixed
+    {
+        try {
+            return $escritura();
+        } catch (UniqueConstraintViolationException $excepcion) {
+            if (! str_contains($excepcion->getMessage(), 'cedula_profesional')) {
+                throw $excepcion;
+            }
+
+            throw ValidationException::withMessages(['cedula_profesional' => self::MENSAJE_CEDULA_DUPLICADA]);
+        }
     }
 
     /**

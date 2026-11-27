@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Mascota;
 use App\Models\Propietario;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -81,15 +82,39 @@ class MascotaService
     }
 
     /**
-     * Vincula la mascota con el propietario. Bloquea la fila de la mascota
-     * para serializar cambios concurrentes de sus vínculos; si `$principal`
-     * es verdadero, retira la marca de principal de los demás vínculos activos.
-     * Al crear un vínculo nuevo registra `fecha_inicio` con la fecha actual.
+     * Vincula la mascota con el propietario. Si `$principal` es verdadero,
+     * retira la marca de principal de los demás vínculos activos. Al crear un
+     * vínculo nuevo registra `fecha_inicio` con la fecha actual.
+     *
+     * La primera sentencia de la transacción bloquea la fila de la mascota
+     * (también si tiene eliminación lógica), de modo que los cambios
+     * concurrentes de sus vínculos se serializan y las lecturas posteriores ven
+     * lo confirmado por quien tenía el candado. Solo se usa la llave de
+     * `$mascota`, por lo que una instancia obsoleta no altera el resultado. Los
+     * índices únicos `(mascota_id, propietario_id)` y de principal activo son la
+     * última defensa: si otro proceso escribió sin el candado, la violación se
+     * traduce en un error de validación.
+     *
+     * @throws ValidationException Si la escritura viola un índice único de los vínculos.
      */
     public function assignOwner(Mascota $mascota, Propietario $propietario, bool $principal = false): void
     {
+        try {
+            $this->vincularPropietario($mascota, $propietario, $principal);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'propietario' => 'Otro cambio simultáneo modificó los propietarios de la mascota. Inténtalo de nuevo.',
+            ]);
+        }
+    }
+
+    /**
+     * Escritura transaccional de `assignOwner()`.
+     */
+    private function vincularPropietario(Mascota $mascota, Propietario $propietario, bool $principal): void
+    {
         DB::transaction(function () use ($mascota, $propietario, $principal): void {
-            Mascota::query()->whereKey($mascota->getKey())->lockForUpdate()->first(['id']);
+            Mascota::withTrashed()->whereKey($mascota->getKey())->lockForUpdate()->firstOrFail(['id']);
 
             $relacion = $mascota->propietarios();
 
