@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Venta;
 use App\Models\VentaDetalle;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 class VentaService
@@ -22,11 +23,20 @@ class VentaService
     }
 
     /**
+     * Ventas cuya `fecha` cae en el día actual de la zona horaria de la
+     * aplicación, mediante un rango semiabierto [00:00:00 de hoy, 00:00:00 de
+     * mañana): equivale a `whereDate()` sin envolver la columna en una función.
+     *
      * @return Collection<int, Venta>
      */
     public function listToday(): Collection
     {
-        return Venta::query()->whereDate('fecha', now()->toDateString())->get();
+        $inicioDeHoy = CarbonImmutable::today();
+
+        return Venta::query()
+            ->where('fecha', '>=', $inicioDeHoy)
+            ->where('fecha', '<', $inicioDeHoy->addDay())
+            ->get();
     }
 
     /**
