@@ -481,16 +481,15 @@ class DemoDataSeeder extends Seeder
 
     private function user(string $name, string $email, Role $role, string $phone): User
     {
-        return User::query()->updateOrCreate(
-            ['email' => $email],
-            [
-                'name' => $name,
-                'password' => self::DEMO_PASSWORD,
-                'role_id' => $role->id,
-                'estado' => 'activo',
-                'telefono' => $phone,
-            ],
-        );
+        $user = User::query()->firstOrNew(['email' => $email]);
+        $user->fill([
+            'name' => $name,
+            'password' => self::DEMO_PASSWORD,
+            'telefono' => $phone,
+        ]);
+        $user->forceFill(['role_id' => $role->id, 'estado' => 'activo'])->save();
+
+        return $user;
     }
 
     /**

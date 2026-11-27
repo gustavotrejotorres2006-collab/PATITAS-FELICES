@@ -82,12 +82,14 @@ class AuthService
      */
     public function register(array $data): User
     {
-        return User::query()->create([
+        $usuario = new User([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make((string) $data['password']),
-            'estado' => $data['estado'] ?? 'activo',
             'telefono' => $data['telefono'] ?? null,
         ]);
+        $usuario->forceFill(['estado' => $data['estado'] ?? 'activo'])->save();
+
+        return $usuario;
     }
 }

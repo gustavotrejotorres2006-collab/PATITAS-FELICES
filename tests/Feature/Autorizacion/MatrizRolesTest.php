@@ -5,8 +5,8 @@
  * `App\Http\Middleware\RoleMiddleware`:
  *
  * - Portal administrativo (dashboard, inventario, edición de propietarios y de
- *   mascotas, profesionales, especialidades, servicios y categorías de
- *   servicio): solo Administrador.
+ *   mascotas, profesionales, especialidades, servicios, categorías de
+ *   servicio y usuarios del personal): solo Administrador.
  * - Registro de clientes en recepción (listado, alta y ficha de propietarios,
  *   alta de mascotas para un propietario, listado y ficha de mascotas):
  *   Administrador y Recepcionista.
@@ -139,6 +139,12 @@ dataset('rutas administrativas', [
     'categorias-servicio.store' => [fn (): array => ['post', route('portal.categorias-servicio.store')]],
     'categorias-servicio.edit' => [fn (): array => ['get', route('portal.categorias-servicio.edit', matrizCategoriaServicio())]],
     'categorias-servicio.update' => [fn (): array => ['put', route('portal.categorias-servicio.update', matrizCategoriaServicio())]],
+    'usuarios.index' => [fn (): array => ['get', route('portal.usuarios.index')]],
+    'usuarios.create' => [fn (): array => ['get', route('portal.usuarios.create')]],
+    'usuarios.store' => [fn (): array => ['post', route('portal.usuarios.store')]],
+    'usuarios.edit' => [fn (): array => ['get', route('portal.usuarios.edit', UserFactory::new()->recepcionista()->create())]],
+    'usuarios.update' => [fn (): array => ['put', route('portal.usuarios.update', UserFactory::new()->recepcionista()->create())]],
+    'usuarios.estado' => [fn (): array => ['patch', route('portal.usuarios.estado', UserFactory::new()->recepcionista()->create())]],
 ]);
 
 dataset('rutas de clientes en recepción', [
@@ -305,6 +311,8 @@ describe('portal administrativo', function (): void {
         'portal.servicios.create',
         'portal.categorias-servicio.index',
         'portal.categorias-servicio.create',
+        'portal.usuarios.index',
+        'portal.usuarios.create',
     ]);
 
     it('permite al Administrador abrir las vistas de detalle y edición', function (string $url): void {
@@ -322,6 +330,7 @@ describe('portal administrativo', function (): void {
         'especialidades.edit' => [fn (): string => route('portal.especialidades.edit', matrizEspecialidad())],
         'servicios.edit' => [fn (): string => route('portal.servicios.edit', ServicioFactory::new()->create())],
         'categorias-servicio.edit' => [fn (): string => route('portal.categorias-servicio.edit', matrizCategoriaServicio())],
+        'usuarios.edit' => [fn (): string => route('portal.usuarios.edit', UserFactory::new()->recepcionista()->create())],
     ]);
 });
 

@@ -4,10 +4,12 @@ namespace App\Console\Commands;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Rules\CorreoUsuarioDisponible;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 
 #[Signature('app:create-administrator {name?} {email?}')]
 #[Description('Create the initial administrator for the clinic portal')]
@@ -27,11 +29,11 @@ class CreateAdministrator extends Command
             'password_confirmation' => $passwordConfirmation,
         ], [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
+            'email' => ['required', 'email', 'max:255', new CorreoUsuarioDisponible],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ], [
-            'email.unique' => 'Ya existe una cuenta con ese correo electrónico.',
             'password.min' => 'La contraseña debe tener al menos 12 caracteres.',
+            'password.max' => 'La contraseña admite como máximo 72 caracteres.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
         ]);
 
@@ -54,13 +56,12 @@ class CreateAdministrator extends Command
             return self::FAILURE;
         }
 
-        User::query()->create([
+        $administrador = new User([
             'name' => $name,
             'email' => $email,
             'password' => $password,
-            'role_id' => $role->id,
-            'estado' => 'activo',
         ]);
+        $administrador->forceFill(['role_id' => $role->id, 'estado' => 'activo'])->save();
 
         $this->info('Cuenta de administrador creada correctamente.');
 

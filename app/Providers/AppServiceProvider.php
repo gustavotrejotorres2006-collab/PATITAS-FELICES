@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
@@ -9,8 +10,10 @@ use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureLazyLoadingDetection();
         $this->configureDevCommands();
+        $this->configurePasswordDefaults();
+        $this->configureRouteBindings();
 
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->string('email')->lower()->toString();
@@ -78,6 +83,37 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('vinculacion-escritura', function (Request $request): Limit {
             return Limit::perMinute(10)->by('vinculacion-escritura|'.($request->user()?->id ?? $request->ip()));
         });
+    }
+
+    /**
+     * Regla por defecto de las contraseñas (`Password::defaults()`), usada por
+     * la gestión de usuarios, la cuenta del profesional y
+     * `app:create-administrator`: mínimo de 12 caracteres y máximo de 72, el
+     * límite de bcrypt (los caracteres posteriores se ignorarían al cifrar).
+     */
+    private function configurePasswordDefaults(): void
+    {
+        Password::defaults(fn (): Password => Password::min(12)->max(72));
+    }
+
+    /**
+     * Binding explícito y GLOBAL del parámetro de ruta `{usuario}`: en todas
+     * las rutas que lo declaren solo resuelve cuentas del personal
+     * (`User::personal()`), de modo que una cuenta de Propietario (o un id
+     * inexistente) responde 404 antes de validar la petición o de llegar al
+     * controlador.
+     *
+     * Hoy lo usan únicamente `portal.usuarios.edit`, `portal.usuarios.update`
+     * y `portal.usuarios.estado`. Una ruta futura que necesite resolver
+     * cualquier cuenta (incluidas las de Propietario) debe usar otro nombre de
+     * parámetro, por ejemplo `{cuenta}`, en lugar de `{usuario}`.
+     */
+    private function configureRouteBindings(): void
+    {
+        Route::bind('usuario', fn (string $valor): User => User::query()
+            ->personal()
+            ->whereKey($valor)
+            ->firstOrFail());
     }
 
     /**

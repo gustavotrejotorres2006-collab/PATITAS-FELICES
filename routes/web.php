@@ -12,6 +12,7 @@ use App\Http\Controllers\Portal\MascotaController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
 use App\Http\Controllers\Portal\ServicioController;
+use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use App\Services\InventarioService;
 use Illuminate\Support\Facades\Route;
@@ -70,6 +71,11 @@ Route::middleware(['auth', 'role:Administrador'])
             ->parameters(['categorias-servicio' => 'categoria']);
         Route::resource('servicios', ServicioController::class)
             ->except(['show', 'destroy']);
+        Route::resource('usuarios', UsuarioController::class)
+            ->except(['show', 'destroy'])
+            ->parameters(['usuarios' => 'usuario']);
+        Route::patch('usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado'])
+            ->name('usuarios.estado');
     });
 
 Route::middleware(['auth', 'role:Administrador,Recepcionista'])

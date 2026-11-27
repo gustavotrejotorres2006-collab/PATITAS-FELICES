@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Auditoria;
 use App\Models\Especialidad;
 use App\Models\Profesional;
 use App\Models\Role;
 use App\Models\User;
+use Database\Factories\ProfesionalFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -323,6 +326,134 @@ class ProfesionalManagementTest extends TestCase
             ->assertSessionHasErrors('cedula_profesional');
 
         $this->assertDatabaseCount('profesionales', 1);
+    }
+
+    public function test_linked_account_is_created_with_a_normalized_email_and_audited(): void
+    {
+        $administrator = $this->createAdministrator();
+
+        $this->actingAs($administrator)
+            ->post(route('portal.profesionales.store'), [
+                'nombre' => 'Laura',
+                'apellido' => 'Méndez',
+                'estado' => 'activo',
+                'usuario_email' => '  Laura@Example.TEST ',
+                'usuario_password' => 'ClaveSegura2026',
+                'usuario_password_confirmation' => 'ClaveSegura2026',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $veterinarian = User::query()->where('email', 'laura@example.test')->firstOrFail();
+        $audit = Auditoria::query()->where('accion', 'usuario_registrado')->sole();
+
+        $this->assertSame('Laura Méndez', $veterinarian->name);
+        $this->assertSame('activo', $veterinarian->estado);
+        $this->assertSame($veterinarian->id, $audit->entidad_id);
+        $this->assertSame($administrator->id, $audit->user_id);
+        $this->assertSame('Veterinario', $audit->datos_nuevos['rol']);
+        $this->assertStringNotContainsString('ClaveSegura2026', (string) json_encode($audit->getAttributes()));
+    }
+
+    public function test_linked_account_rejects_an_email_in_use_regardless_of_case(): void
+    {
+        $administrator = $this->createAdministrator();
+        User::factory()->create(['email' => 'Laura@Example.test']);
+
+        $this->actingAs($administrator)
+            ->from(route('portal.profesionales.create'))
+            ->post(route('portal.profesionales.store'), [
+                'nombre' => 'Laura',
+                'estado' => 'activo',
+                'usuario_email' => 'laura@example.test',
+                'usuario_password' => 'ClaveSegura2026',
+                'usuario_password_confirmation' => 'ClaveSegura2026',
+            ])
+            ->assertSessionHasErrors(['usuario_email' => 'Ya existe una cuenta con ese correo electrónico.']);
+
+        $this->assertDatabaseMissing('profesionales', ['nombre' => 'Laura']);
+    }
+
+    public function test_linked_account_rejects_a_password_longer_than_72_characters(): void
+    {
+        $administrator = $this->createAdministrator();
+        $password = str_repeat('a', 73);
+
+        $this->actingAs($administrator)
+            ->post(route('portal.profesionales.store'), [
+                'nombre' => 'Laura',
+                'estado' => 'activo',
+                'usuario_email' => 'laura@example.test',
+                'usuario_password' => $password,
+                'usuario_password_confirmation' => $password,
+            ])
+            ->assertSessionHasErrors(['usuario_password' => 'La contraseña admite como máximo 72 caracteres.']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'laura@example.test']);
+    }
+
+    public function test_changing_the_linked_account_password_syncs_the_name_closes_sessions_and_audits_field_names(): void
+    {
+        config(['session.driver' => 'database']);
+        $administrator = $this->createAdministrator();
+        $profesional = ProfesionalFactory::new()->veterinario()->create(['nombre' => 'Luis', 'apellido' => 'Ríos']);
+        $account = $profesional->user;
+        $previousToken = $account->remember_token;
+        DB::table('sessions')->insert([
+            'id' => 'sesion-veterinario',
+            'user_id' => $account->id,
+            'payload' => base64_encode(serialize([])),
+            'last_activity' => now()->getTimestamp(),
+        ]);
+
+        $this->actingAs($administrator)
+            ->put(route('portal.profesionales.update', $profesional), [
+                'nombre' => 'Luis Alberto',
+                'apellido' => 'Ríos',
+                'estado' => 'activo',
+                'usuario_email' => strtoupper($account->email),
+                'usuario_password' => 'NuevaClave2026',
+                'usuario_password_confirmation' => 'NuevaClave2026',
+                'horarios' => $this->weeklySchedule(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $account->refresh();
+        $audit = Auditoria::query()->where('accion', 'usuario_actualizado')->sole();
+
+        $this->assertSame('Luis Alberto Ríos', $account->name);
+        $this->assertSame(strtolower($account->email), $account->email);
+        $this->assertTrue(Hash::check('NuevaClave2026', $account->password));
+        $this->assertNotSame($previousToken, $account->remember_token);
+        $this->assertDatabaseMissing('sessions', ['id' => 'sesion-veterinario']);
+        $this->assertEqualsCanonicalizing(['name', 'password', 'remember_token'], $audit->datos_nuevos['campos']);
+        $this->assertStringNotContainsString('NuevaClave2026', (string) json_encode($audit->getAttributes()));
+    }
+
+    public function test_updating_the_profile_without_a_password_keeps_the_account_password_and_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+        $administrator = $this->createAdministrator();
+        $profesional = ProfesionalFactory::new()->veterinario()->create();
+        $account = $profesional->user;
+        $previousHash = $account->password;
+        DB::table('sessions')->insert([
+            'id' => 'sesion-veterinario',
+            'user_id' => $account->id,
+            'payload' => base64_encode(serialize([])),
+            'last_activity' => now()->getTimestamp(),
+        ]);
+
+        $this->actingAs($administrator)
+            ->put(route('portal.profesionales.update', $profesional), [
+                'nombre' => $profesional->nombre,
+                'estado' => 'activo',
+                'usuario_email' => $account->email,
+                'horarios' => $this->weeklySchedule(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($previousHash, $account->refresh()->password);
+        $this->assertDatabaseHas('sessions', ['id' => 'sesion-veterinario']);
     }
 
     private function createAdministrator(): User
