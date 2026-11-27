@@ -32,4 +32,16 @@ class Servicio extends Model
     {
         return $this->hasMany(CitaServicio::class, 'servicio_id');
     }
+
+    /**
+     * Indica si el servicio es quirúrgico, es decir, si pertenece a una
+     * categoría quirúrgica (`CategoriaServicio::esQuirurgica()`). Un servicio
+     * sin categoría no es quirúrgico.
+     *
+     * Usa la relación `categoria`: precárgala al evaluar colecciones.
+     */
+    public function esQuirurgico(): bool
+    {
+        return $this->categoria?->esQuirurgica() ?? false;
+    }
 }

@@ -500,14 +500,12 @@ class CitaService
     }
 
     /**
-     * @param  Collection<int, Servicio>  $servicios
+     * Indica si alguno de los servicios es quirúrgico (`Servicio::esQuirurgico()`).
+     *
+     * @param  Collection<int, Servicio>  $servicios  Servicios con `categoria` precargada.
      */
     private function includesSurgery(Collection $servicios): bool
     {
-        return $servicios->contains(function (Servicio $servicio): bool {
-            $categoria = Str::ascii(Str::lower($servicio->categoria?->nombre ?? ''));
-
-            return Str::contains($categoria, 'cirug');
-        });
+        return $servicios->contains(fn (Servicio $servicio): bool => $servicio->esQuirurgico());
     }
 }

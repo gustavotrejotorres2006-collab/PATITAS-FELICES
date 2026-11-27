@@ -126,10 +126,7 @@ class CitaController extends Controller
             ->with('categoria:id,nombre')
             ->orderBy('nombre')
             ->get()
-            ->reject(fn (Servicio $servicio): bool => Str::contains(
-                Str::ascii(Str::lower($servicio->categoria?->nombre ?? '')),
-                'cirug',
-            ))
+            ->reject(fn (Servicio $servicio): bool => $servicio->esQuirurgico())
             ->sortBy(fn (Servicio $servicio): string => sprintf(
                 '%d-%s',
                 $this->servicePriority($servicio),
@@ -220,7 +217,7 @@ class CitaController extends Controller
         $categoria = Str::ascii(Str::lower($servicio->categoria?->nombre ?? ''));
 
         return match (true) {
-            Str::contains($categoria, 'cirug') => 1,
+            $servicio->esQuirurgico() => 1,
             Str::contains($categoria, 'revision') => 2,
             Str::contains($categoria, 'limpieza dental') => 3,
             Str::contains($categoria, ['corte', 'bano']) => 4,
