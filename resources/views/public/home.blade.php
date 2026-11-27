@@ -69,7 +69,7 @@
             <div class="mb-8 flex flex-col gap-3">
                 <p class="text-sm font-bold uppercase tracking-widest text-secondary">Nuestros servicios</p>
                 <h2 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Atención para una vida más saludable</h2>
-                <p class="max-w-2xl leading-7 text-on-surface-variant">Esta sección es una plantilla: personaliza los servicios disponibles según la atención que ofrece tu clínica.</p>
+                <p class="max-w-2xl leading-7 text-on-surface-variant">Acompañamos la salud de tu mascota en cada etapa, desde la prevención hasta la atención de sus necesidades.</p>
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -95,7 +95,7 @@
             <div class="flex max-w-2xl flex-col gap-3">
                 <p class="text-sm font-bold uppercase tracking-widest text-on-primary-container">Nuestro compromiso</p>
                 <h2 class="text-3xl font-bold tracking-tight">Atención profesional, trato amable.</h2>
-                <p class="leading-7 text-on-primary/80">Personaliza este espacio con la historia, el equipo y los valores de tu clínica.</p>
+                <p class="leading-7 text-on-primary/80">Nuestro equipo veterinario atiende a cada paciente con dedicación y explica con claridad cada paso de su cuidado.</p>
             </div>
             <a href="#contacto" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary lg:self-auto">
                 Conócenos

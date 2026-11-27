@@ -5,6 +5,7 @@ use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
+use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
@@ -14,7 +15,6 @@ use App\Http\Controllers\Portal\PropietarioController;
 use App\Http\Controllers\Portal\ServicioController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
-use App\Services\InventarioService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -36,11 +36,7 @@ Route::middleware(['auth', 'role:Administrador'])
     ->prefix('portal')
     ->name('portal.')
     ->group(function (): void {
-        Route::get('/', function (InventarioService $inventarioService) {
-            $productosCriticos = $inventarioService->criticalVaccineProducts();
-
-            return view('portal.dashboard', compact('productosCriticos'));
-        })->name('dashboard');
+        Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
         Route::post('inventario/productos', [InventarioController::class, 'storeProduct'])->name('inventario.productos.store');
