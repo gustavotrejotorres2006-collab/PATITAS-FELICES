@@ -24,6 +24,11 @@ class HospitalizacionManagementTest extends TestCase
 
     public function test_veterinarian_can_schedule_surgery_only_with_a_prior_note_signed_consent_and_available_room(): void
     {
+        /*
+         * La aserción compara `consentimiento_firmado_at` con `now()`: se congela el reloj para
+         * que un cambio de segundo durante la petición no la vuelva intermitente.
+         */
+        $this->freezeTime();
         [$veterinarian, $professional, $owner, $attention] = $this->createClinicalCase();
         $room = $this->createSpace('Quirófano 1', 'quirofano');
         $anesthesiologist = $this->createProfessional('anesthesiologist@example.test');
@@ -523,6 +528,40 @@ class HospitalizacionManagementTest extends TestCase
             'id' => $bed->id,
             'estado' => 'disponible',
         ]);
+    }
+
+    public function test_due_monitoring_form_is_shown_to_the_veterinarian_but_not_to_the_administrator(): void
+    {
+        [$veterinarian, , , $attention] = $this->createClinicalCase();
+        $bed = $this->createSpace('Hospitalización 1', 'hospitalizacion');
+
+        $this->actingAs($veterinarian)
+            ->post(route('portal.hospitalizaciones.store'), [
+                'atencion_id' => $attention->id,
+                'espacio_id' => $bed->id,
+            ])
+            ->assertRedirect(route('portal.hospitalizaciones.index'));
+        $hospitalization = Hospitalizacion::query()->firstOrFail();
+        $monitoringAction = 'action="'.route('portal.hospitalizaciones.monitoreos.store', $hospitalization).'"';
+
+        $this->travel(4)->hours();
+
+        $this->get(route('portal.hospitalizaciones.index'))
+            ->assertOk()
+            ->assertSee($monitoringAction, false)
+            ->assertSee('Guardar monitoreo y nota clínica')
+            ->assertSee('Regístralo cuanto antes.')
+            ->assertDontSee('Monitoreo pendiente: debe registrarlo el veterinario responsable.');
+
+        $this->actingAs(User::factory()->administrador()->create())
+            ->get(route('portal.hospitalizaciones.index'))
+            ->assertOk()
+            ->assertSee('Monitoreo hospitalario vencido')
+            ->assertSee('Monitoreo pendiente: debe registrarlo el veterinario responsable.')
+            ->assertSee('Debe registrarlo el veterinario responsable de cada paciente.')
+            ->assertDontSee($monitoringAction, false)
+            ->assertDontSee('Guardar monitoreo y nota clínica')
+            ->assertDontSee('Regístralo cuanto antes.');
     }
 
     public function test_only_administrators_and_veterinarians_can_access_the_surgery_and_hospitalization_module(): void

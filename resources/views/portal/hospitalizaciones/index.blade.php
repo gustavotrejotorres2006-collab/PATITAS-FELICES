@@ -39,7 +39,12 @@
             <div>
                 <h2 class="font-bold">Monitoreo hospitalario vencido</h2>
                 <p class="mt-1 text-sm leading-6">
-                    Hay <span id="monitoring-alert-count">{{ $hospitalizacionesVencidas->count() }}</span> paciente(s) que requieren monitoreo. Regístralo cuanto antes.
+                    Hay <span id="monitoring-alert-count">{{ $hospitalizacionesVencidas->count() }}</span> paciente(s) que requieren monitoreo.
+                    @if ($esAdministrador)
+                        Debe registrarlo el veterinario responsable de cada paciente.
+                    @else
+                        Regístralo cuanto antes.
+                    @endif
                 </p>
             </div>
             <button id="monitoring-alarm" type="button" class="min-h-11 shrink-0 rounded-lg bg-error px-4 py-2 text-sm font-bold text-on-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -189,7 +194,12 @@
                 </div>
 
                 <div class="grid content-start gap-4">
-                    @if ($hospitalization->monitoreoVencido())
+                    {{-- Solo un profesional registra monitoreos; el Administrador recibe 403 al intentarlo. --}}
+                    @if ($hospitalization->monitoreoVencido() && $esAdministrador)
+                        <p class="rounded-xl bg-error-container p-4 text-sm font-semibold text-on-error-container">
+                            Monitoreo pendiente: debe registrarlo el veterinario responsable.
+                        </p>
+                    @elseif ($hospitalization->monitoreoVencido())
                         <form method="POST" action="{{ route('portal.hospitalizaciones.monitoreos.store', $hospitalization) }}" class="grid gap-3 rounded-xl bg-surface-container-low p-4 sm:grid-cols-2">
                             @csrf
                             <h4 class="font-bold text-primary sm:col-span-2">Registrar monitoreo</h4>
