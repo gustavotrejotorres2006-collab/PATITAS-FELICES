@@ -35,26 +35,7 @@
                 </nav>
 
                 <div class="border-t border-outline-variant/40 p-4">
-                    @auth
-                        <div class="flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary-container font-bold text-on-secondary-container" aria-hidden="true">
-                                {{ str(auth()->user()->name)->substr(0, 1)->upper() }}
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate text-sm font-semibold">{{ auth()->user()->name }}</span>
-                                <span class="block text-xs text-on-surface-variant">Cuenta del portal</span>
-                            </span>
-                        </div>
-                        @if (Route::has('logout'))
-                            <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                                @csrf
-                                <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                    <span class="material-symbols-outlined text-xl" aria-hidden="true">logout</span>
-                                    Cerrar sesión
-                                </button>
-                            </form>
-                        @endif
-                    @endauth
+                    @include('portal.partials.cuenta', ['compacta' => false])
                 </div>
             </aside>
 
@@ -80,6 +61,11 @@
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">open_in_new</span>
                                 <span>Ver sitio público</span>
                             </a>
+                            @auth
+                                <div class="md:hidden">
+                                    @include('portal.partials.cuenta', ['compacta' => true])
+                                </div>
+                            @endauth
                         </div>
                     </div>
                     <nav aria-label="Secciones del portal" class="flex gap-2 overflow-x-auto border-t border-outline-variant/40 px-4 py-2 md:hidden">

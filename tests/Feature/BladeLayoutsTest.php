@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
@@ -30,6 +32,30 @@ class BladeLayoutsTest extends TestCase
             ->assertSee('Resumen del portal')
             ->assertSee('Navegación del portal')
             ->assertSee('Pacientes registrados')
-            ->assertDontSee('Cerrar sesión');
+            ->assertDontSee('Cerrar sesión')
+            ->assertDontSee('action="'.route('logout').'"', false);
+    }
+
+    public function test_authenticated_portal_shows_the_account_and_logout_in_the_sidebar_and_on_mobile(): void
+    {
+        Vite::useHotFile(storage_path('framework/testing/hot-inexistente'));
+
+        /*
+         * Usuario en memoria con su rol precargado: la tarjeta de cuenta solo lee la relación
+         * ya cargada, por lo que la vista no necesita base de datos.
+         */
+        $usuario = User::factory()->make(['name' => 'Marta Gómez']);
+        $usuario->setRelation('role', new Role(['nombre' => 'Administrador']));
+
+        $html = (string) $this->actingAs($usuario)
+            ->view('portal.dashboard', ['productosCriticos' => collect()])
+            ->assertSee('Marta Gómez')
+            ->assertSee('Administrador')
+            ->assertSee('Cerrar sesión')
+            ->assertSee('Salir')
+            ->assertSee('aria-label="Salir (cerrar sesión)"', false)
+            ->assertDontSee('Cuenta del portal');
+
+        $this->assertSame(2, substr_count($html, 'action="'.route('logout').'"'));
     }
 }
