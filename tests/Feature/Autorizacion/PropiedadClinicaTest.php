@@ -21,6 +21,7 @@ use App\Models\NotaClinica;
 use App\Models\Profesional;
 use App\Models\User;
 use Database\Factories\AtencionFactory;
+use Database\Factories\CirugiaFactory;
 use Database\Factories\CitaFactory;
 use Database\Factories\EspacioClinicoFactory;
 use Database\Factories\ProfesionalFactory;
@@ -82,18 +83,13 @@ function propiedadHospitalizacion(Atencion $atencion, bool $conMonitoreo = false
  */
 function propiedadCirugia(Atencion $atencion, Profesional $cirujano, Profesional $anestesiologo): Cirugia
 {
-    return Cirugia::query()->create([
+    return CirugiaFactory::new()->create([
         'folio' => 'CIR-PROPIEDAD-'.$atencion->id,
         'atencion_id' => $atencion->id,
-        'espacio_id' => EspacioClinicoFactory::new()->quirofano()->create()->id,
         'cirujano_id' => $cirujano->id,
         'anestesiologo_id' => $anestesiologo->id,
-        'propietario_id' => $atencion->propietario_id,
         'programada_at' => now()->subHour(),
-        'duracion_minutos' => 60,
-        'estado' => 'programada',
         'consentimiento_firmado_at' => now()->subDay(),
-        'consentimiento_verificado_por' => $atencion->creado_por,
     ]);
 }
 
@@ -341,6 +337,47 @@ describe('cirugías', function (): void {
         expect($cirugia->fresh()->estado)->toBe('completada')
             ->and($cirugia->fresh()->completada_por)->toBe($usuario->id);
     })->with(['cirujano', 'anestesiologo']);
+
+    it('responde 404, antes de validar, al cancelar o reprogramar la cirugía de un veterinario no involucrado', function (string $metodo, string $ruta): void {
+        $cirugia = propiedadCirugia(propiedadAtencionDe(propiedadVeterinario()), propiedadVeterinario(), propiedadVeterinario());
+        $programadaAt = $cirugia->programada_at->toDateTimeString();
+
+        $this->actingAs(propiedadVeterinario()->user)
+            ->{$metodo}(route($ruta, $cirugia))
+            ->assertNotFound();
+
+        expect($cirugia->fresh()->estado)->toBe('programada')
+            ->and($cirugia->fresh()->programada_at->toDateTimeString())->toBe($programadaAt);
+    })->with([
+        'cancelar' => ['post', 'portal.cirugias.cancelar'],
+        'formulario de reprogramación' => ['get', 'portal.cirugias.reprogramar'],
+        'reprogramar' => ['post', 'portal.cirugias.reprogramar.update'],
+    ]);
+
+    it('permite cancelar y reprogramar la cirugía al participante que no es dueño de la atención', function (string $participante): void {
+        $this->freezeTime();
+        $cirujano = propiedadVeterinario();
+        $anestesiologo = propiedadVeterinario();
+        $cirugia = propiedadCirugia(propiedadAtencionDe(propiedadVeterinario()), $cirujano, $anestesiologo);
+        $otraCirugia = propiedadCirugia(propiedadAtencionDe(propiedadVeterinario()), $cirujano, $anestesiologo);
+        $usuario = ($participante === 'cirujano' ? $cirujano : $anestesiologo)->user;
+        $this->actingAs($usuario);
+
+        $this->get(route('portal.cirugias.reprogramar', $cirugia))->assertOk();
+        $this->post(route('portal.cirugias.reprogramar.update', $cirugia), [
+            'espacio_id' => $cirugia->espacio_id,
+            'cirujano_id' => $cirujano->id,
+            'anestesiologo_id' => $anestesiologo->id,
+            'programada_at' => now()->addDays(3)->setTime(10, 0)->format('Y-m-d\TH:i'),
+            'duracion_minutos' => 60,
+            'consentimiento_firmado' => '1',
+        ])->assertSessionHasNoErrors();
+        $this->post(route('portal.cirugias.cancelar', $otraCirugia), ['motivo_cancelacion' => 'Cancelada por el equipo quirúrgico.'])
+            ->assertSessionHasNoErrors();
+
+        expect($cirugia->fresh()->consentimiento_verificado_por)->toBe($usuario->id)
+            ->and($otraCirugia->fresh()->cancelada_por)->toBe($usuario->id);
+    })->with(['cirujano', 'anestesiologo']);
 });
 
 describe('atención inexistente frente a atención ajena (H-4)', function (): void {
@@ -551,6 +588,21 @@ describe('profesional desactivado con registros propios', function (): void {
         expect($cirugia->fresh()->estado)->toBe('programada')
             ->and($cirugia->espacio->fresh()->estado)->toBe('disponible');
     });
+
+    it('rechaza con 403, antes de validar, cancelar o reprogramar la cirugía de su atención', function (string $metodo, string $ruta): void {
+        $profesional = propiedadVeterinario();
+        $cirugia = propiedadCirugia(propiedadAtencionDe($profesional), propiedadVeterinario(), propiedadVeterinario());
+
+        $this->actingAs(propiedadDesactivar($profesional))
+            ->{$metodo}(route($ruta, $cirugia))
+            ->assertForbidden();
+
+        expect($cirugia->fresh()->estado)->toBe('programada');
+    })->with([
+        'cancelar' => ['post', 'portal.cirugias.cancelar'],
+        'formulario de reprogramación' => ['get', 'portal.cirugias.reprogramar'],
+        'reprogramar' => ['post', 'portal.cirugias.reprogramar.update'],
+    ]);
 
     it('rechaza con 403 atender su cita sin crear la atención', function (): void {
         $this->freezeTime();

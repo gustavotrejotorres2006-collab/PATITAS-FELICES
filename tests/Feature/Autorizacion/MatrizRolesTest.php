@@ -32,6 +32,7 @@ use App\Models\Hospitalizacion;
 use App\Models\Role;
 use App\Models\User;
 use Database\Factories\AtencionFactory;
+use Database\Factories\CirugiaFactory;
 use Database\Factories\CitaFactory;
 use Database\Factories\EspacioClinicoFactory;
 use Database\Factories\MascotaFactory;
@@ -67,21 +68,7 @@ function matrizHospitalizacion(): Hospitalizacion
  */
 function matrizCirugia(): Cirugia
 {
-    $atencion = AtencionFactory::new()->conNotaClinica()->create();
-
-    return Cirugia::query()->create([
-        'folio' => 'CIR-MATRIZ-'.$atencion->id,
-        'atencion_id' => $atencion->id,
-        'espacio_id' => EspacioClinicoFactory::new()->quirofano()->create()->id,
-        'cirujano_id' => $atencion->profesional_id,
-        'anestesiologo_id' => ProfesionalFactory::new()->veterinario()->create()->id,
-        'propietario_id' => $atencion->propietario_id,
-        'programada_at' => now()->addDay(),
-        'duracion_minutos' => 60,
-        'estado' => 'programada',
-        'consentimiento_firmado_at' => now(),
-        'consentimiento_verificado_por' => $atencion->creado_por,
-    ]);
+    return CirugiaFactory::new()->create();
 }
 
 /**
@@ -193,6 +180,9 @@ dataset('rutas hospitalarias', [
     'hospitalizaciones.alta' => [fn (): array => ['post', route('portal.hospitalizaciones.alta', matrizHospitalizacion())]],
     'cirugias.store' => [fn (): array => ['post', route('portal.cirugias.store')]],
     'cirugias.completar' => [fn (): array => ['post', route('portal.cirugias.completar', matrizCirugia())]],
+    'cirugias.cancelar' => [fn (): array => ['post', route('portal.cirugias.cancelar', matrizCirugia())]],
+    'cirugias.reprogramar' => [fn (): array => ['get', route('portal.cirugias.reprogramar', matrizCirugia())]],
+    'cirugias.reprogramar.update' => [fn (): array => ['post', route('portal.cirugias.reprogramar.update', matrizCirugia())]],
     'espacios.store' => [fn (): array => ['post', route('portal.espacios.store')]],
     'espacios.desinfectar' => [fn (): array => ['post', route('portal.espacios.desinfectar', EspacioClinicoFactory::new()->enLimpieza()->create())]],
 ]);

@@ -73,13 +73,18 @@
                     </select>
                 </div>
                 <div class="flex flex-col gap-2">
-                    <label for="surgery-space" class="text-sm font-semibold text-primary">Quirófano disponible</label>
-                    <select id="surgery-space" name="espacio_id" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <label for="surgery-space" class="text-sm font-semibold text-primary">Quirófano</label>
+                    {{-- Se listan todos los quirófanos activos: su estado actual no impide reservarlos a futuro (la ocupación se controla por horario). --}}
+                    <select id="surgery-space" name="espacio_id" required aria-describedby="surgery-space-help" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
                         <option value="">Selecciona un quirófano</option>
-                        @foreach ($espaciosDisponibles->where('tipo', 'quirofano') as $space)
-                            <option value="{{ $space->id }}" @selected(old('espacio_id') == $space->id)>{{ $space->nombre }}</option>
+                        @php
+                            $etiquetasEstadoQuirofano = ['disponible' => 'Disponible', 'ocupado' => 'Ocupado', 'limpieza' => 'En limpieza'];
+                        @endphp
+                        @foreach ($espacios->where('tipo', 'quirofano') as $space)
+                            <option value="{{ $space->id }}" @selected(old('espacio_id') == $space->id)>{{ $space->nombre }} · {{ $etiquetasEstadoQuirofano[$space->estado] ?? ucfirst($space->estado) }}</option>
                         @endforeach
                     </select>
+                    <p id="surgery-space-help" class="text-xs leading-5 text-on-surface-variant">El estado mostrado es el actual; para cerrar la cirugía el quirófano deberá estar disponible y desinfectado.</p>
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="surgery-start" class="text-sm font-semibold text-primary">Fecha y hora</label>
@@ -265,6 +270,25 @@
                     <p class="mt-1 text-sm text-on-surface-variant">
                         Cirujano: {{ $surgery->cirujano->nombre }} {{ $surgery->cirujano->apellido }} · Anestesiólogo: {{ $surgery->anestesiologo->nombre }} {{ $surgery->anestesiologo->apellido }}
                     </p>
+                    <div class="mt-4 flex flex-wrap items-start gap-3">
+                        <a href="{{ route('portal.cirugias.reprogramar', $surgery) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                            <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+                            Reprogramar<span class="sr-only"> la cirugía {{ $surgery->folio }}</span>
+                        </a>
+                        <details class="group w-full sm:w-auto sm:min-w-72" @if ($errors->has('motivo_cancelacion') && (string) old('cirugia_cancelada') === (string) $surgery->id) open @endif>
+                            <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-error/40 px-4 py-2 text-sm font-semibold text-error hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                                <span class="material-symbols-outlined text-xl" aria-hidden="true">event_busy</span>
+                                Cancelar<span class="sr-only"> la cirugía {{ $surgery->folio }}</span>
+                            </summary>
+                            <form method="POST" action="{{ route('portal.cirugias.cancelar', $surgery) }}" data-confirmacion="¿Cancelar la cirugía {{ $surgery->folio }}? Esta acción no se puede deshacer." class="mt-3 grid gap-3 rounded-xl bg-surface-container-low p-4">
+                                @csrf
+                                <input type="hidden" name="cirugia_cancelada" value="{{ $surgery->id }}">
+                                <label for="cancel-reason-{{ $surgery->id }}" class="text-xs font-semibold text-primary">Motivo de la cancelación</label>
+                                <textarea id="cancel-reason-{{ $surgery->id }}" name="motivo_cancelacion" rows="2" maxlength="1000" required class="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface">{{ (string) old('cirugia_cancelada') === (string) $surgery->id ? old('motivo_cancelacion') : '' }}</textarea>
+                                <button type="submit" class="min-h-10 rounded-lg bg-error px-4 py-2 text-sm font-bold text-on-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Confirmar cancelación</button>
+                            </form>
+                        </details>
+                    </div>
                 </div>
                 @if (now()->greaterThanOrEqualTo($surgery->programada_at))
                     <form method="POST" action="{{ route('portal.cirugias.completar', $surgery) }}" class="grid gap-3 rounded-xl bg-surface-container-low p-4">

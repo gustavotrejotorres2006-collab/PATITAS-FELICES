@@ -25,6 +25,9 @@ class Cirugia extends Model
         'observaciones',
         'completada_at',
         'completada_por',
+        'cancelada_at',
+        'cancelada_por',
+        'motivo_cancelacion',
     ];
 
     protected function casts(): array
@@ -34,7 +37,29 @@ class Cirugia extends Model
             'duracion_minutos' => 'integer',
             'consentimiento_firmado_at' => 'datetime',
             'completada_at' => 'datetime',
+            'cancelada_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Indica si el profesional participa en la cirugía: es el responsable de
+     * la atención, el cirujano o el anestesiólogo.
+     */
+    public function involucraA(Profesional $profesional): bool
+    {
+        return in_array($profesional->id, [
+            $this->atencion->profesional_id,
+            $this->cirujano_id,
+            $this->anestesiologo_id,
+        ], true);
+    }
+
+    /**
+     * Usuario que canceló la cirugía.
+     */
+    public function canceladaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelada_por');
     }
 
     public function atencion(): BelongsTo

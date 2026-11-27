@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\CancelarCirugiaRequest;
+use App\Http\Requests\Portal\ProgramacionCirugiaRequest;
 use App\Models\Atencion;
 use App\Models\Cirugia;
 use App\Models\EspacioClinico;
@@ -142,39 +144,14 @@ class HospitalizacionController extends Controller
             ->with('success', 'El espacio clínico quedó registrado.');
     }
 
-    public function storeSurgery(Request $request, HospitalizacionService $service): RedirectResponse
+    /**
+     * Programa una cirugía. `ProgramacionCirugiaRequest` exige un profesional
+     * activo (salvo al Administrador) antes de validar; aquí se comprueba que
+     * la atención pertenezca al veterinario.
+     */
+    public function storeSurgery(ProgramacionCirugiaRequest $request, HospitalizacionService $service): RedirectResponse
     {
-        $this->authenticatedProfessional($request);
-        $data = $request->validate([
-            'atencion_id' => ['required', 'integer'],
-            'espacio_id' => [
-                'required',
-                'integer',
-                Rule::exists('espacios_clinicos', 'id')
-                    ->where('tipo', 'quirofano')
-                    ->where('estado', 'disponible')
-                    ->where('activo', true),
-            ],
-            'cirujano_id' => [
-                'required',
-                'integer',
-                Rule::exists('profesionales', 'id')->where('estado', 'activo'),
-            ],
-            'anestesiologo_id' => [
-                'required',
-                'integer',
-                'different:cirujano_id',
-                Rule::exists('profesionales', 'id')->where('estado', 'activo'),
-            ],
-            'propietario_id' => ['nullable', 'integer'],
-            'programada_at' => ['required', 'date_format:Y-m-d\TH:i', 'after_or_equal:now'],
-            'duracion_minutos' => ['required', 'integer', 'between:15,720'],
-            'consentimiento_firmado' => ['required', 'accepted'],
-            'observaciones' => ['nullable', 'string', 'max:2000'],
-        ], [
-            'programada_at.after_or_equal' => 'La fecha de cirugía debe ser actual o futura.',
-            'consentimiento_firmado.accepted' => 'Confirma que el propietario firmó el consentimiento antes de programar la cirugía.',
-        ]);
+        $data = $request->validated();
         $attention = Atencion::query()->findOrFail($data['atencion_id']);
         $this->ensureAtencionAccess($request, $attention);
         $service->scheduleSurgery($data, $request->user());
@@ -182,6 +159,86 @@ class HospitalizacionController extends Controller
         return redirect()
             ->route('portal.hospitalizaciones.index')
             ->with('success', 'La cirugía quedó programada y se bloquearon los horarios correspondientes.');
+    }
+
+    /**
+     * Cancela una cirugía programada con su motivo. El acceso (403/404) lo
+     * resuelve `CancelarCirugiaRequest` antes de validar.
+     */
+    public function cancelSurgery(
+        CancelarCirugiaRequest $request,
+        Cirugia $cirugia,
+        HospitalizacionService $service,
+    ): RedirectResponse {
+        $service->cancelSurgery(
+            $cirugia,
+            $request->motivo(),
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.hospitalizaciones.index')
+            ->with('success', 'La cirugía se canceló y sus horarios quedaron disponibles.');
+    }
+
+    /**
+     * Muestra el formulario para reprogramar una cirugía programada. Si ya no
+     * puede reprogramarse, vuelve al tablero con el motivo.
+     */
+    public function editSurgerySchedule(Request $request, Cirugia $cirugia): View|RedirectResponse
+    {
+        $this->ensureSurgeryAccess($request, $cirugia);
+
+        if ($cirugia->estado !== 'programada') {
+            return redirect()
+                ->route('portal.hospitalizaciones.index')
+                ->withErrors(['cirugia' => 'Solo se pueden reprogramar cirugías programadas.']);
+        }
+
+        $cirugia->load([
+            'atencion.mascota:id,nombre,especie',
+            'propietario:id,nombre,apellido',
+            'espacio:id,nombre',
+            'cirujano:id,nombre,apellido',
+            'anestesiologo:id,nombre,apellido',
+        ]);
+
+        $quirofanos = EspacioClinico::query()
+            ->where('tipo', 'quirofano')
+            ->where('activo', true)
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'estado']);
+        $profesionales = Profesional::query()
+            ->where('estado', 'activo')
+            ->orderBy('nombre')
+            ->orderBy('apellido')
+            ->get(['id', 'nombre', 'apellido']);
+
+        return view('portal.hospitalizaciones.reprogramar-cirugia', compact('cirugia', 'profesionales', 'quirofanos'));
+    }
+
+    /**
+     * Reprograma una cirugía programada. El acceso (403/404) lo resuelve
+     * `ProgramacionCirugiaRequest` antes de validar.
+     */
+    public function rescheduleSurgery(
+        ProgramacionCirugiaRequest $request,
+        Cirugia $cirugia,
+        HospitalizacionService $service,
+    ): RedirectResponse {
+        $service->rescheduleSurgery(
+            $cirugia,
+            $request->validated(),
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.hospitalizaciones.index')
+            ->with('success', 'La cirugía se reprogramó y se reservaron los nuevos horarios.');
     }
 
     public function completeSurgery(
@@ -340,15 +397,7 @@ class HospitalizacionController extends Controller
     {
         $professional = $this->authenticatedProfessional($request);
 
-        abort_if(
-            $professional
-                && ! in_array($professional->id, [
-                    $surgery->atencion->profesional_id,
-                    $surgery->cirujano_id,
-                    $surgery->anestesiologo_id,
-                ], true),
-            404,
-        );
+        abort_if($professional && ! $surgery->involucraA($professional), 404);
     }
 
     private function isAdministrator(User $user): bool

@@ -14,6 +14,8 @@ use App\Models\Profesional;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -35,6 +37,7 @@ class HospitalizacionService
     public function __construct(
         private InventarioService $inventarioService,
         private DisponibilidadAgendaService $disponibilidadAgendaService,
+        private AuditoriaService $auditoriaService = new AuditoriaService,
     ) {}
 
     /**
@@ -52,7 +55,17 @@ class HospitalizacionService
     }
 
     /**
+     * Programa una cirugía de una atención abierta con nota clínica y
+     * propietario, tras verificar la disponibilidad del quirófano y de ambos
+     * profesionales (`ensureSurgerySlotAvailable()`).
+     *
+     * El estado actual del quirófano (disponible, ocupado o en limpieza) no
+     * impide reservarlo a futuro: solo se exige que sea un quirófano activo y
+     * que el horario no se solape con otra cirugía programada.
+     *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
      */
     public function scheduleSurgery(array $data, User $user): Cirugia
     {
@@ -89,92 +102,21 @@ class HospitalizacionService
                 ]);
             }
 
-            $space = EspacioClinico::query()
-                ->whereKey($data['espacio_id'])
-                ->where('tipo', 'quirofano')
-                ->where('estado', 'disponible')
-                ->where('activo', true)
-                ->lockForUpdate()
-                ->firstOrFail();
-            $professionalIds = [(int) $data['cirujano_id'], (int) $data['anestesiologo_id']];
-
-            if ($professionalIds[0] === $professionalIds[1]) {
-                throw ValidationException::withMessages([
-                    'anestesiologo_id' => 'El cirujano y el anestesiólogo deben ser profesionales distintos.',
-                ]);
-            }
-
-            $professionals = Profesional::query()
-                ->whereKey($professionalIds)
-                ->where('estado', 'activo')
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get();
-
-            if ($professionals->count() !== 2) {
-                throw ValidationException::withMessages([
-                    'cirujano_id' => 'Selecciona profesionales activos para el procedimiento.',
-                ]);
-            }
+            $space = $this->lockOperatingRoom((int) $data['espacio_id']);
+            $professionals = $this->lockSurgeryProfessionals($data);
 
             $start = CarbonImmutable::parse($data['programada_at']);
             $duration = (int) $data['duracion_minutos'];
             $end = $start->addMinutes($duration);
 
-            $this->disponibilidadAgendaService->ensureAvailable($professionals, $start, $end, 'programada_at');
-
-            // Intervalo bloqueado por la nueva cirugía, incluido el margen de separación.
-            $blockedStart = $start->subMinutes(self::SEPARACION_QUIRURGICA_MINUTOS);
-            $blockedEnd = $end->addMinutes(self::SEPARACION_QUIRURGICA_MINUTOS);
-
-            // La ventana de búsqueda solo preselecciona candidatas: una cirugía existente
-            // puede iniciar hasta la duración máxima antes del intervalo bloqueado y aún traslaparse.
-            $searchStart = $blockedStart->subMinutes(self::DURACION_MAXIMA_CIRUGIA_MINUTOS);
-
-            $surgeries = Cirugia::query()
-                ->where('estado', 'programada')
-                ->whereBetween('programada_at', [$searchStart, $blockedEnd])
-                ->where(function (Builder $query) use ($space, $professionalIds): void {
-                    $query->where('espacio_id', $space->id)
-                        ->orWhereIn('cirujano_id', $professionalIds)
-                        ->orWhereIn('anestesiologo_id', $professionalIds);
-                })
-                ->get();
-
-            foreach ($surgeries as $existingSurgery) {
-                $existingStart = CarbonImmutable::instance($existingSurgery->programada_at);
-                $existingEnd = $existingStart->addMinutes($existingSurgery->duracion_minutos);
-
-                if ($existingStart->lt($blockedEnd) && $existingEnd->gt($blockedStart)) {
-                    throw ValidationException::withMessages([
-                        'programada_at' => 'El quirófano, el cirujano o el anestesiólogo ya tienen un procedimiento en ese horario.',
-                    ]);
-                }
-            }
-
-            $appointmentConflict = Cita::query()
-                ->ocupaAgenda()
-                ->where('inicio', '<', $blockedEnd)
-                ->where('fin', '>', $blockedStart)
-                ->where(function (Builder $query) use ($professionalIds): void {
-                    $query->whereIn('profesional_id', $professionalIds)
-                        ->orWhereHas('profesionales', fn (Builder $participants) => $participants
-                            ->whereIn('profesionales.id', $professionalIds));
-                })
-                ->exists();
-
-            if ($appointmentConflict) {
-                throw ValidationException::withMessages([
-                    'programada_at' => 'El cirujano o el anestesiólogo tienen una cita que se cruza con el horario de cirugía.',
-                ]);
-            }
+            $this->ensureSurgerySlotAvailable($space, $professionals, $start, $end, null);
 
             return Cirugia::query()->create([
                 'folio' => 'CIR-'.Str::upper((string) Str::ulid()),
                 'atencion_id' => $attention->id,
                 'espacio_id' => $space->id,
-                'cirujano_id' => $professionalIds[0],
-                'anestesiologo_id' => $professionalIds[1],
+                'cirujano_id' => (int) $data['cirujano_id'],
+                'anestesiologo_id' => (int) $data['anestesiologo_id'],
                 'propietario_id' => $attention->propietario_id,
                 'programada_at' => $start,
                 'duracion_minutos' => $duration,
@@ -183,6 +125,151 @@ class HospitalizacionService
                 'consentimiento_verificado_por' => $user->id,
                 'observaciones' => $data['observaciones'] ?? null,
             ]);
+        }, attempts: 3);
+    }
+
+    /**
+     * Cancela una cirugía programada y registra `cirugia_cancelada`.
+     *
+     * Se permite aunque la hora programada ya haya pasado (cirugía vencida
+     * que no se realizó). Al dejar de estar `programada`, la cirugía deja de
+     * ocupar el quirófano y la agenda de ambos profesionales, y ya no impide
+     * cerrar la atención. No modifica el estado del quirófano, el inventario
+     * ni la atención.
+     *
+     * @throws ValidationException
+     */
+    public function cancelSurgery(
+        Cirugia $surgery,
+        string $reason,
+        User $user,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Cirugia {
+        return DB::transaction(function () use ($surgery, $reason, $user, $ip, $userAgent): Cirugia {
+            $surgery = Cirugia::query()->whereKey($surgery->id)->lockForUpdate()->firstOrFail();
+
+            if ($surgery->estado !== 'programada') {
+                throw ValidationException::withMessages([
+                    'cirugia' => 'Solo se pueden cancelar cirugías programadas.',
+                ]);
+            }
+
+            $surgery->update([
+                'estado' => 'cancelada',
+                'cancelada_at' => now(),
+                'cancelada_por' => $user->id,
+                'motivo_cancelacion' => $reason,
+            ]);
+
+            $this->auditoriaService->registrar(
+                'cirugia_cancelada',
+                'cirugia',
+                $surgery->id,
+                [
+                    'estado' => 'programada',
+                    'programada_at' => $surgery->programada_at->toDateTimeString(),
+                ],
+                [
+                    'estado' => 'cancelada',
+                    'motivo' => $reason,
+                ],
+                $user->id,
+                $ip,
+                $userAgent,
+            );
+
+            return $surgery;
+        }, attempts: 3);
+    }
+
+    /**
+     * Reprograma una cirugía programada: cambia quirófano, profesionales,
+     * horario y duración, y registra `cirugia_reprogramada` con los valores
+     * anteriores y nuevos.
+     *
+     * Bloquea en el orden atención → cirugía → quirófano → profesionales (por
+     * id), coherente con `scheduleSurgery()`, y vuelve a comprobar el estado
+     * bajo bloqueo para rechazar una instancia obsoleta (por ejemplo, una
+     * cirugía completada o cancelada entretanto). Revalida la disponibilidad
+     * excluyendo la propia cirugía y exige reconfirmar el consentimiento, que
+     * queda registrado con la fecha actual y el usuario que lo verificó.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    public function rescheduleSurgery(
+        Cirugia $surgery,
+        array $data,
+        User $user,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Cirugia {
+        return DB::transaction(function () use ($surgery, $data, $user, $ip, $userAgent): Cirugia {
+            $attention = Atencion::query()
+                ->whereKey($surgery->atencion_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $surgery = Cirugia::query()->whereKey($surgery->id)->lockForUpdate()->firstOrFail();
+
+            if ($surgery->estado !== 'programada') {
+                throw ValidationException::withMessages([
+                    'cirugia' => 'Solo se pueden reprogramar cirugías programadas.',
+                ]);
+            }
+
+            if ($attention->estado !== 'abierta') {
+                throw ValidationException::withMessages([
+                    'cirugia' => 'La atención está cerrada y no admite cambios en sus procedimientos.',
+                ]);
+            }
+
+            if (empty($data['consentimiento_firmado'])) {
+                throw ValidationException::withMessages([
+                    'consentimiento_firmado' => 'Confirma que el propietario firmó el consentimiento antes de reprogramar la cirugía.',
+                ]);
+            }
+
+            $space = $this->lockOperatingRoom((int) $data['espacio_id']);
+            $professionals = $this->lockSurgeryProfessionals($data);
+
+            $start = CarbonImmutable::parse($data['programada_at']);
+            $duration = (int) $data['duracion_minutos'];
+            $end = $start->addMinutes($duration);
+
+            if ($start->lt(CarbonImmutable::now()->startOfMinute())) {
+                throw ValidationException::withMessages([
+                    'programada_at' => 'La fecha de cirugía debe ser actual o futura.',
+                ]);
+            }
+
+            $this->ensureSurgerySlotAvailable($space, $professionals, $start, $end, $surgery->id);
+
+            $previous = $this->schedulingSnapshot($surgery);
+
+            $surgery->update([
+                'espacio_id' => $space->id,
+                'cirujano_id' => (int) $data['cirujano_id'],
+                'anestesiologo_id' => (int) $data['anestesiologo_id'],
+                'programada_at' => $start,
+                'duracion_minutos' => $duration,
+                'consentimiento_firmado_at' => now(),
+                'consentimiento_verificado_por' => $user->id,
+            ]);
+
+            $this->auditoriaService->registrar(
+                'cirugia_reprogramada',
+                'cirugia',
+                $surgery->id,
+                $previous,
+                $this->schedulingSnapshot($surgery),
+                $user->id,
+                $ip,
+                $userAgent,
+            );
+
+            return $surgery;
         }, attempts: 3);
     }
 
@@ -443,5 +530,150 @@ class HospitalizacionService
 
             return $space->refresh();
         }, attempts: 3);
+    }
+
+    /**
+     * Datos de programación de la cirugía que se registran en la auditoría
+     * de una reprogramación.
+     *
+     * @return array{espacio_id: int, cirujano_id: int, anestesiologo_id: int, programada_at: string, duracion_minutos: int, consentimiento_firmado_at: string, consentimiento_verificado_por: int}
+     */
+    private function schedulingSnapshot(Cirugia $surgery): array
+    {
+        return [
+            'espacio_id' => (int) $surgery->espacio_id,
+            'cirujano_id' => (int) $surgery->cirujano_id,
+            'anestesiologo_id' => (int) $surgery->anestesiologo_id,
+            'programada_at' => $surgery->programada_at->toDateTimeString(),
+            'duracion_minutos' => $surgery->duracion_minutos,
+            'consentimiento_firmado_at' => $surgery->consentimiento_firmado_at->toDateTimeString(),
+            'consentimiento_verificado_por' => (int) $surgery->consentimiento_verificado_por,
+        ];
+    }
+
+    /**
+     * Verifica que el quirófano y ambos profesionales estén libres en el
+     * intervalo [inicio, fin), con el margen de separación quirúrgica:
+     *
+     * 1. Jornada, bloqueos y estado de los profesionales
+     *    (`DisponibilidadAgendaService::ensureAvailable()`).
+     * 2. Ninguna otra cirugía programada del quirófano, del cirujano o del
+     *    anestesiólogo a menos de `SEPARACION_QUIRURGICA_MINUTOS`.
+     * 3. Ninguna cita que ocupe la agenda (`Cita::ocupaAgenda()`) de alguno
+     *    de los profesionales dentro de ese margen.
+     *
+     * `$exceptSurgeryId` excluye a la propia cirugía al reprogramarla. Las
+     * instancias recibidas deben estar bloqueadas por el llamador.
+     *
+     * @param  Collection<int, Profesional>  $professionals
+     *
+     * @throws ValidationException
+     */
+    private function ensureSurgerySlotAvailable(
+        EspacioClinico $space,
+        Collection $professionals,
+        CarbonImmutable $start,
+        CarbonImmutable $end,
+        ?int $exceptSurgeryId,
+    ): void {
+        $professionalIds = $professionals->map(fn (Profesional $professional): int => (int) $professional->id)->all();
+
+        $this->disponibilidadAgendaService->ensureAvailable($professionals, $start, $end, 'programada_at');
+
+        // Intervalo bloqueado por la cirugía, incluido el margen de separación.
+        $blockedStart = $start->subMinutes(self::SEPARACION_QUIRURGICA_MINUTOS);
+        $blockedEnd = $end->addMinutes(self::SEPARACION_QUIRURGICA_MINUTOS);
+
+        // La ventana de búsqueda solo preselecciona candidatas: una cirugía existente
+        // puede iniciar hasta la duración máxima antes del intervalo bloqueado y aún traslaparse.
+        $searchStart = $blockedStart->subMinutes(self::DURACION_MAXIMA_CIRUGIA_MINUTOS);
+
+        $surgeries = Cirugia::query()
+            ->where('estado', 'programada')
+            ->when($exceptSurgeryId !== null, fn (Builder $query) => $query->whereKeyNot($exceptSurgeryId))
+            ->whereBetween('programada_at', [$searchStart, $blockedEnd])
+            ->where(function (Builder $query) use ($space, $professionalIds): void {
+                $query->where('espacio_id', $space->id)
+                    ->orWhereIn('cirujano_id', $professionalIds)
+                    ->orWhereIn('anestesiologo_id', $professionalIds);
+            })
+            ->get();
+
+        foreach ($surgeries as $existingSurgery) {
+            $existingStart = CarbonImmutable::instance($existingSurgery->programada_at);
+            $existingEnd = $existingStart->addMinutes($existingSurgery->duracion_minutos);
+
+            if ($existingStart->lt($blockedEnd) && $existingEnd->gt($blockedStart)) {
+                throw ValidationException::withMessages([
+                    'programada_at' => 'El quirófano, el cirujano o el anestesiólogo ya tienen un procedimiento en ese horario.',
+                ]);
+            }
+        }
+
+        $appointmentConflict = Cita::query()
+            ->ocupaAgenda()
+            ->where('inicio', '<', $blockedEnd)
+            ->where('fin', '>', $blockedStart)
+            ->where(function (Builder $query) use ($professionalIds): void {
+                $query->whereIn('profesional_id', $professionalIds)
+                    ->orWhereHas('profesionales', fn (Builder $participants) => $participants
+                        ->whereIn('profesionales.id', $professionalIds));
+            })
+            ->exists();
+
+        if ($appointmentConflict) {
+            throw ValidationException::withMessages([
+                'programada_at' => 'El cirujano o el anestesiólogo tienen una cita que se cruza con el horario de cirugía.',
+            ]);
+        }
+    }
+
+    /**
+     * Bloquea el quirófano activo indicado. Su estado actual no se exige: la
+     * ocupación futura se controla por solape de horarios.
+     */
+    private function lockOperatingRoom(int $spaceId): EspacioClinico
+    {
+        return EspacioClinico::query()
+            ->whereKey($spaceId)
+            ->where('tipo', 'quirofano')
+            ->where('activo', true)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    /**
+     * Valida que cirujano y anestesiólogo sean profesionales distintos y
+     * activos, y los bloquea en orden de id.
+     *
+     * @param  array<string, mixed>  $data
+     * @return EloquentCollection<int, Profesional>
+     *
+     * @throws ValidationException
+     */
+    private function lockSurgeryProfessionals(array $data): EloquentCollection
+    {
+        $professionalIds = [(int) $data['cirujano_id'], (int) $data['anestesiologo_id']];
+
+        if ($professionalIds[0] === $professionalIds[1]) {
+            throw ValidationException::withMessages([
+                'anestesiologo_id' => 'El cirujano y el anestesiólogo deben ser profesionales distintos.',
+            ]);
+        }
+
+        $professionals = Profesional::query()
+            ->whereKey($professionalIds)
+            ->where('estado', 'activo')
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        if ($professionals->count() !== 2) {
+            throw ValidationException::withMessages([
+                'cirujano_id' => 'Selecciona profesionales activos para el procedimiento.',
+            ]);
+        }
+
+        return $professionals;
     }
 }

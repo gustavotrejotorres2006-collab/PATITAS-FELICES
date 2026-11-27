@@ -140,6 +140,12 @@ Route::middleware(['auth', 'role:Administrador,Veterinario'])
             ->name('cirugias.store');
         Route::post('cirugias/{cirugia}/completar', [HospitalizacionController::class, 'completeSurgery'])
             ->name('cirugias.completar');
+        Route::post('cirugias/{cirugia}/cancelar', [HospitalizacionController::class, 'cancelSurgery'])
+            ->name('cirugias.cancelar');
+        Route::get('cirugias/{cirugia}/reprogramar', [HospitalizacionController::class, 'editSurgerySchedule'])
+            ->name('cirugias.reprogramar');
+        Route::post('cirugias/{cirugia}/reprogramar', [HospitalizacionController::class, 'rescheduleSurgery'])
+            ->name('cirugias.reprogramar.update');
         Route::post('espacios-clinicos', [HospitalizacionController::class, 'storeSpace'])
             ->name('espacios.store');
         Route::post('espacios-clinicos/{espacio}/desinfectar', [HospitalizacionController::class, 'disinfect'])
