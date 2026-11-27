@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
+use App\Http\Controllers\Portal\BloqueoAgendaController;
 use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\DashboardController;
@@ -59,6 +60,9 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::resource('profesionales', ProfesionalController::class)
             ->except(['destroy'])
             ->parameters(['profesionales' => 'profesional']);
+        Route::resource('bloqueos-agenda', BloqueoAgendaController::class)
+            ->except(['show'])
+            ->parameters(['bloqueos-agenda' => 'bloqueo']);
         Route::resource('especialidades', EspecialidadController::class)
             ->except(['show', 'destroy'])
             ->parameters(['especialidades' => 'especialidad']);

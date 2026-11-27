@@ -5,8 +5,8 @@
  * `App\Http\Middleware\RoleMiddleware`:
  *
  * - Portal administrativo (dashboard, inventario, edición de propietarios y de
- *   mascotas, profesionales, especialidades, servicios, categorías de
- *   servicio y usuarios del personal): solo Administrador.
+ *   mascotas, profesionales, bloqueos de agenda, especialidades, servicios,
+ *   categorías de servicio y usuarios del personal): solo Administrador.
  * - Registro de clientes en recepción (listado, alta y ficha de propietarios,
  *   alta de mascotas para un propietario, listado y ficha de mascotas):
  *   Administrador y Recepcionista.
@@ -32,6 +32,7 @@ use App\Models\Hospitalizacion;
 use App\Models\Role;
 use App\Models\User;
 use Database\Factories\AtencionFactory;
+use Database\Factories\BloqueoAgendaFactory;
 use Database\Factories\CirugiaFactory;
 use Database\Factories\CitaFactory;
 use Database\Factories\EspacioClinicoFactory;
@@ -111,6 +112,12 @@ dataset('rutas administrativas', [
     'profesionales.show' => [fn (): array => ['get', route('portal.profesionales.show', ProfesionalFactory::new()->create())]],
     'profesionales.edit' => [fn (): array => ['get', route('portal.profesionales.edit', ProfesionalFactory::new()->create())]],
     'profesionales.update' => [fn (): array => ['put', route('portal.profesionales.update', ProfesionalFactory::new()->create())]],
+    'bloqueos-agenda.index' => [fn (): array => ['get', route('portal.bloqueos-agenda.index')]],
+    'bloqueos-agenda.create' => [fn (): array => ['get', route('portal.bloqueos-agenda.create')]],
+    'bloqueos-agenda.store' => [fn (): array => ['post', route('portal.bloqueos-agenda.store')]],
+    'bloqueos-agenda.edit' => [fn (): array => ['get', route('portal.bloqueos-agenda.edit', BloqueoAgendaFactory::new()->create())]],
+    'bloqueos-agenda.update' => [fn (): array => ['put', route('portal.bloqueos-agenda.update', BloqueoAgendaFactory::new()->create())]],
+    'bloqueos-agenda.destroy' => [fn (): array => ['delete', route('portal.bloqueos-agenda.destroy', BloqueoAgendaFactory::new()->create())]],
     'especialidades.index' => [fn (): array => ['get', route('portal.especialidades.index')]],
     'especialidades.create' => [fn (): array => ['get', route('portal.especialidades.create')]],
     'especialidades.store' => [fn (): array => ['post', route('portal.especialidades.store')]],
@@ -301,6 +308,8 @@ describe('portal administrativo', function (): void {
         'portal.mascotas.index',
         'portal.profesionales.index',
         'portal.profesionales.create',
+        'portal.bloqueos-agenda.index',
+        'portal.bloqueos-agenda.create',
         'portal.especialidades.index',
         'portal.especialidades.create',
         'portal.servicios.index',
@@ -321,6 +330,7 @@ describe('portal administrativo', function (): void {
         'propietarios.mascotas.create' => [fn (): string => route('portal.propietarios.mascotas.create', PropietarioFactory::new()->create())],
         'mascotas.show' => [fn (): string => route('portal.mascotas.show', MascotaFactory::new()->conPropietario()->create())],
         'mascotas.edit' => [fn (): string => route('portal.mascotas.edit', MascotaFactory::new()->conPropietario()->create())],
+        'bloqueos-agenda.edit' => [fn (): string => route('portal.bloqueos-agenda.edit', BloqueoAgendaFactory::new()->create())],
         'profesionales.show' => [fn (): string => route('portal.profesionales.show', ProfesionalFactory::new()->veterinario()->create())],
         'profesionales.edit' => [fn (): string => route('portal.profesionales.edit', ProfesionalFactory::new()->veterinario()->create())],
         'especialidades.edit' => [fn (): string => route('portal.especialidades.edit', matrizEspecialidad())],

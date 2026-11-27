@@ -45,6 +45,10 @@
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">clinical_notes</span>
                 Especialidades
             </a>
+            <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">event_busy</span>
+                Bloqueos de agenda
+            </a>
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
