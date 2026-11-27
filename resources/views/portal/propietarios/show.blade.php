@@ -102,7 +102,9 @@
                 @forelse ($propietario->mascotas as $mascota)
                     <article class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
                         <div class="flex items-start justify-between gap-3">
-                            <h3 class="text-lg font-bold text-primary">{{ $mascota->nombre }}</h3>
+                            <h3 class="text-lg font-bold text-primary">
+                                <a href="{{ route('portal.mascotas.show', $mascota) }}" class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{{ $mascota->nombre }}</a>
+                            </h3>
                             <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
                         </div>
                         <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
