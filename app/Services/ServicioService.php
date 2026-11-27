@@ -58,7 +58,7 @@ class ServicioService
      * algún campo, registra `servicio_actualizado`.
      *
      * Si el cambio de categoría altera la clasificación quirúrgica
-     * (`Servicio::esQuirurgico()`) y el servicio tiene citas no canceladas que
+     * (`Servicio::esQuirurgico()`) y el servicio tiene citas que ocupan la agenda y que
      * aún no terminan, se rechaza: esas citas se agendaron con la regla
      * anterior (separaciones y exclusión de quirófano).
      *
@@ -120,12 +120,13 @@ class ServicioService
     }
 
     /**
-     * Indica si el servicio figura en citas no canceladas que aún no terminan.
+     * Indica si el servicio figura en citas que ocupan la agenda
+     * (`Cita::ocupaAgenda()`: ni canceladas ni inasistencias) y aún no terminan.
      */
     private function tieneCitasProximas(Servicio $servicio): bool
     {
         return Cita::query()
-            ->where('estado', '!=', 'cancelada')
+            ->ocupaAgenda()
             ->where('fin', '>', now())
             ->whereHas('servicios', fn (Builder $query) => $query->whereKey($servicio->getKey()))
             ->exists();

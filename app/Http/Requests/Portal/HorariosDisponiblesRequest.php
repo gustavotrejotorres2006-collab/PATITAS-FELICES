@@ -12,6 +12,8 @@ use Illuminate\Validation\Rule;
  *
  * Aplica a `profesional_id`, `servicios` y `mascota_id` las mismas
  * restricciones de existencia y estado que `StoreCitaRequest`.
+ * `excluir_cita_id` (opcional) identifica la cita que se reprograma, para que
+ * sus propios horarios no se consideren ocupados.
  */
 class HorariosDisponiblesRequest extends FormRequest
 {
@@ -53,6 +55,7 @@ class HorariosDisponiblesRequest extends FormRequest
                     ->where('estado', 'activo')
                     ->whereNull('deleted_at'),
             ],
+            'excluir_cita_id' => ['nullable', 'integer', Rule::exists('citas', 'id')],
         ];
     }
 
@@ -80,13 +83,15 @@ class HorariosDisponiblesRequest extends FormRequest
             'servicios.*.exists' => 'Uno o más servicios no existen o están inactivos.',
             'mascota_id.integer' => 'La mascota seleccionada no es válida.',
             'mascota_id.exists' => 'La mascota seleccionada no existe o está inactiva.',
+            'excluir_cita_id.integer' => 'La cita a reprogramar no es válida.',
+            'excluir_cita_id.exists' => 'La cita a reprogramar no existe.',
         ];
     }
 
     /**
      * Devuelve los datos validados normalizados para `CitaService::horariosDisponibles()`.
      *
-     * @return array{profesional_id: int, fecha: CarbonImmutable, servicios: list<int>, mascota_id: ?int}
+     * @return array{profesional_id: int, fecha: CarbonImmutable, servicios: list<int>, mascota_id: ?int, excluir_cita_id: ?int}
      */
     public function datosConsulta(): array
     {
@@ -97,6 +102,7 @@ class HorariosDisponiblesRequest extends FormRequest
             'fecha' => CarbonImmutable::createFromFormat('!Y-m-d', $datos['fecha']),
             'servicios' => array_map('intval', array_values($datos['servicios'])),
             'mascota_id' => isset($datos['mascota_id']) ? (int) $datos['mascota_id'] : null,
+            'excluir_cita_id' => isset($datos['excluir_cita_id']) ? (int) $datos['excluir_cita_id'] : null,
         ];
     }
 }

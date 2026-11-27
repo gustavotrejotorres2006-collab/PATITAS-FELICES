@@ -5,7 +5,8 @@
  * de `ResumenPortalService` y agenda de hoy.
  *
  * - "Hoy" es el rango semiabierto [00:00 de hoy, 00:00 de mañana) en la zona
- *   horaria de la aplicación; las citas canceladas no cuentan ni se listan.
+ *   horaria de la aplicación; las citas canceladas no cuentan ni se listan, las
+ *   inasistencias sí (con la etiqueta «No asistió»).
  * - Pacientes activos: mascotas con `estado = activo` no eliminadas.
  * - Hospitalizados: hospitalizaciones con `estado = internada` (el alta deja `alta`).
  * - La agenda respeta el límite, precarga sus relaciones (sin N+1) y escapa los nombres.
@@ -131,6 +132,17 @@ it('muestra los indicadores reales y la agenda de hoy al Administrador', functio
         ->assertSeeInOrder(['10:30', 'Firulais', '&lt;b&gt;Ana&lt;/b&gt; Ruiz', e($cita->profesional->nombre)], false)
         ->assertDontSee('<b>Ana</b>', false)
         ->assertDontSee('No hay citas para hoy');
+});
+
+it('cuenta y lista las inasistencias de hoy con su etiqueta legible', function (): void {
+    CitaFactory::new()->noAsistio()->programadaPara(today()->setTime(8, 0))->create();
+
+    $this->actingAs(UserFactory::new()->administrador()->create())
+        ->get(route('portal.dashboard'))
+        ->assertOk()
+        ->assertViewHas('citasDeHoy', 1)
+        ->assertSee('No asistió')
+        ->assertDontSee('No_asistio');
 });
 
 it('muestra el estado vacío con enlace a la agenda del día cuando no hay citas hoy', function (): void {

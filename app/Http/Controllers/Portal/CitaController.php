@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\ReprogramarCitaRequest;
 use App\Http\Requests\Portal\StoreCitaRequest;
 use App\Models\Cita;
 use App\Models\Mascota;
@@ -16,6 +17,7 @@ use App\Services\RegistroCitaService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -30,6 +32,9 @@ class CitaController extends Controller
      * - Con `fecha`: solo las citas de ese día, en orden cronológico.
      * - Con `periodo=anteriores` (y sin `fecha`): las citas anteriores a hoy,
      *   de la más reciente a la más antigua.
+     * - Con `periodo=sin_resolver` (y sin `fecha`): las citas pendientes o
+     *   confirmadas cuyo horario ya terminó (deben atenderse, reprogramarse o
+     *   marcarse como inasistencia), de la más antigua a la más reciente.
      * - Sin filtros: las citas desde hoy en adelante, en orden cronológico.
      *
      * Si llegan `fecha` y `periodo` a la vez, prevalece `fecha`.
@@ -38,12 +43,13 @@ class CitaController extends Controller
     {
         $filters = $request->validate([
             'fecha' => ['nullable', 'date_format:Y-m-d'],
-            'periodo' => ['nullable', Rule::in(['anteriores'])],
+            'periodo' => ['nullable', Rule::in(['anteriores', 'sin_resolver'])],
         ]);
 
         $fecha = $filters['fecha'] ?? null;
         $periodo = $fecha === null ? ($filters['periodo'] ?? null) : null;
         $startOfToday = today()->startOfDay();
+        $now = now();
 
         $citas = Cita::query()
             ->with([
@@ -52,12 +58,17 @@ class CitaController extends Controller
                 'profesional:id,nombre,apellido',
                 'servicios:id,nombre',
             ])
+            ->withExists('atenciones')
             ->when(
                 $fecha !== null,
                 fn (Builder $query) => $this->whereStartsOnDate($query, $fecha),
-                fn (Builder $query) => $periodo === 'anteriores'
-                    ? $query->where('inicio', '<', $startOfToday)
-                    : $query->where('inicio', '>=', $startOfToday),
+                fn (Builder $query) => match ($periodo) {
+                    'anteriores' => $query->where('inicio', '<', $startOfToday),
+                    'sin_resolver' => $query
+                        ->whereIn('estado', Cita::ESTADOS_ABIERTOS)
+                        ->where('fin', '<', $now),
+                    default => $query->where('inicio', '>=', $startOfToday),
+                },
             )
             ->orderBy('inicio', $periodo === 'anteriores' ? 'desc' : 'asc')
             ->orderByDesc('urgente')
@@ -69,6 +80,7 @@ class CitaController extends Controller
             'citas' => $citas,
             'fecha' => $fecha ?? '',
             'periodo' => $periodo,
+            'ahora' => $now,
         ]);
     }
 
@@ -195,6 +207,97 @@ class CitaController extends Controller
         return redirect()
             ->route('portal.citas.index')
             ->with('success', 'La cita se canceló y el horario quedó disponible.');
+    }
+
+    /**
+     * Confirma una cita pendiente futura (`CitaService::confirm()`).
+     */
+    public function confirm(Request $request, Cita $cita, CitaService $citaService): RedirectResponse
+    {
+        $citaService->confirm(
+            $cita,
+            (int) $request->user()->getKey(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.citas.index')
+            ->with('success', 'La cita quedó confirmada.');
+    }
+
+    /**
+     * Muestra el formulario para reprogramar una cita abierta sin atención.
+     * Si la cita ya no puede reprogramarse, vuelve a la agenda con el motivo.
+     */
+    public function editSchedule(Cita $cita): View|RedirectResponse
+    {
+        if (! $cita->estaAbierta() || $cita->atenciones()->exists()) {
+            return redirect()
+                ->route('portal.citas.index')
+                ->withErrors(['cita' => 'Solo se pueden reprogramar citas pendientes o confirmadas sin atención registrada.']);
+        }
+
+        $cita->load([
+            'mascota:id,nombre',
+            'propietario:id,nombre,apellido',
+            'profesional:id,nombre,apellido',
+            'servicios' => fn (BelongsToMany $query) => $query->withTrashed(),
+        ]);
+
+        $profesionales = Profesional::query()
+            ->where('estado', 'activo')
+            ->orderBy('nombre')
+            ->orderBy('apellido')
+            ->get(['id', 'nombre', 'apellido']);
+
+        return view('portal.citas.reprogramar', [
+            'cita' => $cita,
+            'profesionales' => $profesionales,
+            'serviciosNoDisponibles' => $cita->servicios->contains(
+                fn (Servicio $servicio): bool => $servicio->trashed() || ! $servicio->activo,
+            ),
+        ]);
+    }
+
+    /**
+     * Reprograma la cita al nuevo horario y profesional
+     * (`CitaService::reschedule()`) y muestra la agenda del nuevo día.
+     */
+    public function reschedule(ReprogramarCitaRequest $request, Cita $cita, CitaService $citaService): RedirectResponse
+    {
+        $datos = $request->datosReprogramacion();
+
+        $citaReprogramada = $citaService->reschedule(
+            $cita,
+            Profesional::query()->findOrFail($datos['profesional_id']),
+            $datos['inicio'],
+            (int) $request->user()->getKey(),
+            $datos['motivo'],
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.citas.index', ['fecha' => $citaReprogramada->inicio->format('Y-m-d')])
+            ->with('success', 'La cita se reprogramó. Confírmala de nuevo con el cliente.');
+    }
+
+    /**
+     * Marca la cita como inasistencia (`CitaService::markNoShow()`).
+     */
+    public function markNoShow(Request $request, Cita $cita, CitaService $citaService): RedirectResponse
+    {
+        $citaService->markNoShow(
+            $cita,
+            (int) $request->user()->getKey(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.citas.index')
+            ->with('success', 'La cita se marcó como inasistencia y el resto del horario quedó disponible.');
     }
 
     /**

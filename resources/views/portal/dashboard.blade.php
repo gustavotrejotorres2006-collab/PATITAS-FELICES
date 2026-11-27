@@ -96,7 +96,7 @@
                                 </div>
                             </div>
                             <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">
-                                {{ ucfirst($cita->estado) }}
+                                {{ $cita->etiquetaEstado() }}
                             </span>
                         </li>
                     @endforeach

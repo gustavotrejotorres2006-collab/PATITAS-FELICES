@@ -82,6 +82,17 @@ class CitaFactory extends Factory
     }
 
     /**
+     * Cita marcada como inasistencia (estado que deja
+     * `CitaService::markNoShow()`; no ocupa la agenda).
+     */
+    public function noAsistio(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'estado' => 'no_asistio',
+        ]);
+    }
+
+    /**
      * Cita completada (estado que deja `ClinicaService::recordAppointment()`).
      */
     public function completada(): static

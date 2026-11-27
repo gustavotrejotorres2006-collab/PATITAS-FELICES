@@ -153,7 +153,7 @@ class HospitalizacionService
             }
 
             $appointmentConflict = Cita::query()
-                ->where('estado', '!=', 'cancelada')
+                ->ocupaAgenda()
                 ->where('inicio', '<', $blockedEnd)
                 ->where('fin', '>', $blockedStart)
                 ->where(function (Builder $query) use ($professionalIds): void {

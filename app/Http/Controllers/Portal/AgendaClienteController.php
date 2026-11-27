@@ -68,6 +68,7 @@ class AgendaClienteController extends Controller
      * Sugiere las horas de inicio libres de un profesional en una fecha para
      * los servicios seleccionados, con las mismas reglas que
      * `CitaService::schedule()`. Es informativo: el registro vuelve a validar.
+     * Con `excluir_cita_id` (reprogramación) esa cita no cuenta como ocupada.
      *
      * Respuesta: `{"data": {"fecha", "duracion_minutos", "intervalo_minutos", "horarios": ["HH:MM"]}}`.
      * No expone datos de otras citas, mascotas ni propietarios.
@@ -89,6 +90,7 @@ class AgendaClienteController extends Controller
                 $servicios,
                 $datos['fecha'],
                 $datos['mascota_id'],
+                $datos['excluir_cita_id'],
             ),
         ]);
     }

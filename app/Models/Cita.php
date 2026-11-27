@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -15,6 +17,22 @@ class Cita extends Model
      * Minutos antes del inicio de la cita a partir de los cuales puede atenderse.
      */
     public const MINUTOS_ANTICIPACION_ATENCION = 15;
+
+    /**
+     * Estados con los que la cita ya no ocupa la agenda del profesional ni de
+     * la mascota: su horario queda libre para otras citas o cirugías.
+     *
+     * @var list<string>
+     */
+    public const ESTADOS_SIN_OCUPACION = ['cancelada', 'no_asistio'];
+
+    /**
+     * Estados en los que la cita sigue abierta: puede confirmarse,
+     * reprogramarse, cancelarse, marcarse como inasistencia o atenderse.
+     *
+     * @var list<string>
+     */
+    public const ESTADOS_ABIERTOS = ['pendiente', 'confirmada'];
 
     protected $table = 'citas';
 
@@ -59,6 +77,41 @@ class Cita extends Model
     public function atenciones(): HasMany
     {
         return $this->hasMany(Atencion::class, 'cita_id');
+    }
+
+    /**
+     * Limita la consulta a las citas que ocupan la agenda: excluye las
+     * canceladas y las marcadas como inasistencia (`ESTADOS_SIN_OCUPACION`).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ocupaAgenda(Builder $query): void
+    {
+        $query->whereNotIn('citas.estado', self::ESTADOS_SIN_OCUPACION);
+    }
+
+    /**
+     * Etiqueta legible del estado de la cita.
+     */
+    public function etiquetaEstado(): string
+    {
+        return match ($this->estado) {
+            'pendiente' => 'Pendiente',
+            'confirmada' => 'Confirmada',
+            'completada' => 'Completada',
+            'cancelada' => 'Cancelada',
+            'no_asistio' => 'No asistió',
+            default => ucfirst(str_replace('_', ' ', (string) $this->estado)),
+        };
+    }
+
+    /**
+     * Indica si la cita sigue abierta (`ESTADOS_ABIERTOS`).
+     */
+    public function estaAbierta(): bool
+    {
+        return in_array($this->estado, self::ESTADOS_ABIERTOS, true);
     }
 
     /**

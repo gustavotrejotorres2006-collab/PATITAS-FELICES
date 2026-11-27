@@ -10,9 +10,9 @@
  * - Registro de clientes en recepción (listado, alta y ficha de propietarios,
  *   alta de mascotas para un propietario, listado y ficha de mascotas):
  *   Administrador y Recepcionista.
- * - Citas (index, create, store, cancelar y los endpoints JSON de búsqueda de
- *   propietarios, de sus mascotas y de horarios disponibles): Administrador y
- *   Recepcionista.
+ * - Citas (index, create, store, cancelar, confirmar, reprogramar, no asistió
+ *   y los endpoints JSON de búsqueda de propietarios, de sus mascotas y de
+ *   horarios disponibles): Administrador y Recepcionista.
  * - Atenciones y expedientes (incluido el cierre de la atención): solo Veterinario.
  * - Hospitalizaciones, cirugías y espacios clínicos: Administrador y Veterinario.
  *
@@ -163,6 +163,10 @@ dataset('rutas de citas', [
     'citas.create' => [fn (): array => ['get', route('portal.citas.create')]],
     'citas.store' => [fn (): array => ['post', route('portal.citas.store')]],
     'citas.cancelar' => [fn (): array => ['patch', route('portal.citas.cancelar', CitaFactory::new()->create())]],
+    'citas.confirmar' => [fn (): array => ['patch', route('portal.citas.confirmar', CitaFactory::new()->create())]],
+    'citas.reprogramar' => [fn (): array => ['get', route('portal.citas.reprogramar', CitaFactory::new()->create())]],
+    'citas.reprogramar.update' => [fn (): array => ['patch', route('portal.citas.reprogramar.update', CitaFactory::new()->create())]],
+    'citas.no-asistio' => [fn (): array => ['patch', route('portal.citas.no-asistio', CitaFactory::new()->enCurso()->create())]],
     'citas.propietarios.buscar' => [fn (): array => ['get', route('portal.citas.propietarios.buscar', ['q' => 'Ana'])]],
     'citas.propietarios.mascotas' => [fn (): array => ['get', route('portal.citas.propietarios.mascotas', PropietarioFactory::new()->create())]],
     'citas.horarios-disponibles' => [fn (): array => ['get', route('portal.citas.horarios-disponibles', [
@@ -402,6 +406,25 @@ describe('citas', function (): void {
 
         expect($cita->fresh()->estado)->toBe('cancelada');
     });
+
+    it('permite confirmar, abrir la reprogramación y marcar la inasistencia', function (string $rol): void {
+        $usuario = matrizUsuario($rol);
+        $futura = CitaFactory::new()->create();
+        $iniciada = CitaFactory::new()->enCurso()->create();
+
+        $this->actingAs($usuario)
+            ->patch(route('portal.citas.confirmar', $futura))
+            ->assertRedirect(route('portal.citas.index'));
+        $this->actingAs($usuario)
+            ->get(route('portal.citas.reprogramar', $futura))
+            ->assertOk();
+        $this->actingAs($usuario)
+            ->patch(route('portal.citas.no-asistio', $iniciada))
+            ->assertRedirect(route('portal.citas.index'));
+
+        expect($futura->fresh()->estado)->toBe('confirmada')
+            ->and($iniciada->fresh()->estado)->toBe('no_asistio');
+    })->with(['Administrador', 'Recepcionista']);
 });
 
 describe('atenciones y expedientes', function (): void {

@@ -35,7 +35,7 @@
     @endif
 
     {{-- Con una fecha filtrada no hay periodo activo; sin fecha, «Próximas» es el predeterminado. --}}
-    @php($periodoActivo = $fecha !== '' ? null : (($periodo ?? null) === 'anteriores' ? 'anteriores' : 'proximas'))
+    @php($periodoActivo = $fecha !== '' ? null : (in_array($periodo ?? null, ['anteriores', 'sin_resolver'], true) ? $periodo : 'proximas'))
 
     <section class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -49,6 +49,7 @@
                     @foreach ([
                         'proximas' => ['Próximas', route('portal.citas.index')],
                         'anteriores' => ['Anteriores', route('portal.citas.index', ['periodo' => 'anteriores'])],
+                        'sin_resolver' => ['Sin resolver', route('portal.citas.index', ['periodo' => 'sin_resolver'])],
                     ] as $opcionPeriodo => [$etiquetaPeriodo, $urlPeriodo])
                         <li>
                             <a href="{{ $urlPeriodo }}"
@@ -87,6 +88,9 @@
                     @if ($periodoActivo === null)
                         <p class="mt-2 font-semibold text-primary">No hay citas para mostrar</p>
                         <p class="mt-1 text-sm text-on-surface-variant">Prueba otra fecha o agrega una cita a la agenda.</p>
+                    @elseif ($periodoActivo === 'sin_resolver')
+                        <p class="mt-2 font-semibold text-primary">No hay citas sin resolver</p>
+                        <p class="mt-1 text-sm text-on-surface-variant">Aquí aparecen las citas pendientes o confirmadas cuyo horario ya terminó.</p>
                     @elseif ($periodoActivo === 'anteriores')
                         <p class="mt-2 font-semibold text-primary">No hay citas anteriores</p>
                         <p class="mt-1 text-sm text-on-surface-variant">Las citas cuya fecha ya pasó aparecerán aquí.</p>
@@ -135,20 +139,47 @@
                                 </td>
                                 <td class="px-5 py-4">
                                     <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">
-                                        {{ ucfirst($cita->estado) }}
+                                        {{ $cita->etiquetaEstado() }}
                                     </span>
                                 </td>
                                 <td class="px-5 py-4 text-right">
-                                    @if (in_array($cita->estado, ['pendiente', 'confirmada'], true))
+                                    @if ($cita->estaAbierta())
                                         @php($referenciaCita = $cita->folio ?: "de {$cita->mascota->nombre} del {$cita->inicio->format('d/m/Y H:i')}")
+                                        @php($sinAtencion = ! $cita->atenciones_exists)
+                                        @php($claseAccion = 'rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70')
                                         {{-- La confirmación y el bloqueo del doble envío los aplica portal.partials.confirmacion. --}}
-                                        <form method="POST" action="{{ route('portal.citas.cancelar', $cita) }}" data-confirmacion="¿Cancelar la cita {{ $referenciaCita }}? Esta acción no se puede deshacer.">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold text-error transition-colors hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
-                                                Cancelar<span class="sr-only"> la cita {{ $referenciaCita }}</span>
-                                            </button>
-                                        </form>
+                                        <div class="flex flex-wrap items-center justify-end gap-1">
+                                            @if ($sinAtencion && $cita->estado === 'pendiente' && $cita->inicio->gt($ahora))
+                                                <form method="POST" action="{{ route('portal.citas.confirmar', $cita) }}" data-confirmacion="¿Confirmar la cita {{ $referenciaCita }} con el cliente?">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="{{ $claseAccion }} text-secondary hover:bg-secondary-container/40">
+                                                        Confirmar<span class="sr-only"> la cita {{ $referenciaCita }}</span>
+                                                    </button>
+                                                </form>
+                                            @endif
+                                            @if ($sinAtencion)
+                                                <a href="{{ route('portal.citas.reprogramar', $cita) }}" class="{{ $claseAccion }} text-primary hover:bg-surface-container-low">
+                                                    Reprogramar<span class="sr-only"> la cita {{ $referenciaCita }}</span>
+                                                </a>
+                                            @endif
+                                            @if ($sinAtencion && $cita->inicio->lte($ahora))
+                                                <form method="POST" action="{{ route('portal.citas.no-asistio', $cita) }}" data-confirmacion="¿Marcar la cita {{ $referenciaCita }} como inasistencia? Esta acción no se puede deshacer.">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="{{ $claseAccion }} text-on-surface-variant hover:bg-surface-container-low">
+                                                        No asistió<span class="sr-only">: cita {{ $referenciaCita }}</span>
+                                                    </button>
+                                                </form>
+                                            @endif
+                                            <form method="POST" action="{{ route('portal.citas.cancelar', $cita) }}" data-confirmacion="¿Cancelar la cita {{ $referenciaCita }}? Esta acción no se puede deshacer.">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="{{ $claseAccion }} text-error hover:bg-error-container">
+                                                    Cancelar<span class="sr-only"> la cita {{ $referenciaCita }}</span>
+                                                </button>
+                                            </form>
+                                        </div>
                                     @endif
                                 </td>
                             </tr>

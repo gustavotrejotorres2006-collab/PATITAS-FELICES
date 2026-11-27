@@ -208,6 +208,32 @@ it('excluye los inicios que se cruzan con otra cita de la mascota solo cuando se
         ->toBe(['09:00', '09:30', '10:00', '10:30', '11:00', '11:30']);
 });
 
+it('no cuenta como ocupada la cita indicada en excluir_cita_id ni las inasistencias', function (): void {
+    $profesional = horariosProfesional('09:00', '12:00');
+    $mascota = MascotaFactory::new()->conPropietario()->create();
+    $cita = CitaFactory::new()
+        ->programadaPara(CarbonImmutable::parse(HORARIOS_FECHA.' 10:00'))
+        ->conServicio()
+        ->create(['profesional_id' => $profesional->id, 'mascota_id' => $mascota->id]);
+    CitaFactory::new()
+        ->noAsistio()
+        ->programadaPara(CarbonImmutable::parse(HORARIOS_FECHA.' 11:30'))
+        ->create(['profesional_id' => $profesional->id, 'mascota_id' => $mascota->id]);
+    $servicio = ServicioFactory::new()->duracion(30)->create();
+
+    expect(horariosConsultados($profesional, [$servicio], ['mascota_id' => $mascota->id]))
+        ->toBe(['09:00', '11:00', '11:30'])
+        ->and(horariosConsultados($profesional, [$servicio], ['mascota_id' => $mascota->id, 'excluir_cita_id' => $cita->id]))
+        ->toBe(['09:00', '09:30', '10:00', '10:30', '11:00', '11:30']);
+});
+
+it('rechaza con 422 un excluir_cita_id inexistente', function (): void {
+    $this->actingAs(UserFactory::new()->recepcionista()->create())
+        ->getJson(horariosUrl(ProfesionalFactory::new()->create(), [ServicioFactory::new()->create()], ['excluir_cita_id' => 999999]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['excluir_cita_id' => 'La cita a reprogramar no existe.']);
+});
+
 it('omite las horas ya pasadas cuando la fecha es hoy', function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-11-25 10:15:00'));
     $profesional = ProfesionalFactory::new()->conHorario([3], '09:00', '12:00')->create();

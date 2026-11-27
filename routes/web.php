@@ -101,6 +101,14 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
             ->only(['index', 'create', 'store']);
         Route::patch('citas/{cita}/cancelar', [CitaController::class, 'cancel'])
             ->name('citas.cancelar');
+        Route::patch('citas/{cita}/confirmar', [CitaController::class, 'confirm'])
+            ->name('citas.confirmar');
+        Route::get('citas/{cita}/reprogramar', [CitaController::class, 'editSchedule'])
+            ->name('citas.reprogramar');
+        Route::patch('citas/{cita}/reprogramar', [CitaController::class, 'reschedule'])
+            ->name('citas.reprogramar.update');
+        Route::patch('citas/{cita}/no-asistio', [CitaController::class, 'markNoShow'])
+            ->name('citas.no-asistio');
     });
 
 Route::middleware(['auth', 'role:Veterinario'])

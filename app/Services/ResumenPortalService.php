@@ -15,6 +15,9 @@ use Illuminate\Database\Eloquent\Collection;
  * "Hoy" es el rango semiabierto [00:00 de hoy, 00:00 de mañana) en la zona
  * horaria de la aplicación, el mismo criterio con el que `CitaController`
  * filtra la agenda por `fecha`. Las citas canceladas no cuentan ni se listan.
+ * Las marcadas como inasistencia (`no_asistio`) sí cuentan y se listan: son
+ * parte de la agenda del día y la recepción necesita verlas; por eso aquí no
+ * se usa `Cita::ocupaAgenda()`.
  */
 class ResumenPortalService
 {

@@ -41,7 +41,10 @@ class CitaService
      */
     public const INTERVALO_HORARIOS_MINUTOS = self::SEPARACION_CITA_MINUTOS;
 
-    public function __construct(private DisponibilidadAgendaService $disponibilidadAgendaService) {}
+    public function __construct(
+        private DisponibilidadAgendaService $disponibilidadAgendaService,
+        private AuditoriaService $auditoriaService = new AuditoriaService,
+    ) {}
 
     /**
      * Crea una cita directamente con los datos recibidos.
@@ -134,40 +137,7 @@ class CitaService
                 ]);
             }
 
-            $this->disponibilidadAgendaService->ensureAvailable(
-                [$profesionalBloqueado],
-                $inicio,
-                $fin,
-                'inicio',
-            );
-
-            $cirugiasCercanas = $this->cirugiasCercanasQuery($profesional->id, $inicio, $fin)->get();
-
-            if ($this->cruzaCirugia($cirugiasCercanas, $inicio, $fin)) {
-                throw ValidationException::withMessages([
-                    'inicio' => 'El profesional tiene una cirugía programada en ese horario.',
-                ]);
-            }
-
-            $citasCercanas = $this->citasCercanasDelProfesionalQuery($profesional->id, $inicio, $fin)->get();
-
-            if ($this->incumpleSeparacionEntreCitas($citasCercanas, $inicio, $fin)) {
-                throw ValidationException::withMessages([
-                    'inicio' => 'El profesional necesita más tiempo de separación respecto a otra cita.',
-                ]);
-            }
-
-            $citasDeMascota = $this->citasDeMascotaQuery($mascota->id, $inicio, $fin)->get(['inicio', 'fin']);
-
-            if ($this->seSolapaConCitas($citasDeMascota, $inicio, $fin)) {
-                throw ValidationException::withMessages([
-                    'mascota_id' => 'La mascota ya tiene una cita que se cruza con ese horario.',
-                ]);
-            }
-
-            $recargoFueraDeHorario = $inicio->format('H:i') < '08:00'
-                || $fin->format('H:i') > '20:00'
-                || ! $inicio->isSameDay($fin);
+            $this->ensureAgendable($profesionalBloqueado, $mascota->id, $inicio, $fin);
 
             $cita = Cita::query()->create([
                 'folio' => 'CIT-'.Str::upper((string) Str::ulid()),
@@ -183,16 +153,7 @@ class CitaService
                 'creado_por' => $userId,
             ]);
 
-            $cita->servicios()->attach($servicios->mapWithKeys(
-                fn (Servicio $servicio): array => [
-                    $servicio->id => [
-                        'precio' => $recargoFueraDeHorario
-                            ? round((float) $servicio->precio * 1.3, 2)
-                            : $servicio->precio,
-                        'duracion_minutos' => $servicio->duracion_minutos,
-                    ],
-                ],
-            )->all());
+            $cita->servicios()->attach($this->preciosConRecargo($servicios, $inicio, $fin));
 
             return $cita->load(['mascota', 'propietario', 'profesional', 'servicios.categoria']);
         }, attempts: 3);
@@ -275,6 +236,262 @@ class CitaService
     }
 
     /**
+     * Reprograma una cita abierta a un nuevo inicio y, si se indica, a otro
+     * profesional, con las mismas reglas de agenda que `schedule()`.
+     *
+     * - Bloquea en orden cita → profesional destino → mascota; respeta el
+     *   orden relativo profesional → mascota de `schedule()` para no provocar
+     *   interbloqueos entre ambos flujos.
+     * - Exige que la cita siga pendiente o confirmada y sin atención. Se
+     *   permite reprogramar una cita cuyo horario ya pasó (por ejemplo, una
+     *   pendiente sin resolver), pero el nuevo inicio debe ser actual o futuro.
+     * - Exige que la mascota siga activa, como `schedule()`.
+     * - Recarga los servicios de la cita (incluidos los eliminados) con su
+     *   categoría; si alguno ya no está activo, pide cancelar la cita y
+     *   agendar una nueva, porque no puede recalcularse con el catálogo vigente.
+     * - Recalcula la duración y los precios (con el recargo fuera de horario
+     *   del nuevo horario) y valida la agenda excluyendo la propia cita, de
+     *   modo que una franja contigua o superpuesta a la actual no choca
+     *   consigo misma.
+     * - Una cita confirmada vuelve a `pendiente` y pierde su confirmación: el
+     *   nuevo horario debe confirmarse de nuevo con el cliente.
+     * - Registra `cita_reprogramada` con el horario, profesional, total y
+     *   estado anteriores y nuevos, más el motivo.
+     *
+     * `update()` sigue prohibiendo cambiar el horario: este es el único punto
+     * de entrada para hacerlo.
+     *
+     * @throws ValidationException
+     */
+    public function reschedule(
+        Cita $cita,
+        Profesional $profesional,
+        CarbonImmutable $inicio,
+        int $userId,
+        ?string $motivo = null,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Cita {
+        return DB::transaction(function () use ($cita, $profesional, $inicio, $userId, $motivo, $ip, $userAgent): Cita {
+            $citaBloqueada = Cita::query()
+                ->whereKey($cita->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $citaBloqueada->estaAbierta()) {
+                throw ValidationException::withMessages([
+                    'cita' => 'Solo se pueden reprogramar citas pendientes o confirmadas.',
+                ]);
+            }
+
+            if ($citaBloqueada->atenciones()->exists()) {
+                throw ValidationException::withMessages([
+                    'cita' => 'La cita ya tiene una atención registrada y no se puede reprogramar.',
+                ]);
+            }
+
+            if ($inicio->lt(CarbonImmutable::now()->startOfMinute())) {
+                throw ValidationException::withMessages([
+                    'inicio' => 'La nueva fecha y hora de la cita deben ser actuales o futuras.',
+                ]);
+            }
+
+            $profesionalBloqueado = Profesional::query()
+                ->whereKey($profesional->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $mascotaActiva = Mascota::query()
+                ->whereKey($citaBloqueada->mascota_id)
+                ->where('estado', 'activo')
+                ->lockForUpdate()
+                ->first(['id']);
+
+            if ($mascotaActiva === null) {
+                throw ValidationException::withMessages([
+                    'cita' => 'La mascota de la cita ya no está activa.',
+                ]);
+            }
+
+            /** @var Collection<int, Servicio> $servicios */
+            $servicios = $citaBloqueada->servicios()
+                ->withTrashed()
+                ->with('categoria')
+                ->get();
+
+            if ($servicios->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'cita' => 'La cita no tiene servicios registrados. Cancélala y agenda una nueva.',
+                ]);
+            }
+
+            if ($servicios->contains(fn (Servicio $servicio): bool => $servicio->trashed() || ! $servicio->activo)) {
+                throw ValidationException::withMessages([
+                    'cita' => 'Uno o más servicios de la cita ya no están disponibles. Cancela esta cita y agenda una nueva.',
+                ]);
+            }
+
+            $fin = $inicio->addMinutes($this->duracionAgendable($servicios));
+
+            $this->ensureAgendable($profesionalBloqueado, $citaBloqueada->mascota_id, $inicio, $fin, excluirCitaId: $citaBloqueada->id);
+
+            $precios = $this->preciosConRecargo($servicios, $inicio, $fin);
+
+            $anteriores = [
+                'inicio' => $citaBloqueada->inicio->toDateTimeString(),
+                'fin' => $citaBloqueada->fin->toDateTimeString(),
+                'profesional_id' => $citaBloqueada->profesional_id,
+                'total' => $this->totalDePrecios($servicios->map(fn (Servicio $servicio): mixed => $servicio->pivot->precio)->all()),
+                'estado' => $citaBloqueada->estado,
+            ];
+
+            $cambios = [
+                'inicio' => $inicio,
+                'fin' => $fin,
+                'profesional_id' => $profesionalBloqueado->id,
+            ];
+
+            if ($citaBloqueada->estado === 'confirmada') {
+                $cambios += [
+                    'estado' => 'pendiente',
+                    'confirmado_por' => null,
+                    'confirmado_at' => null,
+                ];
+            }
+
+            $citaBloqueada->update($cambios);
+            $citaBloqueada->servicios()->sync($precios);
+
+            $this->auditoriaService->registrar(
+                'cita_reprogramada',
+                'cita',
+                $citaBloqueada->id,
+                $anteriores,
+                [
+                    'inicio' => $inicio->toDateTimeString(),
+                    'fin' => $fin->toDateTimeString(),
+                    'profesional_id' => $profesionalBloqueado->id,
+                    'total' => $this->totalDePrecios(array_column($precios, 'precio')),
+                    'estado' => $citaBloqueada->estado,
+                    'motivo' => $motivo,
+                ],
+                $userId,
+                $ip,
+                $userAgent,
+            );
+
+            return $citaBloqueada->load(['mascota', 'propietario', 'profesional', 'servicios.categoria']);
+        }, attempts: 3);
+    }
+
+    /**
+     * Confirma una cita pendiente cuyo inicio aún no llega y que no tiene
+     * atención, registrando quién y cuándo la confirmó (`cita_confirmada`).
+     *
+     * @throws ValidationException
+     */
+    public function confirm(Cita $cita, int $userId, ?string $ip = null, ?string $userAgent = null): Cita
+    {
+        return DB::transaction(function () use ($cita, $userId, $ip, $userAgent): Cita {
+            $citaBloqueada = Cita::query()
+                ->whereKey($cita->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($citaBloqueada->estado !== 'pendiente') {
+                throw ValidationException::withMessages([
+                    'cita' => 'Solo se pueden confirmar citas pendientes.',
+                ]);
+            }
+
+            if ($citaBloqueada->inicio->lte(now())) {
+                throw ValidationException::withMessages([
+                    'cita' => 'No se puede confirmar una cita cuya hora de inicio ya pasó.',
+                ]);
+            }
+
+            if ($citaBloqueada->atenciones()->exists()) {
+                throw ValidationException::withMessages([
+                    'cita' => 'La cita ya tiene una atención registrada.',
+                ]);
+            }
+
+            $citaBloqueada->update([
+                'estado' => 'confirmada',
+                'confirmado_por' => $userId,
+                'confirmado_at' => now(),
+            ]);
+
+            $this->auditoriaService->registrar(
+                'cita_confirmada',
+                'cita',
+                $citaBloqueada->id,
+                ['estado' => 'pendiente'],
+                ['estado' => 'confirmada'],
+                $userId,
+                $ip,
+                $userAgent,
+            );
+
+            return $citaBloqueada;
+        }, attempts: 3);
+    }
+
+    /**
+     * Marca como inasistencia (`no_asistio`) una cita abierta cuyo inicio ya
+     * llegó y que no tiene atención, y registra `cita_no_asistio`. Es
+     * irreversible: la cita deja de ocupar la agenda
+     * (`Cita::ESTADOS_SIN_OCUPACION`) y ya no puede atenderse, confirmarse,
+     * reprogramarse ni cancelarse.
+     *
+     * @throws ValidationException
+     */
+    public function markNoShow(Cita $cita, int $userId, ?string $ip = null, ?string $userAgent = null): Cita
+    {
+        return DB::transaction(function () use ($cita, $userId, $ip, $userAgent): Cita {
+            $citaBloqueada = Cita::query()
+                ->whereKey($cita->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $citaBloqueada->estaAbierta()) {
+                throw ValidationException::withMessages([
+                    'cita' => 'Solo se puede marcar la inasistencia de citas pendientes o confirmadas.',
+                ]);
+            }
+
+            if ($citaBloqueada->inicio->gt(now())) {
+                throw ValidationException::withMessages([
+                    'cita' => 'La inasistencia solo puede marcarse a partir de la hora de inicio de la cita.',
+                ]);
+            }
+
+            if ($citaBloqueada->atenciones()->exists()) {
+                throw ValidationException::withMessages([
+                    'cita' => 'La cita ya tiene una atención registrada; no puede marcarse como inasistencia.',
+                ]);
+            }
+
+            $estadoAnterior = $citaBloqueada->estado;
+
+            $citaBloqueada->update(['estado' => 'no_asistio']);
+
+            $this->auditoriaService->registrar(
+                'cita_no_asistio',
+                'cita',
+                $citaBloqueada->id,
+                ['estado' => $estadoAnterior],
+                ['estado' => 'no_asistio'],
+                $userId,
+                $ip,
+                $userAgent,
+            );
+
+            return $citaBloqueada;
+        }, attempts: 3);
+    }
+
+    /**
      * Calcula las horas de inicio sugeridas para agendar una cita en `$fecha`.
      *
      * Evalúa cada candidato (cada `INTERVALO_HORARIOS_MINUTOS` desde las
@@ -283,6 +500,9 @@ class CitaService
      * `clinica.opera_24_horas`), separación con cirugías y con otras citas del
      * profesional y, si se indica `$mascotaId`, solapamiento con otras citas
      * de la mascota. Si `$fecha` es hoy, se omiten las horas ya pasadas.
+     *
+     * `$excluirCitaId` omite esa cita en las comprobaciones de separación y
+     * solapamiento, para sugerir horarios al reprogramarla (`reschedule()`).
      *
      * Los datos del día se cargan una sola vez y los candidatos se evalúan en
      * memoria, sin `lockForUpdate()`: el resultado es informativo y
@@ -304,6 +524,7 @@ class CitaService
         Collection $servicios,
         CarbonImmutable $fecha,
         ?int $mascotaId = null,
+        ?int $excluirCitaId = null,
     ): array {
         $duracion = $this->duracionAgendable($servicios);
         $inicioDelDia = $fecha->startOfDay();
@@ -318,10 +539,10 @@ class CitaService
             ->bloqueosQuery([$profesional->id], $inicioDelDia, $finDeVentana)
             ->get(['inicio', 'fin']);
         $cirugias = $this->cirugiasCercanasQuery($profesional->id, $inicioDelDia, $finDeVentana)->get();
-        $citasDelProfesional = $this->citasCercanasDelProfesionalQuery($profesional->id, $inicioDelDia, $finDeVentana)->get();
+        $citasDelProfesional = $this->citasCercanasDelProfesionalQuery($profesional->id, $inicioDelDia, $finDeVentana, $excluirCitaId)->get();
         $citasDeMascota = $mascotaId === null
             ? []
-            : $this->citasDeMascotaQuery($mascotaId, $inicioDelDia, $finDeVentana)->get(['inicio', 'fin']);
+            : $this->citasDeMascotaQuery($mascotaId, $inicioDelDia, $finDeVentana, $excluirCitaId)->get(['inicio', 'fin']);
 
         $disponibles = [];
 
@@ -347,6 +568,102 @@ class CitaService
             'intervalo_minutos' => self::INTERVALO_HORARIOS_MINUTOS,
             'horarios' => $disponibles,
         ];
+    }
+
+    /**
+     * Fuente única de las reglas de agenda de `schedule()` y `reschedule()`,
+     * en este orden y con estos mensajes:
+     *
+     * 1. Disponibilidad del profesional (estado, jornada y bloqueos) mediante
+     *    `DisponibilidadAgendaService::ensureAvailable()`.
+     * 2. Separación quirúrgica (90 min) respecto a cirugías programadas.
+     * 3. Separación respecto a otras citas del profesional que ocupan la
+     *    agenda (30 min, o 90 si la cita existente incluye cirugía).
+     * 4. Solapamiento con otras citas de la mascota (R4: solo citas contra citas).
+     *
+     * Debe llamarse dentro de la transacción, con el profesional y la mascota
+     * ya bloqueados. `$excluirCitaId` omite esa cita en los pasos 3 y 4 para
+     * que una cita reprogramada no choque consigo misma.
+     *
+     * @throws ValidationException
+     */
+    private function ensureAgendable(
+        Profesional $profesionalBloqueado,
+        int $mascotaId,
+        CarbonImmutable $inicio,
+        CarbonImmutable $fin,
+        ?int $excluirCitaId = null,
+    ): void {
+        $this->disponibilidadAgendaService->ensureAvailable(
+            [$profesionalBloqueado],
+            $inicio,
+            $fin,
+            'inicio',
+        );
+
+        $cirugiasCercanas = $this->cirugiasCercanasQuery($profesionalBloqueado->id, $inicio, $fin)->get();
+
+        if ($this->cruzaCirugia($cirugiasCercanas, $inicio, $fin)) {
+            throw ValidationException::withMessages([
+                'inicio' => 'El profesional tiene una cirugía programada en ese horario.',
+            ]);
+        }
+
+        $citasCercanas = $this->citasCercanasDelProfesionalQuery($profesionalBloqueado->id, $inicio, $fin, $excluirCitaId)->get();
+
+        if ($this->incumpleSeparacionEntreCitas($citasCercanas, $inicio, $fin)) {
+            throw ValidationException::withMessages([
+                'inicio' => 'El profesional necesita más tiempo de separación respecto a otra cita.',
+            ]);
+        }
+
+        $citasDeMascota = $this->citasDeMascotaQuery($mascotaId, $inicio, $fin, $excluirCitaId)->get(['inicio', 'fin']);
+
+        if ($this->seSolapaConCitas($citasDeMascota, $inicio, $fin)) {
+            throw ValidationException::withMessages([
+                'mascota_id' => 'La mascota ya tiene una cita que se cruza con ese horario.',
+            ]);
+        }
+    }
+
+    /**
+     * Datos de `cita_servicios` para los servicios en el horario indicado: el
+     * precio vigente de cada servicio, con un recargo del 30 % cuando la cita
+     * inicia antes de las 08:00, termina después de las 20:00 o cruza la
+     * medianoche, y su duración.
+     *
+     * @param  Collection<int, Servicio>  $servicios
+     * @return array<int, array{precio: mixed, duracion_minutos: int}>
+     */
+    private function preciosConRecargo(Collection $servicios, CarbonImmutable $inicio, CarbonImmutable $fin): array
+    {
+        $recargoFueraDeHorario = $inicio->format('H:i') < '08:00'
+            || $fin->format('H:i') > '20:00'
+            || ! $inicio->isSameDay($fin);
+
+        return $servicios->mapWithKeys(
+            fn (Servicio $servicio): array => [
+                $servicio->id => [
+                    'precio' => $recargoFueraDeHorario
+                        ? round((float) $servicio->precio * 1.3, 2)
+                        : $servicio->precio,
+                    'duracion_minutos' => $servicio->duracion_minutos,
+                ],
+            ],
+        )->all();
+    }
+
+    /**
+     * Suma una lista de precios y la devuelve como importe decimal con dos
+     * decimales (por ejemplo, `"350.00"`), el mismo formato de las columnas
+     * de precio, para que la auditoría no dependa de cómo JSON codifica los
+     * números de punto flotante.
+     *
+     * @param  array<int, mixed>  $precios
+     */
+    private function totalDePrecios(array $precios): string
+    {
+        return number_format(array_sum(array_map(fn (mixed $precio): float => (float) $precio, $precios)), 2, '.', '');
     }
 
     /**
@@ -427,17 +744,23 @@ class CitaService
     }
 
     /**
-     * Consulta las citas no canceladas del profesional que podrían quedar a
-     * menos de la separación máxima del intervalo, con sus servicios y
-     * categorías precargados para `incumpleSeparacionEntreCitas()`.
+     * Consulta las citas del profesional que ocupan la agenda
+     * (`Cita::ocupaAgenda()`) y podrían quedar a menos de la separación
+     * máxima del intervalo, con sus servicios y categorías precargados para
+     * `incumpleSeparacionEntreCitas()`. `$excluirCitaId` omite esa cita.
      *
      * @return Builder<Cita>
      */
-    private function citasCercanasDelProfesionalQuery(int $profesionalId, CarbonImmutable $inicio, CarbonImmutable $fin): Builder
-    {
+    private function citasCercanasDelProfesionalQuery(
+        int $profesionalId,
+        CarbonImmutable $inicio,
+        CarbonImmutable $fin,
+        ?int $excluirCitaId = null,
+    ): Builder {
         return Cita::query()
             ->where('profesional_id', $profesionalId)
-            ->where('estado', '!=', 'cancelada')
+            ->ocupaAgenda()
+            ->when($excluirCitaId !== null, fn (Builder $query) => $query->whereKeyNot($excluirCitaId))
             ->where('inicio', '<', $fin->addMinutes(self::SEPARACION_QUIRURGICA_MINUTOS)->toDateTimeString())
             ->where('fin', '>', $inicio->subMinutes(self::SEPARACION_QUIRURGICA_MINUTOS)->toDateTimeString())
             ->with('servicios.categoria');
@@ -469,16 +792,22 @@ class CitaService
     }
 
     /**
-     * Consulta las citas no canceladas de la mascota que se cruzan con el
-     * intervalo (R4: solo citas contra citas).
+     * Consulta las citas de la mascota que ocupan la agenda
+     * (`Cita::ocupaAgenda()`) y se cruzan con el intervalo (R4: solo citas
+     * contra citas). `$excluirCitaId` omite esa cita.
      *
      * @return Builder<Cita>
      */
-    private function citasDeMascotaQuery(int $mascotaId, CarbonImmutable $inicio, CarbonImmutable $fin): Builder
-    {
+    private function citasDeMascotaQuery(
+        int $mascotaId,
+        CarbonImmutable $inicio,
+        CarbonImmutable $fin,
+        ?int $excluirCitaId = null,
+    ): Builder {
         return Cita::query()
             ->where('mascota_id', $mascotaId)
-            ->where('estado', '!=', 'cancelada')
+            ->ocupaAgenda()
+            ->when($excluirCitaId !== null, fn (Builder $query) => $query->whereKeyNot($excluirCitaId))
             ->where('inicio', '<', $fin->toDateTimeString())
             ->where('fin', '>', $inicio->toDateTimeString());
     }
