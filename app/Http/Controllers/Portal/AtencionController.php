@@ -126,12 +126,19 @@ class AtencionController extends Controller
             'mascota',
             'propietario',
             'cita',
+            'cerradaPor:id,name',
             'signosVitales',
             'notas' => fn (HasMany $query) => $query
                 ->with('autor:id,name')
                 ->orderBy('version'),
             'diagnosticos.diagnostico',
             'vacunaciones.vacuna',
+        ]);
+        $atencion->loadExists([
+            'hospitalizaciones as tiene_hospitalizacion_internada' => fn (Builder $query) => $query
+                ->where('estado', 'internada'),
+            'cirugias as tiene_cirugia_programada' => fn (Builder $query) => $query
+                ->where('estado', 'programada'),
         ]);
 
         $historial = $atencion->mascota->atenciones()
@@ -166,6 +173,28 @@ class AtencionController extends Controller
         return redirect()
             ->route('portal.atenciones.show', $atencion)
             ->with('success', 'Se agregó una nueva versión de la nota clínica.');
+    }
+
+    /**
+     * Cierra la atención propia del veterinario autenticado (regla provisional
+     * documentada en `ClinicaService::closeAttention()`).
+     */
+    public function close(Request $request, Atencion $atencion, ClinicaService $clinicaService): RedirectResponse
+    {
+        $profesional = $this->authenticatedProfessional($request);
+        abort_unless($atencion->profesional_id === $profesional->id, 404);
+
+        $clinicaService->closeAttention(
+            $atencion,
+            $profesional,
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.atenciones.show', $atencion)
+            ->with('success', 'La atención quedó cerrada; el expediente ya no admite nuevos registros.');
     }
 
     private function authenticatedProfessional(Request $request): Profesional

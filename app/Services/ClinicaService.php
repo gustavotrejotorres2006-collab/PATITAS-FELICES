@@ -22,6 +22,14 @@ use Illuminate\Validation\ValidationException;
 class ClinicaService
 {
     /**
+     * El valor por defecto conserva la construcción directa (`new ClinicaService`)
+     * que usan pruebas heredadas; el contenedor inyecta la instancia registrada.
+     */
+    public function __construct(
+        private AuditoriaService $auditoriaService = new AuditoriaService,
+    ) {}
+
+    /**
      * Crea una atención directamente con los datos recibidos.
      *
      * @deprecated No aplica las reglas de agenda/clínicas; usar `schedule()`/`cancel()`/`recordAppointment()`. Se conserva por compatibilidad con pruebas existentes.
@@ -210,6 +218,80 @@ class ClinicaService
                 'version' => $notaAnterior->version + 1,
                 'nota_anterior_id' => $notaAnterior->id,
             ]);
+        }, attempts: 3);
+    }
+
+    /**
+     * Cierra la atención clínica del veterinario responsable.
+     *
+     * REGLA PROVISIONAL: la decidió el coordinador del proyecto mientras el
+     * usuario no defina otra. Consiste en:
+     * - cierre manual, solo por el profesional responsable de la atención;
+     * - no se permite con una hospitalización 'internada' ni con una cirugía
+     *   'programada' de la atención (hay que dar de alta, completar o cancelar antes);
+     * - es irreversible desde el portal (no existe reapertura);
+     * - no registra nota de cierre.
+     *
+     * La atención se bloquea con `lockForUpdate()` y todas las comprobaciones se
+     * hacen sobre el estado leído dentro de la transacción, de modo que una
+     * instancia obsoleta (p. ej. internada después de cargar la página) no evita
+     * el rechazo. Si el profesional no es el responsable se lanza
+     * ModelNotFoundException (404) como defensa adicional al controlador.
+     *
+     * Registra el evento `atencion_cerrada` en la auditoría con el folio.
+     *
+     * @throws ValidationException Si la atención ya está cerrada o tiene una hospitalización o cirugía pendiente.
+     */
+    public function closeAttention(
+        Atencion $atencion,
+        Profesional $profesional,
+        User $user,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Atencion {
+        return DB::transaction(function () use ($atencion, $profesional, $user, $ip, $userAgent): Atencion {
+            $atencion = Atencion::query()
+                ->whereKey($atencion->id)
+                ->where('profesional_id', $profesional->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($atencion->estado !== 'abierta') {
+                throw ValidationException::withMessages([
+                    'atencion' => 'La atención ya está cerrada.',
+                ]);
+            }
+
+            if ($atencion->hospitalizaciones()->where('estado', 'internada')->exists()) {
+                throw ValidationException::withMessages([
+                    'atencion' => 'Da de alta la hospitalización antes de cerrar la atención.',
+                ]);
+            }
+
+            if ($atencion->cirugias()->where('estado', 'programada')->exists()) {
+                throw ValidationException::withMessages([
+                    'atencion' => 'Completa o cancela la cirugía programada antes de cerrar la atención.',
+                ]);
+            }
+
+            $atencion->update([
+                'estado' => 'cerrada',
+                'cerrada_at' => now(),
+                'cerrada_por' => $user->id,
+            ]);
+
+            $this->auditoriaService->registrar(
+                'atencion_cerrada',
+                'atencion',
+                $atencion->id,
+                null,
+                ['folio' => $atencion->folio],
+                $user->id,
+                $ip,
+                $userAgent,
+            );
+
+            return $atencion;
         }, attempts: 3);
     }
 }

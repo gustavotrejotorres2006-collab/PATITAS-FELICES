@@ -13,7 +13,7 @@
  * - Citas (index, create, store, cancelar y los endpoints JSON de búsqueda de
  *   propietarios, de sus mascotas y de horarios disponibles): Administrador y
  *   Recepcionista.
- * - Atenciones y expedientes: solo Veterinario.
+ * - Atenciones y expedientes (incluido el cierre de la atención): solo Veterinario.
  * - Hospitalizaciones, cirugías y espacios clínicos: Administrador y Veterinario.
  *
  * Las pruebas negativas dan a todo usuario un profesional activo vinculado y
@@ -178,6 +178,7 @@ dataset('rutas veterinarias', [
     'atenciones.store' => [fn (): array => ['post', route('portal.atenciones.store', CitaFactory::new()->create())]],
     'atenciones.show' => [fn (): array => ['get', route('portal.atenciones.show', AtencionFactory::new()->create())]],
     'atenciones.notas.store' => [fn (): array => ['post', route('portal.atenciones.notas.store', AtencionFactory::new()->conNotaClinica()->create())]],
+    'atenciones.cerrar' => [fn (): array => ['post', route('portal.atenciones.cerrar', AtencionFactory::new()->conNotaClinica()->create())]],
 ]);
 
 dataset('rutas hospitalarias', [

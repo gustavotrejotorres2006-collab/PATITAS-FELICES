@@ -112,6 +112,7 @@ Route::middleware(['auth', 'role:Veterinario'])
         Route::post('atenciones/{cita}', [AtencionController::class, 'store'])->name('atenciones.store');
         Route::get('expedientes/{atencion}', [AtencionController::class, 'show'])->name('atenciones.show');
         Route::post('expedientes/{atencion}/notas', [AtencionController::class, 'storeNote'])->name('atenciones.notas.store');
+        Route::post('expedientes/{atencion}/cerrar', [AtencionController::class, 'close'])->name('atenciones.cerrar');
     });
 
 Route::middleware(['auth', 'role:Administrador,Veterinario'])

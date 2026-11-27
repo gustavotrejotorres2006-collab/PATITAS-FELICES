@@ -98,16 +98,19 @@ class AtencionFactory extends Factory
     }
 
     /**
-     * Atención con estado 'cerrada'.
+     * Atención cerrada, como la deja `ClinicaService::closeAttention()`.
      *
-     * La columna `estado` no tiene restricción de valores y ningún flujo de
-     * producción asigna hoy 'cerrada'; sirve para verificar que los listados
-     * filtrados por 'abierta' la excluyen.
+     * Rellena `cerrada_at` (hace media hora) y `cerrada_por` con el creador de la
+     * atención, que en la factory es el usuario del profesional responsable.
+     * Sirve para verificar que los flujos que exigen una atención 'abierta'
+     * (notas, monitoreo, cirugía, ingreso y selectores del tablero) la rechazan.
      */
     public function cerrada(): static
     {
         return $this->state(fn (array $attributes): array => [
             'estado' => 'cerrada',
+            'cerrada_at' => now()->subMinutes(30),
+            'cerrada_por' => fn (array $attributes): ?int => $attributes['creado_por'] ?? null,
         ]);
     }
 

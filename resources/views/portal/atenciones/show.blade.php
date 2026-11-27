@@ -60,6 +60,46 @@
                 @endforeach
             </div>
         </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/40 pt-5">
+            @if ($atencion->estado === 'abierta')
+                @php
+                    $motivoBloqueoCierre = match (true) {
+                        $atencion->tiene_hospitalizacion_internada => 'Da de alta la hospitalización antes de cerrar la atención.',
+                        $atencion->tiene_cirugia_programada => 'Completa o cancela la cirugía programada antes de cerrar la atención.',
+                        default => null,
+                    };
+                @endphp
+                <div>
+                    <h3 class="text-sm font-bold text-primary">Cierre de la atención</h3>
+                    <p class="mt-1 text-sm text-on-surface-variant">Al cerrarla, el expediente queda en solo lectura: no admite notas, monitoreos, cirugías ni ingresos.</p>
+                </div>
+                @if ($motivoBloqueoCierre)
+                    <div class="flex flex-col items-start gap-2">
+                        <button type="button" disabled aria-describedby="motivo-bloqueo-cierre" class="min-h-11 cursor-not-allowed rounded-lg bg-surface-container px-5 py-2 text-sm font-semibold text-on-surface-variant">
+                            Cerrar atención
+                        </button>
+                        <p id="motivo-bloqueo-cierre" class="text-sm text-on-surface-variant">{{ $motivoBloqueoCierre }}</p>
+                    </div>
+                @else
+                    <form method="POST" action="{{ route('portal.atenciones.cerrar', $atencion) }}" data-confirmacion="¿Cerrar la atención {{ $atencion->folio }}? El expediente ya no admitirá nuevos registros y no se podrá reabrir.">
+                        @csrf
+                        <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                            Cerrar atención
+                        </button>
+                    </form>
+                @endif
+            @else
+                <p role="note" class="flex items-start gap-3 text-sm text-on-surface-variant">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                    @if ($atencion->cerrada_at)
+                        Cerrada el {{ $atencion->cerrada_at->format('d/m/Y H:i') }} por {{ $atencion->cerradaPor?->name ?? 'un usuario sin cuenta' }}.
+                    @else
+                        Atención cerrada.
+                    @endif
+                </p>
+            @endif
+        </div>
     </section>
 
     <section class="mt-6 grid gap-6 xl:grid-cols-2">

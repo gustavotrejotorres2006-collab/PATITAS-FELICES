@@ -10,11 +10,12 @@ class Atencion extends Model
 {
     protected $table = 'atenciones';
 
-    protected $fillable = ['folio', 'cita_id', 'mascota_id', 'propietario_id', 'profesional_id', 'creado_por', 'fecha_atencion', 'estado', 'motivo', 'hospitalizacion_recomendada'];
+    protected $fillable = ['folio', 'cita_id', 'mascota_id', 'propietario_id', 'profesional_id', 'creado_por', 'fecha_atencion', 'estado', 'motivo', 'hospitalizacion_recomendada', 'cerrada_at', 'cerrada_por'];
 
     protected $casts = [
         'fecha_atencion' => 'datetime',
         'hospitalizacion_recomendada' => 'boolean',
+        'cerrada_at' => 'datetime',
     ];
 
     public function cita(): BelongsTo
@@ -35,6 +36,14 @@ class Atencion extends Model
     public function profesional(): BelongsTo
     {
         return $this->belongsTo(Profesional::class, 'profesional_id');
+    }
+
+    /**
+     * Usuario que cerró la atención (nulo mientras siga abierta).
+     */
+    public function cerradaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cerrada_por');
     }
 
     public function signosVitales(): HasMany
