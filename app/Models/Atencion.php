@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
 
 class Atencion extends Model
 {
@@ -17,6 +18,59 @@ class Atencion extends Model
         'hospitalizacion_recomendada' => 'boolean',
         'cerrada_at' => 'datetime',
     ];
+
+    /**
+     * Relaciones que forman el historial clínico de la atención.
+     *
+     * Si alguna tiene registros, la atención no puede eliminarse (ver `booted()`).
+     *
+     * @var list<string>
+     */
+    public const RELACIONES_HISTORIAL = [
+        'signosVitales',
+        'notas',
+        'diagnosticos',
+        'cirugias',
+        'hospitalizaciones',
+        'vacunaciones',
+        'desparasitaciones',
+        'antecedentesClinicos',
+        'seguimientos',
+    ];
+
+    /**
+     * Impide eliminar una atención que conserve historial clínico.
+     *
+     * Complementa las llaves foráneas `restrictOnDelete` de la base de datos
+     * (migración `restrict_delete_on_clinical_record_foreign_keys`) y cubre además
+     * vacunaciones, desparasitaciones, antecedentes y seguimientos, cuya llave usa
+     * `nullOnDelete` y perderían en silencio su vínculo con la atención.
+     *
+     * Solo actúa sobre `$atencion->delete()`: un borrado masivo por query builder no
+     * dispara eventos de modelo y queda protegido únicamente por las llaves foráneas.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Atencion $atencion): void {
+            if ($atencion->tieneHistorialClinico()) {
+                throw new LogicException("La atención {$atencion->folio} tiene historial clínico y no puede eliminarse.");
+            }
+        });
+    }
+
+    /**
+     * Indica si la atención tiene algún registro de historial clínico asociado.
+     */
+    public function tieneHistorialClinico(): bool
+    {
+        foreach (self::RELACIONES_HISTORIAL as $relacion) {
+            if ($this->{$relacion}()->exists()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public function cita(): BelongsTo
     {
@@ -74,5 +128,29 @@ class Atencion extends Model
     public function hospitalizaciones(): HasMany
     {
         return $this->hasMany(Hospitalizacion::class, 'atencion_id');
+    }
+
+    /**
+     * Desparasitaciones aplicadas durante la atención.
+     */
+    public function desparasitaciones(): HasMany
+    {
+        return $this->hasMany(Desparasitacion::class, 'atencion_id');
+    }
+
+    /**
+     * Antecedentes clínicos registrados durante la atención.
+     */
+    public function antecedentesClinicos(): HasMany
+    {
+        return $this->hasMany(AntecedenteClinico::class, 'atencion_id');
+    }
+
+    /**
+     * Seguimientos programados a partir de la atención.
+     */
+    public function seguimientos(): HasMany
+    {
+        return $this->hasMany(Seguimiento::class, 'atencion_id');
     }
 }

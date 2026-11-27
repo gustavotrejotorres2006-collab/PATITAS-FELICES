@@ -8,6 +8,7 @@ use App\Models\Cita;
 use App\Models\Mascota;
 use App\Models\NotaClinica;
 use App\Models\Profesional;
+use App\Models\SignosVitales;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -143,6 +144,22 @@ class AtencionFactory extends Factory
                 'diagnostico_id' => null,
                 'diagnostico_personalizado' => $diagnostico,
                 'observaciones' => null,
+            ]);
+        });
+    }
+
+    /**
+     * Registra una toma de signos vitales dentro de rangos normales.
+     */
+    public function conSignosVitales(): static
+    {
+        return $this->afterCreating(function (Atencion $atencion): void {
+            SignosVitales::query()->create([
+                'atencion_id' => $atencion->id,
+                'peso_kg' => 12.5,
+                'temperatura_c' => 38.5,
+                'frecuencia_cardiaca' => 100,
+                'frecuencia_respiratoria' => 24,
             ]);
         });
     }
