@@ -48,6 +48,7 @@ class RegistroCitaService
 
             $servicios = Servicio::query()
                 ->whereKey($datos['servicios'])
+                ->where('activo', true)
                 ->with('categoria')
                 ->get();
 

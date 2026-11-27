@@ -16,6 +16,7 @@
             $propietarios,
             ['route' => 'portal.mascotas.index', 'label' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('portal.mascotas.*', 'portal.propietarios.mascotas.*')],
             ['route' => 'portal.profesionales.index', 'label' => 'Profesionales', 'icon' => 'medical_services', 'active' => request()->routeIs('portal.profesionales.*', 'portal.especialidades.*')],
+            ['route' => 'portal.servicios.index', 'label' => 'Servicios', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.servicios.*', 'portal.categorias-servicio.*')],
             $agenda,
             $hospitalizaciones,
         ],

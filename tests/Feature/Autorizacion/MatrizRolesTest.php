@@ -5,7 +5,8 @@
  * `App\Http\Middleware\RoleMiddleware`:
  *
  * - Portal administrativo (dashboard, inventario, edición de propietarios y de
- *   mascotas, profesionales, especialidades): solo Administrador.
+ *   mascotas, profesionales, especialidades, servicios y categorías de
+ *   servicio): solo Administrador.
  * - Registro de clientes en recepción (listado, alta y ficha de propietarios,
  *   alta de mascotas para un propietario, listado y ficha de mascotas):
  *   Administrador y Recepcionista.
@@ -24,6 +25,7 @@
  * (H-5) y la asignación masiva de `role_id` al actualizar un profesional (H-8).
  */
 
+use App\Models\CategoriaServicio;
 use App\Models\Cirugia;
 use App\Models\Especialidad;
 use App\Models\Hospitalizacion;
@@ -93,6 +95,17 @@ function matrizEspecialidad(): Especialidad
     ]);
 }
 
+/**
+ * Crea una categoría de servicio activa para usarla como parámetro de ruta (no existe factory).
+ */
+function matrizCategoriaServicio(): CategoriaServicio
+{
+    return CategoriaServicio::query()->create([
+        'nombre' => 'Categoría matriz '.fake()->unique()->numerify('####'),
+        'activo' => true,
+    ]);
+}
+
 dataset('rutas administrativas', [
     'dashboard' => [fn (): array => ['get', route('portal.dashboard')]],
     'inventario.index' => [fn (): array => ['get', route('portal.inventario.index')]],
@@ -116,6 +129,16 @@ dataset('rutas administrativas', [
     'especialidades.store' => [fn (): array => ['post', route('portal.especialidades.store')]],
     'especialidades.edit' => [fn (): array => ['get', route('portal.especialidades.edit', matrizEspecialidad())]],
     'especialidades.update' => [fn (): array => ['put', route('portal.especialidades.update', matrizEspecialidad())]],
+    'servicios.index' => [fn (): array => ['get', route('portal.servicios.index')]],
+    'servicios.create' => [fn (): array => ['get', route('portal.servicios.create')]],
+    'servicios.store' => [fn (): array => ['post', route('portal.servicios.store')]],
+    'servicios.edit' => [fn (): array => ['get', route('portal.servicios.edit', ServicioFactory::new()->create())]],
+    'servicios.update' => [fn (): array => ['put', route('portal.servicios.update', ServicioFactory::new()->create())]],
+    'categorias-servicio.index' => [fn (): array => ['get', route('portal.categorias-servicio.index')]],
+    'categorias-servicio.create' => [fn (): array => ['get', route('portal.categorias-servicio.create')]],
+    'categorias-servicio.store' => [fn (): array => ['post', route('portal.categorias-servicio.store')]],
+    'categorias-servicio.edit' => [fn (): array => ['get', route('portal.categorias-servicio.edit', matrizCategoriaServicio())]],
+    'categorias-servicio.update' => [fn (): array => ['put', route('portal.categorias-servicio.update', matrizCategoriaServicio())]],
 ]);
 
 dataset('rutas de clientes en recepción', [
@@ -278,6 +301,10 @@ describe('portal administrativo', function (): void {
         'portal.profesionales.create',
         'portal.especialidades.index',
         'portal.especialidades.create',
+        'portal.servicios.index',
+        'portal.servicios.create',
+        'portal.categorias-servicio.index',
+        'portal.categorias-servicio.create',
     ]);
 
     it('permite al Administrador abrir las vistas de detalle y edición', function (string $url): void {
@@ -293,6 +320,8 @@ describe('portal administrativo', function (): void {
         'profesionales.show' => [fn (): string => route('portal.profesionales.show', ProfesionalFactory::new()->veterinario()->create())],
         'profesionales.edit' => [fn (): string => route('portal.profesionales.edit', ProfesionalFactory::new()->veterinario()->create())],
         'especialidades.edit' => [fn (): string => route('portal.especialidades.edit', matrizEspecialidad())],
+        'servicios.edit' => [fn (): string => route('portal.servicios.edit', ServicioFactory::new()->create())],
+        'categorias-servicio.edit' => [fn (): string => route('portal.categorias-servicio.edit', matrizCategoriaServicio())],
     ]);
 });
 

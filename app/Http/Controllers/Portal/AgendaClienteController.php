@@ -79,6 +79,7 @@ class AgendaClienteController extends Controller
         $profesional = Profesional::query()->findOrFail($datos['profesional_id']);
         $servicios = Servicio::query()
             ->whereKey($datos['servicios'])
+            ->where('activo', true)
             ->with('categoria')
             ->get();
 

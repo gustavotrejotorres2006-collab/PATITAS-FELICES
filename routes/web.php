@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
+use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Portal\InventarioController;
 use App\Http\Controllers\Portal\MascotaController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
+use App\Http\Controllers\Portal\ServicioController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use App\Services\InventarioService;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +65,11 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::resource('especialidades', EspecialidadController::class)
             ->except(['show', 'destroy'])
             ->parameters(['especialidades' => 'especialidad']);
+        Route::resource('categorias-servicio', CategoriaServicioController::class)
+            ->except(['show', 'destroy'])
+            ->parameters(['categorias-servicio' => 'categoria']);
+        Route::resource('servicios', ServicioController::class)
+            ->except(['show', 'destroy']);
     });
 
 Route::middleware(['auth', 'role:Administrador,Recepcionista'])
