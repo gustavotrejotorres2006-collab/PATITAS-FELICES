@@ -5,7 +5,8 @@
  *
  * Una atención con historial no puede eliminarse ni con Eloquent (evento `deleting`
  * del modelo `Atencion`) ni por SQL directo (llaves foráneas `restrictOnDelete`), y
- * lo mismo aplica a cirugías con insumos y hospitalizaciones con monitoreos.
+ * lo mismo aplica a cirugías con insumos y hospitalizaciones con monitoreos. Una
+ * mascota con atenciones tampoco admite el borrado físico.
  */
 
 use App\Models\AntecedenteClinico;
@@ -23,6 +24,7 @@ use App\Models\Vacunacion;
 use Database\Factories\AtencionFactory;
 use Database\Factories\CirugiaFactory;
 use Database\Factories\EspacioClinicoFactory;
+use Database\Factories\MascotaFactory;
 use Database\Factories\ProductoFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -152,6 +154,18 @@ it('rechaza por integridad referencial el borrado directo de una hospitalizació
 
     $this->assertModelExists($hospitalizacion);
     $this->assertModelExists($monitoreo);
+});
+
+it('rechaza el borrado físico de una mascota con atenciones y conserva su expediente', function (): void {
+    $mascota = MascotaFactory::new()->create();
+    $atencion = AtencionFactory::new()->sinCita()->conNotaClinica()->create(['mascota_id' => $mascota->id]);
+
+    expect(fn () => $mascota->forceDelete())->toThrow(QueryException::class);
+    expect(fn () => DB::table('mascotas')->where('id', $mascota->id)->delete())->toThrow(QueryException::class);
+
+    $this->assertModelExists($mascota);
+    $this->assertModelExists($atencion);
+    expect($atencion->notas()->count())->toBe(1);
 });
 
 it('permite eliminar una atención sin historial clínico', function (): void {

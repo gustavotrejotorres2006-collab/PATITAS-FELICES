@@ -106,6 +106,19 @@ describe('restricciones en la base de datos', function (): void {
             ->and($mascota->propietarios()->wherePivot('estado', 'activo')->wherePivot('es_principal', true)->count())->toBe(1);
     });
 
+    it('admite un nuevo principal activo después de desactivar o degradar al anterior', function (string $cambio): void {
+        $anterior = PropietarioFactory::new()->create();
+        $mascota = MascotaFactory::new()->conPropietario($anterior)->create();
+        $vinculo = DB::table('mascota_propietario')->where('mascota_id', $mascota->id)->where('propietario_id', $anterior->id);
+
+        $vinculo->update($cambio === 'desactivar' ? ['estado' => 'inactivo'] : ['es_principal' => false]);
+        unicosInsertarVinculo($mascota, PropietarioFactory::new()->create()->id, true);
+
+        expect($mascota->propietarios()->wherePivot('estado', 'activo')->wherePivot('es_principal', true)->count())->toBe(1);
+        expect(fn () => $vinculo->update(['estado' => 'activo', 'es_principal' => true]))
+            ->toThrow(UniqueConstraintViolationException::class);
+    })->with(['desactivar', 'degradar']);
+
     it('rechaza dos notas clínicas con la misma versión en una atención', function (): void {
         $atencion = AtencionFactory::new()->conNotaClinica()->create();
         $datos = ['atencion_id' => $atencion->id, 'contenido' => 'Nota repetida.', 'version' => 1];

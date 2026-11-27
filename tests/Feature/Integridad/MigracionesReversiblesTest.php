@@ -8,8 +8,8 @@
  * aplicar y revertir el esquema completo sin afectar a otras pruebas.
  *
  * El orden de las sentencias del `down()` de la vinculación vacuna-producto (P-10)
- * se comprueba además con la gramática de MariaDB en modo `pretend`, que genera el
- * SQL sin conectarse a ningún servidor.
+ * y de las migraciones de la Etapa 3 se comprueba además con la gramática de
+ * MariaDB en modo `pretend`, que genera el SQL sin conectarse a ningún servidor.
  */
 
 use Illuminate\Support\Facades\Artisan;
@@ -56,6 +56,90 @@ it('aplica y revierte todas las migraciones sin errores', function (): void {
     expect($migrar)->toBe(0)
         ->and($revertir)->toBe(0)
         ->and(Schema::connection('migraciones_aisladas')->getTableListing(schemaQualified: false))->toBe(['migrations']);
+});
+
+/**
+ * Huella del esquema de la conexión aislada: por tabla, sus columnas, índices y
+ * llaves foráneas con su política de borrado, sin depender del orden de lectura.
+ *
+ * @return array<string, array{columnas: list<string>, indices: list<string>, llaves: list<string>}>
+ */
+function migracionesHuellaEsquema(): array
+{
+    $esquema = Schema::connection('migraciones_aisladas');
+
+    return collect($esquema->getTableListing(schemaQualified: false))
+        ->reject(fn (string $tabla): bool => $tabla === 'migrations')
+        ->sort()
+        ->mapWithKeys(fn (string $tabla): array => [$tabla => [
+            'columnas' => collect($esquema->getColumnListing($tabla))->sort()->values()->all(),
+            'indices' => collect($esquema->getIndexes($tabla))
+                ->map(fn (array $indice): string => $indice['name'].'('.implode(',', $indice['columns']).')'.($indice['unique'] ? ' unique' : ''))
+                ->sort()->values()->all(),
+            'llaves' => collect($esquema->getForeignKeys($tabla))
+                ->map(fn (array $llave): string => implode(',', $llave['columns']).' -> '.$llave['foreign_table'].' on delete '.$llave['on_delete'])
+                ->sort()->values()->all(),
+        ]])
+        ->all();
+}
+
+it('revierte con rollback todos los lotes tras migrate:fresh y vuelve a migrar al mismo esquema', function (): void {
+    $fresco = Artisan::call('migrate:fresh', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+    $esquemaInicial = migracionesHuellaEsquema();
+    $totalMigraciones = DB::connection('migraciones_aisladas')->table('migrations')->count();
+
+    $revertir = Artisan::call('migrate:rollback', [
+        '--database' => 'migraciones_aisladas',
+        '--step' => $totalMigraciones,
+        '--no-interaction' => true,
+    ]);
+    $tablasTrasRevertir = Schema::connection('migraciones_aisladas')->getTableListing(schemaQualified: false);
+    $registrosTrasRevertir = DB::connection('migraciones_aisladas')->table('migrations')->count();
+
+    $remigrar = Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+
+    expect($fresco)->toBe(0)
+        ->and($totalMigraciones)->toBe(count(glob(database_path('migrations/*.php'))))
+        ->and($revertir)->toBe(0)
+        ->and($tablasTrasRevertir)->toBe(['migrations'])
+        ->and($registrosTrasRevertir)->toBe(0)
+        ->and($remigrar)->toBe(0)
+        ->and(migracionesHuellaEsquema())->toBe($esquemaInicial);
+});
+
+it('revierte cada migración al esquema exacto previo y la vuelve a aplicar igual', function (): void {
+    $opciones = ['--database' => 'migraciones_aisladas', '--realpath' => true, '--no-interaction' => true];
+    $migraciones = collect(glob(database_path('migrations/*.php')))->sort()->values();
+    $diferencias = [];
+
+    Artisan::call('migrate:install', ['--database' => 'migraciones_aisladas']);
+
+    foreach ($migraciones as $archivo) {
+        $nombre = basename($archivo, '.php');
+        $antes = migracionesHuellaEsquema();
+
+        $aplicada = Artisan::call('migrate', [...$opciones, '--path' => $archivo]);
+        $despues = migracionesHuellaEsquema();
+        $revertida = Artisan::call('migrate:rollback', [...$opciones, '--path' => $archivo, '--step' => 1]);
+        $trasRevertir = migracionesHuellaEsquema();
+        $reaplicada = Artisan::call('migrate', [...$opciones, '--path' => $archivo]);
+
+        if ([$aplicada, $revertida, $reaplicada] !== [0, 0, 0]) {
+            $diferencias[] = "{$nombre}: código de salida";
+        }
+
+        if ($trasRevertir !== $antes) {
+            $diferencias[] = "{$nombre}: down() no restaura el esquema previo";
+        }
+
+        if (migracionesHuellaEsquema() !== $despues) {
+            $diferencias[] = "{$nombre}: up() tras down() produce otro esquema";
+        }
+    }
+
+    expect($diferencias)->toBe([])
+        ->and(DB::connection('migraciones_aisladas')->table('migrations')->pluck('migration')->all())
+        ->toBe($migraciones->map(fn (string $archivo): string => basename($archivo, '.php'))->all());
 });
 
 /**
@@ -175,6 +259,45 @@ describe('índices únicos de integridad (P-11 y P-21)', function (): void {
             'alter table `profesionales` drop index `profesionales_cedula_profesional_unique`',
             'alter table `atenciones` add index `atenciones_cita_id_foreign`(`cita_id`)',
             'alter table `atenciones` drop index `atenciones_cita_id_unique`',
+        ]);
+    });
+});
+
+describe('gramática MariaDB de las migraciones de la Etapa 3', function (): void {
+    it('redefine en MariaDB las llaves del expediente como restrict y su rollback restaura la cascada', function (string $metodo, string $politica): void {
+        $migracion = require database_path('migrations/2026_11_27_105112_restrict_delete_on_clinical_record_foreign_keys.php');
+        $llaves = [
+            'signos_vitales' => ['atencion_id', 'atenciones'],
+            'notas_clinicas' => ['atencion_id', 'atenciones'],
+            'atencion_diagnosticos' => ['atencion_id', 'atenciones'],
+            'cirugias' => ['atencion_id', 'atenciones'],
+            'hospitalizaciones' => ['atencion_id', 'atenciones'],
+            'cirugia_insumos' => ['cirugia_id', 'cirugias'],
+            'monitoreos_hospitalarios' => ['hospitalizacion_id', 'hospitalizaciones'],
+        ];
+
+        expect(migracionesSentenciasMariadb($migracion, $metodo))->toBe(collect($llaves)
+            ->flatMap(fn (array $llave, string $tabla): array => [
+                "alter table `{$tabla}` drop foreign key `{$tabla}_{$llave[0]}_foreign`",
+                "alter table `{$tabla}` add constraint `{$tabla}_{$llave[0]}_foreign` foreign key (`{$llave[0]}`) references `{$llave[1]}` (`id`) on delete {$politica}",
+            ])
+            ->values()
+            ->all());
+    })->with([
+        'up' => ['up', 'restrict'],
+        'down' => ['down', 'cascade'],
+    ]);
+
+    it('crea en MariaDB los índices de consultas por rango y los revierte respaldando la llave del profesional', function (): void {
+        $migracion = require database_path('migrations/2026_11_27_143908_add_range_query_indexes_to_citas_and_atenciones.php');
+
+        expect(migracionesSentenciasMariadb($migracion, 'up'))->toBe([
+            'alter table `citas` add index `citas_estado_fin_index`(`estado`, `fin`)',
+            'alter table `atenciones` add index `atenciones_profesional_fecha_index`(`profesional_id`, `fecha_atencion`)',
+        ])->and(migracionesSentenciasMariadb($migracion, 'down'))->toBe([
+            'alter table `atenciones` add index `atenciones_profesional_id_foreign`(`profesional_id`)',
+            'alter table `atenciones` drop index `atenciones_profesional_fecha_index`',
+            'alter table `citas` drop index `citas_estado_fin_index`',
         ]);
     });
 });
