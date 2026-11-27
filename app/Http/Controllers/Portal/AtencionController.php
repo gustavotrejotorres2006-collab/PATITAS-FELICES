@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\BuscarExpedientesRequest;
 use App\Models\Atencion;
 use App\Models\CatalogoVacuna;
 use App\Models\Cita;
 use App\Models\Profesional;
+use App\Models\Propietario;
 use App\Services\ClinicaService;
 use App\Services\InventarioService;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +33,53 @@ class AtencionController extends Controller
             ->paginate(15);
 
         return view('portal.atenciones.index', compact('citas'));
+    }
+
+    /**
+     * Listado paginado de los expedientes (atenciones) del veterinario
+     * autenticado, con la misma regla de propiedad que `show()`.
+     *
+     * Los textos se buscan de forma literal (`%` y `_` escapados): `mascota`
+     * por nombre o código y `propietario` por nombre o apellido. El rango de
+     * fechas es semiabierto sobre `fecha_atencion` [desde 00:00, hasta + 1 día
+     * 00:00) para aprovechar los índices sin funciones sobre la columna.
+     */
+    public function expedientes(BuscarExpedientesRequest $request): View
+    {
+        $profesional = $this->authenticatedProfessional($request);
+        $filtros = $request->filtros();
+
+        $atenciones = Atencion::query()
+            ->where('profesional_id', $profesional->id)
+            ->when($filtros['mascota'] !== '', function (Builder $query) use ($filtros): void {
+                $patron = '%'.Propietario::escaparLike($filtros['mascota']).'%';
+
+                $query->whereHas('mascota', fn (Builder $query) => $query
+                    ->where(fn (Builder $query) => $query
+                        ->whereRaw('mascotas.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
+                        ->orWhereRaw('mascotas.codigo LIKE ? ESCAPE ?', [$patron, '\\'])));
+            })
+            ->when($filtros['propietario'] !== '', function (Builder $query) use ($filtros): void {
+                $patron = '%'.Propietario::escaparLike($filtros['propietario']).'%';
+
+                $query->whereHas('propietario', fn (Builder $query) => $query
+                    ->where(fn (Builder $query) => $query
+                        ->whereRaw('propietarios.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
+                        ->orWhereRaw('propietarios.apellido LIKE ? ESCAPE ?', [$patron, '\\'])));
+            })
+            ->when($filtros['desde'] !== null, fn (Builder $query) => $query
+                ->where('fecha_atencion', '>=', $filtros['desde']))
+            ->when($filtros['hasta'] !== null, fn (Builder $query) => $query
+                ->where('fecha_atencion', '<', $filtros['hasta']->addDay()))
+            ->when($filtros['estado'] !== 'todas', fn (Builder $query) => $query
+                ->where('estado', $filtros['estado']))
+            ->with(['mascota:id,nombre,especie,codigo', 'propietario:id,nombre,apellido', 'cita:id,folio'])
+            ->orderByDesc('fecha_atencion')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('portal.atenciones.expedientes', compact('atenciones', 'filtros'));
     }
 
     public function create(Request $request, Cita $cita): View|RedirectResponse

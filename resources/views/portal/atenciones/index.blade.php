@@ -22,8 +22,12 @@
         </div>
     @endif
 
-    <section>
+    <section class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <p class="max-w-3xl leading-7 text-on-surface-variant">Solo se muestran las citas asignadas a tu perfil. Los expedientes y notas clínicas son confidenciales y no se pueden eliminar.</p>
+        <a href="{{ route('portal.atenciones.expedientes') }}" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">clinical_notes</span>
+            Ver expedientes
+        </a>
     </section>
 
     <section aria-label="Citas pendientes de atención" class="mt-6 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">

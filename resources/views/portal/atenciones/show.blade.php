@@ -7,7 +7,7 @@
 
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 flex items-center gap-2 text-sm text-on-surface-variant">
-        <a href="{{ route('portal.atenciones.index') }}" class="font-semibold text-primary underline">Atención clínica</a>
+        <a href="{{ route('portal.atenciones.expedientes') }}" class="font-semibold text-primary underline">Expedientes</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ $atencion->folio }}</span>
     </nav>

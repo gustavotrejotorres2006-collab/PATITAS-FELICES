@@ -4,13 +4,14 @@
     $esVeterinario = strtolower(auth()->user()?->role?->nombre ?? '') === 'veterinario';
     $esAdministrador = strtolower(auth()->user()?->role?->nombre ?? '') === 'administrador';
     $agenda = ['route' => 'portal.citas.index', 'label' => 'Agenda', 'icon' => 'calendar_month', 'active' => request()->routeIs('portal.citas.*')];
-    $expedientes = ['route' => 'portal.atenciones.index', 'label' => 'Atención clínica', 'icon' => 'medical_information', 'active' => request()->routeIs('portal.atenciones.*')];
+    $atencionClinica = ['route' => 'portal.atenciones.index', 'label' => 'Atención clínica', 'icon' => 'medical_information', 'active' => request()->routeIs('portal.atenciones.index', 'portal.atenciones.create')];
+    $expedientes = ['route' => 'portal.atenciones.expedientes', 'label' => 'Expedientes', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.atenciones.expedientes', 'portal.atenciones.show')];
     $hospitalizaciones = ['route' => 'portal.hospitalizaciones.index', 'label' => 'Quirófano y hospitalización', 'icon' => 'local_hospital', 'active' => request()->routeIs('portal.hospitalizaciones.*', 'portal.cirugias.*', 'portal.espacios.*')];
     $propietarios = ['route' => 'portal.propietarios.index', 'label' => 'Propietarios', 'icon' => 'group', 'active' => request()->routeIs('portal.propietarios.*')];
     $mascotas = ['route' => 'portal.mascotas.index', 'label' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('portal.mascotas.*', 'portal.propietarios.mascotas.*')];
     $links = match (true) {
         $esRecepcionista => [$agenda, $propietarios, $mascotas],
-        $esVeterinario => [$expedientes, $hospitalizaciones],
+        $esVeterinario => [$atencionClinica, $expedientes, $hospitalizaciones],
         $esAdministrador => [
             ['route' => 'portal.dashboard', 'label' => 'Resumen', 'icon' => 'space_dashboard', 'active' => request()->routeIs('portal.dashboard')],
             ['route' => 'portal.inventario.index', 'label' => 'Inventario', 'icon' => 'inventory_2', 'active' => request()->routeIs('portal.inventario.*')],

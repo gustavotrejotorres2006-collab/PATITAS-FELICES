@@ -176,6 +176,7 @@ dataset('rutas veterinarias', [
     'atenciones.index' => [fn (): array => ['get', route('portal.atenciones.index')]],
     'atenciones.create' => [fn (): array => ['get', route('portal.atenciones.create', CitaFactory::new()->create())]],
     'atenciones.store' => [fn (): array => ['post', route('portal.atenciones.store', CitaFactory::new()->create())]],
+    'atenciones.expedientes' => [fn (): array => ['get', route('portal.atenciones.expedientes')]],
     'atenciones.show' => [fn (): array => ['get', route('portal.atenciones.show', AtencionFactory::new()->create())]],
     'atenciones.notas.store' => [fn (): array => ['post', route('portal.atenciones.notas.store', AtencionFactory::new()->conNotaClinica()->create())]],
     'atenciones.cerrar' => [fn (): array => ['post', route('portal.atenciones.cerrar', AtencionFactory::new()->conNotaClinica()->create())]],
