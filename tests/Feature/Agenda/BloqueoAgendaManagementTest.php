@@ -234,8 +234,9 @@ describe('persistencia y auditoría', function (): void {
             ->toBe(['profesional_id' => null, 'motivo' => null]);
     });
 
-    it('convierte un bloqueo de profesional en cierre de clínica y audita los campos cambiados', function (): void {
+    it('convierte un bloqueo de profesional en cierre de clínica y audita los campos cambiados y el resumen anterior y nuevo', function (): void {
         $bloqueo = bloqueoExistente(ProfesionalFactory::new()->create());
+        $profesionalAnterior = $bloqueo->profesional_id;
 
         $this->actingAs($this->administrador)
             ->put(route('portal.bloqueos-agenda.update', $bloqueo), bloqueoDatos(null, [
@@ -253,7 +254,17 @@ describe('persistencia y auditoría', function (): void {
 
         $auditoria = Auditoria::query()->where('accion', 'bloqueo_agenda_actualizado')->sole();
         expect($auditoria->entidad_id)->toBe($bloqueo->id)
-            ->and($auditoria->datos_nuevos['campos'])->toEqualCanonicalizing(['profesional_id', 'fin']);
+            ->and($auditoria->datos_nuevos['campos'])->toEqualCanonicalizing(['profesional_id', 'fin'])
+            ->and($auditoria->datos_anteriores)->toBe([
+                'profesional_id' => $profesionalAnterior,
+                'inicio' => '2026-12-01 10:00',
+                'fin' => '2026-12-01 12:00',
+            ])
+            ->and(collect($auditoria->datos_nuevos)->except('campos')->all())->toBe([
+                'profesional_id' => null,
+                'inicio' => '2026-12-01 10:00',
+                'fin' => '2026-12-01 13:00',
+            ]);
     });
 
     it('no audita una edición sin cambios', function (): void {
@@ -267,7 +278,7 @@ describe('persistencia y auditoría', function (): void {
         $this->assertDatabaseMissing('auditoria', ['accion' => 'bloqueo_agenda_actualizado']);
     });
 
-    it('elimina el bloqueo y audita el intervalo y el motivo eliminados', function (): void {
+    it('elimina el bloqueo y audita el intervalo y si tenía motivo, sin su texto', function (): void {
         $profesional = ProfesionalFactory::new()->create();
         $bloqueo = bloqueoExistente($profesional);
 
@@ -285,7 +296,7 @@ describe('persistencia y auditoría', function (): void {
                 'profesional_id' => $profesional->id,
                 'inicio' => '2026-12-01 10:00',
                 'fin' => '2026-12-01 12:00',
-                'motivo' => 'Bloqueo de agenda',
+                'motivo_registrado' => true,
             ])
             ->and($auditoria->datos_nuevos)->toBeNull();
     });

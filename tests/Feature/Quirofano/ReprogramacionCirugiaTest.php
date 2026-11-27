@@ -22,6 +22,7 @@ use Database\Factories\CitaFactory;
 use Database\Factories\EspacioClinicoFactory;
 use Database\Factories\ProfesionalFactory;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -286,6 +287,22 @@ it('rechaza reprogramar con una instancia obsoleta completada entretanto', funct
         reprogramacionQxDatos($cirugiaObsoleta),
         reprogramacionQxResponsable($cirugiaObsoleta),
     ))->toThrow(ValidationException::class, 'Solo se pueden reprogramar cirugías programadas.');
+
+    expect($cirugiaObsoleta->fresh()->programada_at->toDateTimeString())->toBe('2026-12-03 10:00:00');
+    $this->assertDatabaseCount('auditoria', 0);
+});
+
+it('rechaza con 404 reprogramar con una instancia obsoleta si el profesional ya no participa', function (): void {
+    $cirugiaObsoleta = reprogramacionQxCirugia();
+    $anestesiologoAnterior = $cirugiaObsoleta->anestesiologo->user;
+    $nuevoAnestesiologo = ProfesionalFactory::new()->veterinario()->create();
+    Cirugia::query()->whereKey($cirugiaObsoleta->id)->update(['anestesiologo_id' => $nuevoAnestesiologo->id]);
+
+    expect(fn () => app(HospitalizacionService::class)->rescheduleSurgery(
+        $cirugiaObsoleta,
+        reprogramacionQxDatos($cirugiaObsoleta, ['anestesiologo_id' => $nuevoAnestesiologo->id]),
+        $anestesiologoAnterior,
+    ))->toThrow(ModelNotFoundException::class);
 
     expect($cirugiaObsoleta->fresh()->programada_at->toDateTimeString())->toBe('2026-12-03 10:00:00');
     $this->assertDatabaseCount('auditoria', 0);

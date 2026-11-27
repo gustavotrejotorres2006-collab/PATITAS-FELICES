@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Portal;
 
+use App\Models\Cita;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,8 +13,10 @@ use Illuminate\Validation\Rule;
  *
  * Aplica a `profesional_id`, `servicios` y `mascota_id` las mismas
  * restricciones de existencia y estado que `StoreCitaRequest`.
- * `excluir_cita_id` (opcional) identifica la cita que se reprograma, para que
- * sus propios horarios no se consideren ocupados.
+ * `excluir_cita_id` (opcional) identifica la cita abierta (pendiente o
+ * confirmada) que se reprograma, para que sus propios horarios no se
+ * consideren ocupados; el servicio solo la excluye si es del profesional o de
+ * la mascota consultados.
  */
 class HorariosDisponiblesRequest extends FormRequest
 {
@@ -55,7 +58,11 @@ class HorariosDisponiblesRequest extends FormRequest
                     ->where('estado', 'activo')
                     ->whereNull('deleted_at'),
             ],
-            'excluir_cita_id' => ['nullable', 'integer', Rule::exists('citas', 'id')],
+            'excluir_cita_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('citas', 'id')->whereIn('estado', Cita::ESTADOS_ABIERTOS),
+            ],
         ];
     }
 
@@ -84,7 +91,7 @@ class HorariosDisponiblesRequest extends FormRequest
             'mascota_id.integer' => 'La mascota seleccionada no es válida.',
             'mascota_id.exists' => 'La mascota seleccionada no existe o está inactiva.',
             'excluir_cita_id.integer' => 'La cita a reprogramar no es válida.',
-            'excluir_cita_id.exists' => 'La cita a reprogramar no existe.',
+            'excluir_cita_id.exists' => 'La cita a reprogramar no existe o ya no está pendiente ni confirmada.',
         ];
     }
 

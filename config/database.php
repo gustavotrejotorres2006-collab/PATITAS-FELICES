@@ -59,6 +59,15 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            /*
+             * READ COMMITTED: cada lectura sin bloqueo ve lo confirmado al
+             * ejecutarse, no la instantánea fijada por la primera lectura de
+             * la transacción (REPEATABLE READ de InnoDB). Así, lo leído tras
+             * esperar un `lockForUpdate()` incluye lo que confirmó quien
+             * tenía el candado. `MySqlConnector` lo aplica al conectar con
+             * `SET SESSION TRANSACTION ISOLATION LEVEL`.
+             */
+            'isolation_level' => 'READ COMMITTED',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
@@ -79,6 +88,15 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            /*
+             * READ COMMITTED: cada lectura sin bloqueo ve lo confirmado al
+             * ejecutarse, no la instantánea fijada por la primera lectura de
+             * la transacción (REPEATABLE READ de InnoDB). Así, lo leído tras
+             * esperar un `lockForUpdate()` incluye lo que confirmó quien
+             * tenía el candado. `MySqlConnector` lo aplica al conectar con
+             * `SET SESSION TRANSACTION ISOLATION LEVEL`.
+             */
+            'isolation_level' => 'READ COMMITTED',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],

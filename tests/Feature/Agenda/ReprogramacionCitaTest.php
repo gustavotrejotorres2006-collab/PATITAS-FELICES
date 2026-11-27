@@ -232,7 +232,7 @@ describe('precios, estado y auditoría', function (): void {
             ->and($cita->confirmado_at)->toBeNull();
     });
 
-    it('registra la auditoría con el horario anterior, el nuevo y el motivo', function (): void {
+    it('registra la auditoría con el horario anterior, el nuevo y si hubo motivo, sin su texto', function (): void {
         $profesional = ProfesionalFactory::new()->create();
         $cita = reprogramacionCita($profesional);
         $otroProfesional = ProfesionalFactory::new()->create();
@@ -258,12 +258,27 @@ describe('precios, estado y auditoría', function (): void {
                 'profesional_id' => $otroProfesional->id,
                 'total' => '455.00',
                 'estado' => 'pendiente',
-                'motivo' => 'El cliente pidió la tarde.',
-            ]);
+                'motivo_registrado' => true,
+            ])
+            ->and(json_encode($auditoria->datos_nuevos))->not->toContain('El cliente pidió la tarde.');
     });
 });
 
 describe('rechazos', function (): void {
+    it('rechaza reprogramar si el propietario de la cita ya no está activo o vinculado a la mascota', function (Closure $desvincular): void {
+        $cita = reprogramacionCita(reprogramacionProfesional());
+        $desvincular($cita);
+
+        reprogramar($cita, '12:00')
+            ->assertSessionHasErrors(['cita' => 'El propietario seleccionado no está vinculado a esta mascota.']);
+
+        expect($cita->fresh()->inicio->format('H:i'))->toBe('10:00');
+        $this->assertDatabaseMissing('auditoria', ['accion' => 'cita_reprogramada']);
+    })->with([
+        'propietario inactivo' => [fn (Cita $cita): bool => $cita->propietario->update(['estado' => 'inactivo'])],
+        'vínculo inactivo' => [fn (Cita $cita): int => $cita->mascota->propietarios()->updateExistingPivot($cita->propietario_id, ['estado' => 'inactivo'])],
+    ]);
+
     it('rechaza reprogramar una cita con atención', function (): void {
         $cita = reprogramacionCita(reprogramacionProfesional());
         AtencionFactory::new()->create(['cita_id' => $cita->id]);

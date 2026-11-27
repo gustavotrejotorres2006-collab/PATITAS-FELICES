@@ -15,6 +15,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -63,6 +64,15 @@ class HospitalizacionService
      * impide reservarlo a futuro: solo se exige que sea un quirófano activo y
      * que el horario no se solape con otra cirugía programada.
      *
+     * Regla «bloquear antes de leer»: bloquea en orden atención → quirófano
+     * → profesionales (por id) antes de cualquier lectura sin bloqueo; las
+     * comprobaciones previas a los candados solo usan columnas de la atención
+     * ya bloqueada, y la de la nota clínica se hace tras ellos. Con
+     * REPEATABLE READ, InnoDB fija la instantánea en la primera lectura sin
+     * bloqueo; si esta ocurriera antes de esperar un candado, la validación
+     * de disponibilidad no vería la cirugía que confirmó quien lo tenía (la
+     * conexión usa además READ COMMITTED, `config/database.php`).
+     *
      * @param  array<string, mixed>  $data
      *
      * @throws ValidationException
@@ -78,12 +88,6 @@ class HospitalizacionService
             if ($attention->estado !== 'abierta') {
                 throw ValidationException::withMessages([
                     'atencion_id' => 'La atención está cerrada y no admite nuevos procedimientos.',
-                ]);
-            }
-
-            if ($attention->notas()->doesntExist()) {
-                throw ValidationException::withMessages([
-                    'atencion_id' => 'Registra una nota clínica antes de programar la cirugía.',
                 ]);
             }
 
@@ -104,6 +108,12 @@ class HospitalizacionService
 
             $space = $this->lockOperatingRoom((int) $data['espacio_id']);
             $professionals = $this->lockSurgeryProfessionals($data);
+
+            if ($attention->notas()->doesntExist()) {
+                throw ValidationException::withMessages([
+                    'atencion_id' => 'Registra una nota clínica antes de programar la cirugía.',
+                ]);
+            }
 
             $start = CarbonImmutable::parse($data['programada_at']);
             $duration = (int) $data['duracion_minutos'];
@@ -137,7 +147,17 @@ class HospitalizacionService
      * cerrar la atención. No modifica el estado del quirófano, el inventario
      * ni la atención.
      *
+     * Bloquea en orden atención → cirugía (como `rescheduleSurgery()`) y,
+     * sobre esas filas bloqueadas, vuelve a exigir que `$user` sea
+     * Administrador o participe en la cirugía (`Cirugia::involucraA()`); si
+     * ya no participa (por ejemplo, se reasignó entretanto), lanza
+     * ModelNotFoundException (404), como `ClinicaService::closeAttention()`.
+     *
+     * La auditoría guarda `motivo_registrado` y no el texto del motivo, que
+     * queda en `cirugias.motivo_cancelacion`.
+     *
      * @throws ValidationException
+     * @throws ModelNotFoundException
      */
     public function cancelSurgery(
         Cirugia $surgery,
@@ -146,8 +166,17 @@ class HospitalizacionService
         ?string $ip = null,
         ?string $userAgent = null,
     ): Cirugia {
-        return DB::transaction(function () use ($surgery, $reason, $user, $ip, $userAgent): Cirugia {
+        $actor = $this->surgeryActor($user);
+
+        return DB::transaction(function () use ($surgery, $reason, $user, $actor, $ip, $userAgent): Cirugia {
+            $attention = Atencion::query()
+                ->whereKey($surgery->atencion_id)
+                ->lockForUpdate()
+                ->firstOrFail();
             $surgery = Cirugia::query()->whereKey($surgery->id)->lockForUpdate()->firstOrFail();
+            $surgery->setRelation('atencion', $attention);
+
+            $this->ensureSurgeryParticipant($surgery, $actor);
 
             if ($surgery->estado !== 'programada') {
                 throw ValidationException::withMessages([
@@ -172,7 +201,7 @@ class HospitalizacionService
                 ],
                 [
                     'estado' => 'cancelada',
-                    'motivo' => $reason,
+                    'motivo_registrado' => trim($reason) !== '',
                 ],
                 $user->id,
                 $ip,
@@ -195,9 +224,22 @@ class HospitalizacionService
      * excluyendo la propia cirugía y exige reconfirmar el consentimiento, que
      * queda registrado con la fecha actual y el usuario que lo verificó.
      *
+     * Sobre la atención y la cirugía bloqueadas vuelve a exigir que `$user`
+     * sea Administrador o participe en la cirugía (`Cirugia::involucraA()`);
+     * si ya no participa lanza ModelNotFoundException (404), como
+     * `ClinicaService::closeAttention()`.
+     *
+     * Regla «bloquear antes de leer»: todos los candados se toman antes de
+     * cualquier lectura sin bloqueo (las comprobaciones intermedias solo usan
+     * columnas de las filas ya bloqueadas), de modo que la validación de
+     * disponibilidad ve lo confirmado por quien tenía el candado aunque la
+     * conexión usara REPEATABLE READ (usa READ COMMITTED,
+     * `config/database.php`).
+     *
      * @param  array<string, mixed>  $data
      *
      * @throws ValidationException
+     * @throws ModelNotFoundException
      */
     public function rescheduleSurgery(
         Cirugia $surgery,
@@ -206,12 +248,17 @@ class HospitalizacionService
         ?string $ip = null,
         ?string $userAgent = null,
     ): Cirugia {
-        return DB::transaction(function () use ($surgery, $data, $user, $ip, $userAgent): Cirugia {
+        $actor = $this->surgeryActor($user);
+
+        return DB::transaction(function () use ($surgery, $data, $user, $actor, $ip, $userAgent): Cirugia {
             $attention = Atencion::query()
                 ->whereKey($surgery->atencion_id)
                 ->lockForUpdate()
                 ->firstOrFail();
             $surgery = Cirugia::query()->whereKey($surgery->id)->lockForUpdate()->firstOrFail();
+            $surgery->setRelation('atencion', $attention);
+
+            $this->ensureSurgeryParticipant($surgery, $actor);
 
             if ($surgery->estado !== 'programada') {
                 throw ValidationException::withMessages([
@@ -349,6 +396,16 @@ class HospitalizacionService
         }, attempts: 3);
     }
 
+    /**
+     * Ingresa la atención a un espacio de hospitalización disponible.
+     *
+     * Las lecturas sin bloqueo (notas e internaciones de la atención) se
+     * hacen tras bloquear la atención, que serializa los ingresos de la misma
+     * atención; el espacio se bloquea después con una lectura con bloqueo,
+     * que siempre ve la versión confirmada más reciente, y nada se lee sin
+     * bloqueo tras él, de modo que la regla «bloquear antes de leer» se
+     * cumple también con REPEATABLE READ.
+     */
     public function admit(Atencion $attention, EspacioClinico $space, User $user): Hospitalizacion
     {
         return DB::transaction(function () use ($attention, $space, $user): Hospitalizacion {
@@ -530,6 +587,49 @@ class HospitalizacionService
 
             return $space->refresh();
         }, attempts: 3);
+    }
+
+    /**
+     * Actor de una operación sobre una cirugía: si `$user` es Administrador
+     * (accede a todas) y, si no, su perfil profesional (o `null` si no lo
+     * tiene). Se resuelve antes de abrir la transacción para que sus lecturas
+     * no precedan a los candados.
+     *
+     * @return array{administrador: bool, profesional: ?Profesional}
+     */
+    private function surgeryActor(User $user): array
+    {
+        if ($user->esAdministrador()) {
+            return ['administrador' => true, 'profesional' => null];
+        }
+
+        $professional = $user->profesional;
+
+        return [
+            'administrador' => false,
+            'profesional' => $professional instanceof Profesional ? $professional : null,
+        ];
+    }
+
+    /**
+     * Exige, sobre la cirugía bloqueada (con su atención bloqueada como
+     * relación `atencion`), que el actor sea Administrador o participe en
+     * ella (`Cirugia::involucraA()`). Regla de acceso provisional: responsable
+     * de la atención, cirujano, anestesiólogo o Administrador.
+     *
+     * @param  array{administrador: bool, profesional: ?Profesional}  $actor
+     *
+     * @throws ModelNotFoundException
+     */
+    private function ensureSurgeryParticipant(Cirugia $surgery, array $actor): void
+    {
+        if ($actor['administrador']) {
+            return;
+        }
+
+        if ($actor['profesional'] === null || ! $surgery->involucraA($actor['profesional'])) {
+            throw (new ModelNotFoundException)->setModel(Cirugia::class, [$surgery->id]);
+        }
     }
 
     /**

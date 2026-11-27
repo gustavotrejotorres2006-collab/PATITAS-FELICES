@@ -23,6 +23,15 @@ use Illuminate\Validation\ValidationException;
  * ellos lanza una excepción, se revierte su *savepoint*, la excepción se
  * propaga y la transacción externa se revierte por completo, de modo que no
  * quedan propietario, mascota, vínculo ni auditorías huérfanos.
+ *
+ * Regla «bloquear antes de leer»: las primeras sentencias de la transacción
+ * son los `lockForUpdate()` del profesional y, si ya existe, de la mascota
+ * (mismo orden profesional → mascota que `CitaService::schedule()`), antes de
+ * cualquier lectura sin bloqueo. Con REPEATABLE READ, InnoDB fija la
+ * instantánea en la primera lectura sin bloqueo; si esta ocurriera antes de
+ * esperar el candado, las comprobaciones de agenda posteriores no verían la
+ * cita que confirmó quien lo tenía. La conexión usa además READ COMMITTED
+ * (`config/database.php`).
  */
 class RegistroCitaService
 {
@@ -42,9 +51,15 @@ class RegistroCitaService
     public function registrar(array $datos, int $userId, ?string $ip = null, ?string $userAgent = null): Cita
     {
         return DB::transaction(function () use ($datos, $userId, $ip, $userAgent): Cita {
+            $profesional = Profesional::query()
+                ->whereKey($datos['profesional_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+            $mascotaExistente = $this->bloquearMascotaExistente($datos);
+
             $propietario = $this->resolverPropietario($datos, $userId, $ip, $userAgent);
-            $mascota = $this->resolverMascota($datos, $propietario, $userId, $ip, $userAgent);
-            $profesional = Profesional::query()->findOrFail($datos['profesional_id']);
+            $mascota = $mascotaExistente
+                ?? $this->registrarMascota($datos, $propietario, $userId, $ip, $userAgent);
 
             $servicios = Servicio::query()
                 ->whereKey($datos['servicios'])
@@ -92,28 +107,43 @@ class RegistroCitaService
     }
 
     /**
-     * Obtiene la mascota existente o registra una nueva vinculada como
-     * principal al propietario resuelto.
+     * Bloquea (`lockForUpdate()`) la mascota existente indicada y la devuelve;
+     * devuelve `null` cuando se registrará una mascota nueva. Su estado y su
+     * vínculo los comprueba `CitaService::schedule()`.
      *
-     * @param  array{mascota_modo?: string, mascota_id?: ?int, mascota_nueva?: ?array<string, mixed>}  $datos
+     * @param  array{mascota_modo?: string, mascota_id?: ?int}  $datos
      */
-    private function resolverMascota(
+    private function bloquearMascotaExistente(array $datos): ?Mascota
+    {
+        if (($datos['mascota_modo'] ?? 'existente') === 'nueva') {
+            return null;
+        }
+
+        return Mascota::query()
+            ->whereKey($datos['mascota_id'])
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    /**
+     * Registra una mascota nueva vinculada como principal al propietario
+     * resuelto.
+     *
+     * @param  array{mascota_nueva?: ?array<string, mixed>}  $datos
+     */
+    private function registrarMascota(
         array $datos,
         Propietario $propietario,
         int $userId,
         ?string $ip,
         ?string $userAgent,
     ): Mascota {
-        if (($datos['mascota_modo'] ?? 'existente') === 'nueva') {
-            return $this->mascotaService->registrarParaPropietario(
-                $propietario,
-                $datos['mascota_nueva'] ?? [],
-                $userId,
-                $ip,
-                $userAgent,
-            );
-        }
-
-        return Mascota::query()->findOrFail($datos['mascota_id']);
+        return $this->mascotaService->registrarParaPropietario(
+            $propietario,
+            $datos['mascota_nueva'] ?? [],
+            $userId,
+            $ip,
+            $userAgent,
+        );
     }
 }

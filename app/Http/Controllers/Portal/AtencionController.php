@@ -12,6 +12,7 @@ use App\Models\Propietario;
 use App\Services\ClinicaService;
 use App\Services\InventarioService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,11 @@ use Illuminate\View\View;
 
 class AtencionController extends Controller
 {
+    /**
+     * Máximo de atenciones anteriores que muestra el historial del expediente.
+     */
+    public const LIMITE_HISTORIAL = 50;
+
     public function index(Request $request): View
     {
         $profesional = $this->authenticatedProfessional($request);
@@ -43,6 +49,9 @@ class AtencionController extends Controller
      * por nombre o código y `propietario` por nombre o apellido. El rango de
      * fechas es semiabierto sobre `fecha_atencion` [desde 00:00, hasta + 1 día
      * 00:00) para aprovechar los índices sin funciones sobre la columna.
+     *
+     * La mascota y el propietario se buscan y cargan aunque estén eliminados
+     * lógicamente (`withTrashed()`): el expediente clínico se conserva.
      */
     public function expedientes(BuscarExpedientesRequest $request): View
     {
@@ -55,6 +64,7 @@ class AtencionController extends Controller
                 $patron = '%'.Propietario::escaparLike($filtros['mascota']).'%';
 
                 $query->whereHas('mascota', fn (Builder $query) => $query
+                    ->withTrashed()
                     ->where(fn (Builder $query) => $query
                         ->whereRaw('mascotas.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
                         ->orWhereRaw('mascotas.codigo LIKE ? ESCAPE ?', [$patron, '\\'])));
@@ -63,6 +73,7 @@ class AtencionController extends Controller
                 $patron = '%'.Propietario::escaparLike($filtros['propietario']).'%';
 
                 $query->whereHas('propietario', fn (Builder $query) => $query
+                    ->withTrashed()
                     ->where(fn (Builder $query) => $query
                         ->whereRaw('propietarios.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
                         ->orWhereRaw('propietarios.apellido LIKE ? ESCAPE ?', [$patron, '\\'])));
@@ -73,7 +84,11 @@ class AtencionController extends Controller
                 ->where('fecha_atencion', '<', $filtros['hasta']->addDay()))
             ->when($filtros['estado'] !== 'todas', fn (Builder $query) => $query
                 ->where('estado', $filtros['estado']))
-            ->with(['mascota:id,nombre,especie,codigo', 'propietario:id,nombre,apellido', 'cita:id,folio'])
+            ->with([
+                'mascota' => fn (BelongsTo $query) => $query->withTrashed()->select(['id', 'nombre', 'especie', 'codigo']),
+                'propietario' => fn (BelongsTo $query) => $query->withTrashed()->select(['id', 'nombre', 'apellido']),
+                'cita:id,folio',
+            ])
             ->orderByDesc('fecha_atencion')
             ->orderByDesc('id')
             ->paginate(15)
@@ -166,14 +181,20 @@ class AtencionController extends Controller
             ->with('success', 'La atención y su expediente clínico quedaron registrados.');
     }
 
+    /**
+     * Expediente de una atención propia: la mascota y el propietario se
+     * cargan aunque estén eliminados lógicamente, y el historial muestra las
+     * `LIMITE_HISTORIAL` atenciones anteriores más recientes de la mascota
+     * (`$hayMasHistorial` indica si hay más).
+     */
     public function show(Request $request, Atencion $atencion): View
     {
         $profesional = $this->authenticatedProfessional($request);
         abort_unless($atencion->profesional_id === $profesional->id, 404);
 
         $atencion->load([
-            'mascota',
-            'propietario',
+            'mascota' => fn (BelongsTo $query) => $query->withTrashed(),
+            'propietario' => fn (BelongsTo $query) => $query->withTrashed(),
             'cita',
             'cerradaPor:id,name',
             'signosVitales',
@@ -197,9 +218,14 @@ class AtencionController extends Controller
                 'notas' => fn (HasMany $query) => $query->orderByDesc('version')->limit(1),
             ])
             ->orderByDesc('fecha_atencion')
+            ->orderByDesc('id')
+            ->limit(self::LIMITE_HISTORIAL + 1)
             ->get();
 
-        return view('portal.atenciones.show', compact('atencion', 'historial'));
+        $hayMasHistorial = $historial->count() > self::LIMITE_HISTORIAL;
+        $historial = $historial->take(self::LIMITE_HISTORIAL);
+
+        return view('portal.atenciones.show', compact('atencion', 'historial', 'hayMasHistorial'));
     }
 
     public function storeNote(Request $request, Atencion $atencion, ClinicaService $clinicaService): RedirectResponse

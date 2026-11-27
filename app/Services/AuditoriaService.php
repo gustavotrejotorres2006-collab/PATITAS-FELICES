@@ -42,6 +42,13 @@ class AuditoriaService
      * Registra la edición de un modelo recién guardado solo si cambió algún
      * campo. Guarda los nombres de los campos modificados (según
      * `getChanges()`, sin `updated_at`), nunca sus valores.
+     *
+     * `$resumenAnterior` y `$resumenNuevo` (opcionales) permiten añadir un
+     * resumen sin texto libre ni datos personales del estado anterior y del
+     * posterior; el nuevo se combina con `campos` en los datos nuevos.
+     *
+     * @param  array<string, mixed>|null  $resumenAnterior
+     * @param  array<string, mixed>  $resumenNuevo
      */
     public function registrarEdicion(
         string $accion,
@@ -50,6 +57,8 @@ class AuditoriaService
         ?int $userId,
         ?string $ip,
         ?string $userAgent,
+        ?array $resumenAnterior = null,
+        array $resumenNuevo = [],
     ): ?Auditoria {
         $campos = array_values(array_diff(
             array_map('strval', array_keys($modelo->getChanges())),
@@ -64,8 +73,8 @@ class AuditoriaService
             $accion,
             $entidad,
             (int) $modelo->getKey(),
-            null,
-            ['campos' => $campos],
+            $resumenAnterior,
+            [...$resumenNuevo, 'campos' => $campos],
             $userId,
             $ip,
             $userAgent,

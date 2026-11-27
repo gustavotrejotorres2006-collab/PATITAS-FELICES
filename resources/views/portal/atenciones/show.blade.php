@@ -193,6 +193,9 @@
 
     <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
         <h2 class="text-lg font-bold text-primary">Historial clínico de {{ $atencion->mascota->nombre }}</h2>
+        @if ($hayMasHistorial)
+            <p class="mt-2 text-sm text-on-surface-variant">Se muestran las {{ $historial->count() }} atenciones anteriores más recientes; hay registros más antiguos que no se muestran.</p>
+        @endif
         @forelse ($historial as $registro)
             <article class="mt-3 rounded-xl bg-surface-container-low p-4">
                 <div class="flex flex-wrap justify-between gap-2">

@@ -5,7 +5,7 @@
  * `HospitalizacionService::cancelSurgery()`).
  *
  * El motivo es obligatorio y queda en la cirugía y en la auditoría
- * (`cirugia_cancelada`). La cancelación libera el quirófano y la agenda de
+ * (`cirugia_cancelada`, que solo indica `motivo_registrado`). La cancelación libera el quirófano y la agenda de
  * ambos profesionales, se permite aunque la hora ya haya pasado y no toca el
  * estado del quirófano ni la atención. El acceso por veterinario (404/403) se
  * cubre en `Autorizacion/PropiedadClinicaTest` y por rol en `MatrizRolesTest`.
@@ -20,9 +20,11 @@ use Carbon\CarbonImmutable;
 use Database\Factories\AtencionFactory;
 use Database\Factories\CirugiaFactory;
 use Database\Factories\MascotaFactory;
+use Database\Factories\ProfesionalFactory;
 use Database\Factories\ServicioFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -78,7 +80,7 @@ it('cancela la cirugía con su motivo, guarda quién y cuándo y lo audita', fun
         ->and($auditoria->entidad_id)->toBe($cirugia->id)
         ->and($auditoria->user_id)->toBe($usuario->id)
         ->and($auditoria->datos_anteriores)->toBe(['estado' => 'programada', 'programada_at' => '2026-12-03 10:00:00'])
-        ->and($auditoria->datos_nuevos)->toBe(['estado' => 'cancelada', 'motivo' => 'El propietario pospuso el procedimiento.']);
+        ->and($auditoria->datos_nuevos)->toBe(['estado' => 'cancelada', 'motivo_registrado' => true]);
 });
 
 it('permite al Administrador cancelar cualquier cirugía', function (): void {
@@ -144,6 +146,22 @@ it('rechaza cancelar con una instancia obsoleta ya completada', function (): voi
     ))->toThrow(ValidationException::class, 'Solo se pueden cancelar cirugías programadas.');
 
     expect($cirugiaObsoleta->fresh()->estado)->toBe('completada');
+});
+
+it('rechaza con 404 cancelar con una instancia obsoleta si el profesional ya no participa', function (): void {
+    $cirugiaObsoleta = cancelacionCirugia();
+    $anestesiologoAnterior = $cirugiaObsoleta->anestesiologo->user;
+    Cirugia::query()->whereKey($cirugiaObsoleta->id)
+        ->update(['anestesiologo_id' => ProfesionalFactory::new()->veterinario()->create()->id]);
+
+    expect(fn () => app(HospitalizacionService::class)->cancelSurgery(
+        $cirugiaObsoleta,
+        'Motivo',
+        $anestesiologoAnterior,
+    ))->toThrow(ModelNotFoundException::class);
+
+    expect($cirugiaObsoleta->fresh()->estado)->toBe('programada');
+    $this->assertDatabaseCount('auditoria', 0);
 });
 
 it('libera el quirófano y a ambos profesionales para otra cirugía en la misma franja', function (): void {

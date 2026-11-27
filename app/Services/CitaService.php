@@ -79,6 +79,14 @@ class CitaService
      *   comprueba que el propietario siga activo y vinculado (vínculo activo)
      *   a la mascota.
      *
+     * Regla «bloquear antes de leer»: las dos primeras sentencias de la
+     * transacción son los `lockForUpdate()` del profesional y de la mascota
+     * (en ese orden). Con REPEATABLE READ, InnoDB fija la instantánea en la
+     * primera lectura sin bloqueo; si esta ocurriera antes de esperar un
+     * candado, las comprobaciones de agenda no verían lo que confirmó quien lo
+     * tenía. Por eso ninguna lectura sin bloqueo los precede (la conexión usa
+     * además READ COMMITTED, `config/database.php`).
+     *
      * @param  Collection<int, Servicio>  $servicios
      *
      * @throws ValidationException
@@ -125,17 +133,7 @@ class CitaService
                 ]);
             }
 
-            $propietarioVinculado = $mascota->propietarios()
-                ->whereKey($propietario->id)
-                ->where('propietarios.estado', 'activo')
-                ->wherePivot('estado', 'activo')
-                ->exists();
-
-            if (! $propietarioVinculado) {
-                throw ValidationException::withMessages([
-                    'propietario_id' => 'El propietario seleccionado no está vinculado a esta mascota.',
-                ]);
-            }
+            $this->ensurePropietarioVinculado($mascota->id, $propietario->id, 'propietario_id');
 
             $this->ensureAgendable($profesionalBloqueado, $mascota->id, $inicio, $fin);
 
@@ -211,13 +209,15 @@ class CitaService
 
     /**
      * Cancela la cita bloqueando su fila, de modo que dos solicitudes
-     * concurrentes no puedan cancelar una cita que ya cambió de estado.
+     * concurrentes no puedan cancelar una cita que ya cambió de estado, y
+     * registra `cita_cancelada` con el estado anterior y el nuevo (sin datos
+     * personales).
      *
      * @throws ValidationException
      */
-    public function cancel(Cita $cita): Cita
+    public function cancel(Cita $cita, ?int $userId = null, ?string $ip = null, ?string $userAgent = null): Cita
     {
-        DB::transaction(function () use ($cita): void {
+        DB::transaction(function () use ($cita, $userId, $ip, $userAgent): void {
             $citaBloqueada = Cita::query()
                 ->whereKey($cita->getKey())
                 ->lockForUpdate()
@@ -229,7 +229,20 @@ class CitaService
                 ]);
             }
 
+            $estadoAnterior = $citaBloqueada->estado;
+
             $citaBloqueada->update(['estado' => 'cancelada']);
+
+            $this->auditoriaService->registrar(
+                'cita_cancelada',
+                'cita',
+                $citaBloqueada->id,
+                ['estado' => $estadoAnterior],
+                ['estado' => 'cancelada'],
+                $userId,
+                $ip,
+                $userAgent,
+            );
         }, attempts: 3);
 
         return $cita->refresh();
@@ -242,10 +255,18 @@ class CitaService
      * - Bloquea en orden cita → profesional destino → mascota; respeta el
      *   orden relativo profesional → mascota de `schedule()` para no provocar
      *   interbloqueos entre ambos flujos.
+     * - Regla «bloquear antes de leer»: los tres `lockForUpdate()` son las
+     *   primeras sentencias de la transacción y las comprobaciones (con sus
+     *   mensajes y en el mismo orden) se hacen después. Con REPEATABLE READ,
+     *   InnoDB fija la instantánea en la primera lectura sin bloqueo; si esta
+     *   ocurriera antes de esperar un candado, la validación de agenda no
+     *   vería lo que confirmó quien lo tenía (la conexión usa además READ
+     *   COMMITTED, `config/database.php`).
      * - Exige que la cita siga pendiente o confirmada y sin atención. Se
      *   permite reprogramar una cita cuyo horario ya pasó (por ejemplo, una
      *   pendiente sin resolver), pero el nuevo inicio debe ser actual o futuro.
-     * - Exige que la mascota siga activa, como `schedule()`.
+     * - Exige que la mascota siga activa y que el propietario de la cita siga
+     *   activo y vinculado (vínculo activo) a ella, como `schedule()`.
      * - Recarga los servicios de la cita (incluidos los eliminados) con su
      *   categoría; si alguno ya no está activo, pide cancelar la cita y
      *   agendar una nueva, porque no puede recalcularse con el catálogo vigente.
@@ -256,7 +277,8 @@ class CitaService
      * - Una cita confirmada vuelve a `pendiente` y pierde su confirmación: el
      *   nuevo horario debe confirmarse de nuevo con el cliente.
      * - Registra `cita_reprogramada` con el horario, profesional, total y
-     *   estado anteriores y nuevos, más el motivo.
+     *   estado anteriores y nuevos, más `motivo_registrado` (si se indicó un
+     *   motivo); el texto libre del motivo no se guarda en la auditoría.
      *
      * `update()` sigue prohibiendo cambiar el horario: este es el único punto
      * de entrada para hacerlo.
@@ -278,6 +300,16 @@ class CitaService
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $profesionalBloqueado = Profesional::query()
+                ->whereKey($profesional->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $mascotaBloqueada = Mascota::query()
+                ->whereKey($citaBloqueada->mascota_id)
+                ->lockForUpdate()
+                ->first(['id', 'estado']);
+
             if (! $citaBloqueada->estaAbierta()) {
                 throw ValidationException::withMessages([
                     'cita' => 'Solo se pueden reprogramar citas pendientes o confirmadas.',
@@ -296,22 +328,13 @@ class CitaService
                 ]);
             }
 
-            $profesionalBloqueado = Profesional::query()
-                ->whereKey($profesional->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $mascotaActiva = Mascota::query()
-                ->whereKey($citaBloqueada->mascota_id)
-                ->where('estado', 'activo')
-                ->lockForUpdate()
-                ->first(['id']);
-
-            if ($mascotaActiva === null) {
+            if ($mascotaBloqueada?->estado !== 'activo') {
                 throw ValidationException::withMessages([
                     'cita' => 'La mascota de la cita ya no está activa.',
                 ]);
             }
+
+            $this->ensurePropietarioVinculado($citaBloqueada->mascota_id, $citaBloqueada->propietario_id, 'cita');
 
             /** @var Collection<int, Servicio> $servicios */
             $servicios = $citaBloqueada->servicios()
@@ -373,7 +396,7 @@ class CitaService
                     'profesional_id' => $profesionalBloqueado->id,
                     'total' => $this->totalDePrecios(array_column($precios, 'precio')),
                     'estado' => $citaBloqueada->estado,
-                    'motivo' => $motivo,
+                    'motivo_registrado' => $motivo !== null && trim($motivo) !== '',
                 ],
                 $userId,
                 $ip,
@@ -503,6 +526,8 @@ class CitaService
      *
      * `$excluirCitaId` omite esa cita en las comprobaciones de separación y
      * solapamiento, para sugerir horarios al reprogramarla (`reschedule()`).
+     * Solo se omite si la cita es del profesional consultado o de
+     * `$mascotaId`; en otro caso se ignora.
      *
      * Los datos del día se cargan una sola vez y los candidatos se evalúan en
      * memoria, sin `lockForUpdate()`: el resultado es informativo y
@@ -527,6 +552,7 @@ class CitaService
         ?int $excluirCitaId = null,
     ): array {
         $duracion = $this->duracionAgendable($servicios);
+        $excluirCitaId = $this->citaExcluible($excluirCitaId, $profesional->id, $mascotaId);
         $inicioDelDia = $fecha->startOfDay();
         $ultimoInicio = $inicioDelDia->addDay()->subMinutes(self::INTERVALO_HORARIOS_MINUTOS);
         $finDeVentana = $ultimoInicio->addMinutes($duracion);
@@ -568,6 +594,54 @@ class CitaService
             'intervalo_minutos' => self::INTERVALO_HORARIOS_MINUTOS,
             'horarios' => $disponibles,
         ];
+    }
+
+    /**
+     * Devuelve `$excluirCitaId` solo si esa cita es del profesional o de la
+     * mascota consultados; en otro caso, `null`.
+     */
+    private function citaExcluible(?int $excluirCitaId, int $profesionalId, ?int $mascotaId): ?int
+    {
+        if ($excluirCitaId === null) {
+            return null;
+        }
+
+        $perteneceALaConsulta = Cita::query()
+            ->whereKey($excluirCitaId)
+            ->where(function (Builder $query) use ($profesionalId, $mascotaId): void {
+                $query->where('profesional_id', $profesionalId)
+                    ->when($mascotaId !== null, fn (Builder $query) => $query->orWhere('mascota_id', $mascotaId));
+            })
+            ->exists();
+
+        return $perteneceALaConsulta ? $excluirCitaId : null;
+    }
+
+    /**
+     * Comprueba que el propietario siga activo y vinculado (vínculo activo) a
+     * la mascota. Común a `schedule()` y `reschedule()`: debe llamarse dentro
+     * de la transacción, con la mascota ya bloqueada.
+     *
+     * @param  string  $campo  Clave del error de validación.
+     *
+     * @throws ValidationException
+     */
+    private function ensurePropietarioVinculado(int $mascotaId, ?int $propietarioId, string $campo): void
+    {
+        $propietarioVinculado = $propietarioId !== null
+            && Propietario::query()
+                ->whereKey($propietarioId)
+                ->where('estado', 'activo')
+                ->whereHas('mascotas', fn (Builder $query) => $query
+                    ->whereKey($mascotaId)
+                    ->where('mascota_propietario.estado', 'activo'))
+                ->exists();
+
+        if (! $propietarioVinculado) {
+            throw ValidationException::withMessages([
+                $campo => 'El propietario seleccionado no está vinculado a esta mascota.',
+            ]);
+        }
     }
 
     /**

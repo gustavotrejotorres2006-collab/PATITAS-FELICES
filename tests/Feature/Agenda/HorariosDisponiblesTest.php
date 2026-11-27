@@ -231,8 +231,21 @@ it('rechaza con 422 un excluir_cita_id inexistente', function (): void {
     $this->actingAs(UserFactory::new()->recepcionista()->create())
         ->getJson(horariosUrl(ProfesionalFactory::new()->create(), [ServicioFactory::new()->create()], ['excluir_cita_id' => 999999]))
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['excluir_cita_id' => 'La cita a reprogramar no existe.']);
+        ->assertJsonValidationErrors(['excluir_cita_id' => 'La cita a reprogramar no existe o ya no está pendiente ni confirmada.']);
 });
+
+it('rechaza con 422 un excluir_cita_id de una cita que ya no está abierta', function (string $estado): void {
+    $profesional = horariosProfesional('09:00', '12:00');
+    $cita = CitaFactory::new()
+        ->{$estado}()
+        ->programadaPara(CarbonImmutable::parse(HORARIOS_FECHA.' 10:00'))
+        ->create(['profesional_id' => $profesional->id]);
+
+    $this->actingAs(UserFactory::new()->recepcionista()->create())
+        ->getJson(horariosUrl($profesional, [ServicioFactory::new()->create()], ['excluir_cita_id' => $cita->id]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['excluir_cita_id' => 'La cita a reprogramar no existe o ya no está pendiente ni confirmada.']);
+})->with(['cancelada', 'noAsistio']);
 
 it('omite las horas ya pasadas cuando la fecha es hoy', function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-11-25 10:15:00'));

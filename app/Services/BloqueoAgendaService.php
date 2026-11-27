@@ -30,14 +30,16 @@ use Illuminate\Support\Facades\DB;
  *   `afectaciones()` solo las lista para que el personal las reprograme.
  *
  * Concurrencia: un bloqueo de profesional toma el mismo candado que
- * `CitaService::schedule()` (la fila del profesional con `lockForUpdate()`),
- * de modo que una cita que se agenda a la vez queda serializada con el
- * bloqueo y nunca se crea dentro de él sin aparecer en `afectaciones()`. Un
- * cierre de clínica no toma un candado global: una cita que se agende en
- * paralelo al registro del cierre puede quedar dentro de él. Esa carrera solo
- * afecta al aviso (la cita no aparecería en la lista calculada en ese
- * instante, pero sí al volver a abrir el bloqueo), y los agendamientos
- * posteriores al commit ya lo respetan.
+ * `CitaService::schedule()` y la programación de cirugías (la fila del
+ * profesional con `lockForUpdate()`), de modo que una cita o cirugía que se
+ * agenda a la vez queda serializada con el bloqueo y nunca se crea dentro de
+ * él sin aparecer en `afectaciones()`. Un cierre de clínica (`profesional_id`
+ * nulo) bloquea en una sola sentencia todas las filas de `profesionales`, en
+ * orden de id, con la misma garantía para cualquier profesional.
+ *
+ * Regla «bloquear antes de leer»: en cada transacción los candados (fila del
+ * bloqueo → profesionales) son las primeras sentencias, antes de cualquier
+ * lectura sin bloqueo.
  */
 class BloqueoAgendaService
 {
@@ -87,10 +89,12 @@ class BloqueoAgendaService
 
     /**
      * Actualiza el bloqueo y, si cambió algún campo, registra
-     * `bloqueo_agenda_actualizado` (nombres de campos, nunca valores).
+     * `bloqueo_agenda_actualizado` con los nombres de los campos cambiados y
+     * el `resumen()` (alcance e intervalo, sin motivo) anterior y posterior.
      *
      * Bloquea primero la fila del bloqueo y después las de su profesional
-     * anterior y el nuevo, en orden de id.
+     * anterior y el nuevo, en orden de id (todas si alguno es un cierre de
+     * clínica).
      *
      * @param  array{profesional_id: ?int, inicio: CarbonImmutable, fin: CarbonImmutable, motivo: ?string}  $datos
      */
@@ -109,6 +113,8 @@ class BloqueoAgendaService
 
             $this->bloquearProfesionales([$bloqueado->profesional_id, $datos['profesional_id']]);
 
+            $resumenAnterior = $this->resumen($bloqueado);
+
             $bloqueado->update($datos);
 
             $this->auditoriaService->registrarEdicion(
@@ -118,6 +124,8 @@ class BloqueoAgendaService
                 $userId,
                 $ip,
                 $userAgent,
+                $resumenAnterior,
+                $this->resumen($bloqueado),
             );
 
             return $bloqueado;
@@ -126,7 +134,8 @@ class BloqueoAgendaService
 
     /**
      * Elimina el bloqueo (borrado físico) y registra `bloqueo_agenda_eliminado`
-     * con el intervalo y el motivo eliminados en los datos anteriores.
+     * con el `resumen()` eliminado y `motivo_registrado` (si tenía motivo) en
+     * los datos anteriores; el texto del motivo no se guarda.
      */
     public function eliminar(BloqueoAgenda $bloqueo, int $userId, ?string $ip, ?string $userAgent): void
     {
@@ -140,7 +149,7 @@ class BloqueoAgendaService
 
             $anteriores = [
                 ...$this->resumen($bloqueado),
-                'motivo' => $bloqueado->motivo,
+                'motivo_registrado' => trim((string) $bloqueado->motivo) !== '',
             ];
 
             $bloqueado->delete();
@@ -281,32 +290,35 @@ class BloqueoAgendaService
     }
 
     /**
-     * Bloquea con `lockForUpdate()` las filas de los profesionales indicados
-     * (ignora nulos y repetidos), en orden de id para evitar interbloqueos.
+     * Bloquea con `lockForUpdate()`, en una sola sentencia y en orden de id
+     * para evitar interbloqueos, las filas de los profesionales indicados
+     * (sin repetidos). Un `null` representa un cierre de clínica: entonces
+     * bloquea todas las filas de `profesionales`, porque el cierre afecta a
+     * la agenda de cualquiera de ellos.
      *
      * @param  list<int|string|null>  $profesionalIds
      */
     private function bloquearProfesionales(array $profesionalIds): void
     {
+        $cierreDeClinica = in_array(null, $profesionalIds, true);
+
         $ids = array_values(array_unique(array_map(
             'intval',
             array_filter($profesionalIds, fn (int|string|null $id): bool => $id !== null),
         )));
 
-        if ($ids === []) {
-            return;
-        }
-
         Profesional::query()
-            ->whereKey($ids)
+            ->when(! $cierreDeClinica, fn (Builder $query) => $query->whereKey($ids))
             ->orderBy('id')
             ->lockForUpdate()
             ->get(['id']);
     }
 
     /**
-     * Resumen del bloqueo para la auditoría: alcance e intervalo, sin el
-     * motivo ni datos personales.
+     * Resumen del bloqueo para la auditoría: alcance (`profesional_id`, nulo
+     * en un cierre de clínica) e intervalo. Nunca incluye el motivo (texto
+     * libre) ni datos personales; los eventos que necesitan saber si había
+     * motivo usan `motivo_registrado`.
      *
      * @return array{profesional_id: ?int, inicio: string, fin: string}
      */

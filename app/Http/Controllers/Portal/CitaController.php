@@ -200,9 +200,18 @@ class CitaController extends Controller
             ->with('success', 'La cita se agregó a la agenda.');
     }
 
-    public function cancel(Cita $cita, CitaService $citaService): RedirectResponse
+    /**
+     * Cancela una cita abierta (`CitaService::cancel()`, que registra
+     * `cita_cancelada`).
+     */
+    public function cancel(Request $request, Cita $cita, CitaService $citaService): RedirectResponse
     {
-        $citaService->cancel($cita);
+        $citaService->cancel(
+            $cita,
+            (int) $request->user()->getKey(),
+            $request->ip(),
+            $request->userAgent(),
+        );
 
         return redirect()
             ->route('portal.citas.index')

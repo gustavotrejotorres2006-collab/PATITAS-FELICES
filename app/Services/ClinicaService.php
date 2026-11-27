@@ -238,6 +238,13 @@ class ClinicaService
      * el rechazo. Si el profesional no es el responsable se lanza
      * ModelNotFoundException (404) como defensa adicional al controlador.
      *
+     * Regla «bloquear antes de leer»: el `lockForUpdate()` de la atención es
+     * la primera sentencia de la transacción; las lecturas de
+     * hospitalizaciones y cirugías van después, de modo que ven lo que
+     * confirmaron `HospitalizacionService::admit()` o `scheduleSurgery()`
+     * (que bloquean primero la misma atención) aunque la conexión usara
+     * REPEATABLE READ.
+     *
      * Registra el evento `atencion_cerrada` en la auditoría con el folio.
      *
      * @throws ValidationException Si la atención ya está cerrada o tiene una hospitalización o cirugía pendiente.
