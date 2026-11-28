@@ -25,9 +25,7 @@
         $claseFiltro = 'min-h-12 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
     @endphp
     <section class="flex flex-col gap-5">
-        @if (session('success'))
-            <p role="status" class="rounded-lg border border-secondary/30 bg-secondary-container/30 px-4 py-3 text-sm font-semibold text-primary">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito />
         @error('estado')
             <p role="alert" class="rounded-lg border border-error/30 bg-error-container/50 px-4 py-3 text-sm font-semibold text-error">{{ $message }}</p>
         @enderror

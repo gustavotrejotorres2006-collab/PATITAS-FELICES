@@ -23,9 +23,7 @@
 
 @section('content')
     <section class="flex flex-col gap-6">
-        @if (session('success'))
-            <p role="status" class="rounded-lg border border-secondary/30 bg-secondary-container/30 px-4 py-3 text-sm font-semibold text-primary">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito />
         <article class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-start sm:justify-between sm:p-7">
             <div class="flex flex-col gap-2">
                 <h2 class="text-2xl font-bold text-primary">{{ $profesional->nombre }} {{ $profesional->apellido }}</h2>

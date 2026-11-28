@@ -16,9 +16,7 @@
 
 @section('content')
     <section class="mx-auto flex max-w-2xl flex-col gap-6">
-        @if (session('success'))
-            <p role="status" class="rounded-lg border border-secondary/30 bg-secondary-container/30 px-4 py-3 text-sm font-semibold text-primary">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito />
         @error('estado')
             <p role="alert" class="rounded-lg border border-error/30 bg-error-container/50 px-4 py-3 text-sm font-semibold text-error">{{ $message }}</p>
         @enderror
@@ -35,7 +33,7 @@
             @include('portal.usuarios.partials.form')
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
                 <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
-                <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Guardar cambios</button>
+                <x-boton>Guardar cambios</x-boton>
             </div>
         </form>
     </section>

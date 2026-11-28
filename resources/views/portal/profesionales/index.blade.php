@@ -21,9 +21,7 @@
 
 @section('content')
     <section class="flex flex-col gap-5">
-        @if (session('success'))
-            <p role="status" class="rounded-lg border border-secondary/30 bg-secondary-container/30 px-4 py-3 text-sm font-semibold text-primary">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito />
         <div>
             <h2 class="text-2xl font-bold text-primary">Equipo veterinario</h2>
             <p class="mt-1 text-on-surface-variant">Consulta perfiles, especialidades y horarios de atención.</p>

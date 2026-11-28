@@ -38,37 +38,28 @@
         @error('alcance') <p id="alcance-error" class="text-sm text-error">{{ $message }}</p> @enderror
     </fieldset>
 
-    <div id="campo-profesional-bloqueo" class="flex flex-col gap-2">
-        <label for="profesional_id" class="text-sm font-semibold text-primary">Profesional</label>
+    <x-campo id="profesional_id" name="profesional_id" label="Profesional" ayuda="Obligatorio para un bloqueo de profesional. En un cierre de toda la clínica déjalo sin seleccionar." id-contenedor="campo-profesional-bloqueo">
         <select id="profesional_id" name="profesional_id" class="{{ $claseCampo }}" @error('profesional_id') aria-invalid="true" aria-describedby="profesional_id-ayuda profesional_id-error" @else aria-describedby="profesional_id-ayuda" @enderror>
             <option value="">Selecciona un profesional</option>
             @foreach ($profesionales as $profesional)
                 <option value="{{ $profesional->id }}" @selected($profesionalSeleccionado === (string) $profesional->id)>{{ $profesional->nombre }} {{ $profesional->apellido }}{{ $profesional->estado === 'activo' ? '' : ' (inactivo)' }}</option>
             @endforeach
         </select>
-        <p id="profesional_id-ayuda" class="text-sm text-on-surface-variant">Obligatorio para un bloqueo de profesional. En un cierre de toda la clínica déjalo sin seleccionar.</p>
-        @error('profesional_id') <p id="profesional_id-error" class="text-sm text-error">{{ $message }}</p> @enderror
-    </div>
+    </x-campo>
 
     <div class="grid gap-5 sm:grid-cols-2">
-        <div class="flex flex-col gap-2">
-            <label for="inicio" class="text-sm font-semibold text-primary">Inicio <span aria-hidden="true">*</span></label>
+        <x-campo name="inicio" label="Inicio" requerido>
             <input id="inicio" name="inicio" type="datetime-local" value="{{ $inicio }}" required class="{{ $claseCampo }}" @error('inicio') aria-invalid="true" aria-describedby="inicio-error" @enderror>
-            @error('inicio') <p id="inicio-error" class="text-sm text-error">{{ $message }}</p> @enderror
-        </div>
-        <div class="flex flex-col gap-2">
-            <label for="fin" class="text-sm font-semibold text-primary">Fin <span aria-hidden="true">*</span></label>
+        </x-campo>
+        <x-campo name="fin" label="Fin" requerido>
             <input id="fin" name="fin" type="datetime-local" value="{{ $fin }}" required class="{{ $claseCampo }}" @error('fin') aria-invalid="true" aria-describedby="fin-error" @enderror>
-            @error('fin') <p id="fin-error" class="text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        </x-campo>
     </div>
     <p class="-mt-2 text-sm text-on-surface-variant">El bloqueo abarca desde el inicio hasta el fin (sin incluirlo) y puede durar como máximo {{ \App\Http\Requests\Portal\BloqueoAgendaRequest::DURACION_MAXIMA_DIAS }} días. Registrarlo no cancela las citas ni las cirugías existentes: se listan para que las reprogrames.</p>
 
-    <div class="flex flex-col gap-2">
-        <label for="motivo" class="text-sm font-semibold text-primary">Motivo</label>
+    <x-campo name="motivo" label="Motivo">
         <input id="motivo" name="motivo" value="{{ old('motivo', $bloqueo->motivo ?? '') }}" maxlength="255" placeholder="Por ejemplo: vacaciones, capacitación, mantenimiento" class="{{ $claseCampo }}" @error('motivo') aria-invalid="true" aria-describedby="motivo-error" @enderror>
-        @error('motivo') <p id="motivo-error" class="text-sm text-error">{{ $message }}</p> @enderror
-    </div>
+    </x-campo>
 </div>
 
 <script>

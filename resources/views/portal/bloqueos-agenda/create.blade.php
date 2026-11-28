@@ -25,7 +25,7 @@
             @include('portal.bloqueos-agenda.partials.form')
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
                 <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
-                <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Registrar bloqueo</button>
+                <x-boton>Registrar bloqueo</x-boton>
             </div>
         </form>
     </section>

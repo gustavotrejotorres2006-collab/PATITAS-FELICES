@@ -23,9 +23,7 @@
 
 @section('content')
     <div class="mx-auto flex max-w-4xl flex-col gap-6">
-        @if (session('success'))
-            <p role="status" class="rounded-lg border border-secondary/30 bg-secondary-container/30 px-4 py-3 text-sm font-semibold text-primary">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito />
 
         <section aria-labelledby="titulo-afectaciones" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
             <div>
@@ -102,16 +100,16 @@
                 @include('portal.bloqueos-agenda.partials.form')
                 <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
                     <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Volver al listado</a>
-                    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Guardar cambios</button>
+                    <x-boton>Guardar cambios</x-boton>
                 </div>
             </form>
             <form method="POST" action="{{ route('portal.bloqueos-agenda.destroy', $bloqueo) }}" data-confirmacion="¿Eliminar este bloqueo de {{ $alcanceBloqueo }}? Ese horario volverá a estar disponible en la agenda." class="flex justify-end">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-error/40 px-4 font-semibold text-error hover:bg-error/10">
+                <x-boton variante="peligro">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
                     Eliminar bloqueo
-                </button>
+                </x-boton>
             </form>
         </section>
     </div>

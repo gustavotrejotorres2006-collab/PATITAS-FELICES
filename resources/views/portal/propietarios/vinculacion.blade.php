@@ -58,9 +58,7 @@
 
 @section('content')
     <section class="mx-auto flex max-w-4xl flex-col gap-6">
-        @if (session('success'))
-            <p role="status" class="rounded-xl border border-secondary/30 bg-secondary-container/40 px-4 py-3 font-medium text-on-secondary-container">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito variante="suave" />
 
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">

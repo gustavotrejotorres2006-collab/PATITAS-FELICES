@@ -24,9 +24,7 @@
 
 @section('content')
     <section class="flex flex-col gap-6">
-        @if (session('success'))
-            <p role="status" class="rounded-xl border border-secondary/30 bg-secondary-container/40 px-4 py-3 font-medium text-on-secondary-container">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito variante="suave" />
 
         <article class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
             <div>

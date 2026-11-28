@@ -43,16 +43,12 @@
         </div>
     @else
         <div class="grid gap-5 sm:grid-cols-2">
-            <div class="flex flex-col gap-2">
-                <label for="name" class="text-sm font-semibold text-primary">Nombre <span aria-hidden="true">*</span></label>
+            <x-campo name="name" label="Nombre" requerido>
                 <input id="name" name="name" value="{{ old('name', $usuario->name ?? '') }}" maxlength="255" required autocomplete="off" class="{{ $claseCampo }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
-                @error('name') <p id="name-error" class="text-sm text-error">{{ $message }}</p> @enderror
-            </div>
-            <div class="flex flex-col gap-2">
-                <label for="email" class="text-sm font-semibold text-primary">Correo electrónico <span aria-hidden="true">*</span></label>
+            </x-campo>
+            <x-campo name="email" label="Correo electrónico" requerido>
                 <input id="email" name="email" type="email" value="{{ old('email', $usuario->email ?? '') }}" maxlength="255" required autocomplete="off" class="{{ $claseCampo }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
-                @error('email') <p id="email-error" class="text-sm text-error">{{ $message }}</p> @enderror
-            </div>
+            </x-campo>
         </div>
         <div class="flex flex-col gap-2">
             @if ($esCuentaPropia)
@@ -83,15 +79,12 @@
             @endif
         </p>
         <div class="grid gap-5 sm:grid-cols-2">
-            <div class="flex flex-col gap-2">
-                <label for="password" class="text-sm font-semibold text-primary">{{ $edicion ? 'Nueva contraseña' : 'Contraseña' }} @unless ($edicion) <span aria-hidden="true">*</span> @endunless</label>
+            <x-campo name="password" :label="$edicion ? 'Nueva contraseña' : 'Contraseña'" :requerido="! $edicion">
                 <input id="password" name="password" type="password" minlength="12" autocomplete="new-password" @unless ($edicion) required @endunless class="{{ $claseCampo }}" @error('password') aria-invalid="true" aria-describedby="password-ayuda password-error" @else aria-describedby="password-ayuda" @enderror>
-                @error('password') <p id="password-error" class="text-sm text-error">{{ $message }}</p> @enderror
-            </div>
-            <div class="flex flex-col gap-2">
-                <label for="password_confirmation" class="text-sm font-semibold text-primary">Confirmar contraseña @unless ($edicion) <span aria-hidden="true">*</span> @endunless</label>
+            </x-campo>
+            <x-campo name="password_confirmation" label="Confirmar contraseña" :requerido="! $edicion">
                 <input id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" @unless ($edicion) required @endunless class="{{ $claseCampo }}">
-            </div>
+            </x-campo>
         </div>
     </fieldset>
 </div>
