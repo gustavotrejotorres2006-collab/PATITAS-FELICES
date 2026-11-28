@@ -14,7 +14,7 @@
 @section('portal-header-actions')
     <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-        <span class="hidden sm:inline">Nueva cita</span>
+        <span>Nueva cita</span>
     </a>
 @endsection
 

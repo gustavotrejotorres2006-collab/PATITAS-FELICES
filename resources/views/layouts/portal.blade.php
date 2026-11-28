@@ -41,8 +41,12 @@
 
             <div class="flex min-h-screen min-w-0 flex-col">
                 <header class="sticky top-0 z-20 border-b border-outline-variant/50 bg-surface-container-lowest/95 backdrop-blur">
-                    <div class="flex min-h-16 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                        <div class="flex min-w-0 items-center gap-3">
+                    {{--
+                        En móvil la cabecera se envuelve: primera fila con el título y la cuenta,
+                        segunda fila con las acciones de la página. Desde `md` vuelve a una sola fila.
+                    --}}
+                    <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 md:flex-nowrap lg:px-8">
+                        <div class="flex min-w-0 flex-1 items-center gap-3">
                             <a href="{{ route('home') }}" aria-label="Ir al sitio público" class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary md:hidden">
                                 <span class="material-symbols-outlined" aria-hidden="true">pets</span>
                             </a>
@@ -55,17 +59,21 @@
                                 </h1>
                             </div>
                         </div>
-                        <div class="flex shrink-0 items-center gap-3">
+                        @auth
+                            <div class="shrink-0 md:hidden">
+                                @include('portal.partials.cuenta', ['compacta' => true])
+                            </div>
+                        @endauth
+                        <div @class([
+                            'w-full flex-wrap items-center gap-3 md:flex md:w-auto md:shrink-0 md:flex-nowrap',
+                            'flex' => View::hasSection('portal-header-actions'),
+                            'hidden sm:flex' => ! View::hasSection('portal-header-actions'),
+                        ])>
                             @yield('portal-header-actions')
                             <a href="{{ route('home') }}" class="hidden min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:inline-flex">
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">open_in_new</span>
                                 <span>Ver sitio público</span>
                             </a>
-                            @auth
-                                <div class="md:hidden">
-                                    @include('portal.partials.cuenta', ['compacta' => true])
-                                </div>
-                            @endauth
                         </div>
                     </div>
                     <nav aria-label="Secciones del portal" class="flex gap-2 overflow-x-auto border-t border-outline-variant/40 px-4 py-2 md:hidden">

@@ -21,7 +21,8 @@
             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container" aria-hidden="true">
                 {{ $inicial }}
             </span>
-            <span class="min-w-0 leading-tight">
+            {{-- En pantallas muy estrechas solo se ven la inicial y «Salir»; el nombre y el rol siguen accesibles para lectores de pantalla y se muestran desde `sm`. --}}
+            <span class="sr-only min-w-0 leading-tight sm:not-sr-only">
                 <span class="block max-w-32 truncate text-sm font-semibold">{{ $usuario->name }}</span>
                 <span class="block max-w-32 truncate text-xs text-on-surface-variant">{{ $nombreRol }}</span>
             </span>

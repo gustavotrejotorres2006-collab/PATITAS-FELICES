@@ -92,11 +92,11 @@
         @endif
     </section>
 
-    <section class="mt-8 grid gap-6 xl:grid-cols-2">
-        <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
             <h2 class="text-lg font-bold text-primary">Registrar producto</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Vincula las vacunas clínicas con su producto de inventario para descontar existencias al aplicarlas.</p>
-            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" class="mt-5 grid gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @csrf
                 <input type="hidden" name="formulario" value="producto">
                 <div class="flex flex-col gap-2">
@@ -109,7 +109,7 @@
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
-                    <select id="categoria_id" name="categoria_id" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <select id="categoria_id" name="categoria_id" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
                         <option value="">Sin categoría</option>
                         @foreach ($categorias as $categoria)
                             <option value="{{ $categoria->id }}" @selected(old('categoria_id') == $categoria->id)>{{ $categoria->nombre }}</option>
@@ -138,7 +138,7 @@
                 </div>
                 <div class="flex flex-col gap-2 sm:col-span-2">
                     <label for="vacuna_id" class="text-sm font-semibold text-primary">Vincular al catálogo clínico de vacunas (opcional)</label>
-                    <select id="vacuna_id" name="vacuna_id" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <select id="vacuna_id" name="vacuna_id" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
                         <option value="">No es una vacuna clínica</option>
                         @foreach ($vacunas as $vacuna)
                             <option value="{{ $vacuna->id }}" @selected(old('vacuna_id') == $vacuna->id)>{{ $vacuna->nombre }}</option>
@@ -146,7 +146,7 @@
                     </select>
                     <p class="text-xs text-on-surface-variant">Las vacunas requieren capacidad óptima para activar la alerta al 15%.</p>
                 </div>
-                <div class="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-2 sm:col-span-2 sm:grid-cols-2">
                     @foreach ([
                         'venta_publico' => 'Disponible para venta al público',
                         'uso_interno' => 'Uso interno de la clínica',
@@ -164,10 +164,10 @@
             </form>
         </article>
 
-        <div class="flex flex-col gap-6">
-            <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <div class="flex min-w-0 flex-col gap-6">
+            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar proveedor</h2>
-                <form method="POST" action="{{ route('portal.inventario.proveedores.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
+                <form method="POST" action="{{ route('portal.inventario.proveedores.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
                     <input type="hidden" name="formulario" value="proveedor">
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
@@ -186,14 +186,14 @@
                 </form>
             </article>
 
-            <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Recibir compra</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Cada recepción crea un lote y un movimiento auditable de entrada.</p>
-                <form method="POST" action="{{ route('portal.inventario.compras.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
+                <form method="POST" action="{{ route('portal.inventario.compras.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
                         Proveedor
-                        <select name="proveedor_id" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <select name="proveedor_id" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
                             <option value="">Sin proveedor</option>
                             @foreach ($proveedores as $proveedor)
                                 <option value="{{ $proveedor->id }}">{{ $proveedor->nombre }}</option>
@@ -206,7 +206,7 @@
                     </label>
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
                         Producto
-                        <select name="detalles[0][producto_id]" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <select name="detalles[0][producto_id]" required class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
                             <option value="">Selecciona un producto</option>
                             @foreach ($productosSeleccionables as $producto)
                                 <option value="{{ $producto->id }}">{{ $producto->codigo }} · {{ $producto->nombre }}</option>
@@ -237,14 +237,14 @@
                 </form>
             </article>
 
-            <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar consumo</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">El sistema asigna las unidades de los lotes con caducidad más próxima y no permite salidas superiores a las existencias.</p>
-                <form method="POST" action="{{ route('portal.inventario.consumos.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
+                <form method="POST" action="{{ route('portal.inventario.consumos.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
                         Producto
-                        <select name="producto_id" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <select name="producto_id" required class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
                             <option value="">Selecciona un producto</option>
                             @foreach ($productosSeleccionables as $producto)
                                 <option value="{{ $producto->id }}">{{ $producto->codigo }} · {{ $producto->nombre }}</option>
