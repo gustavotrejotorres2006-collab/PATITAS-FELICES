@@ -5,6 +5,7 @@ namespace App\Http\Requests\Portal;
 use App\Models\Cirugia;
 use App\Models\Profesional;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -107,8 +108,36 @@ class ProgramacionCirugiaRequest extends FormRequest
     }
 
     /**
+     * Elige la bolsa de errores antes de lanzar la excepción de validación:
+     * la programación desde el tablero usa `programarCirugia` para no
+     * mezclarse con los demás formularios de la pantalla; la reprogramación
+     * conserva `default` porque su formulario está solo en su propia vista.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        $this->errorBag = $this->esReprogramacion() ? 'default' : 'programarCirugia';
+
+        parent::failedValidation($validator);
+    }
+
+    /**
+     * La programación vuelve a la pestaña de cirugías del tablero; la
+     * reprogramación vuelve a su formulario (URL anterior).
+     */
+    protected function getRedirectUrl(): string
+    {
+        if ($this->esReprogramacion()) {
+            return parent::getRedirectUrl();
+        }
+
+        return route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']);
+    }
+
+    /**
      * Indica si la petición reprograma una cirugía existente (la ruta
-     * incluye el parámetro `cirugia`).
+     * incluye el parámetro `cirugia`). Es lo que distingue ambos usos de
+     * esta Form Request, porque solo `portal.cirugias.reprogramar.update`
+     * declara ese parámetro.
      */
     private function esReprogramacion(): bool
     {

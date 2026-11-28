@@ -8,8 +8,8 @@
  * - `surgeryAttentions`: sin cirugía en estado `programada`.
  * - Ambas exigen atención abierta, con propietario y con nota clínica, se ordenan por
  *   `fecha_atencion` desc y el veterinario solo ve sus propias atenciones.
- * - `productos` solo se consulta si alguna cirugía programada cumple
- *   `now() + 1 min >= programada_at`.
+ * - `productos` solo se consulta en la pestaña de cirugías y si alguna
+ *   cirugía programada cumple `now() + 1 min >= programada_at`.
  */
 
 use App\Models\Atencion;
@@ -101,11 +101,14 @@ function listadosIds(Collection $atenciones): array
 }
 
 /**
- * Consulta el índice como el usuario indicado y devuelve la respuesta.
+ * Consulta el índice como el usuario indicado, en la pestaña indicada (o la
+ * predeterminada), y devuelve la respuesta.
  */
-function listadosIndice(TestCase $test, User $usuario): TestResponse
+function listadosIndice(TestCase $test, User $usuario, ?string $pestana = null): TestResponse
 {
-    return $test->actingAs($usuario)->get(route('portal.hospitalizaciones.index'))->assertOk();
+    $parametros = $pestana === null ? [] : ['pestana' => $pestana];
+
+    return $test->actingAs($usuario)->get(route('portal.hospitalizaciones.index', $parametros))->assertOk();
 }
 
 describe('lista de admisión', function (): void {
@@ -213,7 +216,7 @@ describe('catálogo de insumos', function (): void {
         $administrador = UserFactory::new()->administrador()->create();
 
         DB::enableQueryLog();
-        listadosIndice($this, $administrador)
+        listadosIndice($this, $administrador, 'cirugias')
             ->assertViewHas('productos', fn (Collection $productos): bool => $productos->isEmpty())
             ->assertDontSee('Cerrar cirugía y registrar insumos');
         $consultasDeProductos = collect(DB::getQueryLog())
@@ -230,7 +233,7 @@ describe('catálogo de insumos', function (): void {
         $administrador = UserFactory::new()->administrador()->create();
 
         DB::enableQueryLog();
-        listadosIndice($this, $administrador)
+        listadosIndice($this, $administrador, 'cirugias')
             ->assertViewHas('productos', fn (Collection $productos): bool => $productos->isEmpty());
 
         expect(collect(DB::getQueryLog())->pluck('query')->filter(fn (string $sql): bool => str_contains($sql, 'from "productos"')))
@@ -241,7 +244,7 @@ describe('catálogo de insumos', function (): void {
         listadosCirugia(listadosAtencion(), programadaAt: now()->addMinute()->toImmutable());
         $producto = ProductoFactory::new()->conStock(10)->create();
 
-        listadosIndice($this, UserFactory::new()->administrador()->create())
+        listadosIndice($this, UserFactory::new()->administrador()->create(), 'cirugias')
             ->assertViewHas('productos', fn (Collection $productos): bool => $productos->pluck('id')->all() === [$producto->id])
             ->assertDontSee('Cerrar cirugía y registrar insumos');
     });
@@ -260,7 +263,7 @@ describe('catálogo de insumos', function (): void {
         $administrador = UserFactory::new()->administrador()->create();
 
         DB::enableQueryLog();
-        listadosIndice($this, $administrador)
+        listadosIndice($this, $administrador, 'cirugias')
             ->assertViewHas('productos', fn (Collection $productos): bool => $productos->pluck('id')->all() === [$vigente->id])
             ->assertSee('Cerrar cirugía y registrar insumos')
             ->assertSee('<option value="'.$vigente->id.'">Sutura absorbible (pieza)</option>', false)
@@ -278,7 +281,7 @@ describe('catálogo de insumos', function (): void {
         listadosCirugia(listadosAtencion($veterinario), programadaAt: now()->subMinutes(5)->toImmutable());
         $producto = ProductoFactory::new()->conStock(5)->create();
 
-        listadosIndice($this, $veterinario->user)
+        listadosIndice($this, $veterinario->user, 'cirugias')
             ->assertViewHas('productos', fn (Collection $productos): bool => $productos->pluck('id')->all() === [$producto->id])
             ->assertSee('Cerrar cirugía y registrar insumos');
     });
@@ -288,7 +291,7 @@ describe('catálogo de insumos', function (): void {
         listadosCirugia(listadosAtencion(), programadaAt: now()->subHour()->toImmutable());
         ProductoFactory::new()->conStock(5)->create();
 
-        listadosIndice($this, $veterinario->user)
+        listadosIndice($this, $veterinario->user, 'cirugias')
             ->assertViewHas('cirugias', fn (Collection $cirugias): bool => $cirugias->isEmpty())
             ->assertViewHas('productos', fn (Collection $productos): bool => $productos->isEmpty());
     });

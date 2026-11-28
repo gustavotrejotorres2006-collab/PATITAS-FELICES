@@ -136,7 +136,7 @@ it('registra en los insumos de la cirugía el número de cada lote consumido', f
         ->post(route('portal.cirugias.completar', $cirugia), [
             'insumos' => [['producto_id' => $producto->id, 'cantidad' => 12]],
         ])
-        ->assertRedirect(route('portal.hospitalizaciones.index'))
+        ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertSessionHasNoErrors();
 
     $insumos = DB::table('cirugia_insumos')

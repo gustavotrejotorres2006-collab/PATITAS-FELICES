@@ -15,6 +15,23 @@ use Illuminate\Foundation\Http\FormRequest;
 class CancelarCirugiaRequest extends FormRequest
 {
     /**
+     * Bolsa de errores del formulario de cancelación en el tablero, para no
+     * mezclarlos con los de otros formularios de la misma pantalla.
+     *
+     * @var string
+     */
+    protected $errorBag = 'cancelarCirugia';
+
+    /**
+     * Ante un error de validación se vuelve a la pestaña de cirugías del
+     * tablero, donde está el formulario de cancelación.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']);
+    }
+
+    /**
      * Autoriza antes de validar, para no revelar con errores de validación
      * la existencia de cirugías ajenas: exige un profesional activo (403)
      * salvo al Administrador y que participe en la cirugía (404), con la

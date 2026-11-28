@@ -98,7 +98,7 @@ it('agrupa los espacios por tipo con contadores por estado y desinfección solo 
     EspacioClinicoFactory::new()->hospitalizacion()->inactivo()->create(['nombre' => 'Cama dada de baja']);
 
     $response = $this->actingAs(UserFactory::new()->administrador()->create())
-        ->get(route('portal.hospitalizaciones.index'))
+        ->get(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']))
         ->assertOk()
         ->assertDontSee('Cama dada de baja');
 
@@ -120,13 +120,13 @@ it('omite el grupo sin espacios y muestra el vacío cuando no hay ninguno', func
     $administrador = UserFactory::new()->administrador()->create();
 
     $this->actingAs($administrador)
-        ->get(route('portal.hospitalizaciones.index'))
+        ->get(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']))
         ->assertOk()
         ->assertSee('Todavía no hay espacios clínicos registrados.');
 
     EspacioClinicoFactory::new()->quirofano()->create();
 
-    $this->get(route('portal.hospitalizaciones.index'))
+    $this->get(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']))
         ->assertOk()
         ->assertSee('id="spaces-quirofano-heading"', false)
         ->assertDontSee('id="spaces-hospitalizacion-heading"', false)
@@ -138,13 +138,13 @@ it('ofrece agregar espacios solo al administrador y plegado sin errores', functi
     $veterinario = ProfesionalFactory::new()->veterinario()->create()->user;
 
     $detalles = espaciosAgrupadosDetalles(
-        $this->actingAs($administrador)->get(route('portal.hospitalizaciones.index'))->assertOk(),
+        $this->actingAs($administrador)->get(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']))->assertOk(),
     );
     expect($detalles)->not->toBeNull()
         ->and($detalles->hasAttribute('open'))->toBeFalse();
 
     $this->actingAs($veterinario)
-        ->get(route('portal.hospitalizaciones.index'))
+        ->get(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']))
         ->assertOk()
         ->assertDontSee('action="'.route('portal.espacios.store').'"', false);
 });
@@ -173,13 +173,19 @@ it('despliega el alta de espacios cuando el tipo se rechaza', function (): void 
 });
 
 it('mantiene plegado el alta de espacios cuando falla otro formulario', function (): void {
-    $response = $this->actingAs(UserFactory::new()->administrador()->create())
+    $this->actingAs(UserFactory::new()->administrador()->create())
         ->from(route('portal.hospitalizaciones.index'))
-        ->followingRedirects()
         ->post(route('portal.hospitalizaciones.store'), [])
-        ->assertOk();
+        ->assertSessionHasErrorsIn('ingreso', ['atencion_id', 'espacio_id']);
 
-    expect(espaciosAgrupadosDetalles($response)?->hasAttribute('open'))->toBeFalse();
+    /*
+     * Los errores del ingreso siguen en la sesión flash al abrir la pestaña de
+     * espacios: no deben desplegar su formulario.
+     */
+    $response = $this->get(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']))->assertOk();
+
+    expect(espaciosAgrupadosDetalles($response))->not->toBeNull()
+        ->and(espaciosAgrupadosDetalles($response)->hasAttribute('open'))->toBeFalse();
 });
 
 it('repite las mismas opciones escapadas de insumos en los tres selects de cada cirugía vencida', function (): void {
@@ -190,7 +196,7 @@ it('repite las mismas opciones escapadas de insumos en los tres selects de cada 
     $esperadas = ['Sin insumo adicional', '<b>x</b> (pieza)', 'Sutura (pieza)'];
 
     $response = $this->actingAs(UserFactory::new()->administrador()->create())
-        ->get(route('portal.hospitalizaciones.index'))
+        ->get(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertOk()
         ->assertSee('<option value="'.$malicioso->id.'">&lt;b&gt;x&lt;/b&gt; (pieza)</option>', false)
         ->assertSee('<option value="'.$sutura->id.'">Sutura (pieza)</option>', false)

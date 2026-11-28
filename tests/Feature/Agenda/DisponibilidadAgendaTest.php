@@ -291,7 +291,7 @@ describe('cirugías', function (): void {
                 ->create(['profesional_id' => $cirujano->id]),
         );
 
-        $respuesta->assertRedirect(route('portal.hospitalizaciones.index'))
+        $respuesta->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors(['programada_at' => DISPONIBILIDAD_FUERA_DE_JORNADA]);
         $this->assertDatabaseCount('cirugias', 0);
     });
@@ -317,7 +317,7 @@ describe('cirugías', function (): void {
                 ->create(['profesional_id' => $cirujano->id]),
         )
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('portal.hospitalizaciones.index'));
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']));
 
         $this->assertDatabaseCount('cirugias', 1);
         $this->assertDatabaseHas('cirugias', [

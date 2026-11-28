@@ -301,7 +301,7 @@ describe('hospitalizaciones', function (): void {
 
         $this->actingAs($administrador)
             ->post(route('portal.hospitalizaciones.alta', $hospitalizacion))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']))
             ->assertSessionHasNoErrors();
 
         expect($hospitalizacion->fresh()->estado)->toBe('alta')
@@ -331,7 +331,7 @@ describe('cirugías', function (): void {
 
         $this->actingAs($usuario)
             ->post(route('portal.cirugias.completar', $cirugia))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasNoErrors();
 
         expect($cirugia->fresh()->estado)->toBe('completada')
@@ -468,17 +468,31 @@ describe('tablero hospitalario', function (): void {
             ->assertViewHas('hospitalizaciones', fn (Collection $hospitalizaciones): bool => $hospitalizaciones->pluck('id')->all() === [$propio['hospitalizacion']->id])
             ->assertViewHas('cirugias', fn (Collection $cirugias): bool => $cirugias->pluck('id')->all() === [$propio['cirugia']->id]);
 
-        foreach (['Recomendada', 'Internada', 'Quirurgica'] as $sufijo) {
+        /*
+         * El tablero solo renderiza la pestaña activa: la de hospitalización
+         * muestra la admisión y los internados; la de cirugías, la
+         * programación y las cirugías programadas. En ninguna aparece lo ajeno.
+         */
+        $cirugias = $this->get(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))->assertOk();
+
+        foreach (['Recomendada', 'Internada'] as $sufijo) {
             $respuesta->assertSee("TopacioPropio{$sufijo}")->assertDontSee("ZafiroAjeno{$sufijo}");
         }
 
-        $respuesta->assertSee($propio['recomendada']->folio)
-            ->assertSee('HOS-TopacioPropio')
-            ->assertSee('CIR-TopacioPropio')
-            ->assertDontSee($ajeno['recomendada']->folio)
-            ->assertDontSee($ajeno['hospitalizacion']->atencion->folio)
-            ->assertDontSee('HOS-ZafiroAjeno')
-            ->assertDontSee('CIR-ZafiroAjeno');
+        foreach (['Recomendada', 'Quirurgica'] as $sufijo) {
+            $cirugias->assertSee("TopacioPropio{$sufijo}")->assertDontSee("ZafiroAjeno{$sufijo}");
+        }
+
+        foreach ([$respuesta, $cirugias] as $pestana) {
+            $pestana->assertSee($propio['recomendada']->folio)
+                ->assertDontSee($ajeno['recomendada']->folio)
+                ->assertDontSee($ajeno['hospitalizacion']->atencion->folio)
+                ->assertDontSee('HOS-ZafiroAjeno')
+                ->assertDontSee('CIR-ZafiroAjeno');
+        }
+
+        $respuesta->assertSee('HOS-TopacioPropio');
+        $cirugias->assertSee('CIR-TopacioPropio');
     });
 });
 

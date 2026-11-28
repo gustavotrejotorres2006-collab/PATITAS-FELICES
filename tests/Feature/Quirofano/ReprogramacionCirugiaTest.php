@@ -107,7 +107,7 @@ it('reprograma quirófano, profesionales y horario, reconfirma el consentimiento
             'espacio_id' => $quirofano->id,
             'anestesiologo_id' => $anestesiologo->id,
         ]))
-        ->assertRedirect(route('portal.hospitalizaciones.index'))
+        ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertSessionHasNoErrors()
         ->assertSessionHas('success', 'La cirugía se reprogramó y se reservaron los nuevos horarios.');
 
@@ -271,7 +271,7 @@ it('rechaza reprogramar una cirugía que no está programada', function (string 
     $this->post(route('portal.cirugias.reprogramar.update', $cirugia), reprogramacionQxDatos($cirugia))
         ->assertSessionHasErrors(['cirugia' => 'Solo se pueden reprogramar cirugías programadas.']);
     $this->get(route('portal.cirugias.reprogramar', $cirugia))
-        ->assertRedirect(route('portal.hospitalizaciones.index'))
+        ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertSessionHasErrors(['cirugia' => 'Solo se pueden reprogramar cirugías programadas.']);
 
     expect(reprogramacionQxHuella($cirugia))->toEqual($anterior);

@@ -131,7 +131,7 @@ describe('Administrador sin profesional (H-1, H-4)', function (): void {
 
         $this->actingAs($administrador)
             ->post(route('portal.espacios.desinfectar', $espacio))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']))
             ->assertSessionHasNoErrors();
 
         expect($espacio->fresh()->estado)->toBe('disponible')
@@ -154,7 +154,7 @@ describe('Administrador sin profesional (H-1, H-4)', function (): void {
                 'duracion_minutos' => 60,
                 'consentimiento_firmado' => '1',
             ])
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('cirugias', [
@@ -175,7 +175,7 @@ describe('Administrador sin profesional (H-1, H-4)', function (): void {
 
         $this->actingAs($administrador)
             ->post(route('portal.hospitalizaciones.store'), ['atencion_id' => $atencion->id, 'espacio_id' => $cama->id])
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']))
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('hospitalizaciones', [
@@ -213,7 +213,7 @@ describe('hospitalización con atención cerrada (H-3)', function (): void {
 
         $this->actingAs($profesional->user)
             ->post(route('portal.hospitalizaciones.alta', $hospitalizacion))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']))
             ->assertSessionHasNoErrors();
 
         expect($hospitalizacion->fresh()->estado)->toBe('alta')
@@ -242,7 +242,7 @@ describe('hospitalización con atención cerrada (H-3)', function (): void {
 
         $this->actingAs($profesional->user)
             ->post(route('portal.cirugias.completar', $cirugia))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasNoErrors();
 
         expect($cirugia->fresh()->estado)->toBe('completada')

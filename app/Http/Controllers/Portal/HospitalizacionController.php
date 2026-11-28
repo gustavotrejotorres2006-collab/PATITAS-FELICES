@@ -13,6 +13,7 @@ use App\Models\Producto;
 use App\Models\Profesional;
 use App\Models\User;
 use App\Services\HospitalizacionService;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,10 +23,39 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Tablero hospitalario organizado en pestañas (cirugías, hospitalización y
+ * espacios clínicos).
+ *
+ * Cada acción vuelve a la pestaña donde está su formulario, también cuando
+ * falla la validación. Los errores de validación de cada formulario usan su
+ * propia bolsa (`programarCirugia`, `cancelarCirugia`, `completarCirugia`,
+ * `ingreso`, `monitoreo` y `espacio`); las reglas de negocio que rechaza
+ * `HospitalizacionService` permanecen en la bolsa `default` y se muestran como
+ * alerta general.
+ */
 class HospitalizacionController extends Controller
 {
+    /**
+     * Pestañas del tablero, en el orden en que se muestran. El parámetro de
+     * consulta `pestana` solo acepta estos valores.
+     *
+     * @var list<string>
+     */
+    public const array PESTANAS = ['cirugias', 'hospitalizacion', 'espacios'];
+
+    /**
+     * Pestaña que se muestra cuando la consulta no indica una válida.
+     */
+    public const string PESTANA_POR_DEFECTO = 'hospitalizacion';
+
+    /**
+     * Muestra el tablero en la pestaña solicitada. Una pestaña ausente o
+     * desconocida se sustituye por la predeterminada sin devolver error.
+     */
     public function index(Request $request): View
     {
+        $pestana = $this->requestedTab($request);
         $professional = $this->authenticatedProfessional($request);
         $openAttentions = Atencion::query()
             ->where('estado', 'abierta')
@@ -100,7 +130,7 @@ class HospitalizacionController extends Controller
             ->orderBy('nombre')
             ->orderBy('apellido')
             ->get(['id', 'nombre', 'apellido']);
-        $productos = $this->hasSurgeryReadyToComplete($cirugias)
+        $productos = $pestana === 'cirugias' && $this->hasSurgeryReadyToComplete($cirugias)
             ? Producto::query()
                 ->where('estado', 'activo')
                 ->whereHas('lotes', fn (Builder $query) => $query
@@ -123,77 +153,87 @@ class HospitalizacionController extends Controller
             'espaciosDisponibles',
             'hospitalizaciones',
             'hospitalizacionesVencidas',
+            'pestana',
             'productos',
             'profesionales',
             'surgeryAttentions',
         ));
     }
 
+    /**
+     * Registra un espacio clínico (solo Administrador). Los errores de
+     * validación usan la bolsa `espacio`.
+     */
     public function storeSpace(Request $request, HospitalizacionService $service): RedirectResponse
     {
         abort_unless($this->isAdministrator($request->user()), 403);
 
-        $data = $request->validate([
-            'nombre' => ['required', 'string', 'max:150', Rule::unique('espacios_clinicos', 'nombre')],
-            'tipo' => ['required', Rule::in(['quirofano', 'hospitalizacion'])],
-        ]);
-        $service->createSpace($data, $request->user());
+        return $this->withinTab('espacios', function () use ($request, $service): RedirectResponse {
+            $data = $request->validateWithBag('espacio', [
+                'nombre' => ['required', 'string', 'max:150', Rule::unique('espacios_clinicos', 'nombre')],
+                'tipo' => ['required', Rule::in(['quirofano', 'hospitalizacion'])],
+            ]);
+            $service->createSpace($data, $request->user());
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'El espacio clínico quedó registrado.');
+            return $this->redirectToTab('espacios')
+                ->with('success', 'El espacio clínico quedó registrado.');
+        });
     }
 
     /**
      * Programa una cirugía. `ProgramacionCirugiaRequest` exige un profesional
-     * activo (salvo al Administrador) antes de validar; aquí se comprueba que
-     * la atención pertenezca al veterinario.
+     * activo (salvo al Administrador) antes de validar y devuelve sus errores
+     * en la bolsa `programarCirugia`; aquí se comprueba que la atención
+     * pertenezca al veterinario.
      */
     public function storeSurgery(ProgramacionCirugiaRequest $request, HospitalizacionService $service): RedirectResponse
     {
         $data = $request->validated();
         $attention = Atencion::query()->findOrFail($data['atencion_id']);
         $this->ensureAtencionAccess($request, $attention);
-        $service->scheduleSurgery($data, $request->user());
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'La cirugía quedó programada y se bloquearon los horarios correspondientes.');
+        return $this->withinTab('cirugias', function () use ($data, $request, $service): RedirectResponse {
+            $service->scheduleSurgery($data, $request->user());
+
+            return $this->redirectToTab('cirugias')
+                ->with('success', 'La cirugía quedó programada y se bloquearon los horarios correspondientes.');
+        });
     }
 
     /**
      * Cancela una cirugía programada con su motivo. El acceso (403/404) lo
-     * resuelve `CancelarCirugiaRequest` antes de validar.
+     * resuelve `CancelarCirugiaRequest` antes de validar, y sus errores de
+     * validación usan la bolsa `cancelarCirugia`.
      */
     public function cancelSurgery(
         CancelarCirugiaRequest $request,
         Cirugia $cirugia,
         HospitalizacionService $service,
     ): RedirectResponse {
-        $service->cancelSurgery(
-            $cirugia,
-            $request->motivo(),
-            $request->user(),
-            $request->ip(),
-            $request->userAgent(),
-        );
+        return $this->withinTab('cirugias', function () use ($request, $cirugia, $service): RedirectResponse {
+            $service->cancelSurgery(
+                $cirugia,
+                $request->motivo(),
+                $request->user(),
+                $request->ip(),
+                $request->userAgent(),
+            );
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'La cirugía se canceló y sus horarios quedaron disponibles.');
+            return $this->redirectToTab('cirugias')
+                ->with('success', 'La cirugía se canceló y sus horarios quedaron disponibles.');
+        });
     }
 
     /**
      * Muestra el formulario para reprogramar una cirugía programada. Si ya no
-     * puede reprogramarse, vuelve al tablero con el motivo.
+     * puede reprogramarse, vuelve a la pestaña de cirugías con el motivo.
      */
     public function editSurgerySchedule(Request $request, Cirugia $cirugia): View|RedirectResponse
     {
         $this->ensureSurgeryAccess($request, $cirugia);
 
         if ($cirugia->estado !== 'programada') {
-            return redirect()
-                ->route('portal.hospitalizaciones.index')
+            return $this->redirectToTab('cirugias')
                 ->withErrors(['cirugia' => 'Solo se pueden reprogramar cirugías programadas.']);
         }
 
@@ -222,6 +262,10 @@ class HospitalizacionController extends Controller
     /**
      * Reprograma una cirugía programada. El acceso (403/404) lo resuelve
      * `ProgramacionCirugiaRequest` antes de validar.
+     *
+     * Los errores (de validación y del servicio) vuelven al formulario de
+     * reprogramación en la bolsa `default`, porque es ahí donde se muestran;
+     * solo el resultado correcto vuelve a la pestaña de cirugías.
      */
     public function rescheduleSurgery(
         ProgramacionCirugiaRequest $request,
@@ -236,75 +280,90 @@ class HospitalizacionController extends Controller
             $request->userAgent(),
         );
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
+        return $this->redirectToTab('cirugias')
             ->with('success', 'La cirugía se reprogramó y se reservaron los nuevos horarios.');
     }
 
+    /**
+     * Cierra una cirugía y descuenta sus insumos. Los errores de validación de
+     * los insumos usan la bolsa `completarCirugia`.
+     */
     public function completeSurgery(
         Request $request,
         Cirugia $cirugia,
         HospitalizacionService $service,
     ): RedirectResponse {
         $this->ensureSurgeryAccess($request, $cirugia);
-        $data = $request->validate([
-            'insumos' => ['nullable', 'array', 'max:20'],
-            'insumos.*.producto_id' => [
-                'nullable',
-                'integer',
-                'distinct',
-                Rule::exists('productos', 'id')->where('estado', 'activo'),
-            ],
-            'insumos.*.cantidad' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
-        ]);
-        $supplies = [];
 
-        foreach ($data['insumos'] ?? [] as $index => $supply) {
-            $hasProduct = isset($supply['producto_id']) && $supply['producto_id'] !== '';
-            $hasQuantity = isset($supply['cantidad']) && $supply['cantidad'] !== '';
+        return $this->withinTab('cirugias', function () use ($request, $cirugia, $service): RedirectResponse {
+            $data = $request->validateWithBag('completarCirugia', [
+                'insumos' => ['nullable', 'array', 'max:20'],
+                'insumos.*.producto_id' => [
+                    'nullable',
+                    'integer',
+                    'distinct',
+                    Rule::exists('productos', 'id')->where('estado', 'activo'),
+                ],
+                'insumos.*.cantidad' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
+            ]);
+            $supplies = [];
 
-            if ($hasProduct !== $hasQuantity) {
-                throw ValidationException::withMessages([
-                    "insumos.{$index}.".($hasProduct ? 'cantidad' : 'producto_id') => 'Selecciona un producto e indica su cantidad utilizada.',
-                ]);
+            foreach ($data['insumos'] ?? [] as $index => $supply) {
+                $hasProduct = isset($supply['producto_id']) && $supply['producto_id'] !== '';
+                $hasQuantity = isset($supply['cantidad']) && $supply['cantidad'] !== '';
+
+                if ($hasProduct !== $hasQuantity) {
+                    throw ValidationException::withMessages([
+                        "insumos.{$index}.".($hasProduct ? 'cantidad' : 'producto_id') => 'Selecciona un producto e indica su cantidad utilizada.',
+                    ])->errorBag('completarCirugia');
+                }
+
+                if ($hasProduct) {
+                    $supplies[] = $supply;
+                }
             }
 
-            if ($hasProduct) {
-                $supplies[] = $supply;
-            }
-        }
+            $service->completeSurgery($cirugia, $supplies, $request->user());
 
-        $service->completeSurgery($cirugia, $supplies, $request->user());
-
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'La cirugía quedó cerrada, los insumos se descontaron por FIFO y el quirófano requiere desinfección.');
+            return $this->redirectToTab('cirugias')
+                ->with('success', 'La cirugía quedó cerrada, los insumos se descontaron por FIFO y el quirófano requiere desinfección.');
+        });
     }
 
+    /**
+     * Ingresa una mascota a un espacio de hospitalización. Los errores de
+     * validación usan la bolsa `ingreso`.
+     */
     public function storeHospitalization(Request $request, HospitalizacionService $service): RedirectResponse
     {
         $this->authenticatedProfessional($request);
-        $data = $request->validate([
-            'atencion_id' => ['required', 'integer'],
-            'espacio_id' => [
-                'required',
-                'integer',
-                Rule::exists('espacios_clinicos', 'id')
-                    ->where('tipo', 'hospitalizacion')
-                    ->where('estado', 'disponible')
-                    ->where('activo', true),
-            ],
-        ]);
-        $attention = Atencion::query()->findOrFail($data['atencion_id']);
-        $this->ensureAtencionAccess($request, $attention);
-        $space = EspacioClinico::query()->findOrFail($data['espacio_id']);
-        $service->admit($attention, $space, $request->user());
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'La mascota ingresó al espacio de hospitalización.');
+        return $this->withinTab('hospitalizacion', function () use ($request, $service): RedirectResponse {
+            $data = $request->validateWithBag('ingreso', [
+                'atencion_id' => ['required', 'integer'],
+                'espacio_id' => [
+                    'required',
+                    'integer',
+                    Rule::exists('espacios_clinicos', 'id')
+                        ->where('tipo', 'hospitalizacion')
+                        ->where('estado', 'disponible')
+                        ->where('activo', true),
+                ],
+            ]);
+            $attention = Atencion::query()->findOrFail($data['atencion_id']);
+            $this->ensureAtencionAccess($request, $attention);
+            $space = EspacioClinico::query()->findOrFail($data['espacio_id']);
+            $service->admit($attention, $space, $request->user());
+
+            return $this->redirectToTab('hospitalizacion')
+                ->with('success', 'La mascota ingresó al espacio de hospitalización.');
+        });
     }
 
+    /**
+     * Registra un monitoreo de la hospitalización. Los errores de validación
+     * usan la bolsa `monitoreo`.
+     */
     public function storeMonitoring(
         Request $request,
         Hospitalizacion $hospitalizacion,
@@ -312,44 +371,90 @@ class HospitalizacionController extends Controller
     ): RedirectResponse {
         abort_unless($this->authenticatedProfessional($request) instanceof Profesional, 403);
         $this->ensureAtencionAccess($request, $hospitalizacion->atencion);
-        $data = $request->validate([
-            'temperatura_c' => ['required', 'numeric', 'between:20,50'],
-            'frecuencia_cardiaca' => ['nullable', 'integer', 'between:1,500'],
-            'frecuencia_respiratoria' => ['nullable', 'integer', 'between:1,300'],
-            'tratamiento' => ['required', 'string', 'max:5000'],
-            'nota_progreso' => ['required', 'string', 'max:10000'],
-        ]);
-        $service->recordMonitoring($hospitalizacion, $data, $request->user());
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'Se registró el monitoreo y se agregó la nota al expediente clínico.');
+        return $this->withinTab('hospitalizacion', function () use ($request, $hospitalizacion, $service): RedirectResponse {
+            $data = $request->validateWithBag('monitoreo', [
+                'temperatura_c' => ['required', 'numeric', 'between:20,50'],
+                'frecuencia_cardiaca' => ['nullable', 'integer', 'between:1,500'],
+                'frecuencia_respiratoria' => ['nullable', 'integer', 'between:1,300'],
+                'tratamiento' => ['required', 'string', 'max:5000'],
+                'nota_progreso' => ['required', 'string', 'max:10000'],
+            ]);
+            $service->recordMonitoring($hospitalizacion, $data, $request->user());
+
+            return $this->redirectToTab('hospitalizacion')
+                ->with('success', 'Se registró el monitoreo y se agregó la nota al expediente clínico.');
+        });
     }
 
+    /**
+     * Registra el alta de una hospitalización.
+     */
     public function discharge(
         Request $request,
         Hospitalizacion $hospitalizacion,
         HospitalizacionService $service,
     ): RedirectResponse {
         $this->ensureAtencionAccess($request, $hospitalizacion->atencion);
-        $service->discharge($hospitalizacion, $request->user());
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'Se registró el alta y el espacio quedó pendiente de desinfección.');
+        return $this->withinTab('hospitalizacion', function () use ($request, $hospitalizacion, $service): RedirectResponse {
+            $service->discharge($hospitalizacion, $request->user());
+
+            return $this->redirectToTab('hospitalizacion')
+                ->with('success', 'Se registró el alta y el espacio quedó pendiente de desinfección.');
+        });
     }
 
+    /**
+     * Registra la desinfección de un espacio clínico.
+     */
     public function disinfect(
         Request $request,
         EspacioClinico $espacio,
         HospitalizacionService $service,
     ): RedirectResponse {
         $this->authenticatedProfessional($request);
-        $service->disinfect($espacio, $request->user());
 
-        return redirect()
-            ->route('portal.hospitalizaciones.index')
-            ->with('success', 'La desinfección quedó registrada y el espacio está disponible.');
+        return $this->withinTab('espacios', function () use ($request, $espacio, $service): RedirectResponse {
+            $service->disinfect($espacio, $request->user());
+
+            return $this->redirectToTab('espacios')
+                ->with('success', 'La desinfección quedó registrada y el espacio está disponible.');
+        });
+    }
+
+    /**
+     * Pestaña solicitada en la consulta, o la predeterminada si no es válida.
+     */
+    private function requestedTab(Request $request): string
+    {
+        $pestana = $request->query('pestana');
+
+        return in_array($pestana, self::PESTANAS, true) ? $pestana : self::PESTANA_POR_DEFECTO;
+    }
+
+    /**
+     * Redirección al tablero en la pestaña indicada.
+     */
+    private function redirectToTab(string $pestana): RedirectResponse
+    {
+        return redirect()->route('portal.hospitalizaciones.index', ['pestana' => $pestana]);
+    }
+
+    /**
+     * Ejecuta la acción y, si lanza una `ValidationException` (de la
+     * validación del controlador o de `HospitalizacionService`), la redirige
+     * a la pestaña indicada conservando la bolsa de errores que ya traiga.
+     *
+     * @param  Closure(): RedirectResponse  $action
+     */
+    private function withinTab(string $pestana, Closure $action): RedirectResponse
+    {
+        try {
+            return $action();
+        } catch (ValidationException $exception) {
+            throw $exception->redirectTo(route('portal.hospitalizaciones.index', ['pestana' => $pestana]));
+        }
     }
 
     /**

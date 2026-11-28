@@ -62,7 +62,7 @@ it('cancela la cirugía con su motivo, guarda quién y cuándo y lo audita', fun
 
     $this->actingAs($usuario)
         ->post(route('portal.cirugias.cancelar', $cirugia), ['motivo_cancelacion' => '  El propietario pospuso el procedimiento.  '])
-        ->assertRedirect(route('portal.hospitalizaciones.index'))
+        ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertSessionHasNoErrors()
         ->assertSessionHas('success', 'La cirugía se canceló y sus horarios quedaron disponibles.');
 
@@ -101,8 +101,8 @@ it('exige un motivo válido para cancelar', function (mixed $motivo): void {
     $this->actingAs(cancelacionResponsable($cirugia))
         ->from(route('portal.hospitalizaciones.index'))
         ->post(route('portal.cirugias.cancelar', $cirugia), ['motivo_cancelacion' => $motivo])
-        ->assertRedirect(route('portal.hospitalizaciones.index'))
-        ->assertSessionHasErrors('motivo_cancelacion');
+        ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
+        ->assertSessionHasErrorsIn('cancelarCirugia', 'motivo_cancelacion');
 
     expect($cirugia->fresh()->estado)->toBe('programada')
         ->and($cirugia->fresh()->motivo_cancelacion)->toBeNull();
@@ -224,7 +224,7 @@ it('ofrece en el tablero cancelar y reprogramar solo las cirugías programadas',
     $cancelada = cancelacionCirugia(factory: CirugiaFactory::new()->cancelada());
 
     $this->actingAs(UserFactory::new()->administrador()->create())
-        ->get(route('portal.hospitalizaciones.index'))
+        ->get(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertOk()
         ->assertSee('action="'.route('portal.cirugias.cancelar', $programada).'"', false)
         ->assertSee('href="'.route('portal.cirugias.reprogramar', $programada).'"', false)

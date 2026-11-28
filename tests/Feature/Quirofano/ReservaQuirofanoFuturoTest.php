@@ -53,7 +53,7 @@ it('permite programar a futuro en un quirófano ocupado o en limpieza sin altera
 
     $this->actingAs($atencion->profesional->user)
         ->post(route('portal.cirugias.store'), reservaDatos($atencion, $quirofano))
-        ->assertRedirect(route('portal.hospitalizaciones.index'))
+        ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertSessionHasNoErrors();
 
     expect(Cirugia::query()->sole()->espacio_id)->toBe($quirofano->id)
@@ -98,7 +98,7 @@ it('rechaza programar en un espacio inactivo o que no es quirófano', function (
 
     $this->actingAs($atencion->profesional->user)
         ->post(route('portal.cirugias.store'), reservaDatos($atencion, $factory->create()))
-        ->assertSessionHasErrors('espacio_id');
+        ->assertSessionHasErrorsIn('programarCirugia', 'espacio_id');
 
     $this->assertDatabaseCount('cirugias', 0);
 })->with([
@@ -147,7 +147,7 @@ it('lista en el formulario todos los quirófanos activos con su estado actual', 
     EspacioClinicoFactory::new()->quirofano()->inactivo()->create(['nombre' => 'Quirófano Dado de baja']);
 
     $this->actingAs($atencion->profesional->user)
-        ->get(route('portal.hospitalizaciones.index'))
+        ->get(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertOk()
         ->assertSeeInOrder(['Quirófano Alfa · Disponible', 'Quirófano Berilo · Ocupado', 'Quirófano Cuarzo · En limpieza'])
         ->assertDontSee('Quirófano Dado de baja');
