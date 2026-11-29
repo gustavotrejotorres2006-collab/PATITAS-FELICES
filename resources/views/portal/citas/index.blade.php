@@ -97,7 +97,7 @@
                 </div>
             </div>
         @else
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[52rem] border-collapse text-left text-sm">
                     <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                         <tr>

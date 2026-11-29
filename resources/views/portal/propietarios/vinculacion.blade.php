@@ -274,7 +274,7 @@
             @if ($historial->isEmpty())
                 <p class="text-sm text-on-surface-variant">Esta ficha no tiene vinculaciones registradas.</p>
             @else
-                <div class="overflow-x-auto">
+                <div class="relative overflow-x-auto">
                     <table class="w-full min-w-[48rem] border-collapse text-left text-sm">
                         <caption class="sr-only">Historial de vinculaciones de {{ $nombreCompleto }}</caption>
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
