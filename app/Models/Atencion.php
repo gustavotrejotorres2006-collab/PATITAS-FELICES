@@ -36,13 +36,15 @@ class Atencion extends Model
         'desparasitaciones',
         'antecedentesClinicos',
         'seguimientos',
+        'alergias',
     ];
 
     /**
      * Impide eliminar una atención que conserve historial clínico.
      *
      * Complementa las llaves foráneas `restrictOnDelete` de la base de datos
-     * (migración `restrict_delete_on_clinical_record_foreign_keys`) y cubre además
+     * (migraciones `restrict_delete_on_clinical_record_foreign_keys` y, para las
+     * alergias, `add_cartilla_columns_to_catalogo_vacunas_and_alergias`) y cubre además
      * vacunaciones, desparasitaciones, antecedentes y seguimientos, cuya llave usa
      * `nullOnDelete` y perderían en silencio su vínculo con la atención.
      *
@@ -152,5 +154,13 @@ class Atencion extends Model
     public function seguimientos(): HasMany
     {
         return $this->hasMany(Seguimiento::class, 'atencion_id');
+    }
+
+    /**
+     * Alergias registradas durante la atención.
+     */
+    public function alergias(): HasMany
+    {
+        return $this->hasMany(Alergia::class, 'atencion_id');
     }
 }

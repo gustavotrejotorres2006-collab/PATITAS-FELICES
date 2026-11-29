@@ -28,6 +28,11 @@ class Mascota extends Model
      */
     public const SEXOS = ['macho', 'hembra', 'no_especificado'];
 
+    /**
+     * Máximo de vacunaciones que muestra la cartilla (las más recientes).
+     */
+    public const LIMITE_CARTILLA = 50;
+
     protected $table = 'mascotas';
 
     protected $fillable = [
@@ -79,6 +84,50 @@ class Mascota extends Model
     public function atenciones(): HasMany
     {
         return $this->hasMany(Atencion::class, 'mascota_id');
+    }
+
+    /**
+     * Vacunaciones aplicadas a la mascota (cartilla de vacunación).
+     */
+    public function vacunaciones(): HasMany
+    {
+        return $this->hasMany(Vacunacion::class, 'mascota_id');
+    }
+
+    /**
+     * Alergias registradas de la mascota, activas e inactivas.
+     */
+    public function alergias(): HasMany
+    {
+        return $this->hasMany(Alergia::class, 'mascota_id');
+    }
+
+    /**
+     * Alergias vigentes de la mascota, de la más reciente a la más antigua.
+     */
+    public function alergiasActivas(): HasMany
+    {
+        return $this->alergias()
+            ->where('activa', true)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * Carga los datos de la cartilla: las `LIMITE_CARTILLA` + 1 vacunaciones
+     * más recientes con su vacuna (la adicional solo indica que hay más) y las
+     * alergias activas. Lo usan la ficha de la mascota y el expediente.
+     */
+    public function cargarCartilla(): static
+    {
+        return $this->load([
+            'vacunaciones' => fn (HasMany $query) => $query
+                ->with('vacuna:id,nombre')
+                ->orderByDesc('fecha_aplicacion')
+                ->orderByDesc('id')
+                ->limit(self::LIMITE_CARTILLA + 1),
+            'alergiasActivas',
+        ]);
     }
 
     /**

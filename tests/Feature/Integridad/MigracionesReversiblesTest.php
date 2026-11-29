@@ -302,6 +302,32 @@ describe('gramática MariaDB de las migraciones de la Etapa 3', function (): voi
     });
 });
 
+describe('gramática MariaDB de la cartilla de vacunación y alergias (P-20)', function (): void {
+    it('crea las columnas, llaves e índices y los revierte respaldando la llave de la mascota', function (): void {
+        $migracion = require database_path('migrations/2026_11_28_180253_add_cartilla_columns_to_catalogo_vacunas_and_alergias.php');
+
+        expect(migracionesSentenciasMariadb($migracion, 'up'))->toBe([
+            'alter table `catalogo_vacunas` add `intervalo_refuerzo_dias` smallint unsigned null',
+            'alter table `alergias` add `atencion_id` bigint unsigned null',
+            'alter table `alergias` add constraint `alergias_atencion_id_foreign` foreign key (`atencion_id`) references `atenciones` (`id`) on delete restrict',
+            'alter table `alergias` add `registrada_por` bigint unsigned null',
+            'alter table `alergias` add constraint `alergias_registrada_por_foreign` foreign key (`registrada_por`) references `users` (`id`) on delete set null',
+            'alter table `vacunaciones` add index `vacunaciones_mascota_fecha_index`(`mascota_id`, `fecha_aplicacion`)',
+            'alter table `alergias` add index `alergias_mascota_activa_index`(`mascota_id`, `activa`)',
+        ])->and(migracionesSentenciasMariadb($migracion, 'down'))->toBe([
+            'alter table `alergias` add index `alergias_mascota_id_foreign`(`mascota_id`)',
+            'alter table `alergias` drop index `alergias_mascota_activa_index`',
+            'alter table `vacunaciones` add index `vacunaciones_mascota_id_foreign`(`mascota_id`)',
+            'alter table `vacunaciones` drop index `vacunaciones_mascota_fecha_index`',
+            'alter table `alergias` drop foreign key `alergias_registrada_por_foreign`',
+            'alter table `alergias` drop `registrada_por`',
+            'alter table `alergias` drop foreign key `alergias_atencion_id_foreign`',
+            'alter table `alergias` drop `atencion_id`',
+            'alter table `catalogo_vacunas` drop `intervalo_refuerzo_dias`',
+        ]);
+    });
+});
+
 it('suelta la llave foránea de la vacuna antes que su índice único en MariaDB', function (): void {
     config(['database.connections.mariadb_simulada' => [
         'driver' => 'mariadb',

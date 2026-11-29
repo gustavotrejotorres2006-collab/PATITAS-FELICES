@@ -33,6 +33,7 @@
                 <p class="mt-1 text-sm text-on-surface-variant">
                     {{ ucfirst($atencion->mascota->especie) }} · {{ $atencion->propietario?->nombre ?? 'Sin propietario' }} · {{ $atencion->fecha_atencion->format('d/m/Y H:i') }}
                 </p>
+                @include('portal.atenciones.partials.aviso-alergias', ['alergias' => $atencion->mascota->alergiasActivas])
             </div>
             @if ($atencion->hospitalizacion_recomendada)
                 <span class="inline-flex items-center gap-2 rounded-full bg-error-container px-3 py-2 text-sm font-semibold text-on-error-container">
@@ -140,6 +141,48 @@
             @empty
                 <p class="mt-2 text-sm text-on-surface-variant">No se registraron vacunas aplicadas en esta consulta.</p>
             @endforelse
+        </article>
+    </section>
+
+    <section class="mt-6 grid min-w-0 gap-6 xl:grid-cols-2">
+        @include('portal.mascotas.partials.cartilla', [
+            'mascota' => $atencion->mascota,
+            'atencionEditable' => $atencion->estado === 'abierta' ? $atencion : null,
+            'verDetalleClinico' => true,
+        ])
+
+        <article id="registrar-alergia" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <h2 class="text-lg font-bold text-primary">Registrar alergia</h2>
+            @if ($atencion->estado === 'abierta')
+                <p class="mt-1 text-sm text-on-surface-variant">La alergia queda en la cartilla de {{ $atencion->mascota->nombre }} y se avisa en sus próximas atenciones.</p>
+                <x-alerta-errores bag="alergia" :excepto="['sustancia', 'reaccion', 'severidad', 'observaciones']" class="mt-4" />
+                <form method="POST" action="{{ route('portal.atenciones.alergias.store', $atencion) }}" class="mt-4 flex flex-col gap-4">
+                    @csrf
+                    <x-campo name="sustancia" label="Sustancia o alérgeno" bag="alergia" requerido>
+                        <input id="sustancia" name="sustancia" value="{{ old('sustancia') }}" maxlength="255" required aria-describedby="sustancia-error" @error('sustancia', 'alergia') aria-invalid="true" @enderror class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                    </x-campo>
+                    <x-campo name="severidad" label="Severidad" bag="alergia">
+                        <select id="severidad" name="severidad" aria-describedby="severidad-error" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                            <option value="">Sin especificar</option>
+                            @foreach ($severidades as $severidad)
+                                <option value="{{ $severidad }}" @selected(old('severidad') === $severidad)>{{ ucfirst($severidad) }}</option>
+                            @endforeach
+                        </select>
+                    </x-campo>
+                    <x-campo name="reaccion" label="Reacción observada" bag="alergia">
+                        <textarea id="reaccion" name="reaccion" rows="2" maxlength="2000" aria-describedby="reaccion-error" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('reaccion') }}</textarea>
+                    </x-campo>
+                    <x-campo name="observaciones" label="Observaciones" bag="alergia">
+                        <textarea id="observaciones" name="observaciones" rows="2" maxlength="2000" aria-describedby="observaciones-error" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('observaciones') }}</textarea>
+                    </x-campo>
+                    <x-boton class="w-fit text-sm">Registrar alergia</x-boton>
+                </form>
+            @else
+                <p role="note" class="mt-3 flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                    Esta atención está cerrada y no admite cambios en las alergias.
+                </p>
+            @endif
         </article>
     </section>
 

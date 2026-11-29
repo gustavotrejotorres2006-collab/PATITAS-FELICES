@@ -55,16 +55,21 @@ class MascotaController extends Controller
     }
 
     /**
-     * Ficha administrativa de la mascota (sin atenciones ni datos clínicos).
+     * Ficha de la mascota con su cartilla (vacunaciones y alergias activas,
+     * `Mascota::cargarCartilla()`); no muestra atenciones ni notas clínicas.
+     * El detalle clínico de la cartilla (reacción y observaciones de alergias,
+     * lote de vacunas) solo se muestra con `$verDetalleClinico`.
      */
     public function show(Request $request, Mascota $mascota): View
     {
         $mascota->load([
             'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
         ]);
+        $mascota->cargarCartilla();
         $puedeEditar = $this->puedeEditar($request);
+        $verDetalleClinico = $this->verDetalleClinico($request);
 
-        return view('portal.mascotas.show', compact('mascota', 'puedeEditar'));
+        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico'));
     }
 
     public function edit(Mascota $mascota): View
@@ -127,5 +132,19 @@ class MascotaController extends Controller
     private function puedeEditar(Request $request): bool
     {
         return $request->user()?->esAdministrador() ?? false;
+    }
+
+    /**
+     * Indica si el usuario autenticado puede ver el detalle clínico de la
+     * cartilla: Administrador y Veterinario (sin distinguir mayúsculas, como
+     * `User::esAdministrador()`); no la Recepcionista.
+     */
+    private function verDetalleClinico(Request $request): bool
+    {
+        return in_array(
+            strtolower($request->user()?->role?->nombre ?? ''),
+            ['administrador', 'veterinario'],
+            true,
+        );
     }
 }

@@ -9,6 +9,7 @@
  * mascota con atenciones tampoco admite el borrado físico.
  */
 
+use App\Models\Alergia;
 use App\Models\AntecedenteClinico;
 use App\Models\Atencion;
 use App\Models\AtencionDiagnostico;
@@ -80,6 +81,10 @@ function proteccionRegistrarHistorial(string $tipo, Atencion $atencion): Model
             'fecha_programada' => '2026-12-04 10:00:00',
             'motivo' => 'Revisión de herida.',
         ]),
+        'alergia' => tap(new Alergia(['mascota_id' => $atencion->mascota_id, 'sustancia' => 'Penicilina']), function (Alergia $alergia) use ($atencion): void {
+            $alergia->atencion_id = $atencion->id;
+            $alergia->save();
+        }),
     };
 }
 
@@ -108,7 +113,7 @@ it('impide eliminar con Eloquent una atención con historial clínico', function
     expect($registro->fresh()->atencion_id)->toBe($atencion->id);
 })->with([
     'signos vitales', 'nota clínica', 'diagnóstico', 'cirugía', 'hospitalización',
-    'vacunación', 'desparasitación', 'antecedente clínico', 'seguimiento',
+    'vacunación', 'desparasitación', 'antecedente clínico', 'seguimiento', 'alergia',
 ]);
 
 it('rechaza por integridad referencial el borrado directo de una atención con historial', function (string $tipo): void {
@@ -120,7 +125,7 @@ it('rechaza por integridad referencial el borrado directo de una atención con h
 
     $this->assertModelExists($atencion);
     $this->assertModelExists($registro);
-})->with(['signos vitales', 'nota clínica', 'diagnóstico', 'cirugía', 'hospitalización']);
+})->with(['signos vitales', 'nota clínica', 'diagnóstico', 'cirugía', 'hospitalización', 'alergia']);
 
 it('rechaza por integridad referencial el borrado directo de una cirugía con insumos', function (): void {
     $cirugia = CirugiaFactory::new()->create();
@@ -178,7 +183,7 @@ it('permite eliminar una atención sin historial clínico', function (): void {
 
 it('resuelve con carga anticipada todas las relaciones del historial clínico', function (): void {
     $atencion = AtencionFactory::new()->conNotaClinica()->conDiagnostico()->conSignosVitales()->create();
-    $registros = collect(['cirugía', 'hospitalización', 'vacunación', 'desparasitación', 'antecedente clínico', 'seguimiento'])
+    $registros = collect(['cirugía', 'hospitalización', 'vacunación', 'desparasitación', 'antecedente clínico', 'seguimiento', 'alergia'])
         ->mapWithKeys(fn (string $tipo): array => [$tipo => proteccionRegistrarHistorial($tipo, $atencion)]);
 
     $cargada = Atencion::query()->with(Atencion::RELACIONES_HISTORIAL)->findOrFail($atencion->id);
@@ -191,7 +196,8 @@ it('resuelve con carga anticipada todas las relaciones del historial clínico', 
         ->and($cargada->vacunaciones->modelKeys())->toBe([$registros['vacunación']->id])
         ->and($cargada->desparasitaciones->modelKeys())->toBe([$registros['desparasitación']->id])
         ->and($cargada->antecedentesClinicos->modelKeys())->toBe([$registros['antecedente clínico']->id])
-        ->and($cargada->seguimientos->modelKeys())->toBe([$registros['seguimiento']->id]);
+        ->and($cargada->seguimientos->modelKeys())->toBe([$registros['seguimiento']->id])
+        ->and($cargada->alergias->modelKeys())->toBe([$registros['alergia']->id]);
 });
 
 it('cambia a restrict las llaves del expediente y su rollback restaura la cascada', function (): void {

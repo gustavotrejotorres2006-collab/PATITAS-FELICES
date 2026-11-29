@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Alergia;
 use App\Models\Atencion;
 use App\Models\AtencionDiagnostico;
 use App\Models\CatalogoVacuna;
 use App\Models\Cita;
 use App\Models\Diagnostico;
+use App\Models\Mascota;
 use App\Models\NotaClinica;
 use App\Models\Profesional;
 use App\Models\SignosVitales;
@@ -14,6 +16,7 @@ use App\Models\User;
 use App\Models\Vacunacion;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +31,11 @@ class ClinicaService
      * de la misma cita escrita sin el candado de la cita.
      */
     private const MENSAJE_CITA_NO_ATENDIBLE = 'Esta cita ya fue atendida o no está asignada a tu perfil.';
+
+    /**
+     * Bolsa de errores del formulario de alergias del expediente.
+     */
+    public const BOLSA_ALERGIA = 'alergia';
 
     /**
      * El valor por defecto conserva la construcción directa (`new ClinicaService`)
@@ -76,9 +84,15 @@ class ClinicaService
     /**
      * Registra la atención de una cita y aplica las vacunas indicadas.
      *
-     * La relación `producto` de las vacunas se recarga con `load` dentro de la
-     * transacción, para validar el estado actual del producto (no uno leído
-     * antes de iniciarla), con una sola consulta para todas las vacunas.
+     * Las vacunas se vuelven a leer dentro de la transacción (tras bloquear la
+     * cita), con su producto en una sola consulta, para validar su estado
+     * actual y no uno leído antes de iniciarla: deben seguir activas y ser
+     * aplicables a la especie de la mascota (`CatalogoVacuna::paraEspecie()`),
+     * aunque la solicitud se haya manipulado o el catálogo cambiado entretanto.
+     *
+     * Cada vacunación toma como `fecha_aplicacion` la fecha de la atención (no
+     * la del día del registro) y, si la vacuna define `intervalo_refuerzo_dias`,
+     * su `proxima_fecha` es esa fecha más el intervalo; si no, queda nula.
      *
      * @param  array<string, mixed>  $data
      * @param  Collection<int, CatalogoVacuna>  $vacunas
@@ -110,9 +124,11 @@ class ClinicaService
                 ]);
             }
 
+            $vacunas = $this->vacunasAplicables($vacunas, $cita);
+
             if ($vacunas->count() !== count($data['vacunas_aplicadas'] ?? [])) {
                 throw ValidationException::withMessages([
-                    'vacunas_aplicadas' => 'Una o más vacunas seleccionadas ya no están disponibles.',
+                    'vacunas_aplicadas' => 'Una o más vacunas seleccionadas ya no están disponibles para la especie de la mascota.',
                 ]);
             }
 
@@ -166,7 +182,7 @@ class ClinicaService
                 SignosVitales::query()->create($vitales);
             }
 
-            $vacunas->load('producto');
+            $fechaAplicacion = $atencion->fecha_atencion->toImmutable()->startOfDay();
 
             foreach ($vacunas as $vacuna) {
                 if (! $vacuna->producto || $vacuna->producto->estado !== 'activo') {
@@ -188,7 +204,10 @@ class ClinicaService
                     'mascota_id' => $cita->mascota_id,
                     'vacuna_id' => $vacuna->id,
                     'atencion_id' => $atencion->id,
-                    'fecha_aplicacion' => CarbonImmutable::today(),
+                    'fecha_aplicacion' => $fechaAplicacion->toDateString(),
+                    'proxima_fecha' => $vacuna->intervalo_refuerzo_dias
+                        ? $fechaAplicacion->addDays($vacuna->intervalo_refuerzo_dias)->toDateString()
+                        : null,
                     'lote' => $movimientos->first()?->lote?->numero_lote,
                     'aplicada_por' => $user->id,
                 ]);
@@ -314,5 +333,178 @@ class ClinicaService
 
             return $atencion;
         }, attempts: 3);
+    }
+
+    /**
+     * Registra una alergia de la mascota durante una atención abierta del
+     * veterinario responsable.
+     *
+     * Bloquea primero la atención (404 si es ajena, rechazo si está cerrada) y
+     * después la mascota, para serializar los registros concurrentes de la
+     * misma mascota y rechazar una segunda alergia activa a la misma sustancia
+     * (sin distinguir mayúsculas). La atención y el usuario se toman del
+     * contexto, nunca de la solicitud.
+     *
+     * La auditoría `alergia_registrada` guarda el folio de la atención y los
+     * nombres de los campos informados, nunca su texto clínico.
+     *
+     * @param  array{sustancia: string, reaccion?: ?string, severidad?: ?string, observaciones?: ?string}  $data
+     *
+     * @throws ValidationException Si la atención está cerrada o la alergia ya está registrada.
+     */
+    public function registrarAlergia(
+        Atencion $atencion,
+        Profesional $profesional,
+        User $user,
+        array $data,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Alergia {
+        return DB::transaction(function () use ($atencion, $profesional, $user, $data, $ip, $userAgent): Alergia {
+            $atencion = $this->bloquearAtencionAbiertaPropia($atencion, $profesional);
+            $mascota = Mascota::withTrashed()->whereKey($atencion->mascota_id)->lockForUpdate()->firstOrFail();
+
+            $datos = [
+                'sustancia' => trim($data['sustancia']),
+                'reaccion' => $data['reaccion'] ?? null,
+                'severidad' => $data['severidad'] ?? null,
+                'observaciones' => $data['observaciones'] ?? null,
+            ];
+
+            $duplicada = $mascota->alergias()
+                ->where('activa', true)
+                ->whereRaw('LOWER(sustancia) = ?', [mb_strtolower($datos['sustancia'])])
+                ->exists();
+
+            if ($duplicada) {
+                throw ValidationException::withMessages([
+                    'sustancia' => 'La mascota ya tiene registrada una alergia activa a esta sustancia.',
+                ])->errorBag(self::BOLSA_ALERGIA);
+            }
+
+            $alergia = new Alergia([...$datos, 'mascota_id' => $mascota->id, 'activa' => true]);
+            $alergia->atencion_id = $atencion->id;
+            $alergia->registrada_por = $user->id;
+            $alergia->save();
+
+            $this->auditoriaService->registrar(
+                'alergia_registrada',
+                'alergia',
+                $alergia->id,
+                null,
+                [
+                    'folio_atencion' => $atencion->folio,
+                    'campos' => array_keys(array_filter(
+                        $datos,
+                        fn (mixed $valor): bool => $valor !== null && $valor !== '',
+                    )),
+                ],
+                $user->id,
+                $ip,
+                $userAgent,
+            );
+
+            return $alergia;
+        }, attempts: 3);
+    }
+
+    /**
+     * Desactiva una alergia de la mascota desde una atención abierta del
+     * veterinario responsable (la alergia se conserva como historial).
+     *
+     * Bloquea primero la atención y después la alergia, que debe pertenecer a
+     * la mascota de la atención (404 si no). La auditoría
+     * `alergia_desactivada` guarda solo el folio y el nombre del campo cambiado.
+     *
+     * @throws ValidationException Si la atención está cerrada o la alergia ya estaba inactiva.
+     */
+    public function desactivarAlergia(
+        Atencion $atencion,
+        Alergia $alergia,
+        Profesional $profesional,
+        User $user,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Alergia {
+        return DB::transaction(function () use ($atencion, $alergia, $profesional, $user, $ip, $userAgent): Alergia {
+            $atencion = $this->bloquearAtencionAbiertaPropia($atencion, $profesional);
+            $alergia = Alergia::query()
+                ->whereKey($alergia->id)
+                ->where('mascota_id', $atencion->mascota_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $alergia->activa) {
+                throw ValidationException::withMessages([
+                    'alergia' => 'La alergia ya estaba desactivada.',
+                ])->errorBag(self::BOLSA_ALERGIA);
+            }
+
+            $alergia->update(['activa' => false]);
+
+            $this->auditoriaService->registrarEdicion(
+                'alergia_desactivada',
+                'alergia',
+                $alergia,
+                $user->id,
+                $ip,
+                $userAgent,
+                null,
+                ['folio_atencion' => $atencion->folio],
+            );
+
+            return $alergia;
+        }, attempts: 3);
+    }
+
+    /**
+     * Bloquea (`lockForUpdate()`) la atención del profesional y exige que siga
+     * abierta. Es la primera lectura de la transacción que la invoca.
+     *
+     * @throws ModelNotFoundException Si la atención no es del profesional (404).
+     * @throws ValidationException Si la atención está cerrada.
+     */
+    private function bloquearAtencionAbiertaPropia(Atencion $atencion, Profesional $profesional): Atencion
+    {
+        $atencion = Atencion::query()
+            ->whereKey($atencion->id)
+            ->where('profesional_id', $profesional->id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        if ($atencion->estado !== 'abierta') {
+            throw ValidationException::withMessages([
+                'atencion' => 'La atención está cerrada y no admite nuevos registros.',
+            ])->errorBag(self::BOLSA_ALERGIA);
+        }
+
+        return $atencion;
+    }
+
+    /**
+     * Vuelve a leer las vacunas recibidas que siguen activas y son aplicables
+     * a la especie de la mascota de la cita, con su producto, conservando el
+     * orden recibido. Las que ya no cumplen quedan fuera de la colección.
+     *
+     * @param  Collection<int, CatalogoVacuna>  $vacunas
+     * @return Collection<int, CatalogoVacuna>
+     */
+    private function vacunasAplicables(Collection $vacunas, Cita $cita): Collection
+    {
+        if ($vacunas->isEmpty()) {
+            return new Collection;
+        }
+
+        $ids = $vacunas->modelKeys();
+        $especie = Mascota::withTrashed()->whereKey($cita->mascota_id)->value('especie');
+
+        return CatalogoVacuna::query()
+            ->whereKey($ids)
+            ->where('activo', true)
+            ->paraEspecie($especie)
+            ->with('producto')
+            ->get()
+            ->sortBy(fn (CatalogoVacuna $vacuna): int|false => array_search($vacuna->id, $ids, true))
+            ->values();
     }
 }

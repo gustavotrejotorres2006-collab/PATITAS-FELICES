@@ -61,6 +61,8 @@
             </div>
         </article>
 
+        @include('portal.mascotas.partials.cartilla', ['mascota' => $mascota, 'verDetalleClinico' => $verDetalleClinico ?? false])
+
         <section class="flex flex-col gap-4">
             <div>
                 <h2 class="text-xl font-bold text-primary">Propietarios asociados</h2>

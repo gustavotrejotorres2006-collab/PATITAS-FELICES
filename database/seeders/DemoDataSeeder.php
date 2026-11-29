@@ -390,6 +390,7 @@ class DemoDataSeeder extends Seeder
             ['nombre' => 'Rabia (demostración)', 'especie' => 'perro'],
             [
                 'descripcion' => 'Vacuna de prueba vinculada al inventario.',
+                'intervalo_refuerzo_dias' => 365,
                 'activo' => true,
                 'producto_id' => $vaccineProduct->id,
             ],

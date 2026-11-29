@@ -136,6 +136,8 @@ Route::middleware(['auth', 'role:Veterinario'])
         Route::get('expedientes/{atencion}', [AtencionController::class, 'show'])->name('atenciones.show');
         Route::post('expedientes/{atencion}/notas', [AtencionController::class, 'storeNote'])->name('atenciones.notas.store');
         Route::post('expedientes/{atencion}/cerrar', [AtencionController::class, 'close'])->name('atenciones.cerrar');
+        Route::post('expedientes/{atencion}/alergias', [AtencionController::class, 'storeAllergy'])->name('atenciones.alergias.store');
+        Route::post('expedientes/{atencion}/alergias/{alergia}/desactivar', [AtencionController::class, 'deactivateAllergy'])->name('atenciones.alergias.desactivar');
     });
 
 Route::middleware(['auth', 'role:Administrador,Veterinario'])

@@ -23,6 +23,7 @@
         @if ($cita->motivo)
             <p class="mt-3 text-sm text-on-surface"><span class="font-semibold">Motivo de la cita:</span> {{ $cita->motivo }}</p>
         @endif
+        @include('portal.atenciones.partials.aviso-alergias', ['alergias' => $cita->mascota->alergiasActivas])
     </section>
 
     <form method="POST" action="{{ route('portal.atenciones.store', $cita) }}" class="max-w-4xl rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
@@ -99,18 +100,18 @@
 
             <fieldset class="flex flex-col gap-2 sm:col-span-2">
                 <legend class="text-sm font-semibold text-primary">Vacunas aplicadas en esta consulta</legend>
-                <p class="text-xs leading-5 text-on-surface-variant">Solo las vacunas que marques como aplicadas se agregarán al historial de la mascota. No se registran vacunas programadas desde esta pantalla.</p>
+                <p class="text-xs leading-5 text-on-surface-variant">Solo se muestran las vacunas para {{ $cita->mascota->especie }} o para todas las especies. Las que marques se registran como aplicadas en la fecha de la atención y, si la vacuna define un intervalo de refuerzo, se programa su próxima dosis.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @forelse ($vacunas as $vacuna)
                         <label class="flex min-h-12 items-center gap-3 rounded-lg border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low">
                             <input type="checkbox" name="vacunas_aplicadas[]" value="{{ $vacuna->id }}" @checked(in_array((string) $vacuna->id, array_map('strval', old('vacunas_aplicadas', [])), true)) class="size-4 accent-primary">
                             <span>
                                 <span class="block font-semibold">{{ $vacuna->nombre }}</span>
-                                <span class="block text-xs text-on-surface-variant">{{ $vacuna->especie ?: 'Todas las especies' }} · {{ $vacuna->producto->nombre }} · Registrar como aplicada hoy</span>
+                                <span class="block text-xs text-on-surface-variant">{{ $vacuna->especie ?: 'Todas las especies' }} · {{ $vacuna->producto->nombre }} · {{ $vacuna->intervalo_refuerzo_dias ? 'Refuerzo cada '.$vacuna->intervalo_refuerzo_dias.' días' : 'Sin refuerzo definido' }}</span>
                             </span>
                         </label>
                     @empty
-                        <p class="rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">No hay vacunas vinculadas con existencias disponibles.</p>
+                        <p class="rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">No hay vacunas para esta especie vinculadas con existencias disponibles.</p>
                     @endforelse
                 </div>
                 @error('vacunas_aplicadas') <p class="text-sm text-error">{{ $message }}</p> @enderror

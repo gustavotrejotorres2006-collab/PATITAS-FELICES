@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\AlergiaRequest;
 use App\Http\Requests\Portal\BuscarExpedientesRequest;
+use App\Models\Alergia;
 use App\Models\Atencion;
 use App\Models\CatalogoVacuna;
 use App\Models\Cita;
@@ -14,6 +16,7 @@ use App\Services\InventarioService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -97,6 +100,11 @@ class AtencionController extends Controller
         return view('portal.atenciones.expedientes', compact('atenciones', 'filtros'));
     }
 
+    /**
+     * Formulario de registro de la atención de una cita propia. Solo ofrece
+     * las vacunas aplicables a la especie de la mascota con existencias
+     * vigentes y muestra las alergias activas de la mascota.
+     */
     public function create(Request $request, Cita $cita): View|RedirectResponse
     {
         $profesional = $this->authenticatedProfessional($request);
@@ -110,9 +118,15 @@ class AtencionController extends Controller
                 ]);
         }
 
-        $cita->load(['mascota:id,nombre,especie', 'propietario:id,nombre', 'servicios:id,nombre']);
+        $cita->load([
+            'mascota:id,nombre,especie',
+            'mascota.alergiasActivas',
+            'propietario:id,nombre',
+            'servicios:id,nombre',
+        ]);
         $vacunas = CatalogoVacuna::query()
             ->where('activo', true)
+            ->paraEspecie($cita->mascota->especie)
             ->whereHas('producto', fn (Builder $query) => $query
                 ->where('estado', 'activo')
                 ->whereHas('lotes', fn (Builder $query) => $query
@@ -120,11 +134,17 @@ class AtencionController extends Controller
                     ->where('cantidad_disponible', '>', 0)))
             ->with('producto')
             ->orderBy('nombre')
-            ->get(['id', 'nombre', 'especie', 'producto_id']);
+            ->get(['id', 'nombre', 'especie', 'producto_id', 'intervalo_refuerzo_dias']);
 
         return view('portal.atenciones.create', compact('cita', 'vacunas'));
     }
 
+    /**
+     * Registra la atención. La validación rechaza (`Rule::exists`) las vacunas
+     * inactivas, sin producto o de otra especie que la de la mascota, aunque
+     * la solicitud se haya manipulado; el servicio lo vuelve a comprobar
+     * dentro de su transacción.
+     */
     public function store(
         Request $request,
         Cita $cita,
@@ -133,6 +153,7 @@ class AtencionController extends Controller
     ): RedirectResponse {
         $profesional = $this->authenticatedProfessional($request);
         $this->ensureCitaCanBeAttended($cita, $profesional);
+        $especie = $cita->mascota()->withTrashed()->value('especie');
 
         $data = $request->validate([
             'fecha_atencion' => ['required', 'date_format:Y-m-d\TH:i', 'before_or_equal:now'],
@@ -154,12 +175,14 @@ class AtencionController extends Controller
                 'distinct',
                 Rule::exists('catalogo_vacunas', 'id')
                     ->where('activo', true)
-                    ->whereNotNull('producto_id'),
+                    ->whereNotNull('producto_id')
+                    ->where(fn (QueryBuilder $query) => CatalogoVacuna::restringirAEspecie($query, $especie)),
             ],
         ], [
             'diagnostico.required' => 'Registra al menos un diagnóstico antes de guardar la atención.',
             'nota.required' => 'La nota clínica es obligatoria.',
             'fecha_atencion.before_or_equal' => 'La fecha de atención no puede ser futura.',
+            'vacunas_aplicadas.*.exists' => 'Una o más vacunas seleccionadas no están disponibles para la especie de la mascota.',
         ]);
 
         $vacunas = CatalogoVacuna::query()
@@ -185,7 +208,9 @@ class AtencionController extends Controller
      * Expediente de una atención propia: la mascota y el propietario se
      * cargan aunque estén eliminados lógicamente, y el historial muestra las
      * `LIMITE_HISTORIAL` atenciones anteriores más recientes de la mascota
-     * (`$hayMasHistorial` indica si hay más).
+     * (`$hayMasHistorial` indica si hay más). Incluye la cartilla de la
+     * mascota (`Mascota::cargarCartilla()`) y las severidades del formulario
+     * de alergias.
      */
     public function show(Request $request, Atencion $atencion): View
     {
@@ -224,8 +249,10 @@ class AtencionController extends Controller
 
         $hayMasHistorial = $historial->count() > self::LIMITE_HISTORIAL;
         $historial = $historial->take(self::LIMITE_HISTORIAL);
+        $atencion->mascota->cargarCartilla();
+        $severidades = Alergia::SEVERIDADES;
 
-        return view('portal.atenciones.show', compact('atencion', 'historial', 'hayMasHistorial'));
+        return view('portal.atenciones.show', compact('atencion', 'historial', 'hayMasHistorial', 'severidades'));
     }
 
     public function storeNote(Request $request, Atencion $atencion, ClinicaService $clinicaService): RedirectResponse
@@ -270,6 +297,56 @@ class AtencionController extends Controller
         return redirect()
             ->route('portal.atenciones.show', $atencion)
             ->with('success', 'La atención quedó cerrada; el expediente ya no admite nuevos registros.');
+    }
+
+    /**
+     * Registra una alergia de la mascota desde la atención abierta propia;
+     * `AlergiaRequest` autoriza (403/404) y valida antes de llegar aquí.
+     */
+    public function storeAllergy(AlergiaRequest $request, Atencion $atencion, ClinicaService $clinicaService): RedirectResponse
+    {
+        $clinicaService->registrarAlergia(
+            $atencion,
+            $this->authenticatedProfessional($request),
+            $request->user(),
+            $request->datosAlergia(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.atenciones.show', $atencion)
+            ->with('success', 'La alergia quedó registrada en la cartilla de la mascota.');
+    }
+
+    /**
+     * Desactiva una alergia de la mascota desde la atención abierta propia.
+     * La alergia de otra mascota se trata como inexistente (404).
+     */
+    public function deactivateAllergy(
+        Request $request,
+        Atencion $atencion,
+        Alergia $alergia,
+        ClinicaService $clinicaService,
+    ): RedirectResponse {
+        $profesional = $this->authenticatedProfessional($request);
+        abort_unless(
+            $atencion->profesional_id === $profesional->id && $alergia->mascota_id === $atencion->mascota_id,
+            404,
+        );
+
+        $clinicaService->desactivarAlergia(
+            $atencion,
+            $alergia,
+            $profesional,
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.atenciones.show', $atencion)
+            ->with('success', 'La alergia se desactivó; se conserva en el historial.');
     }
 
     private function authenticatedProfessional(Request $request): Profesional
