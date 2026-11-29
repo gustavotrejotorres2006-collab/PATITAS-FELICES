@@ -25,4 +25,13 @@ class MovimientoInventario extends Model
     {
         return $this->belongsTo(LoteInventario::class, 'lote_id');
     }
+
+    /**
+     * Usuario que registró el movimiento (nulo en movimientos automáticos o si
+     * la cuenta se eliminó).
+     */
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'usuario_id');
+    }
 }

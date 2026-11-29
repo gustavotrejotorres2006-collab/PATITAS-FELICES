@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\ProductoRequest;
+use App\Http\Requests\Portal\ProveedorRequest;
 use App\Models\Auditoria;
 use App\Models\CatalogoVacuna;
 use App\Models\CategoriaProducto;
@@ -61,41 +63,10 @@ class InventarioController extends Controller
         ));
     }
 
-    public function storeProduct(Request $request): RedirectResponse
+    public function storeProduct(ProductoRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'categoria_id' => ['nullable', 'integer', Rule::exists('categorias_productos', 'id')->where('activo', true)],
-            'codigo' => ['required', 'string', 'max:100', Rule::unique('productos', 'codigo')],
-            'codigo_barras' => ['nullable', 'string', 'max:100', Rule::unique('productos', 'codigo_barras')],
-            'nombre' => ['required', 'string', 'max:255'],
-            'descripcion' => ['nullable', 'string', 'max:2000'],
-            'unidad_base' => ['required', 'string', 'max:50'],
-            'costo_referencia' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
-            'precio_venta' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
-            'stock_minimo' => ['required', 'numeric', 'min:0', 'decimal:0,3'],
-            'stock_optimo' => [
-                Rule::requiredIf($request->filled('vacuna_id')),
-                'nullable',
-                'numeric',
-                'gt:0',
-                'decimal:0,3',
-            ],
-            'venta_publico' => ['required', 'boolean'],
-            'uso_interno' => ['required', 'boolean'],
-            'maneja_lote' => ['required', 'boolean'],
-            'maneja_caducidad' => ['required', 'boolean'],
-            'vacuna_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('catalogo_vacunas', 'id')
-                    ->where('activo', true)
-                    ->whereNull('producto_id'),
-            ],
-        ], [
-            'stock_optimo.required' => 'Indica la capacidad óptima para generar alertas del inventario de vacunas.',
-        ]);
-        $vacunaId = $data['vacuna_id'] ?? null;
-        unset($data['vacuna_id']);
+        $data = $request->datosProducto();
+        $vacunaId = $request->vacunaId();
         $data['estado'] = 'activo';
 
         DB::transaction(function () use ($data, $vacunaId): void {
@@ -118,16 +89,9 @@ class InventarioController extends Controller
             ->with('success', 'El producto se registró correctamente.');
     }
 
-    public function storeProvider(Request $request): RedirectResponse
+    public function storeProvider(ProveedorRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'nombre' => ['required', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'direccion' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        Proveedor::query()->create($data + ['estado' => 'activo']);
+        Proveedor::query()->create($request->datosProveedor() + ['estado' => 'activo']);
 
         return redirect()
             ->route('portal.inventario.index')

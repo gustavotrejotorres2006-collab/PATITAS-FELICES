@@ -11,8 +11,10 @@ use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
 use App\Http\Controllers\Portal\MascotaController;
+use App\Http\Controllers\Portal\ProductoController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
+use App\Http\Controllers\Portal\ProveedorController;
 use App\Http\Controllers\Portal\ServicioController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
@@ -41,7 +43,15 @@ Route::middleware(['auth', 'role:Administrador'])
 
         Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
         Route::post('inventario/productos', [InventarioController::class, 'storeProduct'])->name('inventario.productos.store');
+        Route::get('inventario/productos/{producto}/edit', [ProductoController::class, 'edit'])->name('inventario.productos.edit');
+        Route::put('inventario/productos/{producto}', [ProductoController::class, 'update'])->name('inventario.productos.update');
+        Route::patch('inventario/productos/{producto}/estado', [ProductoController::class, 'cambiarEstado'])->name('inventario.productos.estado');
+        Route::get('inventario/productos/{producto}/kardex', [ProductoController::class, 'kardex'])->name('inventario.productos.kardex');
+        Route::get('inventario/proveedores', [ProveedorController::class, 'index'])->name('inventario.proveedores.index');
         Route::post('inventario/proveedores', [InventarioController::class, 'storeProvider'])->name('inventario.proveedores.store');
+        Route::get('inventario/proveedores/{proveedor}/edit', [ProveedorController::class, 'edit'])->name('inventario.proveedores.edit');
+        Route::put('inventario/proveedores/{proveedor}', [ProveedorController::class, 'update'])->name('inventario.proveedores.update');
+        Route::patch('inventario/proveedores/{proveedor}/estado', [ProveedorController::class, 'cambiarEstado'])->name('inventario.proveedores.estado');
         Route::post('inventario/compras', [InventarioController::class, 'storePurchase'])->name('inventario.compras.store');
         Route::post('inventario/consumos', [InventarioController::class, 'storeConsumption'])->name('inventario.consumos.store');
         Route::get('inventario/reportes', [InventarioController::class, 'report'])->name('inventario.reportes');

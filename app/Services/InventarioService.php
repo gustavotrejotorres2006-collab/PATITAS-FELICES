@@ -7,15 +7,45 @@ use App\Models\CompraDetalle;
 use App\Models\LoteInventario;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
+use App\Models\Proveedor;
 use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Catálogo de productos, existencias por lote (FEFO), recepción de compras,
+ * salidas y kardex por producto.
+ *
+ * Los productos no se eliminan desde el portal: se desactivan con
+ * `estado = 'inactivo'`, igual que los servicios, para conservar el historial
+ * de lotes y movimientos. Un producto inactivo no admite compras ni salidas.
+ */
 class InventarioService
 {
+    /**
+     * Campos que no pueden cambiar cuando el producto ya tiene lotes: alterarían
+     * la interpretación de las existencias registradas (unidad) o los datos que
+     * se exigieron al recibirlas (lote y caducidad).
+     */
+    public const CAMPOS_BLOQUEADOS_CON_LOTES = ['unidad_base', 'maneja_lote', 'maneja_caducidad'];
+
+    /**
+     * Mensaje cuando se intenta cambiar un campo bloqueado de un producto con lotes.
+     */
+    public const MENSAJE_CAMPO_BLOQUEADO = 'No se puede cambiar este dato porque el producto ya tiene lotes registrados.';
+
+    /**
+     * Movimientos del kardex por página.
+     */
+    public const MOVIMIENTOS_POR_PAGINA = 25;
+
+    public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -27,6 +57,161 @@ class InventarioService
     public function findProductById(int $id): ?Producto
     {
         return Producto::query()->find($id);
+    }
+
+    /**
+     * Actualiza el producto bloqueándolo durante la transacción y, si cambió
+     * algún campo, registra `producto_actualizado` (solo nombres de campos).
+     *
+     * Si el producto ya tiene lotes (de cualquier estado) se rechaza cambiar
+     * `unidad_base`, `maneja_lote` o `maneja_caducidad`.
+     *
+     * @param  array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool}  $datos
+     *
+     * @throws ValidationException
+     */
+    public function actualizarProducto(
+        Producto $producto,
+        array $datos,
+        int $userId,
+        ?string $ip,
+        ?string $userAgent,
+    ): Producto {
+        return DB::transaction(function () use ($producto, $datos, $userId, $ip, $userAgent): Producto {
+            $bloqueado = Producto::query()
+                ->whereKey($producto->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $camposBloqueados = array_values(array_filter(
+                self::CAMPOS_BLOQUEADOS_CON_LOTES,
+                fn (string $campo): bool => array_key_exists($campo, $datos)
+                    && $this->cambiaValor($bloqueado, $campo, $datos[$campo]),
+            ));
+
+            if ($camposBloqueados !== [] && $bloqueado->lotes()->exists()) {
+                throw ValidationException::withMessages(array_fill_keys(
+                    $camposBloqueados,
+                    self::MENSAJE_CAMPO_BLOQUEADO,
+                ));
+            }
+
+            $bloqueado->update($datos);
+
+            $this->auditoriaService->registrarEdicion(
+                'producto_actualizado',
+                'producto',
+                $bloqueado,
+                $userId,
+                $ip,
+                $userAgent,
+            );
+
+            return $bloqueado;
+        }, attempts: 3);
+    }
+
+    /**
+     * Activa o desactiva el producto y registra `producto_estado_cambiado`.
+     * Si el estado no cambia no se guarda ni se audita nada.
+     *
+     * @param  'activo'|'inactivo'  $estado
+     */
+    public function cambiarEstadoProducto(
+        Producto $producto,
+        string $estado,
+        int $userId,
+        ?string $ip,
+        ?string $userAgent,
+    ): Producto {
+        return DB::transaction(function () use ($producto, $estado, $userId, $ip, $userAgent): Producto {
+            $bloqueado = Producto::query()
+                ->whereKey($producto->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+            $estadoAnterior = $bloqueado->estado;
+
+            if ($estadoAnterior === $estado) {
+                return $bloqueado;
+            }
+
+            $bloqueado->update(['estado' => $estado]);
+
+            $this->auditoriaService->registrar(
+                'producto_estado_cambiado',
+                'producto',
+                $bloqueado->id,
+                ['estado' => $estadoAnterior],
+                ['estado' => $estado],
+                $userId,
+                $ip,
+                $userAgent,
+            );
+
+            return $bloqueado;
+        }, attempts: 3);
+    }
+
+    /**
+     * Kardex del producto: movimientos en orden cronológico, paginados, con la
+     * existencia actual y el saldo inicial del periodo.
+     *
+     * El rango es semiabierto: `[desde 00:00, hasta + 1 día 00:00)`. Sin
+     * `desde`, el saldo inicial es cero (el periodo empieza con el historial).
+     * El saldo inicial se calcula con los movimientos anteriores a `desde`; no
+     * se calcula un saldo por fila.
+     *
+     * @return array{movimientos: LengthAwarePaginator<int, MovimientoInventario>, saldo_inicial: float, existencia_actual: float, existencia_vigente: float}
+     */
+    public function kardex(Producto $producto, ?CarbonImmutable $desde = null, ?CarbonImmutable $hasta = null): array
+    {
+        $inicio = $desde?->startOfDay();
+        $finExclusivo = $hasta?->startOfDay()->addDay();
+
+        $movimientos = MovimientoInventario::query()
+            ->where('producto_id', $producto->getKey())
+            ->when($inicio !== null, fn (Builder $query) => $query->where('created_at', '>=', $inicio))
+            ->when($finExclusivo !== null, fn (Builder $query) => $query->where('created_at', '<', $finExclusivo))
+            ->with(['lote:id,numero_lote', 'usuario:id,name'])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->paginate(self::MOVIMIENTOS_POR_PAGINA)
+            ->withQueryString();
+
+        $saldoInicial = 0.0;
+
+        if ($inicio !== null) {
+            $anteriores = MovimientoInventario::query()
+                ->where('producto_id', $producto->getKey())
+                ->where('created_at', '<', $inicio);
+            $saldoInicial = round(
+                (float) (clone $anteriores)->where('tipo', 'entrada')->sum('cantidad')
+                - (float) (clone $anteriores)->where('tipo', 'salida')->sum('cantidad'),
+                3,
+            );
+        }
+
+        return [
+            'movimientos' => $movimientos,
+            'saldo_inicial' => $saldoInicial,
+            'existencia_actual' => round((float) $producto->lotes()->sum('cantidad_disponible'), 3),
+            'existencia_vigente' => round((float) $producto->lotes()->vigente()->sum('cantidad_disponible'), 3),
+        ];
+    }
+
+    /**
+     * Indica si el valor recibido difiere del actual del producto, comparando
+     * los booleanos como booleanos y el resto como texto.
+     */
+    private function cambiaValor(Producto $producto, string $campo, mixed $valor): bool
+    {
+        $actual = $producto->getAttribute($campo);
+
+        if (is_bool($actual)) {
+            return $actual !== (bool) $valor;
+        }
+
+        return (string) $actual !== (string) $valor;
     }
 
     /**
@@ -85,6 +270,8 @@ class InventarioService
     public function receivePurchase(array $data, array $details, User $user): Compra
     {
         return DB::transaction(function () use ($data, $details, $user): Compra {
+            $this->asegurarProveedorActivo($data['proveedor_id'] ?? null);
+
             $purchase = Compra::query()->create([
                 'folio' => 'COMP-'.Str::upper((string) Str::ulid()),
                 'proveedor_id' => $data['proveedor_id'] ?? null,
@@ -165,6 +352,30 @@ class InventarioService
 
             return $purchase->load('detalles.producto', 'proveedor');
         }, attempts: 3);
+    }
+
+    /**
+     * Comprueba, con bloqueo, que el proveedor de la compra (si lo hay) siga
+     * activo; un proveedor desactivado no puede recibir compras.
+     *
+     * @throws ValidationException
+     */
+    private function asegurarProveedorActivo(mixed $proveedorId): void
+    {
+        if ($proveedorId === null || $proveedorId === '') {
+            return;
+        }
+
+        $proveedor = Proveedor::query()
+            ->whereKey($proveedorId)
+            ->lockForUpdate()
+            ->first(['id', 'estado']);
+
+        if ($proveedor?->estado !== 'activo') {
+            throw ValidationException::withMessages([
+                'proveedor_id' => CompraService::MENSAJE_PROVEEDOR_INACTIVO,
+            ]);
+        }
     }
 
     /**
