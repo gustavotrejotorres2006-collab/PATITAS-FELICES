@@ -3,8 +3,9 @@
 /**
  * Selectores y formularios del panel de inventario (`InventarioController::index`).
  *
- * - «Recibir compra» y «Registrar consumo» listan todos los productos activos,
- *   aunque la tabla de productos se pagine a 15, y nunca los inactivos.
+ * - «Registrar consumo» (panel de inventario) y «Recibir compra»
+ *   (`CompraController::create`) listan todos los productos activos, aunque la
+ *   tabla de productos se pagine a 15, y nunca los inactivos.
  * - El campo oculto `formulario` evita que el `nombre` de un formulario con
  *   errores aparezca en el otro, y no impide registrar productos ni proveedores.
  */
@@ -85,7 +86,7 @@ function selectoresInventarioProducto(array $atributos = []): array
     ];
 }
 
-it('lista en compra y consumo todos los productos activos aunque la tabla se pagine', function (string $select): void {
+it('lista en consumo todos los productos activos aunque la tabla se pagine', function (): void {
     $activos = collect(range(1, 16))
         ->map(fn (int $numero) => ProductoFactory::new()->create(['nombre' => sprintf('Producto %02d', $numero)]));
     ProductoFactory::new()->inactivo()->create(['nombre' => 'Producto 00 inactivo']);
@@ -94,11 +95,18 @@ it('lista en compra y consumo todos los productos activos aunque la tabla se pag
         ->assertOk()
         ->assertViewHas('productos', fn (LengthAwarePaginator $productos): bool => $productos->count() === 15);
 
-    expect(selectoresInventarioOpciones($response, $select))->toBe($activos->pluck('id')->all());
-})->with([
-    'recibir compra' => ['detalles[0][producto_id]'],
-    'registrar consumo' => ['producto_id'],
-]);
+    expect(selectoresInventarioOpciones($response, 'producto_id'))->toBe($activos->pluck('id')->all());
+});
+
+it('lista al recibir una compra todos los productos activos y nunca los inactivos', function (): void {
+    $activos = collect(range(1, 16))
+        ->map(fn (int $numero) => ProductoFactory::new()->create(['nombre' => sprintf('Producto %02d', $numero)]));
+    ProductoFactory::new()->inactivo()->create(['nombre' => 'Producto 00 inactivo']);
+
+    $response = $this->get(route('portal.inventario.compras.create'))->assertOk();
+
+    expect(selectoresInventarioOpciones($response, 'detalles[0][producto_id]'))->toBe($activos->pluck('id')->all());
+});
 
 it('no rellena el nombre del producto con el de un proveedor rechazado', function (): void {
     $response = $this->from(route('portal.inventario.index'))

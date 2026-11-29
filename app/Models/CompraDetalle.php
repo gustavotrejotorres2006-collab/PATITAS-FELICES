@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CompraDetalle extends Model
 {
@@ -26,5 +27,13 @@ class CompraDetalle extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class, 'producto_id');
+    }
+
+    /**
+     * Lote creado al recibir esta línea de la compra.
+     */
+    public function lote(): HasOne
+    {
+        return $this->hasOne(LoteInventario::class, 'compra_detalle_id');
     }
 }

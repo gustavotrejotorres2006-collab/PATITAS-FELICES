@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -43,6 +45,11 @@ class InventarioService
      * Movimientos del kardex por página.
      */
     public const MOVIMIENTOS_POR_PAGINA = 25;
+
+    /**
+     * Número máximo de líneas de una compra.
+     */
+    public const MAX_LINEAS_COMPRA = 25;
 
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
 
@@ -264,13 +271,44 @@ class InventarioService
     }
 
     /**
+     * Recibe una compra de una o varias líneas (máximo `MAX_LINEAS_COMPRA`):
+     * por cada línea crea el detalle, un lote y un movimiento de entrada, y
+     * calcula en el servidor el subtotal de cada línea (redondeado a 2
+     * decimales) y el total. Todo ocurre en una transacción: si una línea falla,
+     * no queda ni la compra ni ningún lote o movimiento.
+     *
+     * Bloqueos: primero el proveedor y después todos los productos de la compra
+     * en orden ascendente de `id` (en una sola consulta), el mismo orden en que
+     * bloquean las ventas y consumos, para evitar interbloqueos. Las líneas se
+     * procesan después en su orden original, por lo que los errores conservan
+     * el índice `detalles.N` recibido. Un mismo producto puede aparecer en
+     * varias líneas (por ejemplo, dos lotes con distinta caducidad).
+     *
+     * Registra `compra_recibida` en la auditoría con folio, total y número de
+     * líneas (sin datos del proveedor).
+     *
      * @param  array<string, mixed>  $data
      * @param  array<int, array<string, mixed>>  $details
+     *
+     * @throws ValidationException
+     * @throws ModelNotFoundException Si algún producto no existe o está inactivo.
      */
-    public function receivePurchase(array $data, array $details, User $user): Compra
-    {
-        return DB::transaction(function () use ($data, $details, $user): Compra {
+    public function receivePurchase(
+        array $data,
+        array $details,
+        User $user,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): Compra {
+        if ($details === [] || count($details) > self::MAX_LINEAS_COMPRA) {
+            throw ValidationException::withMessages([
+                'detalles' => 'La compra debe tener entre 1 y '.self::MAX_LINEAS_COMPRA.' líneas.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($data, $details, $user, $ip, $userAgent): Compra {
             $this->asegurarProveedorActivo($data['proveedor_id'] ?? null);
+            $products = $this->bloquearProductosActivos(array_column($details, 'producto_id'));
 
             $purchase = Compra::query()->create([
                 'folio' => 'COMP-'.Str::upper((string) Str::ulid()),
@@ -286,11 +324,7 @@ class InventarioService
             $total = 0;
 
             foreach ($details as $index => $detail) {
-                $product = Producto::query()
-                    ->whereKey($detail['producto_id'])
-                    ->where('estado', 'activo')
-                    ->lockForUpdate()
-                    ->firstOrFail();
+                $product = $products->get((int) $detail['producto_id']);
                 $quantity = round((float) $detail['cantidad'], 3);
                 $unitCost = round((float) $detail['costo_unitario'], 4);
 
@@ -345,13 +379,57 @@ class InventarioService
                 $total += $lineTotal;
             }
 
+            $total = round($total, 2);
             $purchase->update([
                 'subtotal' => $total,
                 'total' => $total,
             ]);
 
+            $this->auditoriaService->registrar(
+                'compra_recibida',
+                'compra',
+                $purchase->id,
+                null,
+                [
+                    'folio' => $purchase->folio,
+                    'total' => number_format($total, 2, '.', ''),
+                    'lineas' => count($details),
+                ],
+                $user->id,
+                $ip,
+                $userAgent,
+            );
+
             return $purchase->load('detalles.producto', 'proveedor');
         }, attempts: 3);
+    }
+
+    /**
+     * Bloquea, en orden ascendente de `id` y en una sola consulta, los productos
+     * activos indicados (los repetidos se bloquean una vez).
+     *
+     * @param  array<int, mixed>  $productoIds
+     * @return BaseCollection<int, Producto>
+     *
+     * @throws ModelNotFoundException Si algún producto no existe o está inactivo.
+     */
+    private function bloquearProductosActivos(array $productoIds): BaseCollection
+    {
+        $ids = collect($productoIds)->map(fn (mixed $id): int => (int) $id)->unique()->sort()->values();
+        $products = Producto::query()
+            ->whereKey($ids->all())
+            ->where('estado', 'activo')
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+        $faltantes = $ids->diff($products->keys())->values()->all();
+
+        if ($faltantes !== []) {
+            throw (new ModelNotFoundException)->setModel(Producto::class, $faltantes);
+        }
+
+        return $products->toBase();
     }
 
     /**

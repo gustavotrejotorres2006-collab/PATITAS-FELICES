@@ -55,7 +55,7 @@
         @if ($productos->isEmpty())
             <p class="px-5 py-10 text-center text-sm text-on-surface-variant">Todavía no hay productos registrados.</p>
         @else
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[56rem] border-collapse text-left text-sm">
                     <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                         <tr>
@@ -207,53 +207,17 @@
 
             <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Recibir compra</h2>
-                <p class="mt-1 text-sm text-on-surface-variant">Cada recepción crea un lote y un movimiento auditable de entrada.</p>
-                <form method="POST" action="{{ route('portal.inventario.compras.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    @csrf
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
-                        Proveedor
-                        <select name="proveedor_id" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
-                            <option value="">Sin proveedor</option>
-                            @foreach ($proveedores as $proveedor)
-                                <option value="{{ $proveedor->id }}">{{ $proveedor->nombre }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
-                        Fecha
-                        <input name="fecha" type="date" value="{{ old('fecha', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
-                    </label>
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
-                        Producto
-                        <select name="detalles[0][producto_id]" required class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
-                            <option value="">Selecciona un producto</option>
-                            @foreach ($productosSeleccionables as $producto)
-                                <option value="{{ $producto->id }}">{{ $producto->codigo }} · {{ $producto->nombre }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
-                        Cantidad
-                        <input name="detalles[0][cantidad]" type="number" min="0.001" step="0.001" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
-                    </label>
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
-                        Costo unitario
-                        <input name="detalles[0][costo_unitario]" type="number" min="0" step="0.0001" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
-                    </label>
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
-                        Número de lote
-                        <input name="detalles[0][numero_lote]" maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
-                    </label>
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
-                        Fecha de caducidad
-                        <input name="detalles[0][fecha_caducidad]" type="date" min="{{ now()->toDateString() }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
-                    </label>
-                    <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
-                        Observaciones
-                        <textarea name="observaciones" rows="2" maxlength="2000" class="rounded-lg border border-outline-variant bg-surface px-3 py-2 font-normal text-on-surface"></textarea>
-                    </label>
-                    <button type="submit" class="min-h-11 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary sm:col-span-2">Recibir y actualizar existencias</button>
-                </form>
+                <p class="mt-1 text-sm text-on-surface-variant">Registra compras de una o varias líneas: cada línea crea un lote y un movimiento auditable de entrada.</p>
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+                        Registrar compra
+                    </a>
+                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
+                        Ver compras
+                    </a>
+                </div>
             </article>
 
             <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">

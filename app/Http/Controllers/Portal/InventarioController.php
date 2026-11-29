@@ -23,9 +23,10 @@ class InventarioController extends Controller
     /**
      * Muestra el panel de inventario.
      *
-     * La tabla de productos se pagina, mientras que los selectores de
-     * «Recibir compra» y «Registrar consumo» reciben una colección aparte con
-     * todos los productos activos, que son los únicos que acepta la validación.
+     * La tabla de productos se pagina, mientras que el selector de
+     * «Registrar consumo» recibe una colección aparte con todos los productos
+     * activos, que son los únicos que acepta la validación. Las compras se
+     * reciben desde `CompraController::create()`.
      */
     public function index(InventarioService $inventarioService): View
     {
@@ -48,10 +49,6 @@ class InventarioController extends Controller
             ->whereNull('producto_id')
             ->orderBy('nombre')
             ->get();
-        $proveedores = Proveedor::query()
-            ->where('estado', 'activo')
-            ->orderBy('nombre')
-            ->get();
 
         return view('portal.inventario.index', compact(
             'productos',
@@ -59,7 +56,6 @@ class InventarioController extends Controller
             'productosCriticos',
             'categorias',
             'vacunas',
-            'proveedores',
         ));
     }
 
@@ -96,36 +92,6 @@ class InventarioController extends Controller
         return redirect()
             ->route('portal.inventario.index')
             ->with('success', 'El proveedor se registró correctamente.');
-    }
-
-    public function storePurchase(Request $request, InventarioService $inventarioService): RedirectResponse
-    {
-        $data = $request->validate([
-            'proveedor_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('proveedores', 'id')->where('estado', 'activo'),
-            ],
-            'folio_proveedor' => ['nullable', 'string', 'max:100'],
-            'fecha' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'observaciones' => ['nullable', 'string', 'max:2000'],
-            'detalles' => ['required', 'array', 'min:1', 'max:25'],
-            'detalles.*.producto_id' => [
-                'required',
-                'integer',
-                Rule::exists('productos', 'id')->where('estado', 'activo'),
-            ],
-            'detalles.*.cantidad' => ['required', 'numeric', 'gt:0', 'decimal:0,3'],
-            'detalles.*.costo_unitario' => ['required', 'numeric', 'min:0', 'decimal:0,4'],
-            'detalles.*.numero_lote' => ['nullable', 'string', 'max:255'],
-            'detalles.*.fecha_caducidad' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
-        ]);
-
-        $inventarioService->receivePurchase($data, $data['detalles'], $request->user());
-
-        return redirect()
-            ->route('portal.inventario.index')
-            ->with('success', 'La compra se recibió y las existencias quedaron actualizadas.');
     }
 
     public function storeConsumption(Request $request, InventarioService $inventarioService): RedirectResponse

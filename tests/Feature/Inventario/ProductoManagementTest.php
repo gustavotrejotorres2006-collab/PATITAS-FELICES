@@ -271,11 +271,21 @@ describe('estado', function (): void {
     it('excluye el producto inactivo de los selectores de compra y consumo', function (): void {
         ProductoFactory::new()->inactivo()->create(['codigo' => 'INACT-01', 'nombre' => 'Producto retirado']);
 
-        $this->actingAs(productoGestionAdministrador())
+        $administrador = productoGestionAdministrador();
+
+        $this->actingAs($administrador)
             ->get(route('portal.inventario.index'))
             ->assertOk()
             ->assertSee('Producto retirado')
             ->assertDontSee('INACT-01 · Producto retirado');
+
+        ProductoFactory::new()->create(['nombre' => 'Producto vigente']);
+
+        $this->actingAs($administrador)
+            ->get(route('portal.inventario.compras.create'))
+            ->assertOk()
+            ->assertSee('Producto vigente')
+            ->assertDontSee('Producto retirado');
     });
 
     it('rechaza recibir una compra de un producto inactivo', function (): void {

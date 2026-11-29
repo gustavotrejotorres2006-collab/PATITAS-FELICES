@@ -23,6 +23,14 @@ class Compra extends Model
         return $this->belongsTo(Proveedor::class, 'proveedor_id');
     }
 
+    /**
+     * Usuario que recibió la compra.
+     */
+    public function creador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creado_por');
+    }
+
     public function detalles(): HasMany
     {
         return $this->hasMany(CompraDetalle::class, 'compra_id');

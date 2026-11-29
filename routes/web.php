@@ -6,6 +6,7 @@ use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\BloqueoAgendaController;
 use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
+use App\Http\Controllers\Portal\CompraController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
@@ -52,7 +53,10 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::get('inventario/proveedores/{proveedor}/edit', [ProveedorController::class, 'edit'])->name('inventario.proveedores.edit');
         Route::put('inventario/proveedores/{proveedor}', [ProveedorController::class, 'update'])->name('inventario.proveedores.update');
         Route::patch('inventario/proveedores/{proveedor}/estado', [ProveedorController::class, 'cambiarEstado'])->name('inventario.proveedores.estado');
-        Route::post('inventario/compras', [InventarioController::class, 'storePurchase'])->name('inventario.compras.store');
+        Route::get('inventario/compras', [CompraController::class, 'index'])->name('inventario.compras.index');
+        Route::get('inventario/compras/create', [CompraController::class, 'create'])->name('inventario.compras.create');
+        Route::post('inventario/compras', [CompraController::class, 'store'])->name('inventario.compras.store');
+        Route::get('inventario/compras/{compra}', [CompraController::class, 'show'])->name('inventario.compras.show');
         Route::post('inventario/consumos', [InventarioController::class, 'storeConsumption'])->name('inventario.consumos.store');
         Route::get('inventario/reportes', [InventarioController::class, 'report'])->name('inventario.reportes');
 

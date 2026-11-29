@@ -155,9 +155,13 @@ it('desactiva el proveedor, lo audita y lo quita del selector de compras', funct
             'datos_nuevos' => ['estado' => 'inactivo'],
         ]);
 
+    proveedorGestionCrear(['nombre' => 'Proveedor Vigente']);
+    ProductoFactory::new()->create();
+
     $this->actingAs($administrador)
-        ->get(route('portal.inventario.index'))
+        ->get(route('portal.inventario.compras.create'))
         ->assertOk()
+        ->assertSee('Proveedor Vigente')
         ->assertDontSee('Proveedor Retirado');
 });
 
