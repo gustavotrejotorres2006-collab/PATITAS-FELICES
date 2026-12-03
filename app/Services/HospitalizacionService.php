@@ -9,7 +9,6 @@ use App\Models\Cita;
 use App\Models\EspacioClinico;
 use App\Models\Hospitalizacion;
 use App\Models\MonitoreoHospitalario;
-use App\Models\Producto;
 use App\Models\Profesional;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -321,6 +320,14 @@ class HospitalizacionService
     }
 
     /**
+     * Completa la cirugía y descuenta sus insumos.
+     *
+     * Orden de bloqueo: cirugía → quirófano → todos los productos de los
+     * insumos en una sola consulta y en orden ascendente de `id`
+     * (`InventarioService::bloquearProductos()`) → lotes (dentro de
+     * `consume()`), el mismo orden de productos que ventas y vacunas, para
+     * evitar interbloqueos entre flujos que consumen varios productos.
+     *
      * @param  array<int, array<string, mixed>>  $supplies
      */
     public function completeSurgery(Cirugia $surgery, array $supplies, User $user): Cirugia
@@ -351,13 +358,12 @@ class HospitalizacionService
                 ]);
             }
 
-            foreach ($supplies as $index => $supply) {
-                $product = Producto::query()
-                    ->whereKey($supply['producto_id'])
-                    ->where('estado', 'activo')
-                    ->first();
+            $products = $this->inventarioService->bloquearProductos(array_column($supplies, 'producto_id'));
 
-                if (! $product) {
+            foreach ($supplies as $index => $supply) {
+                $product = $products->get((int) $supply['producto_id']);
+
+                if (! $product || $product->estado !== 'activo') {
                     throw ValidationException::withMessages([
                         "insumos.{$index}.producto_id" => 'Selecciona un producto activo.',
                     ]);

@@ -90,6 +90,12 @@ class ClinicaService
      * aplicables a la especie de la mascota (`CatalogoVacuna::paraEspecie()`),
      * aunque la solicitud se haya manipulado o el catálogo cambiado entretanto.
      *
+     * Orden de bloqueo: cita → productos de todas las vacunas en una sola
+     * consulta y en orden ascendente de `id`
+     * (`InventarioService::bloquearProductos()`) → lotes (dentro de
+     * `consume()`), el mismo orden de productos que ventas y cirugías. Cada
+     * vacuna usa su producto bloqueado (estado releído con el candado).
+     *
      * Cada vacunación toma como `fecha_aplicacion` la fecha de la atención (no
      * la del día del registro) y, si la vacuna define `intervalo_refuerzo_dias`,
      * su `proxima_fecha` es esa fecha más el intervalo; si no, queda nula.
@@ -131,6 +137,9 @@ class ClinicaService
                     'vacunas_aplicadas' => 'Una o más vacunas seleccionadas ya no están disponibles para la especie de la mascota.',
                 ]);
             }
+
+            $productos = $inventarioService->bloquearProductos($vacunas->pluck('producto_id')->all());
+            $vacunas->each(fn (CatalogoVacuna $vacuna) => $vacuna->setRelation('producto', $productos->get((int) $vacuna->producto_id)));
 
             try {
                 $atencion = Atencion::query()->create([

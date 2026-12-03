@@ -433,6 +433,42 @@ class InventarioService
     }
 
     /**
+     * Bloquea (`lockForUpdate`), en una sola consulta y en orden ascendente de
+     * `id`, los productos indicados (los repetidos una vez), sin filtrar por
+     * estado: cada flujo aplica después sus propias reglas y mensajes. Los
+     * productos inexistentes o eliminados no aparecen en el resultado.
+     *
+     * Los flujos que consumen varios productos (ventas, cirugías, vacunas de
+     * una atención) los bloquean así antes de llamar a `consume()`, que vuelve
+     * a bloquear cada producto ya retenido y después sus lotes: todos adquieren
+     * los productos en el mismo orden y se evitan interbloqueos.
+     *
+     * @param  array<int, mixed>  $productoIds
+     * @return BaseCollection<int, Producto>
+     */
+    public function bloquearProductos(array $productoIds): BaseCollection
+    {
+        $ids = collect($productoIds)
+            ->filter(fn (mixed $id): bool => $id !== null && $id !== '')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        return Producto::query()
+            ->whereKey($ids->all())
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id')
+            ->toBase();
+    }
+
+    /**
      * Comprueba, con bloqueo, que el proveedor de la compra (si lo hay) siga
      * activo; un proveedor desactivado no puede recibir compras.
      *
