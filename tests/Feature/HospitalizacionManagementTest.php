@@ -24,6 +24,11 @@ class HospitalizacionManagementTest extends TestCase
 
     public function test_veterinarian_can_schedule_surgery_only_with_a_prior_note_signed_consent_and_available_room(): void
     {
+        /*
+         * La aserción compara `consentimiento_firmado_at` con `now()`: se congela el reloj para
+         * que un cambio de segundo durante la petición no la vuelva intermitente.
+         */
+        $this->freezeTime();
         [$veterinarian, $professional, $owner, $attention] = $this->createClinicalCase();
         $room = $this->createSpace('Quirófano 1', 'quirofano');
         $anesthesiologist = $this->createProfessional('anesthesiologist@example.test');
@@ -37,7 +42,7 @@ class HospitalizacionManagementTest extends TestCase
                 $owner,
             ));
 
-        $response->assertRedirect(route('portal.hospitalizaciones.index'))
+        $response->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasNoErrors();
         $surgery = Cirugia::query()->firstOrFail();
 
@@ -54,7 +59,7 @@ class HospitalizacionManagementTest extends TestCase
         ]);
 
         $this->actingAs($anesthesiologist->user)
-            ->get(route('portal.hospitalizaciones.index'))
+            ->get(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertOk()
             ->assertSee($surgery->folio);
     }
@@ -75,8 +80,8 @@ class HospitalizacionManagementTest extends TestCase
                 $owner,
                 ['consentimiento_firmado' => '0'],
             ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
-            ->assertSessionHasErrors('consentimiento_firmado');
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
+            ->assertSessionHasErrorsIn('programarCirugia', 'consentimiento_firmado');
 
         $attention->notas()->delete();
 
@@ -87,7 +92,7 @@ class HospitalizacionManagementTest extends TestCase
             $anesthesiologist,
             $owner,
         ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors('atencion_id');
 
         $this->assertDatabaseCount('cirugias', 0);
@@ -103,7 +108,7 @@ class HospitalizacionManagementTest extends TestCase
 
         $this->actingAs($veterinarian)
             ->post(route('portal.cirugias.store'), $data)
-            ->assertRedirect(route('portal.hospitalizaciones.index'));
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']));
 
         $this->from(route('portal.hospitalizaciones.index'))
             ->post(route('portal.cirugias.store'), $this->surgeryData(
@@ -114,7 +119,7 @@ class HospitalizacionManagementTest extends TestCase
                 $owner,
                 ['programada_at' => now()->addDays(2)->setTime(10, 30)->format('Y-m-d\TH:i')],
             ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors('programada_at');
 
         $anotherSurgeon = $this->createProfessional('surgeon-2@example.test');
@@ -127,7 +132,7 @@ class HospitalizacionManagementTest extends TestCase
             $owner,
             ['programada_at' => now()->addDays(2)->setTime(10, 30)->format('Y-m-d\TH:i')],
         ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors('programada_at');
 
         $this->assertDatabaseCount('cirugias', 1);
@@ -190,7 +195,7 @@ class HospitalizacionManagementTest extends TestCase
                 $owner,
                 ['programada_at' => now()->addDays(2)->setTime(12, 29)->format('Y-m-d\TH:i')],
             ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors('programada_at');
 
         $this->assertDatabaseCount('cirugias', 1);
@@ -276,7 +281,7 @@ class HospitalizacionManagementTest extends TestCase
                 $owner,
                 ['programada_at' => $start->format('Y-m-d\TH:i')],
             ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors('programada_at');
 
         $this->assertDatabaseCount('cirugias', 0);
@@ -307,7 +312,7 @@ class HospitalizacionManagementTest extends TestCase
                 $anesthesiologist,
                 $owner,
             ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'));
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']));
 
         $surgery = Cirugia::query()->firstOrFail();
         $this->from(route('portal.hospitalizaciones.index'))
@@ -316,7 +321,7 @@ class HospitalizacionManagementTest extends TestCase
                     ['producto_id' => $product->id, 'cantidad' => 2],
                 ],
             ])
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors('cirugia');
 
         $this->assertDatabaseHas('lotes_inventario', [
@@ -330,7 +335,7 @@ class HospitalizacionManagementTest extends TestCase
                 ['producto_id' => '', 'cantidad' => ''],
                 ['producto_id' => '', 'cantidad' => ''],
             ],
-        ])->assertRedirect(route('portal.hospitalizaciones.index'));
+        ])->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']));
 
         $this->assertDatabaseHas('cirugias', [
             'id' => $surgery->id,
@@ -373,7 +378,7 @@ class HospitalizacionManagementTest extends TestCase
                 $anesthesiologist,
                 $owner,
             ))
-            ->assertRedirect(route('portal.hospitalizaciones.index'));
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']));
 
         $surgery = Cirugia::query()->firstOrFail();
         $this->travel(2)->days();
@@ -383,7 +388,7 @@ class HospitalizacionManagementTest extends TestCase
                     ['producto_id' => $product->id, 'cantidad' => 2],
                 ],
             ])
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
             ->assertSessionHasErrors('cantidad');
 
         $this->assertDatabaseHas('cirugias', [
@@ -414,7 +419,7 @@ class HospitalizacionManagementTest extends TestCase
                 'atencion_id' => $attention->id,
                 'espacio_id' => $bed->id,
             ])
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']))
             ->assertSessionHasErrors('atencion_id');
 
         $this->assertDatabaseCount('hospitalizaciones', 0);
@@ -426,7 +431,7 @@ class HospitalizacionManagementTest extends TestCase
                 'atencion_id' => $attention->id,
                 'espacio_id' => $bed->id,
             ])
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']))
             ->assertSessionHasErrors('atencion_id');
 
         NotaClinica::query()->create([
@@ -439,7 +444,7 @@ class HospitalizacionManagementTest extends TestCase
         $this->post(route('portal.hospitalizaciones.store'), [
             'atencion_id' => $attention->id,
             'espacio_id' => $bed->id,
-        ])->assertRedirect(route('portal.hospitalizaciones.index'));
+        ])->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']));
 
         $this->assertDatabaseHas('espacios_clinicos', [
             'id' => $bed->id,
@@ -463,7 +468,7 @@ class HospitalizacionManagementTest extends TestCase
                 'atencion_id' => $attention->id,
                 'espacio_id' => $bed->id,
             ])
-            ->assertRedirect(route('portal.hospitalizaciones.index'));
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']));
 
         $hospitalization = Hospitalizacion::query()->firstOrFail();
         $this->from(route('portal.hospitalizaciones.index'))
@@ -472,11 +477,11 @@ class HospitalizacionManagementTest extends TestCase
                 'tratamiento' => 'Administrar medicamento prescrito.',
                 'nota_progreso' => 'Paciente estable.',
             ])
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']))
             ->assertSessionHasErrors('monitoreo');
         $this->from(route('portal.hospitalizaciones.index'))
             ->post(route('portal.hospitalizaciones.alta', $hospitalization))
-            ->assertRedirect(route('portal.hospitalizaciones.index'))
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']))
             ->assertSessionHasErrors('nota_progreso');
 
         $this->travel(4)->hours();
@@ -490,7 +495,7 @@ class HospitalizacionManagementTest extends TestCase
             'frecuencia_cardiaca' => 90,
             'tratamiento' => 'Administrar medicamento prescrito.',
             'nota_progreso' => 'Paciente estable y responde al tratamiento.',
-        ])->assertRedirect(route('portal.hospitalizaciones.index'));
+        ])->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']));
 
         $monitoring = MonitoreoHospitalario::query()->firstOrFail();
         $this->assertDatabaseHas('notas_clinicas', [
@@ -504,7 +509,7 @@ class HospitalizacionManagementTest extends TestCase
         ]);
 
         $this->post(route('portal.hospitalizaciones.alta', $hospitalization))
-            ->assertRedirect(route('portal.hospitalizaciones.index'));
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']));
 
         $this->assertDatabaseHas('hospitalizaciones', [
             'id' => $hospitalization->id,
@@ -517,12 +522,46 @@ class HospitalizacionManagementTest extends TestCase
         ]);
 
         $this->post(route('portal.espacios.desinfectar', $bed))
-            ->assertRedirect(route('portal.hospitalizaciones.index'));
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'espacios']));
 
         $this->assertDatabaseHas('espacios_clinicos', [
             'id' => $bed->id,
             'estado' => 'disponible',
         ]);
+    }
+
+    public function test_due_monitoring_form_is_shown_to_the_veterinarian_but_not_to_the_administrator(): void
+    {
+        [$veterinarian, , , $attention] = $this->createClinicalCase();
+        $bed = $this->createSpace('Hospitalización 1', 'hospitalizacion');
+
+        $this->actingAs($veterinarian)
+            ->post(route('portal.hospitalizaciones.store'), [
+                'atencion_id' => $attention->id,
+                'espacio_id' => $bed->id,
+            ])
+            ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']));
+        $hospitalization = Hospitalizacion::query()->firstOrFail();
+        $monitoringAction = 'action="'.route('portal.hospitalizaciones.monitoreos.store', $hospitalization).'"';
+
+        $this->travel(4)->hours();
+
+        $this->get(route('portal.hospitalizaciones.index'))
+            ->assertOk()
+            ->assertSee($monitoringAction, false)
+            ->assertSee('Guardar monitoreo y nota clínica')
+            ->assertSee('Regístralo cuanto antes.')
+            ->assertDontSee('Monitoreo pendiente: debe registrarlo el veterinario responsable.');
+
+        $this->actingAs(User::factory()->administrador()->create())
+            ->get(route('portal.hospitalizaciones.index'))
+            ->assertOk()
+            ->assertSee('Monitoreo hospitalario vencido')
+            ->assertSee('Monitoreo pendiente: debe registrarlo el veterinario responsable.')
+            ->assertSee('Debe registrarlo el veterinario responsable de cada paciente.')
+            ->assertDontSee($monitoringAction, false)
+            ->assertDontSee('Guardar monitoreo y nota clínica')
+            ->assertDontSee('Regístralo cuanto antes.');
     }
 
     public function test_only_administrators_and_veterinarians_can_access_the_surgery_and_hospitalization_module(): void

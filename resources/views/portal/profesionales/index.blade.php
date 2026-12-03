@@ -21,9 +21,7 @@
 
 @section('content')
     <section class="flex flex-col gap-5">
-        @if (session('success'))
-            <p role="status" class="rounded-lg border border-secondary/30 bg-secondary-container/30 px-4 py-3 text-sm font-semibold text-primary">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito />
         <div>
             <h2 class="text-2xl font-bold text-primary">Equipo veterinario</h2>
             <p class="mt-1 text-on-surface-variant">Consulta perfiles, especialidades y horarios de atención.</p>
@@ -45,6 +43,10 @@
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">clinical_notes</span>
                 Especialidades
             </a>
+            <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">event_busy</span>
+                Bloqueos de agenda
+            </a>
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
@@ -65,9 +67,7 @@
                         <span class="text-xs text-on-surface-variant">{{ $profesional->citas_count }} citas registradas</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="{{ $profesional->estado === 'activo' ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant' }} rounded-full px-3 py-1 text-xs font-bold">
-                            {{ $profesional->estado === 'activo' ? 'Activo' : 'Inactivo' }}
-                        </span>
+                        @include('portal.profesionales.partials.estado-agenda', ['profesional' => $profesional])
                         <a href="{{ route('portal.profesionales.edit', $profesional) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar

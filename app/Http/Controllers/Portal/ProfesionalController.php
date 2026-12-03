@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\Especialidad;
 use App\Models\Profesional;
-use App\Models\Role;
-use App\Models\User;
+use App\Rules\CorreoUsuarioDisponible;
+use App\Services\UserService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -29,6 +31,10 @@ class ProfesionalController extends Controller
         7 => 'Domingo',
     ];
 
+    private const MENSAJE_CEDULA_DUPLICADA = 'Ya existe un profesional con esa cédula.';
+
+    public function __construct(private UserService $userService) {}
+
     public function index(Request $request): View
     {
         $filters = $request->validate([
@@ -38,7 +44,10 @@ class ProfesionalController extends Controller
 
         $profesionales = Profesional::query()
             ->with('especialidades:id,nombre')
-            ->withCount('citas')
+            ->withCount([
+                'citas',
+                'horarios as horarios_activos_count' => fn (Builder $query) => $query->where('activo', true),
+            ])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('nombre', 'like', "%{$search}%")
@@ -71,16 +80,16 @@ class ProfesionalController extends Controller
         $usuarioPassword = $data['usuario_password'] ?? null;
         unset($data['especialidades'], $data['usuario_email'], $data['usuario_password']);
 
-        $profesional = DB::transaction(function () use ($data, $especialidades, $usuarioEmail, $usuarioPassword): Profesional {
+        $profesional = $this->guardarSinDuplicarCedula(fn (): Profesional => DB::transaction(function () use ($request, $data, $especialidades, $usuarioEmail, $usuarioPassword): Profesional {
             $profesional = Profesional::query()->create($data);
             $profesional->especialidades()->sync($especialidades);
 
             if ($usuarioEmail !== null && $usuarioEmail !== '') {
-                $this->syncVeterinarianAccount($profesional, $usuarioEmail, $usuarioPassword);
+                $this->syncVeterinarianAccount($request, $profesional, $usuarioEmail, $usuarioPassword);
             }
 
             return $profesional;
-        });
+        }));
 
         return redirect()
             ->route('portal.profesionales.edit', $profesional)
@@ -124,12 +133,14 @@ class ProfesionalController extends Controller
         $usuarioPassword = $data['usuario_password'] ?? null;
         unset($data['especialidades'], $data['horarios'], $data['usuario_email'], $data['usuario_password']);
 
-        DB::transaction(function () use ($profesional, $data, $especialidades, $horarios, $usuarioEmail, $usuarioPassword): void {
+        $this->guardarSinDuplicarCedula(fn () => DB::transaction(function () use ($request, $profesional, $data, $especialidades, $horarios, $usuarioEmail, $usuarioPassword): void {
+            Profesional::query()->whereKey($profesional->getKey())->lockForUpdate()->firstOrFail();
+
             $profesional->update($data);
             $profesional->especialidades()->sync($especialidades);
 
             if ($usuarioEmail !== null && $usuarioEmail !== '') {
-                $this->syncVeterinarianAccount($profesional, $usuarioEmail, $usuarioPassword);
+                $this->syncVeterinarianAccount($request, $profesional, $usuarioEmail, $usuarioPassword);
             }
 
             $profesional->horarios()->delete();
@@ -146,7 +157,7 @@ class ProfesionalController extends Controller
                     'activo' => true,
                 ]);
             }
-        });
+        }));
 
         return redirect()
             ->route('portal.profesionales.show', $profesional)
@@ -161,6 +172,12 @@ class ProfesionalController extends Controller
         ?Profesional $profesional = null,
         bool $withSchedule = false,
     ): array {
+        $usuarioEmail = $request->input('usuario_email');
+
+        if (is_string($usuarioEmail)) {
+            $request->merge(['usuario_email' => mb_strtolower(trim($usuarioEmail))]);
+        }
+
         $rules = [
             'nombre' => ['required', 'string', 'max:255'],
             'apellido' => ['nullable', 'string', 'max:255'],
@@ -178,11 +195,11 @@ class ProfesionalController extends Controller
                 $profesional?->user_id ? 'required' : 'nullable',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($profesional?->user_id),
+                new CorreoUsuarioDisponible($profesional?->user_id),
             ],
             'usuario_password' => $profesional?->user_id
-                ? ['nullable', 'string', 'min:8']
-                : ['required_with:usuario_email', 'string', 'min:8'],
+                ? ['nullable', 'string', 'confirmed', Password::defaults()]
+                : ['required_with:usuario_email', 'string', 'confirmed', Password::defaults()],
         ];
 
         if ($withSchedule) {
@@ -197,8 +214,12 @@ class ProfesionalController extends Controller
 
         $data = $request->validate($rules, [
             'nombre.required' => 'El nombre del profesional es obligatorio.',
-            'cedula_profesional.unique' => 'Ya existe un profesional con esa cédula.',
+            'cedula_profesional.unique' => self::MENSAJE_CEDULA_DUPLICADA,
             'especialidades.*.exists' => 'Selecciona especialidades registradas.',
+            'usuario_password.required_with' => 'Indica una contraseña para la cuenta del profesional.',
+            'usuario_password.min' => 'La contraseña debe tener al menos 12 caracteres.',
+            'usuario_password.max' => 'La contraseña admite como máximo 72 caracteres.',
+            'usuario_password.confirmed' => 'Las contraseñas no coinciden.',
         ]);
 
         if ($withSchedule) {
@@ -226,49 +247,51 @@ class ProfesionalController extends Controller
         return $data;
     }
 
+    /**
+     * Ejecuta la escritura y traduce la violación del índice único de
+     * `profesionales.cedula_profesional` (dos altas o ediciones simultáneas con
+     * la misma cédula que superaron la validación) en un error de validación.
+     * Cualquier otra violación de unicidad se propaga sin cambios.
+     *
+     * @template TResultado
+     *
+     * @param  callable(): TResultado  $escritura
+     * @return TResultado
+     *
+     * @throws ValidationException
+     */
+    private function guardarSinDuplicarCedula(callable $escritura): mixed
+    {
+        try {
+            return $escritura();
+        } catch (UniqueConstraintViolationException $excepcion) {
+            if (! str_contains($excepcion->getMessage(), 'cedula_profesional')) {
+                throw $excepcion;
+            }
+
+            throw ValidationException::withMessages(['cedula_profesional' => self::MENSAJE_CEDULA_DUPLICADA]);
+        }
+    }
+
+    /**
+     * Crea o actualiza la cuenta Veterinario del profesional delegando en
+     * `UserService::sincronizarCuentaProfesional()` (correo normalizado,
+     * bloqueo, rotación del token, cierre de sesiones y auditoría).
+     */
     private function syncVeterinarianAccount(
+        Request $request,
         Profesional $profesional,
         string $email,
         ?string $password,
     ): void {
-        $user = $profesional->user;
-
-        if ($user instanceof User) {
-            $user->name = trim($profesional->nombre.' '.$profesional->apellido);
-            $user->email = $email;
-
-            if ($password !== null && $password !== '') {
-                $user->password = $password;
-            }
-
-            $user->save();
-
-            return;
-        }
-
-        $role = Role::query()->firstOrCreate(
-            ['nombre' => 'Veterinario'],
-            [
-                'descripcion' => 'Acceso al módulo médico y a expedientes clínicos.',
-                'activo' => true,
-            ],
+        $this->userService->sincronizarCuentaProfesional(
+            $profesional,
+            $email,
+            $password,
+            (int) $request->user()->getKey(),
+            $request->session()->getId(),
+            $request->ip(),
+            $request->userAgent(),
         );
-
-        if (! $role->activo) {
-            throw ValidationException::withMessages([
-                'usuario_email' => 'El rol Veterinario está inactivo. Actívalo antes de crear cuentas clínicas.',
-            ]);
-        }
-
-        $user = User::query()->create([
-            'name' => trim($profesional->nombre.' '.$profesional->apellido),
-            'email' => $email,
-            'password' => $password,
-            'role_id' => $role->id,
-            'estado' => 'activo',
-        ]);
-
-        $profesional->user()->associate($user);
-        $profesional->save();
     }
 }

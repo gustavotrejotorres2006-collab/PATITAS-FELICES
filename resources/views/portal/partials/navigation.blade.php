@@ -4,20 +4,30 @@
     $esVeterinario = strtolower(auth()->user()?->role?->nombre ?? '') === 'veterinario';
     $esAdministrador = strtolower(auth()->user()?->role?->nombre ?? '') === 'administrador';
     $agenda = ['route' => 'portal.citas.index', 'label' => 'Agenda', 'icon' => 'calendar_month', 'active' => request()->routeIs('portal.citas.*')];
-    $expedientes = ['route' => 'portal.atenciones.index', 'label' => 'Atención clínica', 'icon' => 'medical_information', 'active' => request()->routeIs('portal.atenciones.*')];
+    $atencionClinica = ['route' => 'portal.atenciones.index', 'label' => 'Atención clínica', 'icon' => 'medical_information', 'active' => request()->routeIs('portal.atenciones.index', 'portal.atenciones.create')];
+    $expedientes = ['route' => 'portal.atenciones.expedientes', 'label' => 'Expedientes', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.atenciones.expedientes', 'portal.atenciones.show')];
     $hospitalizaciones = ['route' => 'portal.hospitalizaciones.index', 'label' => 'Quirófano y hospitalización', 'icon' => 'local_hospital', 'active' => request()->routeIs('portal.hospitalizaciones.*', 'portal.cirugias.*', 'portal.espacios.*')];
+    $propietarios = ['route' => 'portal.propietarios.index', 'label' => 'Propietarios', 'icon' => 'group', 'active' => request()->routeIs('portal.propietarios.*')];
+    $mascotas = ['route' => 'portal.mascotas.index', 'label' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('portal.mascotas.*', 'portal.propietarios.mascotas.*')];
+    $caja = ['route' => 'portal.caja.index', 'label' => 'Caja', 'icon' => 'summarize', 'active' => request()->routeIs('portal.caja.*', 'portal.cajas.*')];
+    $ventas = ['route' => 'portal.ventas.index', 'label' => 'Ventas', 'icon' => 'bolt', 'active' => request()->routeIs('portal.ventas.*')];
     $links = match (true) {
-        $esRecepcionista => [$agenda],
-        $esVeterinario => [$expedientes, $hospitalizaciones],
-        default => [
+        $esRecepcionista => [$agenda, $propietarios, $mascotas, $ventas, $caja],
+        $esVeterinario => [$atencionClinica, $expedientes, $hospitalizaciones],
+        $esAdministrador => [
             ['route' => 'portal.dashboard', 'label' => 'Resumen', 'icon' => 'space_dashboard', 'active' => request()->routeIs('portal.dashboard')],
-            ...($esAdministrador ? [['route' => 'portal.inventario.index', 'label' => 'Inventario', 'icon' => 'inventory_2', 'active' => request()->routeIs('portal.inventario.*')]] : []),
-            ['route' => 'portal.propietarios.index', 'label' => 'Propietarios', 'icon' => 'group', 'active' => request()->routeIs('portal.propietarios.*')],
-            ['route' => 'portal.mascotas.index', 'label' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('portal.mascotas.*', 'portal.propietarios.mascotas.*')],
-            ['route' => 'portal.profesionales.index', 'label' => 'Profesionales', 'icon' => 'medical_services', 'active' => request()->routeIs('portal.profesionales.*', 'portal.especialidades.*')],
+            ['route' => 'portal.inventario.index', 'label' => 'Inventario', 'icon' => 'inventory_2', 'active' => request()->routeIs('portal.inventario.*')],
+            $propietarios,
+            $mascotas,
+            ['route' => 'portal.profesionales.index', 'label' => 'Profesionales', 'icon' => 'medical_services', 'active' => request()->routeIs('portal.profesionales.*', 'portal.especialidades.*', 'portal.bloqueos-agenda.*')],
+            ['route' => 'portal.servicios.index', 'label' => 'Servicios', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.servicios.*', 'portal.categorias-servicio.*')],
             $agenda,
+            $ventas,
+            $caja,
             $hospitalizaciones,
+            ['route' => 'portal.usuarios.index', 'label' => 'Usuarios', 'icon' => 'lock', 'active' => request()->routeIs('portal.usuarios.*')],
         ],
+        default => [],
     };
 @endphp
 

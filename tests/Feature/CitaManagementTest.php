@@ -132,11 +132,6 @@ class CitaManagementTest extends TestCase
     {
         $administrator = $this->createUserWithRole('Administrador');
         [$owner, $pet] = $this->createPetAndOwner();
-        $pet->propietarios()->attach($owner, [
-            'es_principal' => true,
-            'fecha_inicio' => now()->toDateString(),
-            'estado' => 'activo',
-        ]);
         $surgeon = $this->createProfessional();
         $anesthesiologist = $this->createProfessional();
         $attention = Atencion::query()->create([
@@ -202,7 +197,7 @@ class CitaManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Agenda de citas')
             ->assertSee('Nueva cita')
-            ->assertDontSee('Propietarios');
+            ->assertSee(route('portal.propietarios.index'), false);
 
         $this->get(route('portal.citas.create'))
             ->assertOk()

@@ -5,7 +5,7 @@
 @section('page-heading', 'Editar propietario')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <a href="{{ route('portal.dashboard') }}" class="font-semibold text-primary">Inicio</a>
+        <a href="{{ route(auth()->user()?->portalHomeRouteName() ?? 'portal.citas.index') }}" class="font-semibold text-primary">Inicio</a>
         <span aria-hidden="true"> / </span>
         <a href="{{ route('portal.propietarios.index') }}" class="font-semibold text-primary">Propietarios</a>
         <span aria-hidden="true"> / </span>

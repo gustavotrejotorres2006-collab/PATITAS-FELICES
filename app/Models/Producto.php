@@ -43,6 +43,11 @@ class Producto extends Model
         return $this->hasMany(LoteInventario::class, 'producto_id');
     }
 
+    public function movimientos(): HasMany
+    {
+        return $this->hasMany(MovimientoInventario::class, 'producto_id');
+    }
+
     public function vacuna(): HasOne
     {
         return $this->hasOne(CatalogoVacuna::class, 'producto_id');

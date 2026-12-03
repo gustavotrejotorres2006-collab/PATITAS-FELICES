@@ -6,11 +6,12 @@ use App\Models\Profesional;
 use App\Models\Propietario;
 use App\Services\CitaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class, RefreshDatabase::class);
+uses(TestCase::class, RefreshDatabase::class);
 
 it('crea y consulta citas por mascota, propietario y profesional', function (): void {
-    $service = new CitaService;
+    $service = app(CitaService::class);
 
     $propietario = Propietario::query()->create([
         'codigo' => 'P-CITA',
@@ -48,7 +49,7 @@ it('crea y consulta citas por mascota, propietario y profesional', function (): 
 });
 
 it('actualiza el estado de una cita', function (): void {
-    $service = new CitaService;
+    $service = app(CitaService::class);
     $cita = Cita::query()->create([
         'folio' => 'CITA-002',
         'mascota_id' => Mascota::query()->create(['codigo' => 'M-CITA-2', 'nombre' => 'Beto', 'especie' => 'gato', 'estado' => 'activo'])->id,

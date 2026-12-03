@@ -1,3 +1,6 @@
+@php
+    $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
+@endphp
 <!DOCTYPE html>
 <html lang="es">
     <head>
@@ -5,12 +8,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="@yield('meta-description', 'Atención veterinaria cercana y profesional para cada etapa de la vida de tu mascota.')">
 
-        <title>@yield('title', 'Patitas Felices') · Patitas Felices</title>
+        <title>@yield('title', $nombreClinica) · {{ $nombreClinica }}</title>
 
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
+        @include('layouts.partials.material-symbols')
 
         @fonts
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite('resources/css/app.css')
         @stack('head')
     </head>
     <body class="min-h-screen bg-surface font-sans text-on-surface antialiased">
@@ -19,14 +22,14 @@
         </a>
 
         <header class="border-b border-outline-variant/50 bg-surface-container-lowest">
-            <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
-                <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3 rounded-lg text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
-                    <span class="grid size-11 place-items-center rounded-xl bg-primary-container text-on-primary">
+            <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-6 lg:px-8">
+                <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
+                    <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
                         <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
                     </span>
-                    <span class="leading-tight">
-                        <span class="block text-lg font-bold tracking-tight">Patitas Felices</span>
-                        <span class="block text-xs font-medium text-on-surface-variant">Cuidado veterinario</span>
+                    <span class="min-w-0 leading-tight">
+                        <span class="block truncate text-lg font-bold tracking-tight">{{ $nombreClinica }}</span>
+                        <span class="block truncate text-xs font-medium text-on-surface-variant">Cuidado veterinario</span>
                     </span>
                 </a>
 
@@ -38,14 +41,14 @@
                     @yield('header-actions')
                     @hasSection('header-actions')
                     @else
-                        <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
                             <span>Contáctanos</span>
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                            <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
                         </a>
                     @endif
                 </div>
             </div>
-            <nav aria-label="Navegación móvil" class="flex gap-2 overflow-x-auto border-t border-outline-variant/40 px-4 py-2 md:hidden">
+            <nav aria-label="Navegación móvil" class="flex flex-wrap gap-2 border-t border-outline-variant/40 px-4 py-2 md:hidden">
                 @yield('mobile-navigation')
             </nav>
         </header>
@@ -55,10 +58,13 @@
         </main>
 
         <footer id="contacto" class="border-t border-outline-variant/50 bg-surface-container-lowest">
-            <div class="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 text-sm text-on-surface-variant sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-                <a href="{{ route('home') }}" class="font-semibold text-primary">Patitas Felices</a>
-                <p>Atención veterinaria cercana para quienes llenan tu vida de alegría.</p>
-                <p>&copy; {{ now()->year }} Todos los derechos reservados.</p>
+            <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 text-sm text-on-surface-variant sm:px-6 lg:px-8">
+                @include('layouts.partials.contacto-clinica')
+                <div class="flex flex-col gap-3 border-t border-outline-variant/40 pt-6 md:flex-row md:items-center md:justify-between">
+                    <a href="{{ route('home') }}" class="rounded-md font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">{{ $nombreClinica }}</a>
+                    <p>Atención veterinaria cercana para quienes llenan tu vida de alegría.</p>
+                    <p>&copy; {{ now()->year }} {{ $nombreClinica }}. Todos los derechos reservados.</p>
+                </div>
             </div>
         </footer>
     </body>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\MascotaRequest;
 use App\Models\Mascota;
 use App\Models\Propietario;
 use App\Services\MascotaService;
@@ -10,14 +11,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MascotaController extends Controller
 {
-    private const ESPECIES = ['perro', 'gato', 'ave', 'conejo', 'reptil', 'otro'];
-
     public function __construct(private MascotaService $mascotaService) {}
 
     public function index(Request $request): View
@@ -32,34 +29,47 @@ class MascotaController extends Controller
                 'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
             ])
             ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(function (Builder $query) use ($search): void {
-                    $query->where('codigo', 'like', "%{$search}%")
-                        ->orWhere('nombre', 'like', "%{$search}%")
-                        ->orWhere('especie', 'like', "%{$search}%")
-                        ->orWhere('microchip', 'like', "%{$search}%")
-                        ->orWhereHas('propietarios', function (Builder $query) use ($search): void {
-                            $query->where('mascota_propietario.estado', 'activo')
-                                ->where(function (Builder $query) use ($search): void {
-                                    $query->where('propietarios.nombre', 'like', "%{$search}%")
-                                        ->orWhere('propietarios.apellido', 'like', "%{$search}%");
-                                });
-                        });
+                $patron = '%'.Propietario::escaparLike($search).'%';
+
+                $query->where(function (Builder $query) use ($patron): void {
+                    foreach (['codigo', 'nombre', 'especie', 'microchip'] as $columna) {
+                        $query->orWhereRaw("mascotas.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
+                    }
+
+                    $query->orWhereHas('propietarios', function (Builder $query) use ($patron): void {
+                        $query->where('mascota_propietario.estado', 'activo')
+                            ->where(function (Builder $query) use ($patron): void {
+                                $query->whereRaw('propietarios.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
+                                    ->orWhereRaw('propietarios.apellido LIKE ? ESCAPE ?', [$patron, '\\']);
+                            });
+                    });
                 });
             })
             ->orderBy('nombre')
             ->paginate(15)
             ->withQueryString();
 
-        return view('portal.mascotas.index', compact('mascotas', 'search'));
+        $puedeEditar = $this->puedeEditar($request);
+
+        return view('portal.mascotas.index', compact('mascotas', 'search', 'puedeEditar'));
     }
 
-    public function show(Mascota $mascota): View
+    /**
+     * Ficha de la mascota con su cartilla (vacunaciones y alergias activas,
+     * `Mascota::cargarCartilla()`); no muestra atenciones ni notas clínicas.
+     * El detalle clínico de la cartilla (reacción y observaciones de alergias,
+     * lote de vacunas) solo se muestra con `$verDetalleClinico`.
+     */
+    public function show(Request $request, Mascota $mascota): View
     {
         $mascota->load([
             'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
         ]);
+        $mascota->cargarCartilla();
+        $puedeEditar = $this->puedeEditar($request);
+        $verDetalleClinico = $this->verDetalleClinico($request);
 
-        return view('portal.mascotas.show', compact('mascota'));
+        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico'));
     }
 
     public function edit(Mascota $mascota): View
@@ -67,9 +77,15 @@ class MascotaController extends Controller
         return view('portal.mascotas.edit', compact('mascota'));
     }
 
-    public function update(Request $request, Mascota $mascota): RedirectResponse
+    public function update(MascotaRequest $request, Mascota $mascota): RedirectResponse
     {
-        $this->mascotaService->update($mascota, $this->validatedPetData($request, $mascota));
+        $this->mascotaService->update(
+            $mascota,
+            $request->datosMascota(),
+            $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
 
         return redirect()
             ->route('portal.mascotas.show', $mascota)
@@ -83,17 +99,27 @@ class MascotaController extends Controller
         return view('portal.mascotas.create', compact('propietario'));
     }
 
-    public function store(Request $request, Propietario $propietario): RedirectResponse
+    /**
+     * Registra una mascota y la vincula como principal con el propietario.
+     * Con `volver_a_cita` continúa en el formulario de nueva cita.
+     */
+    public function store(MascotaRequest $request, Propietario $propietario): RedirectResponse
     {
         abort_if($propietario->estado !== 'activo', 404);
 
-        $data = $this->validatedPetData($request);
-        $data['esterilizado'] = $request->boolean('esterilizado');
+        $this->mascotaService->registrarParaPropietario(
+            $propietario,
+            $request->datosMascota(),
+            $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
 
-        DB::transaction(function () use ($data, $propietario): void {
-            $mascota = $this->mascotaService->create($data);
-            $this->mascotaService->assignOwner($mascota, $propietario, true);
-        });
+        if ($request->boolean('volver_a_cita')) {
+            return redirect()
+                ->route('portal.citas.create', ['propietario_id' => $propietario->id])
+                ->with('success', 'La mascota se registró y quedó asociada al propietario. Continúa con la cita.');
+        }
 
         return redirect()
             ->route('portal.propietarios.show', $propietario)
@@ -101,34 +127,24 @@ class MascotaController extends Controller
     }
 
     /**
-     * @return array<string, mixed>
+     * Indica si el usuario autenticado puede editar mascotas (solo Administrador).
      */
-    private function validatedPetData(Request $request, ?Mascota $mascota = null): array
+    private function puedeEditar(Request $request): bool
     {
-        $data = $request->validate([
-            'nombre' => ['required', 'string', 'max:255'],
-            'especie' => ['required', 'string', Rule::in(self::ESPECIES)],
-            'raza' => ['nullable', 'string', 'max:255'],
-            'sexo' => ['nullable', Rule::in(['macho', 'hembra', 'no_especificado'])],
-            'fecha_nacimiento' => ['nullable', 'date', 'before_or_equal:today'],
-            'color' => ['nullable', 'string', 'max:255'],
-            'microchip' => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('mascotas', 'microchip')->ignore($mascota),
-            ],
-            'esterilizado' => ['sometimes', 'boolean'],
-            'observaciones' => ['nullable', 'string', 'max:5000'],
-        ], [
-            'nombre.required' => 'El nombre de la mascota es obligatorio.',
-            'especie.in' => 'Selecciona una especie válida.',
-            'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
-            'microchip.unique' => 'Ya existe una mascota registrada con ese microchip.',
-        ]);
+        return $request->user()?->esAdministrador() ?? false;
+    }
 
-        $data['esterilizado'] = $request->boolean('esterilizado');
-
-        return $data;
+    /**
+     * Indica si el usuario autenticado puede ver el detalle clínico de la
+     * cartilla: Administrador y Veterinario (sin distinguir mayúsculas, como
+     * `User::esAdministrador()`); no la Recepcionista.
+     */
+    private function verDetalleClinico(Request $request): bool
+    {
+        return in_array(
+            strtolower($request->user()?->role?->nombre ?? ''),
+            ['administrador', 'veterinario'],
+            true,
+        );
     }
 }

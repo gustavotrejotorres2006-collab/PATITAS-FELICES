@@ -7,10 +7,10 @@
 
         <title>@yield('title', 'Portal') · Patitas Felices</title>
 
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
+        @include('layouts.partials.material-symbols')
 
         @fonts
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite('resources/css/app.css')
         @stack('head')
     </head>
     <body class="min-h-screen bg-surface font-sans text-on-surface antialiased">
@@ -35,33 +35,18 @@
                 </nav>
 
                 <div class="border-t border-outline-variant/40 p-4">
-                    @auth
-                        <div class="flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary-container font-bold text-on-secondary-container" aria-hidden="true">
-                                {{ str(auth()->user()->name)->substr(0, 1)->upper() }}
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate text-sm font-semibold">{{ auth()->user()->name }}</span>
-                                <span class="block text-xs text-on-surface-variant">Cuenta del portal</span>
-                            </span>
-                        </div>
-                        @if (Route::has('logout'))
-                            <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                                @csrf
-                                <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                    <span class="material-symbols-outlined text-xl" aria-hidden="true">logout</span>
-                                    Cerrar sesión
-                                </button>
-                            </form>
-                        @endif
-                    @endauth
+                    @include('portal.partials.cuenta', ['compacta' => false])
                 </div>
             </aside>
 
             <div class="flex min-h-screen min-w-0 flex-col">
                 <header class="sticky top-0 z-20 border-b border-outline-variant/50 bg-surface-container-lowest/95 backdrop-blur">
-                    <div class="flex min-h-16 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                        <div class="flex min-w-0 items-center gap-3">
+                    {{--
+                        En móvil la cabecera se envuelve: primera fila con el título y la cuenta,
+                        segunda fila con las acciones de la página. Desde `md` vuelve a una sola fila.
+                    --}}
+                    <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 md:flex-nowrap lg:px-8">
+                        <div class="flex min-w-0 flex-1 items-center gap-3">
                             <a href="{{ route('home') }}" aria-label="Ir al sitio público" class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary md:hidden">
                                 <span class="material-symbols-outlined" aria-hidden="true">pets</span>
                             </a>
@@ -74,7 +59,16 @@
                                 </h1>
                             </div>
                         </div>
-                        <div class="flex shrink-0 items-center gap-3">
+                        @auth
+                            <div class="shrink-0 md:hidden">
+                                @include('portal.partials.cuenta', ['compacta' => true])
+                            </div>
+                        @endauth
+                        <div @class([
+                            'w-full flex-wrap items-center gap-3 md:flex md:w-auto md:shrink-0 md:flex-nowrap',
+                            'flex' => View::hasSection('portal-header-actions'),
+                            'hidden sm:flex' => ! View::hasSection('portal-header-actions'),
+                        ])>
                             @yield('portal-header-actions')
                             <a href="{{ route('home') }}" class="hidden min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:inline-flex">
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">open_in_new</span>
@@ -99,5 +93,7 @@
                 </footer>
             </div>
         </div>
+
+        @include('portal.partials.confirmacion')
     </body>
 </html>

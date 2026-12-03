@@ -1,0 +1,117 @@
+@extends('layouts.portal')
+
+@section('title', 'Editar producto')
+@section('portal-section', 'Administración')
+@section('page-heading', 'Editar producto')
+
+@section('breadcrumbs')
+    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
+        <a href="{{ route('portal.inventario.index') }}" class="font-semibold text-primary">Inventario</a>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page" class="break-words">{{ $producto->nombre }}</span>
+    </nav>
+@endsection
+
+@section('content')
+    @php
+        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $categoriaSeleccionada = (string) old('categoria_id', $producto->categoria_id ?? '');
+        $activo = $producto->estado === 'activo';
+        $banderas = [
+            'venta_publico' => 'Disponible para venta al público',
+            'uso_interno' => 'Uso interno de la clínica',
+            'maneja_lote' => 'Requiere número de lote al recibir',
+            'maneja_caducidad' => 'Requiere fecha de caducidad al recibir',
+        ];
+        $bloqueadas = $tieneLotes ? ['maneja_lote', 'maneja_caducidad'] : [];
+        $describeUnidad = trim(($tieneLotes ? 'unidad_base-ayuda ' : '').($errors->has('unidad_base') ? 'unidad_base-error' : ''));
+    @endphp
+    <section class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6">
+        <x-alerta-exito />
+        <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion']" />
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+                <h2 class="text-2xl font-bold break-words text-primary">{{ $producto->nombre }}</h2>
+                <p class="mt-1 text-on-surface-variant">Producto {{ $activo ? 'activo' : 'inactivo' }}{{ $producto->vacuna ? ' · Vinculado a la vacuna '.$producto->vacuna->nombre : '' }}. Los productos no se eliminan: desactívalo para dejar de comprarlo y consumirlo sin perder su historial.</p>
+                <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
+                    Ver kardex
+                </a>
+            </div>
+            @include('portal.inventario.partials.estado', [
+                'accion' => route('portal.inventario.productos.estado', $producto),
+                'activo' => $activo,
+                'mensajeDesactivar' => "¿Desactivar el producto {$producto->nombre}? No se podrá comprar ni consumir hasta que lo actives de nuevo.",
+                'mensajeActivar' => "¿Activar el producto {$producto->nombre}? Volverá a estar disponible para compras y salidas.",
+            ])
+        </div>
+        <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+            @csrf
+            @method('PUT')
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-campo name="codigo" label="Código" requerido class="min-w-0">
+                    <input id="codigo" name="codigo" value="{{ old('codigo', $producto->codigo) }}" maxlength="100" required class="{{ $claseCampo }}" @error('codigo') aria-invalid="true" aria-describedby="codigo-error" @enderror>
+                </x-campo>
+                <x-campo name="codigo_barras" label="Código de barras" class="min-w-0">
+                    <input id="codigo_barras" name="codigo_barras" value="{{ old('codigo_barras', $producto->codigo_barras) }}" maxlength="100" class="{{ $claseCampo }}" @error('codigo_barras') aria-invalid="true" aria-describedby="codigo_barras-error" @enderror>
+                </x-campo>
+            </div>
+            <x-campo name="nombre" label="Nombre" requerido>
+                <input id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" maxlength="255" required class="{{ $claseCampo }}" @error('nombre') aria-invalid="true" aria-describedby="nombre-error" @enderror>
+            </x-campo>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-campo name="categoria_id" label="Categoría" class="min-w-0">
+                    <select id="categoria_id" name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
+                        <option value="">Sin categoría</option>
+                        @foreach ($categorias as $categoria)
+                            <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada === (string) $categoria->id)>{{ $categoria->nombre }}{{ $categoria->activo ? '' : ' (inactiva)' }}</option>
+                        @endforeach
+                    </select>
+                </x-campo>
+                <x-campo name="unidad_base" label="Unidad base" requerido class="min-w-0" :ayuda="$tieneLotes ? 'No se puede cambiar: el producto ya tiene lotes registrados.' : null">
+                    <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', $producto->unidad_base) }}" maxlength="50" required @readonly($tieneLotes) class="{{ $claseCampo }} read-only:bg-surface-container-low read-only:text-on-surface-variant" @error('unidad_base') aria-invalid="true" @enderror @if ($describeUnidad !== '') aria-describedby="{{ $describeUnidad }}" @endif>
+                </x-campo>
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-campo name="costo_referencia" label="Costo de referencia" requerido class="min-w-0">
+                    <input id="costo_referencia" name="costo_referencia" type="number" min="0" max="99999999.99" step="0.01" value="{{ old('costo_referencia', $producto->costo_referencia) }}" required class="{{ $claseCampo }}" @error('costo_referencia') aria-invalid="true" aria-describedby="costo_referencia-error" @enderror>
+                </x-campo>
+                <x-campo name="precio_venta" label="Precio de venta" requerido class="min-w-0">
+                    <input id="precio_venta" name="precio_venta" type="number" min="0" max="99999999.99" step="0.01" value="{{ old('precio_venta', $producto->precio_venta) }}" required class="{{ $claseCampo }}" @error('precio_venta') aria-invalid="true" aria-describedby="precio_venta-error" @enderror>
+                </x-campo>
+                <x-campo name="stock_minimo" label="Stock mínimo" requerido class="min-w-0">
+                    <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', $producto->stock_minimo) }}" required class="{{ $claseCampo }}" @error('stock_minimo') aria-invalid="true" aria-describedby="stock_minimo-error" @enderror>
+                </x-campo>
+                <x-campo name="stock_optimo" label="Capacidad óptima" :requerido="$producto->vacuna !== null" class="min-w-0" :ayuda="$producto->vacuna ? 'Obligatoria para las vacunas: activa la alerta al 15 %.' : null">
+                    <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo', $producto->stock_optimo) }}" @required($producto->vacuna !== null) class="{{ $claseCampo }}" @error('stock_optimo') aria-invalid="true" aria-describedby="stock_optimo-error" @enderror>
+                </x-campo>
+            </div>
+            <x-campo name="descripcion" label="Descripción">
+                <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('descripcion', $producto->descripcion) }}</textarea>
+            </x-campo>
+            <fieldset class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <legend class="mb-2 text-sm font-semibold text-primary">Uso y control</legend>
+                @foreach ($banderas as $campo => $etiqueta)
+                    @php($bloqueada = in_array($campo, $bloqueadas, true))
+                    <label class="flex min-w-0 items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface">
+                        @if ($bloqueada)
+                            <input type="hidden" name="{{ $campo }}" value="{{ $producto->{$campo} ? '1' : '0' }}">
+                            <input type="checkbox" @checked($producto->{$campo}) disabled class="size-4 accent-primary">
+                        @else
+                            <input type="hidden" name="{{ $campo }}" value="0">
+                            <input type="checkbox" name="{{ $campo }}" value="1" @checked((bool) old($campo, $producto->{$campo})) class="size-4 accent-primary">
+                        @endif
+                        <span class="min-w-0">{{ $etiqueta }}</span>
+                    </label>
+                @endforeach
+                @if ($tieneLotes)
+                    <p class="text-sm text-on-surface-variant sm:col-span-2">La unidad base y el control por lote y caducidad no se pueden cambiar porque el producto ya tiene lotes registrados.</p>
+                @endif
+            </fieldset>
+            <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
+                <a href="{{ route('portal.inventario.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <x-boton>Guardar cambios</x-boton>
+            </div>
+        </form>
+    </section>
+@endsection

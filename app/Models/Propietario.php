@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,7 +16,13 @@ class Propietario extends Model
 
     protected $table = 'propietarios';
 
-    protected $fillable = ['user_id', 'codigo', 'nombre', 'apellido', 'telefono', 'email', 'direccion', 'estado'];
+    /**
+     * Atributos asignables masivamente. `user_id` queda fuera a propósito: la
+     * cuenta del propietario solo la asigna o retira `VinculacionPropietarioService`.
+     *
+     * @var list<string>
+     */
+    protected $fillable = ['codigo', 'nombre', 'apellido', 'telefono', 'email', 'direccion', 'estado'];
 
     protected $casts = [
         'deleted_at' => 'datetime',
@@ -35,5 +43,60 @@ class Propietario extends Model
     public function citas(): HasMany
     {
         return $this->hasMany(Cita::class, 'propietario_id');
+    }
+
+    /**
+     * Bitácora de vinculaciones con cuentas de usuario, de la más reciente a la más antigua.
+     */
+    public function vinculaciones(): HasMany
+    {
+        return $this->hasMany(VinculacionPropietario::class, 'propietario_id')
+            ->orderByDesc('vinculaciones_propietario.created_at')
+            ->orderByDesc('vinculaciones_propietario.id');
+    }
+
+    /**
+     * Limita la consulta a los propietarios que aún no están vinculados a una cuenta.
+     */
+    #[Scope]
+    protected function sinCuenta(Builder $query): void
+    {
+        $query->whereNull('propietarios.user_id');
+    }
+
+    /**
+     * Limita la consulta a los propietarios activos.
+     */
+    #[Scope]
+    protected function activo(Builder $query): void
+    {
+        $query->where('propietarios.estado', 'activo');
+    }
+
+    /**
+     * Busca propietarios cuyo código, nombre, apellido, teléfono o correo
+     * contengan el término indicado (LIKE con bindings). Los comodines `%` y
+     * `_` y la barra invertida del término se escapan para que se busquen
+     * literalmente (`ESCAPE '\'`, portable entre SQLite y MariaDB).
+     */
+    #[Scope]
+    protected function buscar(Builder $query, string $termino): void
+    {
+        $patron = '%'.self::escaparLike($termino).'%';
+
+        $query->where(function (Builder $query) use ($patron): void {
+            foreach (['codigo', 'nombre', 'apellido', 'telefono', 'email'] as $columna) {
+                $query->orWhereRaw("propietarios.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
+            }
+        });
+    }
+
+    /**
+     * Escapa `\`, `%` y `_` para usar el término como texto literal dentro de
+     * un patrón LIKE con `ESCAPE '\'`.
+     */
+    public static function escaparLike(string $termino): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $termino);
     }
 }

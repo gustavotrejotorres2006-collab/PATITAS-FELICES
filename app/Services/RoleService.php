@@ -4,16 +4,60 @@ namespace App\Services;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 class RoleService
 {
+    /**
+     * Descripción con la que se crea cada rol del personal si aún no existe.
+     */
+    private const DESCRIPCIONES_PERSONAL = [
+        'Administrador' => 'Acceso administrador al portal',
+        'Recepcionista' => 'Acceso a la agenda y al registro de clientes.',
+        'Veterinario' => 'Acceso al módulo médico y a expedientes clínicos.',
+    ];
+
     /**
      * @param  array<string, mixed>  $data
      */
     public function create(array $data): Role
     {
         return Role::query()->create($data);
+    }
+
+    /**
+     * Rol del personal con el nombre indicado (sin distinguir mayúsculas),
+     * creándolo activo si aún no existe, igual que `app:create-administrator`.
+     *
+     * @throws InvalidArgumentException si el nombre no es un rol del personal.
+     * @throws ValidationException si el rol existe pero está desactivado.
+     */
+    public function rolPersonal(string $nombre): Role
+    {
+        $nombreCanonico = collect(User::ROLES_PERSONAL)
+            ->first(fn (string $rol): bool => strtolower($rol) === strtolower(trim($nombre)));
+
+        if ($nombreCanonico === null) {
+            throw new InvalidArgumentException("«{$nombre}» no es un rol del personal.");
+        }
+
+        $rol = Role::query()->whereRaw('LOWER(nombre) = ?', [strtolower($nombreCanonico)])->orderBy('id')->first()
+            ?? Role::query()->create([
+                'nombre' => $nombreCanonico,
+                'descripcion' => self::DESCRIPCIONES_PERSONAL[$nombreCanonico],
+                'activo' => true,
+            ]);
+
+        if (! $rol->activo) {
+            throw ValidationException::withMessages([
+                'rol' => "El rol {$nombreCanonico} está desactivado; actívalo antes de asignarlo.",
+            ]);
+        }
+
+        return $rol;
     }
 
     /**

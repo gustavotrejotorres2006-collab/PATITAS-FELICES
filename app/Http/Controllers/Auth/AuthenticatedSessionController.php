@@ -17,8 +17,18 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
+    /**
+     * Inicia sesión. El correo se normaliza a minúsculas y sin espacios en
+     * los extremos, igual que al registrarlo desde la gestión de usuarios.
+     */
     public function store(Request $request): RedirectResponse
     {
+        $email = $request->input('email');
+
+        if (is_string($email)) {
+            $request->merge(['email' => mb_strtolower(trim($email))]);
+        }
+
         $credentials = $request->validate([
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string'],

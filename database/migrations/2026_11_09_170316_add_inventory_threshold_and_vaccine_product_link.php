@@ -25,13 +25,20 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Revierte la migración.
+     *
+     * El orden es obligatorio: en MariaDB/InnoDB la llave foránea de `producto_id`
+     * se apoya en el índice único `catalogo_vacunas_producto_id_unique` (no crea un
+     * índice implícito propio), por lo que eliminar el índice antes que la llave
+     * foránea provoca el error 1553. Se suelta primero la llave foránea, después el
+     * índice único y por último la columna; en SQLite el mismo orden también es válido.
      */
     public function down(): void
     {
         Schema::table('catalogo_vacunas', function (Blueprint $table) {
+            $table->dropForeign(['producto_id']);
             $table->dropUnique('catalogo_vacunas_producto_id_unique');
-            $table->dropConstrainedForeignId('producto_id');
+            $table->dropColumn('producto_id');
         });
 
         Schema::table('productos', function (Blueprint $table) {

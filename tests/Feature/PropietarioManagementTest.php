@@ -20,9 +20,34 @@ class PropietarioManagementTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    public function test_non_administrator_cannot_manage_owners_or_pets(): void
+    public function test_receptionist_can_view_and_register_but_not_edit_owners_or_pets(): void
     {
         $role = Role::query()->create(['nombre' => 'Recepcionista']);
+        $user = User::factory()->create(['role_id' => $role->id, 'estado' => 'activo']);
+        $owner = $this->createOwner();
+        $pet = $this->createPet($owner);
+
+        $this->actingAs($user);
+
+        $this->get(route('portal.propietarios.index'))->assertOk();
+        $this->get(route('portal.propietarios.create'))->assertOk();
+        $this->get(route('portal.propietarios.show', $owner))->assertOk();
+        $this->get(route('portal.propietarios.mascotas.create', $owner))->assertOk();
+        $this->get(route('portal.mascotas.index'))->assertOk();
+        $this->get(route('portal.mascotas.show', $pet))->assertOk();
+
+        $this->get(route('portal.propietarios.edit', $owner))->assertForbidden();
+        $this->put(route('portal.propietarios.update', $owner), ['nombre' => 'Alterado'])->assertForbidden();
+        $this->get(route('portal.mascotas.edit', $pet))->assertForbidden();
+        $this->put(route('portal.mascotas.update', $pet), ['nombre' => 'Alterado', 'especie' => 'perro'])->assertForbidden();
+
+        $this->assertSame('María', $owner->refresh()->nombre);
+        $this->assertSame('Luna', $pet->refresh()->nombre);
+    }
+
+    public function test_veterinarian_cannot_manage_owners_or_pets(): void
+    {
+        $role = Role::query()->create(['nombre' => 'Veterinario']);
         $user = User::factory()->create(['role_id' => $role->id, 'estado' => 'activo']);
 
         $this->actingAs($user)
@@ -216,7 +241,50 @@ class PropietarioManagementTest extends TestCase
             ->get(route('portal.propietarios.mascotas.create', $owner))
             ->assertNotFound();
 
+        $this->actingAs($administrator)
+            ->post(route('portal.propietarios.mascotas.store', $owner), [
+                'nombre' => 'Moka',
+                'especie' => 'perro',
+                'sexo' => 'hembra',
+                'fecha_nacimiento' => '2023-02-10',
+                'microchip' => 'CHIP-INACTIVO',
+            ])
+            ->assertNotFound();
+
         $this->assertDatabaseCount('mascotas', 0);
+        $this->assertDatabaseCount('mascota_propietario', 0);
+    }
+
+    public function test_active_owner_detail_offers_the_pet_registration_link(): void
+    {
+        $administrator = $this->createAdministrator();
+        $owner = $this->createOwner(['estado' => 'activo']);
+
+        $this->actingAs($administrator)
+            ->get(route('portal.propietarios.show', $owner))
+            ->assertOk()
+            ->assertSee(route('portal.propietarios.mascotas.create', $owner), false)
+            ->assertSee('Registrar mascota')
+            ->assertSee('Usa “Registrar mascota” para agregar la primera.')
+            ->assertDontSee('Propietario inactivo: no se pueden registrar mascotas nuevas.');
+
+        $this->actingAs($administrator)
+            ->get(route('portal.propietarios.mascotas.create', $owner))
+            ->assertOk();
+    }
+
+    public function test_inactive_owner_detail_hides_the_pet_registration_link(): void
+    {
+        $administrator = $this->createAdministrator();
+        $owner = $this->createOwner(['estado' => 'inactivo']);
+
+        $this->actingAs($administrator)
+            ->get(route('portal.propietarios.show', $owner))
+            ->assertOk()
+            ->assertDontSee(route('portal.propietarios.mascotas.create', $owner), false)
+            ->assertSee('Propietario inactivo: no se pueden registrar mascotas nuevas.')
+            ->assertSee('Todavía no hay mascotas registradas para este propietario.')
+            ->assertDontSee('Usa “Registrar mascota” para agregar la primera.');
     }
 
     public function test_pet_search_matches_owner_and_pet_names(): void

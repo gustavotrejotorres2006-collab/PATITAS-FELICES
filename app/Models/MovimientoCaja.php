@@ -19,4 +19,12 @@ class MovimientoCaja extends Model
     {
         return $this->belongsTo(Caja::class, 'caja_id');
     }
+
+    /**
+     * Usuario que registró el movimiento.
+     */
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'usuario_id');
+    }
 }
