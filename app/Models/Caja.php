@@ -10,7 +10,15 @@ class Caja extends Model
 {
     protected $table = 'cajas';
 
-    protected $fillable = ['usuario_id', 'abierta_at', 'monto_inicial', 'cerrada_at', 'monto_esperado', 'monto_contado', 'diferencia', 'observaciones_cierre', 'estado'];
+    /**
+     * Atributos asignables en masa. `estado`, `monto_esperado`,
+     * `monto_contado` y `diferencia` se excluyen a propósito: los asigna solo
+     * `CajaService` con `forceFill` al abrir y al cerrar el turno, para que
+     * ninguna asignación masiva pueda cerrar una caja ni alterar su arqueo.
+     *
+     * @var list<string>
+     */
+    protected $fillable = ['usuario_id', 'abierta_at', 'monto_inicial', 'cerrada_at', 'observaciones_cierre'];
 
     protected $casts = [
         'usuario_id' => 'integer',

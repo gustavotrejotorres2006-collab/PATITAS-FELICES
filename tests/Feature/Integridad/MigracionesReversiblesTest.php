@@ -405,3 +405,37 @@ describe('caja abierta única por usuario (Etapa 6, funcionalidad 4)', function 
         ]);
     });
 });
+
+describe('ventas ligadas a citas y atenciones (Etapa 6, funcionalidad 5)', function (): void {
+    $migracion = fn (): object => require database_path('migrations/2026_12_03_135055_add_atencion_cita_to_ventas.php');
+
+    it('crea en MariaDB las llaves restrict y los índices, y los revierte respaldando las llaves de caja y usuario', function () use ($migracion): void {
+        expect(migracionesSentenciasMariadb($migracion(), 'up'))->toBe([
+            'alter table `ventas` add `cita_id` bigint unsigned null',
+            'alter table `ventas` add constraint `ventas_cita_id_foreign` foreign key (`cita_id`) references `citas` (`id`) on delete restrict',
+            'alter table `ventas` add `atencion_id` bigint unsigned null',
+            'alter table `ventas` add constraint `ventas_atencion_id_foreign` foreign key (`atencion_id`) references `atenciones` (`id`) on delete restrict',
+            'alter table `ventas` add index `ventas_fecha_index`(`fecha`)',
+            'alter table `ventas` add index `ventas_usuario_fecha_index`(`usuario_id`, `fecha`)',
+            'alter table `ventas` add index `ventas_caja_estado_index`(`caja_id`, `estado`)',
+        ])->and(migracionesSentenciasMariadb($migracion(), 'down'))->toBe([
+            'alter table `ventas` add index `ventas_caja_id_foreign`(`caja_id`)',
+            'alter table `ventas` drop index `ventas_caja_estado_index`',
+            'alter table `ventas` add index `ventas_usuario_id_foreign`(`usuario_id`)',
+            'alter table `ventas` drop index `ventas_usuario_fecha_index`',
+            'alter table `ventas` drop index `ventas_fecha_index`',
+            'alter table `ventas` drop foreign key `ventas_atencion_id_foreign`',
+            'alter table `ventas` drop `atencion_id`',
+            'alter table `ventas` drop foreign key `ventas_cita_id_foreign`',
+            'alter table `ventas` drop `cita_id`',
+        ]);
+    });
+
+    it('define en SQLite las llaves de cita y atención como restrict', function (): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+        $llaves = collect(Schema::connection('migraciones_aisladas')->getForeignKeys('ventas'))
+            ->mapWithKeys(fn (array $llave): array => [$llave['columns'][0] => $llave['on_delete']]);
+
+        expect($llaves->only(['cita_id', 'atencion_id'])->all())->toEqual(['cita_id' => 'restrict', 'atencion_id' => 'restrict']);
+    });
+});

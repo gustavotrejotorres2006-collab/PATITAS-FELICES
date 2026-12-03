@@ -10,8 +10,9 @@
     $propietarios = ['route' => 'portal.propietarios.index', 'label' => 'Propietarios', 'icon' => 'group', 'active' => request()->routeIs('portal.propietarios.*')];
     $mascotas = ['route' => 'portal.mascotas.index', 'label' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('portal.mascotas.*', 'portal.propietarios.mascotas.*')];
     $caja = ['route' => 'portal.caja.index', 'label' => 'Caja', 'icon' => 'summarize', 'active' => request()->routeIs('portal.caja.*', 'portal.cajas.*')];
+    $ventas = ['route' => 'portal.ventas.index', 'label' => 'Ventas', 'icon' => 'bolt', 'active' => request()->routeIs('portal.ventas.*')];
     $links = match (true) {
-        $esRecepcionista => [$agenda, $propietarios, $mascotas, $caja],
+        $esRecepcionista => [$agenda, $propietarios, $mascotas, $ventas, $caja],
         $esVeterinario => [$atencionClinica, $expedientes, $hospitalizaciones],
         $esAdministrador => [
             ['route' => 'portal.dashboard', 'label' => 'Resumen', 'icon' => 'space_dashboard', 'active' => request()->routeIs('portal.dashboard')],
@@ -21,6 +22,7 @@
             ['route' => 'portal.profesionales.index', 'label' => 'Profesionales', 'icon' => 'medical_services', 'active' => request()->routeIs('portal.profesionales.*', 'portal.especialidades.*', 'portal.bloqueos-agenda.*')],
             ['route' => 'portal.servicios.index', 'label' => 'Servicios', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.servicios.*', 'portal.categorias-servicio.*')],
             $agenda,
+            $ventas,
             $caja,
             $hospitalizaciones,
             ['route' => 'portal.usuarios.index', 'label' => 'Usuarios', 'icon' => 'lock', 'active' => request()->routeIs('portal.usuarios.*')],

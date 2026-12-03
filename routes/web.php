@@ -19,6 +19,7 @@ use App\Http\Controllers\Portal\PropietarioController;
 use App\Http\Controllers\Portal\ProveedorController;
 use App\Http\Controllers\Portal\ServicioController;
 use App\Http\Controllers\Portal\UsuarioController;
+use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -130,20 +131,33 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
             ->name('citas.no-asistio');
 
         Route::get('caja', [CajaController::class, 'index'])->name('caja.index');
-        Route::post('caja/abrir', [CajaController::class, 'abrir'])->name('caja.abrir');
-        Route::post('caja/{caja}/movimientos', [CajaController::class, 'storeMovimiento'])
-            ->whereNumber('caja')
-            ->name('caja.movimientos.store');
         Route::get('caja/{caja}/cierre', [CajaController::class, 'cierre'])
             ->whereNumber('caja')
             ->name('caja.cierre');
-        Route::post('caja/{caja}/cerrar', [CajaController::class, 'cerrar'])
-            ->whereNumber('caja')
-            ->name('caja.cerrar');
+        Route::middleware('throttle:comercial-escritura')->group(function (): void {
+            Route::post('caja/abrir', [CajaController::class, 'abrir'])->name('caja.abrir');
+            Route::post('caja/{caja}/movimientos', [CajaController::class, 'storeMovimiento'])
+                ->whereNumber('caja')
+                ->name('caja.movimientos.store');
+            Route::post('caja/{caja}/cerrar', [CajaController::class, 'cerrar'])
+                ->whereNumber('caja')
+                ->name('caja.cerrar');
+            Route::post('ventas', [VentaController::class, 'store'])->name('ventas.store');
+        });
         Route::get('cajas', [CajaController::class, 'historial'])->name('cajas.index');
         Route::get('cajas/{caja}', [CajaController::class, 'show'])
             ->whereNumber('caja')
             ->name('cajas.show');
+
+        Route::get('ventas', [VentaController::class, 'index'])->name('ventas.index');
+        Route::get('ventas/create', [VentaController::class, 'create'])->name('ventas.create');
+        Route::get('ventas/{venta}', [VentaController::class, 'show'])
+            ->whereNumber('venta')
+            ->name('ventas.show');
+        Route::get('ventas/propietarios/{propietario}/referencias', [VentaController::class, 'referencias'])
+            ->middleware('throttle:agenda-clientes')
+            ->whereNumber('propietario')
+            ->name('ventas.propietarios.referencias');
     });
 
 Route::middleware(['auth', 'role:Veterinario'])

@@ -292,3 +292,20 @@ it('lista en el historial solo las cajas propias para la Recepcionista y todas p
         ->and($servicio->historial($administrador, [])->total())->toBe(2)
         ->and($servicio->historial($administrador, ['usuario_id' => $recepcionista->id])->pluck('id')->all())->toBe([$propia->id]);
 });
+
+it('no permite cerrar una caja ni alterar su arqueo por asignación masiva', function (): void {
+    $caja = app(CajaService::class)->abrir(UserFactory::new()->recepcionista()->create(), '100');
+
+    $caja->update([
+        'estado' => 'cerrada',
+        'monto_esperado' => '1.00',
+        'monto_contado' => '1.00',
+        'diferencia' => '0.00',
+    ]);
+
+    expect($caja->fresh())
+        ->estado->toBe('abierta')
+        ->monto_esperado->toBeNull()
+        ->monto_contado->toBeNull()
+        ->diferencia->toBeNull();
+});

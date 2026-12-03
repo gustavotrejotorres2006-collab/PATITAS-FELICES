@@ -65,6 +65,9 @@ class AppServiceProvider extends ServiceProvider
      *   cada consulta evalúa la agenda completa del día del profesional.
      * - `vinculacion-consulta`: pantalla de vinculación, 30/min.
      * - `vinculacion-escritura`: vincular y deshacer una vinculación, 10/min.
+     * - `comercial-escritura`: escrituras de caja (abrir, movimientos, cerrar) y
+     *   registro de ventas, 30/min. Cupo holgado para un mostrador con mucha
+     *   actividad, pero que frena el envío automatizado de formularios.
      */
     private function configurePortalRateLimiters(): void
     {
@@ -82,6 +85,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('vinculacion-escritura', function (Request $request): Limit {
             return Limit::perMinute(10)->by('vinculacion-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('comercial-escritura', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('comercial-escritura|'.($request->user()?->id ?? $request->ip()));
         });
     }
 

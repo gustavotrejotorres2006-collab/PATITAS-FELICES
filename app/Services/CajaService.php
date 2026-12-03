@@ -89,8 +89,10 @@ class CajaService
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
 
     /**
-     * Crea una caja con los datos indicados, sin reglas de negocio. Se conserva
-     * por compatibilidad; las aperturas del portal usan `abrir()`.
+     * Crea una caja con los datos asignables indicados, sin reglas de negocio
+     * (el estado queda en su valor por omisión, `abierta`).
+     *
+     * @deprecated Sin uso en controladores; usa `abrir()`, que aplica las reglas del turno y audita.
      *
      * @param  array<string, mixed>  $data
      */
@@ -99,12 +101,17 @@ class CajaService
         return Caja::query()->create($data);
     }
 
+    /**
+     * @deprecated Sin uso en controladores; usa la vinculación de rutas o `Caja::query()->find()`.
+     */
     public function findById(int $id): ?Caja
     {
         return Caja::query()->find($id);
     }
 
     /**
+     * @deprecated Sin uso en controladores; usa `cajaAbiertaDe()` o `historial()`.
+     *
      * @return Collection<int, Caja>
      */
     public function listOpen(): Collection
@@ -160,12 +167,12 @@ class CajaService
                     throw ValidationException::withMessages(['caja' => self::MENSAJE_CAJA_YA_ABIERTA]);
                 }
 
-                $caja = Caja::query()->create([
+                $caja = new Caja([
                     'usuario_id' => $user->id,
                     'abierta_at' => now(),
                     'monto_inicial' => Dinero::deCentavos($centavos),
-                    'estado' => self::ESTADO_ABIERTA,
                 ]);
+                $caja->forceFill(['estado' => self::ESTADO_ABIERTA])->save();
 
                 $this->auditoriaService->registrar(
                     'caja_abierta',
@@ -340,14 +347,14 @@ class CajaService
             $esperado = $this->calcularArqueo($bloqueada)['esperado_efectivo'];
             $diferencia = $contado - $esperado;
 
-            $bloqueada->update([
+            $bloqueada->forceFill([
                 'estado' => self::ESTADO_CERRADA,
                 'cerrada_at' => now(),
                 'monto_esperado' => Dinero::deCentavos($esperado),
                 'monto_contado' => Dinero::deCentavos($contado),
                 'diferencia' => Dinero::deCentavos($diferencia),
                 'observaciones_cierre' => filled($observaciones) ? $observaciones : null,
-            ]);
+            ])->save();
 
             $this->auditoriaService->registrar(
                 'caja_cerrada',
