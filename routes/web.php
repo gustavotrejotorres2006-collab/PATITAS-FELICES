@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\BloqueoAgendaController;
+use App\Http\Controllers\Portal\CajaController;
 use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\CompraController;
@@ -127,6 +128,22 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
             ->name('citas.reprogramar.update');
         Route::patch('citas/{cita}/no-asistio', [CitaController::class, 'markNoShow'])
             ->name('citas.no-asistio');
+
+        Route::get('caja', [CajaController::class, 'index'])->name('caja.index');
+        Route::post('caja/abrir', [CajaController::class, 'abrir'])->name('caja.abrir');
+        Route::post('caja/{caja}/movimientos', [CajaController::class, 'storeMovimiento'])
+            ->whereNumber('caja')
+            ->name('caja.movimientos.store');
+        Route::get('caja/{caja}/cierre', [CajaController::class, 'cierre'])
+            ->whereNumber('caja')
+            ->name('caja.cierre');
+        Route::post('caja/{caja}/cerrar', [CajaController::class, 'cerrar'])
+            ->whereNumber('caja')
+            ->name('caja.cerrar');
+        Route::get('cajas', [CajaController::class, 'historial'])->name('cajas.index');
+        Route::get('cajas/{caja}', [CajaController::class, 'show'])
+            ->whereNumber('caja')
+            ->name('cajas.show');
     });
 
 Route::middleware(['auth', 'role:Veterinario'])

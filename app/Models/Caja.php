@@ -13,6 +13,7 @@ class Caja extends Model
     protected $fillable = ['usuario_id', 'abierta_at', 'monto_inicial', 'cerrada_at', 'monto_esperado', 'monto_contado', 'diferencia', 'observaciones_cierre', 'estado'];
 
     protected $casts = [
+        'usuario_id' => 'integer',
         'abierta_at' => 'datetime',
         'cerrada_at' => 'datetime',
         'monto_inicial' => 'decimal:2',

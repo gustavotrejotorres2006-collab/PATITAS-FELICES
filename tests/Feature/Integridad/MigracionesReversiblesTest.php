@@ -351,3 +351,57 @@ it('suelta la llave foránea de la vacuna antes que su índice único en MariaDB
         'alter table `productos` drop `stock_optimo`',
     ]);
 });
+
+describe('caja abierta única por usuario (Etapa 6, funcionalidad 4)', function (): void {
+    /**
+     * Instancia de la migración de la caja abierta única.
+     */
+    $migracion = fn (): object => require database_path('migrations/2026_12_03_133356_add_caja_abierta_unica_to_cajas.php');
+
+    /**
+     * Indica si existen la columna generada y su índice único en la conexión aislada.
+     *
+     * @return array{columna: bool, indice: bool}
+     */
+    $estado = fn (): array => [
+        'columna' => Schema::connection('migraciones_aisladas')->hasColumn('cajas', 'abierta_usuario_id'),
+        'indice' => Schema::connection('migraciones_aisladas')->hasIndex('cajas', 'cajas_abierta_usuario_id_unique', 'unique'),
+    ];
+
+    it('la revierte y la vuelve a aplicar en SQLite', function () use ($migracion, $estado): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+        $creada = $estado();
+
+        migracionesConConexion('migraciones_aisladas', fn () => $migracion()->down());
+        $revertida = $estado();
+
+        migracionesConConexion('migraciones_aisladas', fn () => $migracion()->up());
+
+        expect($creada)->toBe(['columna' => true, 'indice' => true])
+            ->and($revertida)->toBe(['columna' => false, 'indice' => false])
+            ->and($estado())->toBe($creada);
+    });
+
+    it('se detiene sin DDL si un usuario ya tiene dos cajas abiertas', function () use ($migracion, $estado): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+        migracionesConConexion('migraciones_aisladas', fn () => $migracion()->down());
+        $conexion = DB::connection('migraciones_aisladas');
+        $usuarioId = $conexion->table('users')->insertGetId(['name' => 'Caja', 'email' => 'caja@ejemplo.test', 'password' => 'x']);
+        $fila = ['usuario_id' => $usuarioId, 'abierta_at' => '2026-12-03 09:00:00', 'monto_inicial' => 0, 'estado' => 'abierta'];
+        $conexion->table('cajas')->insert([$fila, $fila]);
+
+        expect(fn () => migracionesConConexion('migraciones_aisladas', fn () => $migracion()->up()))
+            ->toThrow(RuntimeException::class, 'más de una caja abierta');
+        expect($estado())->toBe(['columna' => false, 'indice' => false]);
+    });
+
+    it('crea en MariaDB la columna generada persistente y la revierte soltando antes el índice', function () use ($migracion): void {
+        expect(migracionesSentenciasMariadb($migracion(), 'up'))->toBe([
+            "alter table `cajas` add `abierta_usuario_id` bigint unsigned as (case when estado = 'abierta' then usuario_id end) stored",
+            'alter table `cajas` add unique `cajas_abierta_usuario_id_unique`(`abierta_usuario_id`)',
+        ])->and(migracionesSentenciasMariadb($migracion(), 'down'))->toBe([
+            'alter table `cajas` drop index `cajas_abierta_usuario_id_unique`',
+            'alter table `cajas` drop `abierta_usuario_id`',
+        ]);
+    });
+});
