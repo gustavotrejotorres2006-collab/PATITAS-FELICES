@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Requests\Portal;
+
+use App\Models\Producto;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Valida el alta (POST) y la edición (PUT/PATCH) de un producto de inventario.
+ *
+ * - `codigo` y `codigo_barras` son únicos también frente a los productos
+ *   eliminados (las columnas son únicas en la tabla); en la edición se ignora
+ *   el propio producto.
+ * - `categoria_id` debe ser una categoría activa, salvo que sea la categoría
+ *   actual del producto editado.
+ * - `vacuna_id` solo se acepta en el alta: el vínculo con el catálogo de
+ *   vacunas no se cambia desde la edición.
+ * - `stock_optimo` es obligatorio si el producto es (o será) una vacuna clínica.
+ * - `estado` no se expone: se cambia con `CambiarEstadoCatalogoRequest`.
+ */
+class ProductoRequest extends FormRequest
+{
+    /**
+     * La autorización por rol la aplica `RoleMiddleware` en la ruta.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Reglas de validación de la petición actual.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        $producto = $this->productoActual();
+        $categoriaActualId = $producto?->categoria_id;
+        $esVacuna = $producto === null
+            ? $this->filled('vacuna_id')
+            : $producto->vacuna()->exists();
+
+        $reglas = [
+            'categoria_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categorias_productos', 'id')->where(
+                    fn (Builder $query) => $query
+                        ->where('activo', true)
+                        ->when($categoriaActualId !== null, fn (Builder $query) => $query->orWhere('id', $categoriaActualId)),
+                ),
+            ],
+            'codigo' => ['required', 'string', 'max:100', Rule::unique('productos', 'codigo')->ignore($producto)],
+            'codigo_barras' => ['nullable', 'string', 'max:100', Rule::unique('productos', 'codigo_barras')->ignore($producto)],
+            'nombre' => ['required', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string', 'max:2000'],
+            'unidad_base' => ['required', 'string', 'max:50'],
+            'costo_referencia' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
+            'precio_venta' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
+            'stock_minimo' => ['required', 'numeric', 'min:0', 'max:999999999.999', 'decimal:0,3'],
+            'stock_optimo' => [
+                Rule::requiredIf($esVacuna),
+                'nullable',
+                'numeric',
+                'gt:0',
+                'max:999999999.999',
+                'decimal:0,3',
+            ],
+            'venta_publico' => ['required', 'boolean'],
+            'uso_interno' => ['required', 'boolean'],
+            'maneja_lote' => ['required', 'boolean'],
+            'maneja_caducidad' => ['required', 'boolean'],
+        ];
+
+        if ($producto === null) {
+            $reglas['vacuna_id'] = [
+                'nullable',
+                'integer',
+                Rule::exists('catalogo_vacunas', 'id')
+                    ->where('activo', true)
+                    ->whereNull('producto_id'),
+            ];
+        }
+
+        return $reglas;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'codigo.unique' => 'Ya existe un producto con ese código (incluidos los dados de baja).',
+            'codigo_barras.unique' => 'Ya existe un producto con ese código de barras.',
+            'categoria_id.exists' => 'La categoría seleccionada no existe o está inactiva.',
+            'stock_optimo.required' => 'Indica la capacidad óptima para generar alertas del inventario de vacunas.',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'categoria_id' => 'categoría',
+            'codigo' => 'código',
+            'codigo_barras' => 'código de barras',
+            'nombre' => 'nombre',
+            'descripcion' => 'descripción',
+            'unidad_base' => 'unidad base',
+            'costo_referencia' => 'costo de referencia',
+            'precio_venta' => 'precio de venta',
+            'stock_minimo' => 'stock mínimo',
+            'stock_optimo' => 'capacidad óptima',
+            'venta_publico' => 'venta al público',
+            'uso_interno' => 'uso interno',
+            'maneja_lote' => 'maneja lote',
+            'maneja_caducidad' => 'maneja caducidad',
+            'vacuna_id' => 'vacuna',
+        ];
+    }
+
+    /**
+     * Datos del producto aptos para asignación masiva (sin `vacuna_id` ni `estado`).
+     *
+     * @return array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool}
+     */
+    public function datosProducto(): array
+    {
+        $datos = $this->validated();
+        $categoriaId = $datos['categoria_id'] ?? null;
+        $stockOptimo = $datos['stock_optimo'] ?? null;
+
+        return [
+            'categoria_id' => $categoriaId === null ? null : (int) $categoriaId,
+            'codigo' => (string) $datos['codigo'],
+            'codigo_barras' => filled($datos['codigo_barras'] ?? null) ? (string) $datos['codigo_barras'] : null,
+            'nombre' => (string) $datos['nombre'],
+            'descripcion' => $datos['descripcion'] ?? null,
+            'unidad_base' => (string) $datos['unidad_base'],
+            'costo_referencia' => (string) $datos['costo_referencia'],
+            'precio_venta' => (string) $datos['precio_venta'],
+            'stock_minimo' => (string) $datos['stock_minimo'],
+            'stock_optimo' => $stockOptimo === null ? null : (string) $stockOptimo,
+            'venta_publico' => $this->boolean('venta_publico'),
+            'uso_interno' => $this->boolean('uso_interno'),
+            'maneja_lote' => $this->boolean('maneja_lote'),
+            'maneja_caducidad' => $this->boolean('maneja_caducidad'),
+        ];
+    }
+
+    /**
+     * Vacuna del catálogo a vincular en el alta, si se indicó.
+     */
+    public function vacunaId(): ?int
+    {
+        $vacunaId = $this->validated('vacuna_id');
+
+        return $vacunaId === null ? null : (int) $vacunaId;
+    }
+
+    /**
+     * Producto de la ruta en una edición; `null` en el alta.
+     */
+    private function productoActual(): ?Producto
+    {
+        $producto = $this->route('producto');
+
+        return $producto instanceof Producto ? $producto : null;
+    }
+}

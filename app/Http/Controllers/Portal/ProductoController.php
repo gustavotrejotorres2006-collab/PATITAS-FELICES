@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers\Portal;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\CambiarEstadoCatalogoRequest;
+use App\Http\Requests\Portal\KardexRequest;
+use App\Http\Requests\Portal\ProductoRequest;
+use App\Models\CategoriaProducto;
+use App\Models\Producto;
+use App\Services\InventarioService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+/**
+ * Edición, activación/desactivación y kardex de productos de inventario
+ * (solo Administrador). El alta sigue en `InventarioController::storeProduct()`.
+ */
+class ProductoController extends Controller
+{
+    public function __construct(private InventarioService $inventarioService) {}
+
+    public function edit(Producto $producto): View
+    {
+        $producto->load('vacuna:id,nombre,producto_id');
+
+        return view('portal.inventario.productos.edit', [
+            'producto' => $producto,
+            'categorias' => CategoriaProducto::query()
+                ->where(fn (Builder $query) => $query
+                    ->where('activo', true)
+                    ->when($producto->categoria_id !== null, fn (Builder $query) => $query->orWhereKey($producto->categoria_id)))
+                ->orderBy('nombre')
+                ->get(['id', 'nombre', 'activo']),
+            'tieneLotes' => $producto->lotes()->exists(),
+        ]);
+    }
+
+    public function update(ProductoRequest $request, Producto $producto): RedirectResponse
+    {
+        $this->inventarioService->actualizarProducto(
+            $producto,
+            $request->datosProducto(),
+            (int) $request->user()->getKey(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.inventario.index')
+            ->with('success', 'El producto se actualizó correctamente.');
+    }
+
+    public function cambiarEstado(CambiarEstadoCatalogoRequest $request, Producto $producto): RedirectResponse
+    {
+        $estado = $request->estado();
+
+        $this->inventarioService->cambiarEstadoProducto(
+            $producto,
+            $estado,
+            (int) $request->user()->getKey(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return back(fallback: route('portal.inventario.index'))
+            ->with('success', $estado === 'inactivo'
+                ? 'El producto se desactivó: ya no admite compras ni salidas.'
+                : 'El producto se activó.');
+    }
+
+    public function kardex(KardexRequest $request, Producto $producto): View
+    {
+        $kardex = $this->inventarioService->kardex($producto, $request->desde(), $request->hasta());
+
+        return view('portal.inventario.productos.kardex', [
+            'producto' => $producto,
+            'movimientos' => $kardex['movimientos'],
+            'saldoInicial' => $kardex['saldo_inicial'],
+            'existenciaActual' => $kardex['existencia_actual'],
+            'existenciaVigente' => $kardex['existencia_vigente'],
+            'desde' => $request->desde()?->toDateString(),
+            'hasta' => $request->hasta()?->toDateString(),
+        ]);
+    }
+}
