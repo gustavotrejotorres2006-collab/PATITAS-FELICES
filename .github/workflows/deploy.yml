@@ -9,6 +9,8 @@
 #      sin pruebas, documentación ni archivos de desarrollo) cuyo
 #      composer.json/composer.lock no declaran dependencias de desarrollo.
 #   4. La confirma como un commit normal sobre la rama `deploy` (sin force push).
+#   5. Espera a que Hostinger la despliegue y ejecuta `migrate --force` y
+#      `optimize` en el servidor mediante una llave SSH restringida.
 #
 # El sitio clinicaveterinaria.uptex.com.mx despliega la rama `deploy` con la
 # integración de GitHub de hPanel. El .env y los datos de storage/ del servidor
@@ -103,6 +105,7 @@ jobs:
           printf '%s\n' '/.env' '/node_modules' '/storage/*.key' > .gitignore
 
       - name: Publicar en la rama deploy
+        id: publicar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -130,3 +133,36 @@ jobs:
 
           git commit -m "chore: desplegar ${GITHUB_SHA::7} desde main"
           git push origin deploy
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # La llave de HOSTINGER_SSH_KEY está restringida en el servidor a un
+      # comando forzado (.github/hostinger/post-deploy.sh): solo puede esperar a
+      # que Hostinger despliegue este commit y ejecutar migraciones y cachés en
+      # clinicaveterinaria.uptex.com.mx. Host, puerto, usuario y huella del
+      # servidor también son secretos para no publicarlos en el repositorio.
+      - name: Ejecutar migraciones y cachés en Hostinger
+        if: steps.publicar.outputs.sha != ''
+        timeout-minutes: 15
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          SHA_DEPLOY: ${{ steps.publicar.outputs.sha }}
+        run: |
+          if [ -z "$SSH_KEY" ]; then
+            echo "::warning::Faltan los secretos HOSTINGER_*: ejecuta migrate y optimize a mano en el servidor."
+            exit 0
+          fi
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger
+          chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/hostinger -p "$SSH_PORT" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "$SHA_DEPLOY"
+
+          rm -f ~/.ssh/hostinger
