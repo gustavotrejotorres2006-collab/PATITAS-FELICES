@@ -1,0 +1,27 @@
+# Patitas Felices: despliegue en hosting compartido (Hostinger).
+#
+# El repositorio se despliega completo en public_html, pero Laravel solo debe
+# servirse desde public/. Este archivo:
+#   1. Niega el acceso a archivos y carpetas ocultos (.env, .git, .github...),
+#      salvo .well-known, que se usa para validar certificados SSL.
+#   2. Envía todas las demás peticiones a public/, donde public/.htaccess las
+#      pasa al front controller (index.php).
+# Así ningún archivo interno (composer.json, storage/, vendor/, database/...)
+# queda accesible desde el navegador.
+#
+# En desarrollo local (php artisan serve) este archivo no se usa.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

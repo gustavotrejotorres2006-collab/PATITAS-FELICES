@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureLazyLoadingDetection();
+        $this->configureHttpsInProduction();
         $this->configureDevCommands();
         $this->configurePasswordDefaults();
         $this->configureRouteBindings();
@@ -121,6 +123,16 @@ class AppServiceProvider extends ServiceProvider
             ->personal()
             ->whereKey($valor)
             ->firstOrFail());
+    }
+
+    /**
+     * En producción, todas las URL generadas (`route()`, `url()`, `asset()`)
+     * usan `https`, aunque la petición llegue al servidor por HTTP desde la
+     * CDN. En los demás entornos se respeta el esquema de la petición.
+     */
+    private function configureHttpsInProduction(): void
+    {
+        URL::forceHttps($this->app->isProduction());
     }
 
     /**
