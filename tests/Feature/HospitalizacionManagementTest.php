@@ -328,7 +328,7 @@ class HospitalizacionManagementTest extends TestCase
             'producto_id' => $product->id,
             'cantidad_disponible' => 3,
         ]);
-        $this->travel(2)->days();
+        $this->travelTo($surgery->programada_at->copy()->addHour());
         $this->post(route('portal.cirugias.completar', $surgery), [
             'insumos' => [
                 ['producto_id' => $product->id, 'cantidad' => 2],
@@ -381,7 +381,7 @@ class HospitalizacionManagementTest extends TestCase
             ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']));
 
         $surgery = Cirugia::query()->firstOrFail();
-        $this->travel(2)->days();
+        $this->travelTo($surgery->programada_at->copy()->addHour());
         $this->from(route('portal.hospitalizaciones.index'))
             ->post(route('portal.cirugias.completar', $surgery), [
                 'insumos' => [
