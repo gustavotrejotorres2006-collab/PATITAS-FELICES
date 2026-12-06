@@ -45,6 +45,7 @@ class AuthService
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make((string) $data['password']),
+            'role_id' => $data['role_id'] ?? null,
             'estado' => $data['estado'] ?? 'activo',
             'telefono' => $data['telefono'] ?? null,
         ]);

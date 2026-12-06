@@ -43,6 +43,7 @@ class User extends Authenticatable
         return match (strtolower($this->role?->nombre ?? '')) {
             'recepcionista' => 'portal.citas.index',
             'veterinario' => 'portal.atenciones.index',
+            'cliente', 'propietario' => 'cliente.dashboard',
             default => 'portal.dashboard',
         };
     }
