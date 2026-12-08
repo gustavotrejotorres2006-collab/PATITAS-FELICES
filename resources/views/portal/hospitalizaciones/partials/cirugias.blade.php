@@ -43,7 +43,7 @@
                     <option value="{{ $space->id }}" @selected($repoblarProgramar && old('espacio_id') == $space->id)>{{ $space->nombre }} · {{ $etiquetasEstadoQuirofano[$space->estado] ?? ucfirst($space->estado) }}</option>
                 @endforeach
             </select>
-            <p id="surgery-space-help" class="text-xs leading-5 text-on-surface-variant">El estado mostrado es el actual; para cerrar la cirugía el quirófano deberá estar disponible y desinfectado.</p>
+            <p id="surgery-space-help" class="text-sm leading-5 text-on-surface-variant">El estado mostrado es el actual; para cerrar la cirugía el quirófano deberá estar disponible y desinfectado.</p>
         </x-campo>
         <x-campo name="programada_at" id="surgery-start" label="Fecha y hora" bag="programarCirugia">
             <input id="surgery-start" type="datetime-local" name="programada_at" value="{{ old('programada_at') }}" required @error('programada_at', 'programarCirugia') aria-invalid="true" aria-describedby="surgery-start-error" @enderror class="campo min-h-11 px-3">

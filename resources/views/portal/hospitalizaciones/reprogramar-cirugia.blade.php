@@ -70,7 +70,7 @@
                     </dd>
                 </div>
             </dl>
-            <p class="text-xs leading-5 text-on-surface-variant">El nuevo horario debe respetar la jornada de ambos profesionales y 90 minutos de separación con otras cirugías y citas. El horario actual de esta cirugía no cuenta como ocupado.</p>
+            <p class="text-sm leading-5 text-on-surface-variant">El nuevo horario debe respetar la jornada de ambos profesionales y 90 minutos de separación con otras cirugías y citas. El horario actual de esta cirugía no cuenta como ocupado.</p>
         </section>
 
         <form method="POST" action="{{ route('portal.cirugias.reprogramar.update', $cirugia) }}" data-confirmacion="¿Reprogramar la cirugía {{ $cirugia->folio }} al nuevo horario?" class="flex flex-col gap-6">
@@ -87,7 +87,7 @@
                                 <option value="{{ $quirofano->id }}" @selected($espacioSeleccionado === (string) $quirofano->id)>{{ $quirofano->nombre }} · {{ $etiquetasEstadoQuirofano[$quirofano->estado] ?? ucfirst($quirofano->estado) }}</option>
                             @endforeach
                         </select>
-                        <p id="ayuda-espacio" class="text-xs leading-5 text-on-surface-variant">El estado mostrado es el actual; para cerrar la cirugía el quirófano deberá estar disponible y desinfectado.</p>
+                        <p id="ayuda-espacio" class="text-sm leading-5 text-on-surface-variant">El estado mostrado es el actual; para cerrar la cirugía el quirófano deberá estar disponible y desinfectado.</p>
                         @error('espacio_id') <p id="espacio_id-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">

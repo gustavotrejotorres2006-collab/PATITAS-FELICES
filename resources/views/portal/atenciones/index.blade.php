@@ -5,12 +5,6 @@
 @section('page-heading', 'Citas pendientes de atención')
 @section('meta-description', 'Atiende tus citas y consulta expedientes clínicos veterinarios.')
 
-@section('breadcrumbs')
-    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <span aria-current="page" class="font-semibold text-primary">Atención clínica</span>
-    </nav>
-@endsection
-
 @section('content')
     @if ($errors->any())
         <div role="alert" class="mb-5 rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">

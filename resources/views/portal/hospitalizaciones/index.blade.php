@@ -5,12 +5,6 @@
 @section('page-heading', 'Quirófano y hospitalización')
 @section('meta-description', 'Programa cirugías, administra hospitalizaciones y controla monitoreos clínicos.')
 
-@section('breadcrumbs')
-    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <span aria-current="page" class="font-semibold text-primary">Quirófano y hospitalización</span>
-    </nav>
-@endsection
-
 {{--
     Tablero hospitalario organizado en pestañas (enlaces GET `?pestana=`).
     El controlador entrega `$pestana` ∈ {cirugias, hospitalizacion, espacios};

@@ -5,12 +5,6 @@
 @section('page-heading', 'Resumen del portal')
 @section('meta-description', 'Panel privado para la gestión diaria de Patitas Felices.')
 
-@section('breadcrumbs')
-    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <span aria-current="page" class="font-semibold text-primary">Inicio</span>
-    </nav>
-@endsection
-
 @section('content')
     <section id="resumen" class="flex flex-col gap-2">
         <p class="text-sm font-semibold text-on-surface-variant">{{ now()->format('d/m/Y') }} · Vista general</p>
