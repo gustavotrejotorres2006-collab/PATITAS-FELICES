@@ -91,7 +91,7 @@
         (una línea en blanco o las líneas de old()). Con JS se pueden agregar
         filas clonando el <template> (sin innerHTML) y quitar filas.
     --}}
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         (() => {
             const contenedor = document.querySelector('[data-lineas]');
             const plantilla = document.getElementById('plantilla-linea-compra');

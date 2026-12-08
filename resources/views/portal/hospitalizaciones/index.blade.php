@@ -78,7 +78,7 @@
     </div>
 
     @if ($hospitalizaciones->isNotEmpty())
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (() => {
                 const alarmButton = document.getElementById('monitoring-alarm');
                 const monitoringAlert = document.getElementById('monitoring-alert');

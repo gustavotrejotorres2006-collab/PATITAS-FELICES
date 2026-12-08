@@ -163,7 +163,7 @@
 
             @include('portal.citas.partials.consulta-horarios-script')
 
-            <script>
+            <script nonce="{{ Vite::cspNonce() }}">
                 (() => {
                     const pasoHorario = document.getElementById('paso-horario');
                     const selectProfesional = document.getElementById('profesional_id');

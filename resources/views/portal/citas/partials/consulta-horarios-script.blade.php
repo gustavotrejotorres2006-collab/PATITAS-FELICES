@@ -14,7 +14,7 @@
 
     Devuelve { invalidar, activar }. Todo el DOM se crea con createElement/textContent (sin innerHTML).
 --}}
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     window.crearConsultaHorarios = window.crearConsultaHorarios || (({
         bloque,
         inputFecha,

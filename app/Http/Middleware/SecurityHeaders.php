@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -20,8 +21,12 @@ use Symfony\Component\HttpFoundation\Response;
  *   ignoran por HTTP). No incluye `includeSubDomains` porque el dominio padre
  *   aloja sitios de otras personas y esta política no debe afectarlos.
  *
- * No define `Content-Security-Policy`: requiere revisar antes los scripts y
- * estilos en línea de las vistas.
+ * - `Content-Security-Policy`: solo permite recursos del propio sitio. Los
+ *   scripts en línea necesitan el nonce de la petición
+ *   (`nonce="{{ Vite::cspNonce() }}"`), así que un script inyectado no se
+ *   ejecuta. Los estilos en línea sí se permiten (atributos `style` y la
+ *   página de error 500 autónoma). No se envía mientras corre el servidor de
+ *   desarrollo de Vite, que sirve los recursos desde otro origen.
  */
 class SecurityHeaders
 {
@@ -37,6 +42,8 @@ class SecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        Vite::useCspNonce();
+
         $response = $next($request);
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
@@ -44,10 +51,33 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
+        if (! Vite::isRunningHot()) {
+            $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy(Vite::cspNonce()));
+        }
+
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age='.self::HSTS_MAX_AGE);
         }
 
         return $response;
+    }
+
+    /**
+     * Política de contenido para el nonce de la petición actual.
+     */
+    private function contentSecurityPolicy(string $nonce): string
+    {
+        return implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'nonce-{$nonce}'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data:",
+            "font-src 'self'",
+            "connect-src 'self'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'",
+        ]);
     }
 }
