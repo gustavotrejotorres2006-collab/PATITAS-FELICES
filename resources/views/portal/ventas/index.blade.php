@@ -5,6 +5,12 @@
 @section('page-heading', 'Ventas')
 
 @section('portal-header-actions')
+    @if (auth()->user()->esAdministrador())
+        <a href="{{ route('portal.ventas.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">bar_chart</span>
+            Reportes
+        </a>
+    @endif
     <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Registrar venta

@@ -19,6 +19,7 @@ use App\Http\Controllers\Portal\ProductoController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
 use App\Http\Controllers\Portal\ProveedorController;
+use App\Http\Controllers\Portal\ReporteVentasController;
 use App\Http\Controllers\Portal\ServicioController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VentaController;
@@ -63,6 +64,9 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::get('inventario/compras/{compra}', [CompraController::class, 'show'])->name('inventario.compras.show');
         Route::post('inventario/consumos', [InventarioController::class, 'storeConsumption'])->name('inventario.consumos.store');
         Route::get('inventario/reportes', [InventarioController::class, 'report'])->name('inventario.reportes');
+
+        Route::get('ventas/reportes', [ReporteVentasController::class, 'index'])->name('ventas.reportes');
+        Route::get('ventas/reportes/exportar', [ReporteVentasController::class, 'exportar'])->name('ventas.reportes.exportar');
 
         Route::resource('propietarios', PropietarioController::class)->only(['edit', 'update']);
         Route::get('propietarios/{propietario}/vinculacion', [VinculacionPropietarioController::class, 'create'])
