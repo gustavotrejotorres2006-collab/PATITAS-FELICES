@@ -25,19 +25,35 @@ class User extends Authenticatable
     public const ROL_PROPIETARIO = 'propietario';
 
     /**
+     * Rol de la cuenta principal del portal. Solo existe una cuenta con este
+     * rol: la crea `app:create-administrator` y nunca se asigna desde la
+     * gestión de usuarios.
+     */
+    public const ROL_SUPERADMINISTRADOR = 'Superadministrador';
+
+    /**
      * Roles del personal de la clínica (cuentas con acceso al portal).
      *
      * @var list<string>
      */
-    public const ROLES_PERSONAL = ['Administrador', 'Recepcionista', 'Veterinario'];
+    public const ROLES_PERSONAL = [self::ROL_SUPERADMINISTRADOR, 'Administrador', 'Recepcionista', 'Veterinario'];
 
     /**
-     * Roles que el Administrador puede asignar desde la gestión de usuarios.
-     * El rol Veterinario se asigna al vincular la cuenta desde la ficha del profesional.
+     * Roles que un Administrador puede asignar desde la gestión de usuarios.
+     * El rol Veterinario se asigna al vincular la cuenta desde la ficha del
+     * profesional.
      *
      * @var list<string>
      */
-    public const ROLES_ASIGNABLES = ['Administrador', 'Recepcionista'];
+    public const ROLES_ASIGNABLES = ['Recepcionista'];
+
+    /**
+     * Roles que el Superadministrador puede asignar: además de los del
+     * Administrador, crea y gestiona las cuentas de Administrador.
+     *
+     * @var list<string>
+     */
+    public const ROLES_ASIGNABLES_SUPERADMINISTRADOR = ['Administrador', 'Recepcionista'];
 
     /**
      * Atributos asignables en masa. `role_id` y `estado` se excluyen a
@@ -76,11 +92,57 @@ class User extends Authenticatable
     }
 
     /**
-     * Indica si el usuario tiene el rol de Administrador (sin distinguir mayúsculas).
+     * Indica si el usuario tiene permisos de Administrador: el rol
+     * Administrador o el Superadministrador, que hereda todos sus permisos
+     * (sin distinguir mayúsculas).
      */
     public function esAdministrador(): bool
     {
-        return strtolower($this->role?->nombre ?? '') === 'administrador';
+        return in_array(strtolower($this->role?->nombre ?? ''), ['administrador', 'superadministrador'], true);
+    }
+
+    /**
+     * Indica si el usuario es la cuenta principal (rol Superadministrador).
+     */
+    public function esSuperadministrador(): bool
+    {
+        return strtolower($this->role?->nombre ?? '') === 'superadministrador';
+    }
+
+    /**
+     * Roles que este usuario puede asignar desde la gestión de usuarios.
+     *
+     * @return list<string>
+     */
+    public function rolesAsignables(): array
+    {
+        return $this->esSuperadministrador() ? self::ROLES_ASIGNABLES_SUPERADMINISTRADOR : self::ROLES_ASIGNABLES;
+    }
+
+    /**
+     * Indica si este usuario puede editar o activar/desactivar la cuenta
+     * indicada desde la gestión de usuarios:
+     *
+     * - la cuenta del Superadministrador solo la edita él mismo;
+     * - las cuentas de Administrador las gestiona el Superadministrador (y
+     *   cada Administrador la suya);
+     * - el resto del personal lo gestiona cualquier Administrador.
+     */
+    public function puedeGestionarCuenta(User $cuenta): bool
+    {
+        if (! $this->esAdministrador()) {
+            return false;
+        }
+
+        if ($cuenta->esSuperadministrador()) {
+            return $this->is($cuenta);
+        }
+
+        if ($cuenta->esAdministrador()) {
+            return $this->esSuperadministrador() || $this->is($cuenta);
+        }
+
+        return true;
     }
 
     /**
@@ -92,14 +154,15 @@ class User extends Authenticatable
     }
 
     /**
-     * Roles que se pueden elegir al editar la cuenta en la gestión de
-     * usuarios: los asignables y, si es un rol del personal, el rol actual
-     * (por ejemplo, un Veterinario sin profesional vinculado).
+     * Roles que el actor puede elegir al editar esta cuenta en la gestión de
+     * usuarios: los que el actor puede asignar y, si es un rol del personal,
+     * el rol actual (por ejemplo, un Veterinario sin profesional vinculado).
      *
      * @return list<string>
      */
-    public function rolesSeleccionables(): array
+    public function rolesSeleccionables(User $actor): array
     {
+        $asignables = $actor->rolesAsignables();
         $rolActual = $this->role?->nombre;
         $esRolPersonal = $rolActual !== null && in_array(
             strtolower($rolActual),
@@ -108,8 +171,8 @@ class User extends Authenticatable
         );
 
         return $esRolPersonal
-            ? array_values(array_unique([...self::ROLES_ASIGNABLES, $rolActual]))
-            : self::ROLES_ASIGNABLES;
+            ? array_values(array_unique([...$asignables, $rolActual]))
+            : $asignables;
     }
 
     /**

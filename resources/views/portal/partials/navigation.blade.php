@@ -2,7 +2,7 @@
     $mobile = $mobile ?? false;
     $esRecepcionista = strtolower(auth()->user()?->role?->nombre ?? '') === 'recepcionista';
     $esVeterinario = strtolower(auth()->user()?->role?->nombre ?? '') === 'veterinario';
-    $esAdministrador = strtolower(auth()->user()?->role?->nombre ?? '') === 'administrador';
+    $esAdministrador = auth()->user()?->esAdministrador() ?? false;
     $agenda = ['route' => 'portal.citas.index', 'label' => 'Agenda', 'icon' => 'calendar_month', 'active' => request()->routeIs('portal.citas.*')];
     $atencionClinica = ['route' => 'portal.atenciones.index', 'label' => 'Atención clínica', 'icon' => 'medical_information', 'active' => request()->routeIs('portal.atenciones.index', 'portal.atenciones.create')];
     $expedientes = ['route' => 'portal.atenciones.expedientes', 'label' => 'Expedientes', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.atenciones.expedientes', 'portal.atenciones.show')];
@@ -26,6 +26,7 @@
             $caja,
             $hospitalizaciones,
             ['route' => 'portal.usuarios.index', 'label' => 'Usuarios', 'icon' => 'lock', 'active' => request()->routeIs('portal.usuarios.*')],
+            ['route' => 'portal.configuracion.edit', 'label' => 'Datos de la clínica', 'icon' => 'edit', 'active' => request()->routeIs('portal.configuracion.*')],
         ],
         default => [],
     };

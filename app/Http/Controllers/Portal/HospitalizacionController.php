@@ -507,6 +507,6 @@ class HospitalizacionController extends Controller
 
     private function isAdministrator(User $user): bool
     {
-        return strtolower($user->role?->nombre ?? '') === 'administrador';
+        return $user->esAdministrador();
     }
 }

@@ -15,8 +15,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Cuentas del personal de la clínica (solo Administrador). Las cuentas no se
- * eliminan: se desactivan para conservar la auditoría y el historial.
+ * Cuentas del personal de la clínica (Administrador y Superadministrador).
+ * Las cuentas no se eliminan: se desactivan para conservar la auditoría y el
+ * historial. Solo el Superadministrador gestiona cuentas de Administrador y
+ * nadie más gestiona la suya (`User::puedeGestionarCuenta()`).
  *
  * El parámetro `{usuario}` solo resuelve cuentas del personal (véase
  * `AppServiceProvider::configureRouteBindings()`): una cuenta de Propietario
@@ -74,10 +76,10 @@ class UsuarioController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('portal.usuarios.create', [
-            'roles' => User::ROLES_ASIGNABLES,
+            'roles' => $request->user()->rolesAsignables(),
         ]);
     }
 
@@ -95,13 +97,14 @@ class UsuarioController extends Controller
             ->with('success', 'La cuenta se registró correctamente.');
     }
 
-    public function edit(User $usuario): View
+    public function edit(Request $request, User $usuario): View
     {
         $usuario->load(['role:id,nombre,activo', 'profesional:id,user_id,nombre,apellido,estado']);
+        abort_unless($request->user()->puedeGestionarCuenta($usuario), 403, UserService::MENSAJE_CUENTA_NO_GESTIONABLE);
 
         return view('portal.usuarios.edit', [
             'usuario' => $usuario,
-            'roles' => $usuario->rolesSeleccionables(),
+            'roles' => $usuario->rolesSeleccionables($request->user()),
         ]);
     }
 

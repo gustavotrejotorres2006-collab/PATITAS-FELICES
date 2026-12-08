@@ -66,6 +66,7 @@
                         <p class="break-all text-sm text-on-surface-variant">{{ $usuario->email }}</p>
                         <span class="text-xs text-on-surface-variant">{{ $usuario->role?->nombre ?? 'Sin rol' }}{{ $usuario->role && ! $usuario->role->activo ? ' (rol desactivado)' : '' }} · {{ $usuario->estado === 'activo' ? 'Activa' : 'Inactiva' }}{{ $usuario->profesional ? ' · Vinculada a un profesional' : '' }}</span>
                     </div>
+                    @if (auth()->user()->puedeGestionarCuenta($usuario))
                     <div class="flex flex-wrap gap-2">
                         <a href="{{ route('portal.usuarios.edit', $usuario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
@@ -73,6 +74,9 @@
                         </a>
                         @include('portal.usuarios.partials.estado', ['usuario' => $usuario])
                     </div>
+                    @else
+                    <span class="text-xs text-on-surface-variant">Solo el Superadministrador gestiona esta cuenta</span>
+                    @endif
                 </article>
             @empty
                 <div class="grid min-h-44 place-items-center px-6 py-10 text-center">

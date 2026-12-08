@@ -46,6 +46,10 @@ class UserService
 
     public const MENSAJE_ACTOR_NO_AUTORIZADO = 'No tienes permisos para gestionar las cuentas del personal.';
 
+    public const MENSAJE_CUENTA_NO_GESTIONABLE = 'Solo el Superadministrador puede gestionar las cuentas de Administrador, y su propia cuenta solo la gestiona él.';
+
+    public const MENSAJE_ROL_NO_ASIGNABLE = 'No tienes permisos para asignar ese rol.';
+
     /**
      * Campos que no se pueden modificar desde la gestión de usuarios en una
      * cuenta vinculada a un profesional.
@@ -106,7 +110,8 @@ class UserService
     public function registrarPersonal(array $datos, int $actorId, ?string $ip, ?string $userAgent): User
     {
         return DB::transaction(function () use ($datos, $actorId, $ip, $userAgent): User {
-            $this->bloquearCuentas(null, $actorId);
+            [, $bloqueados] = $this->bloquearCuentas(null, $actorId);
+            $this->asegurarRolAsignable($bloqueados->firstWhere('id', $actorId), $datos['rol']);
             $rol = $this->roleService->rolPersonal($datos['rol']);
 
             return $this->crearCuentaActiva($datos['name'], $datos['email'], $datos['password'], $rol, $actorId, $ip, $userAgent);
@@ -139,6 +144,8 @@ class UserService
     ): User {
         return DB::transaction(function () use ($usuario, $datos, $actorId, $sesionActual, $ip, $userAgent): User {
             [$objetivo, $bloqueados] = $this->bloquearCuentas($usuario, $actorId);
+            $actor = $bloqueados->firstWhere('id', $actorId);
+            $this->asegurarPuedeGestionar($actor, $objetivo);
             $esActor = $objetivo->id === $actorId;
 
             if ($objetivo->profesional !== null) {
@@ -160,6 +167,7 @@ class UserService
                     throw ValidationException::withMessages(['rol' => self::MENSAJE_ROL_PROPIO]);
                 }
 
+                $this->asegurarRolAsignable($actor, $datos['rol']);
                 $rolNuevo = $this->roleService->rolPersonal($datos['rol']);
             }
 
@@ -264,6 +272,7 @@ class UserService
     ): User {
         return DB::transaction(function () use ($usuario, $estado, $actorId, $ip, $userAgent): User {
             [$objetivo, $bloqueados] = $this->bloquearCuentas($usuario, $actorId);
+            $this->asegurarPuedeGestionar($bloqueados->firstWhere('id', $actorId), $objetivo);
             $estadoAnterior = $objetivo->estado;
 
             if ($estadoAnterior === $estado) {
@@ -454,7 +463,8 @@ class UserService
     }
 
     /**
-     * Cuentas activas con el rol Administrador activo.
+     * Cuentas activas con permisos de Administrador (Administrador o
+     * Superadministrador) y rol activo.
      *
      * @return Builder<User>
      */
@@ -463,8 +473,37 @@ class UserService
         return User::query()
             ->where('users.estado', 'activo')
             ->whereHas('role', fn (Builder $role) => $role
-                ->whereRaw('LOWER(roles.nombre) = ?', ['administrador'])
+                ->whereRaw('LOWER(roles.nombre) IN (?, ?)', ['administrador', 'superadministrador'])
                 ->where('roles.activo', true));
+    }
+
+    /**
+     * Rechaza con 403 la gestión de una cuenta que el actor no puede
+     * gestionar (véase `User::puedeGestionarCuenta()`).
+     *
+     * @throws AuthorizationException
+     */
+    private function asegurarPuedeGestionar(?User $actor, User $objetivo): void
+    {
+        if (! $actor instanceof User || ! $actor->puedeGestionarCuenta($objetivo)) {
+            throw new AuthorizationException(self::MENSAJE_CUENTA_NO_GESTIONABLE);
+        }
+    }
+
+    /**
+     * Rechaza con 403 asignar un rol que el actor no puede asignar (por
+     * ejemplo, un Administrador que intenta crear otro Administrador). El
+     * rol Superadministrador nunca es asignable.
+     *
+     * @throws AuthorizationException
+     */
+    private function asegurarRolAsignable(?User $actor, string $rol): void
+    {
+        $asignables = array_map('strtolower', $actor?->rolesAsignables() ?? []);
+
+        if (! in_array(strtolower(trim($rol)), $asignables, true)) {
+            throw new AuthorizationException(self::MENSAJE_ROL_NO_ASIGNABLE);
+        }
     }
 
     /**
