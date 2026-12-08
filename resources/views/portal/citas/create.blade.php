@@ -138,7 +138,7 @@
                             Buscar
                         </button>
                     </div>
-                    <p id="ayuda-buscar-propietario" class="text-xs leading-5 text-on-surface-variant">Escribe al menos 2 caracteres. Solo se muestran propietarios activos.</p>
+                    <p id="ayuda-buscar-propietario" class="text-sm leading-5 text-on-surface-variant">Escribe al menos 2 caracteres. Solo se muestran propietarios activos.</p>
                 </form>
 
                 <p id="estado-busqueda-propietario" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden">@if ($busquedaSuficiente && $coincidenciasPropietario->isEmpty())No se encontraron propietarios activos que coincidan con «{{ $busquedaPropietario }}».@elseif ($busquedaPropietario !== '' && ! $busquedaSuficiente)Escribe al menos 2 caracteres para buscar.@endif</p>
@@ -206,7 +206,7 @@
                     @error('confirmar_posible_duplicado') <p id="confirmar_posible_duplicado-error" class="text-sm text-error">{{ $message }}</p> @enderror
                 @endif
 
-                <p class="text-xs leading-5 text-on-surface-variant">El código del cliente se asignará automáticamente al guardar la cita. Registra su mascota en el paso 2.</p>
+                <p class="text-sm leading-5 text-on-surface-variant">El código del cliente se asignará automáticamente al guardar la cita. Registra su mascota en el paso 2.</p>
             </fieldset>
 
             @error('propietario_modo') <p id="propietario_modo-error" class="text-sm text-error">{{ $message }}</p> @enderror
@@ -245,7 +245,7 @@
                         </label>
                     </div>
                     <noscript>
-                        <p class="text-xs leading-5 text-on-surface-variant">
+                        <p class="text-sm leading-5 text-on-surface-variant">
                             Sin JavaScript, al cambiar de opción los campos se habilitan después de enviar.
                             @if ($propietarioSeleccionado)
                                 También puedes <a href="{{ route('portal.citas.create', $esMascotaNueva ? ['propietario_id' => $propietarioSeleccionado->id] : ['propietario_id' => $propietarioSeleccionado->id, 'mascota_nueva' => 1]) }}" class="font-semibold text-primary underline">{{ $esMascotaNueva ? 'elegir una mascota registrada' : 'registrar una mascota nueva' }}</a>.
@@ -299,7 +299,7 @@
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">3</span>
                     <span><span class="sr-only">Paso 3: </span>Servicios <span aria-hidden="true">*</span></span>
                 </legend>
-                <p id="ayuda-servicios" class="text-xs leading-5 text-on-surface-variant">El horario se calcula con la duración de los servicios. Cirugía requiere 90 minutos de separación; los demás servicios, 30 minutos.</p>
+                <p id="ayuda-servicios" class="text-sm leading-5 text-on-surface-variant">El horario se calcula con la duración de los servicios. Cirugía requiere 90 minutos de separación; los demás servicios, 30 minutos.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @forelse ($servicios as $servicio)
                         <label class="flex min-h-12 items-center gap-3 rounded-lg border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-focus-visible:ring-2 has-focus-visible:ring-secondary/40">
@@ -357,7 +357,7 @@
                                 Consultar horarios disponibles
                             </button>
                         </div>
-                        <p id="ayuda-horarios" class="text-xs leading-5 text-on-surface-variant">Elige profesional, servicios y día; luego selecciona un horario para rellenar la fecha y hora de inicio.</p>
+                        <p id="ayuda-horarios" class="text-sm leading-5 text-on-surface-variant">Elige profesional, servicios y día; luego selecciona un horario para rellenar la fecha y hora de inicio.</p>
                     </div>
                     <p id="estado-horarios" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden"></p>
                     <div id="horarios-disponibles" role="group" aria-label="Horarios disponibles" class="flex flex-wrap gap-2 empty:hidden"></div>
@@ -393,7 +393,7 @@
                     <div class="flex flex-col gap-2">
                         <label for="observaciones" class="text-sm font-semibold text-primary">Observaciones</label>
                         <textarea id="observaciones" name="observaciones" rows="3" maxlength="2000" aria-describedby="ayuda-observaciones @error('observaciones') observaciones-error @enderror" @error('observaciones') aria-invalid="true" @enderror class="{{ $claseCampo }}">{{ old('observaciones') }}</textarea>
-                        <p id="ayuda-observaciones" class="text-xs leading-5 text-on-surface-variant">Indicaciones para el equipo (máximo 2000 caracteres).</p>
+                        <p id="ayuda-observaciones" class="text-sm leading-5 text-on-surface-variant">Indicaciones para el equipo (máximo 2000 caracteres).</p>
                         @error('observaciones') <p id="observaciones-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                 </div>

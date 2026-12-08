@@ -100,7 +100,7 @@
 
             <fieldset class="flex flex-col gap-2 sm:col-span-2">
                 <legend class="text-sm font-semibold text-primary">Vacunas aplicadas en esta consulta</legend>
-                <p class="text-xs leading-5 text-on-surface-variant">Solo se muestran las vacunas para {{ $cita->mascota->especie }} o para todas las especies. Las que marques se registran como aplicadas en la fecha de la atención y, si la vacuna define un intervalo de refuerzo, se programa su próxima dosis.</p>
+                <p class="text-sm leading-5 text-on-surface-variant">Solo se muestran las vacunas para {{ $cita->mascota->especie }} o para todas las especies. Las que marques se registran como aplicadas en la fecha de la atención y, si la vacuna define un intervalo de refuerzo, se programa su próxima dosis.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @forelse ($vacunas as $vacuna)
                         <label class="flex min-h-12 items-center gap-3 rounded-lg border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low">

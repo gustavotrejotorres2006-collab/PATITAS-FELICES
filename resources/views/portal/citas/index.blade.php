@@ -5,12 +5,6 @@
 @section('page-heading', 'Agenda de citas')
 @section('meta-description', 'Consulta, programa y administra las citas de la clínica veterinaria.')
 
-@section('breadcrumbs')
-    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <span aria-current="page" class="font-semibold text-primary">Agenda de citas</span>
-    </nav>
-@endsection
-
 @section('portal-header-actions')
     <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
