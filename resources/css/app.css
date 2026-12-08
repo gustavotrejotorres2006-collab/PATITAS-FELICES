@@ -79,3 +79,63 @@
         font-size: 24px;
     }
 }
+
+/*
+ * Movimiento del sitio público (ver resources/js/sitio-publico.js).
+ *
+ * Los estados iniciales solo se aplican con `html.animaciones`, que el script en
+ * línea de la portada añade cuando el sistema no pide movimiento reducido y que
+ * retira si el módulo no llega a cargarse: sin JavaScript el contenido se ve
+ * completo. Los estilos de `.lenis` son los que recomienda la librería.
+ */
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+    pointer-events: none;
+}
+
+@layer components {
+    .huella {
+        opacity: 0.22;
+    }
+
+    .animaciones [data-animar='titular'] {
+        visibility: hidden;
+    }
+
+    .animaciones [data-animar='apoyo'],
+    .animaciones [data-animar='seccion'],
+    .animaciones [data-animar='insignia'],
+    .animaciones [data-animar='lista'] > * {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(1.25rem);
+    }
+
+    .animaciones [data-animar='tarjeta-hero'] {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.96);
+    }
+
+    .animaciones [data-animar='huella'] {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.4);
+    }
+
+    .animaciones [data-animar='banda'] {
+        clip-path: inset(8% 5% 8% 5% round 1.5rem);
+    }
+}

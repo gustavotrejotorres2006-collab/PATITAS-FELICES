@@ -122,7 +122,7 @@ it('dirige los botones de agendar al primer medio de contacto disponible', funct
 
     $respuesta = $this->get(route('home'))->assertOk();
 
-    $enlace = fn (string $texto): string => '/href="'.preg_quote(e($destino), '/').'"[^>]*>\s*'.preg_quote($texto, '/').'/u';
+    $enlace = fn (string $texto): string => '/href="'.preg_quote(e($destino), '/').'"[^>]*>\s*(?:<span[^>]*>\s*)?'.preg_quote($texto, '/').'/u';
 
     expect($respuesta->getContent())
         ->toMatch($enlace('Solicitar una cita'))
