@@ -52,6 +52,10 @@ class DemoDataSeeder extends Seeder
             ['nombre' => 'Veterinario'],
             ['descripcion' => 'Atención clínica y hospitalaria', 'activo' => true],
         );
+        Role::query()->updateOrCreate(
+            ['nombre' => 'Propietario'],
+            ['descripcion' => 'Cliente con acceso a sus mascotas', 'activo' => true],
+        );
 
         $administrator = $this->user(
             'Administración Demo',
@@ -386,6 +390,7 @@ class DemoDataSeeder extends Seeder
             ['nombre' => 'Rabia (demostración)', 'especie' => 'perro'],
             [
                 'descripcion' => 'Vacuna de prueba vinculada al inventario.',
+                'intervalo_refuerzo_dias' => 365,
                 'activo' => true,
                 'producto_id' => $vaccineProduct->id,
             ],
@@ -477,16 +482,15 @@ class DemoDataSeeder extends Seeder
 
     private function user(string $name, string $email, Role $role, string $phone): User
     {
-        return User::query()->updateOrCreate(
-            ['email' => $email],
-            [
-                'name' => $name,
-                'password' => self::DEMO_PASSWORD,
-                'role_id' => $role->id,
-                'estado' => 'activo',
-                'telefono' => $phone,
-            ],
-        );
+        $user = User::query()->firstOrNew(['email' => $email]);
+        $user->fill([
+            'name' => $name,
+            'password' => self::DEMO_PASSWORD,
+            'telefono' => $phone,
+        ]);
+        $user->forceFill(['role_id' => $role->id, 'estado' => 'activo'])->save();
+
+        return $user;
     }
 
     /**

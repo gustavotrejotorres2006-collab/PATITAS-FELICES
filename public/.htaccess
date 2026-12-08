@@ -23,3 +23,12 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Recursos compilados por Vite: su nombre incluye un hash del contenido, así que pueden
+# almacenarse en caché un año sin revalidar (un cambio genera un archivo con otro nombre).
+# Solo se aplica a archivos que existen bajo /build/assets/ (requiere Apache 2.4 y mod_headers).
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#/build/assets/# && -f %{REQUEST_FILENAME}">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>

@@ -5,7 +5,7 @@
 @section('page-heading', $mascota->nombre)
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <a href="{{ route('portal.dashboard') }}" class="font-semibold text-primary">Inicio</a>
+        <a href="{{ route(auth()->user()?->portalHomeRouteName() ?? 'portal.citas.index') }}" class="font-semibold text-primary">Inicio</a>
         <span aria-hidden="true"> / </span>
         <a href="{{ route('portal.mascotas.index') }}" class="font-semibold text-primary">Mascotas</a>
         <span aria-hidden="true"> / </span>
@@ -14,17 +14,17 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
-        Editar ficha
-    </a>
+    @if ($puedeEditar ?? false)
+        <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+            Editar ficha
+        </a>
+    @endif
 @endsection
 
 @section('content')
     <section class="flex flex-col gap-6">
-        @if (session('success'))
-            <p role="status" class="rounded-xl border border-secondary/30 bg-secondary-container/40 px-4 py-3 font-medium text-on-secondary-container">{{ session('success') }}</p>
-        @endif
+        <x-alerta-exito variante="suave" />
 
         <article class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
             <div>
@@ -60,6 +60,8 @@
                 <p class="mt-1 whitespace-pre-line text-on-surface">{{ $mascota->observaciones ?: 'Sin observaciones' }}</p>
             </div>
         </article>
+
+        @include('portal.mascotas.partials.cartilla', ['mascota' => $mascota, 'verDetalleClinico' => $verDetalleClinico ?? false])
 
         <section class="flex flex-col gap-4">
             <div>

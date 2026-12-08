@@ -83,7 +83,7 @@ class InventarioManagementTest extends TestCase
         $purchase = Compra::query()->firstOrFail();
         $lot = LoteInventario::query()->firstOrFail();
 
-        $response->assertRedirect(route('portal.inventario.index'));
+        $response->assertRedirect(route('portal.inventario.compras.show', $purchase));
         $this->assertDatabaseHas('compras', [
             'id' => $purchase->id,
             'estado' => 'recibida',

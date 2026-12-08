@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Cuidado veterinario con cariño')
-@section('meta-description', 'Conoce Patitas Felices: atención veterinaria cercana para el bienestar de tus mascotas.')
+@section('meta-description', 'Conoce '.(config('clinica.nombre') ?: 'Patitas Felices').': atención veterinaria cercana para el bienestar de tus mascotas.')
 
 @section('public-navigation')
     <a href="#servicios" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Servicios</a>
@@ -18,9 +18,11 @@
 @endsection
 
 @section('header-actions')
-    <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-        <span>Agenda una consulta</span>
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+    {{-- En móvil se acorta la etiqueta para que la cabecera no desborde. --}}
+    <a href="#contacto" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
+        <span class="sm:hidden">Agendar</span>
+        <span class="hidden sm:inline">Agenda una consulta</span>
+        <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
     </a>
 @endsection
 
@@ -69,7 +71,7 @@
             <div class="mb-8 flex flex-col gap-3">
                 <p class="text-sm font-bold uppercase tracking-widest text-secondary">Nuestros servicios</p>
                 <h2 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Atención para una vida más saludable</h2>
-                <p class="max-w-2xl leading-7 text-on-surface-variant">Esta sección es una plantilla: personaliza los servicios disponibles según la atención que ofrece tu clínica.</p>
+                <p class="max-w-2xl leading-7 text-on-surface-variant">Acompañamos la salud de tu mascota en cada etapa, desde la prevención hasta la atención de sus necesidades.</p>
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -95,10 +97,10 @@
             <div class="flex max-w-2xl flex-col gap-3">
                 <p class="text-sm font-bold uppercase tracking-widest text-on-primary-container">Nuestro compromiso</p>
                 <h2 class="text-3xl font-bold tracking-tight">Atención profesional, trato amable.</h2>
-                <p class="leading-7 text-on-primary/80">Personaliza este espacio con la historia, el equipo y los valores de tu clínica.</p>
+                <p class="leading-7 text-on-primary/80">Nuestro equipo veterinario atiende a cada paciente con dedicación y explica con claridad cada paso de su cuidado.</p>
             </div>
             <a href="#contacto" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary lg:self-auto">
-                Conócenos
+                Contáctanos
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
             </a>
         </div>

@@ -1,0 +1,168 @@
+# Compila Patitas Felices y publica el resultado en la rama `deploy`.
+#
+# Hostinger (hosting compartido) no tiene Node.js y no debe instalar las
+# dependencias de desarrollo, así que este flujo, en cada push a `main`:
+#   1. Instala las dependencias, compila los recursos de Vite y ejecuta la
+#      suite completa. Si una prueba falla, no se publica nada.
+#   2. Reinstala Composer sin dependencias de desarrollo.
+#   3. Arma una copia lista para producción (incluye vendor/ y public/build/,
+#      sin pruebas, documentación ni archivos de desarrollo) cuyo
+#      composer.json/composer.lock no declaran dependencias de desarrollo.
+#   4. La confirma como un commit normal sobre la rama `deploy` (sin force push).
+#   5. Espera a que Hostinger la despliegue y ejecuta `migrate --force` y
+#      `optimize` en el servidor mediante una llave SSH restringida.
+#
+# El sitio clinicaveterinaria.uptex.com.mx despliega la rama `deploy` con la
+# integración de GitHub de hPanel. El .env y los datos de storage/ del servidor
+# no están en Git, así que un despliegue no los toca.
+
+name: Compilar rama de despliegue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rama-deploy
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Preparar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_sqlite, bcmath
+          coverage: none
+
+      - name: Preparar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias de PHP (con desarrollo, para las pruebas)
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Instalar dependencias de Node y compilar recursos
+        run: |
+          npm ci
+          npm run build
+
+      - name: Ejecutar la suite de pruebas
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan test --compact
+
+      - name: Reinstalar Composer solo con dependencias de producción
+        run: |
+          rm .env
+          composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
+
+      - name: Armar la copia de producción
+        run: |
+          SALIDA="$RUNNER_TEMP/salida"
+          mkdir -p "$SALIDA"
+          git archive HEAD | tar -x -C "$SALIDA"
+          cp -r vendor "$SALIDA/"
+          cp -r public/build "$SALIDA/public/"
+
+          cd "$SALIDA"
+          rm -rf tests Docs docker .claude .github .vscode \
+            compose.yaml CLAUDE.md AGENTS.md phpunit.xml boost.json .mcp.json
+
+          # Hostinger ejecuta `composer install` (con dependencias de desarrollo)
+          # después de cada pull. Se quitan require-dev y autoload-dev de
+          # composer.json y packages-dev de composer.lock, y se recalcula el hash
+          # del lock sin cambiar versiones: así ese install no tiene nada que
+          # hacer y vendor/ queda solo con dependencias de producción.
+          php -r '
+            $flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+            $json = json_decode(file_get_contents("composer.json"), true);
+            unset($json["require-dev"], $json["autoload-dev"]);
+            file_put_contents("composer.json", json_encode($json, $flags)."\n");
+            $lock = json_decode(file_get_contents("composer.lock"), true);
+            $lock["packages-dev"] = [];
+            file_put_contents("composer.lock", json_encode($lock, $flags)."\n");
+          '
+          composer update --lock --no-install --no-scripts --no-interaction
+          composer install --dry-run --no-interaction 2>&1 | tee /tmp/simulacion.txt
+          grep -q "Nothing to install, update or remove" /tmp/simulacion.txt
+
+          # La rama deploy sí versiona vendor/ y public/build/.
+          printf '%s\n' '/.env' '/node_modules' '/storage/*.key' > .gitignore
+
+      - name: Publicar en la rama deploy
+        id: publicar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP"
+          REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          if git ls-remote --exit-code --heads "$REPO_URL" deploy > /dev/null; then
+            git clone --depth 1 --branch deploy "$REPO_URL" despliegue
+          else
+            git init -b deploy despliegue
+            git -C despliegue remote add origin "$REPO_URL"
+          fi
+
+          rsync -a --delete --exclude .git salida/ despliegue/
+
+          cd despliegue
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "La copia de producción no cambió; no se publica nada."
+            exit 0
+          fi
+
+          git commit -m "chore: desplegar ${GITHUB_SHA::7} desde main"
+          git push origin deploy
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # La llave de HOSTINGER_SSH_KEY está restringida en el servidor a un
+      # comando forzado (.github/hostinger/post-deploy.sh): solo puede esperar a
+      # que Hostinger despliegue este commit y ejecutar migraciones y cachés en
+      # clinicaveterinaria.uptex.com.mx. Host, puerto, usuario y huella del
+      # servidor también son secretos para no publicarlos en el repositorio.
+      - name: Ejecutar migraciones y cachés en Hostinger
+        if: steps.publicar.outputs.sha != ''
+        timeout-minutes: 15
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          SHA_DEPLOY: ${{ steps.publicar.outputs.sha }}
+        run: |
+          if [ -z "$SSH_KEY" ]; then
+            echo "::warning::Faltan los secretos HOSTINGER_*: ejecuta migrate y optimize a mano en el servidor."
+            exit 0
+          fi
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger
+          chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/hostinger -p "$SSH_PORT" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "$SHA_DEPLOY"
+
+          rm -f ~/.ssh/hostinger

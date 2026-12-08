@@ -10,9 +10,10 @@ class Venta extends Model
 {
     protected $table = 'ventas';
 
-    protected $fillable = ['folio', 'propietario_id', 'caja_id', 'usuario_id', 'fecha', 'subtotal', 'descuento', 'total', 'estado', 'observaciones'];
+    protected $fillable = ['folio', 'propietario_id', 'caja_id', 'usuario_id', 'cita_id', 'atencion_id', 'fecha', 'subtotal', 'descuento', 'total', 'estado', 'observaciones'];
 
     protected $casts = [
+        'usuario_id' => 'integer',
         'fecha' => 'datetime',
         'subtotal' => 'decimal:2',
         'descuento' => 'decimal:2',
@@ -32,5 +33,34 @@ class Venta extends Model
     public function detalles(): HasMany
     {
         return $this->hasMany(VentaDetalle::class, 'venta_id');
+    }
+
+    /**
+     * Usuario que registró la venta.
+     */
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'usuario_id');
+    }
+
+    /**
+     * Cita que se cobra, si la venta está ligada a una.
+     */
+    public function cita(): BelongsTo
+    {
+        return $this->belongsTo(Cita::class, 'cita_id');
+    }
+
+    /**
+     * Atención que se cobra, si la venta está ligada a una.
+     */
+    public function atencion(): BelongsTo
+    {
+        return $this->belongsTo(Atencion::class, 'atencion_id');
+    }
+
+    public function pagos(): HasMany
+    {
+        return $this->hasMany(Pago::class, 'venta_id');
     }
 }

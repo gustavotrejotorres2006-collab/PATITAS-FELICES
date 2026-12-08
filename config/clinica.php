@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Operación las 24 horas
+    |--------------------------------------------------------------------------
+    |
+    | Indica si la clínica atiende de forma continua. Cuando está activo, la
+    | validación de jornada de `DisponibilidadAgendaService` permite
+    | intervalos que cruzan la medianoche: el intervalo se divide por día
+    | natural y cada tramo debe caber en una franja activa de su propio día
+    | de la semana. Una franja que termina a las 23:59 se considera abierta
+    | hasta las 24:00 para poder enlazarla con la franja del día siguiente.
+    |
+    | Cuando está inactivo, cada intervalo debe iniciar y terminar el mismo
+    | día dentro de una única franja del profesional.
+    |
+    */
+
+    'opera_24_horas' => (bool) env('CLINICA_24_HORAS', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Identidad y contacto públicos
+    |--------------------------------------------------------------------------
+    |
+    | Datos que las vistas públicas muestran al visitante. Una variable vacía
+    | o ausente se normaliza a `null` para que la vista omita ese dato en
+    | lugar de mostrar un valor en blanco. El WhatsApp se guarda solo con
+    | dígitos (código de país incluido), el formato que exige `wa.me`.
+    |
+    */
+
+    'nombre' => env('CLINICA_NOMBRE', 'Patitas Felices') ?: 'Patitas Felices',
+
+    'contacto' => [
+        'telefono' => env('CLINICA_TELEFONO') ?: null,
+        'whatsapp' => preg_replace('/\D+/', '', (string) env('CLINICA_WHATSAPP')) ?: null,
+        'correo' => env('CLINICA_CORREO') ?: null,
+        'direccion' => env('CLINICA_DIRECCION') ?: null,
+        'horario' => env('CLINICA_HORARIO') ?: null,
+    ],
+
+    'redes' => [
+        'facebook' => env('CLINICA_FACEBOOK_URL') ?: null,
+        'instagram' => env('CLINICA_INSTAGRAM_URL') ?: null,
+    ],
+
+];

@@ -7,18 +7,14 @@
 
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 flex items-center gap-2 text-sm text-on-surface-variant">
-        <a href="{{ route('portal.atenciones.index') }}" class="font-semibold text-primary underline">Atención clínica</a>
+        <a href="{{ route('portal.atenciones.expedientes') }}" class="font-semibold text-primary underline">Expedientes</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ $atencion->folio }}</span>
     </nav>
 @endsection
 
 @section('content')
-    @if (session('success'))
-        <p role="status" class="mb-5 rounded-xl border border-secondary/30 bg-secondary-container/40 px-4 py-3 text-sm font-semibold text-on-secondary-container">
-            {{ session('success') }}
-        </p>
-    @endif
+    <x-alerta-exito variante="destacada" class="mb-5" />
     @if ($errors->any())
         <div role="alert" class="mb-5 rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
             <ul class="list-inside list-disc">
@@ -37,6 +33,7 @@
                 <p class="mt-1 text-sm text-on-surface-variant">
                     {{ ucfirst($atencion->mascota->especie) }} · {{ $atencion->propietario?->nombre ?? 'Sin propietario' }} · {{ $atencion->fecha_atencion->format('d/m/Y H:i') }}
                 </p>
+                @include('portal.atenciones.partials.aviso-alergias', ['alergias' => $atencion->mascota->alergiasActivas])
             </div>
             @if ($atencion->hospitalizacion_recomendada)
                 <span class="inline-flex items-center gap-2 rounded-full bg-error-container px-3 py-2 text-sm font-semibold text-on-error-container">
@@ -59,6 +56,46 @@
                     @endif
                 @endforeach
             </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/40 pt-5">
+            @if ($atencion->estado === 'abierta')
+                @php
+                    $motivoBloqueoCierre = match (true) {
+                        $atencion->tiene_hospitalizacion_internada => 'Da de alta la hospitalización antes de cerrar la atención.',
+                        $atencion->tiene_cirugia_programada => 'Completa o cancela la cirugía programada antes de cerrar la atención.',
+                        default => null,
+                    };
+                @endphp
+                <div>
+                    <h3 class="text-sm font-bold text-primary">Cierre de la atención</h3>
+                    <p class="mt-1 text-sm text-on-surface-variant">Al cerrarla, el expediente queda en solo lectura: no admite notas, monitoreos, cirugías ni ingresos.</p>
+                </div>
+                @if ($motivoBloqueoCierre)
+                    <div class="flex flex-col items-start gap-2">
+                        <button type="button" disabled aria-describedby="motivo-bloqueo-cierre" class="min-h-11 cursor-not-allowed rounded-lg bg-surface-container px-5 py-2 text-sm font-semibold text-on-surface-variant">
+                            Cerrar atención
+                        </button>
+                        <p id="motivo-bloqueo-cierre" class="text-sm text-on-surface-variant">{{ $motivoBloqueoCierre }}</p>
+                    </div>
+                @else
+                    <form method="POST" action="{{ route('portal.atenciones.cerrar', $atencion) }}" data-confirmacion="¿Cerrar la atención {{ $atencion->folio }}? El expediente ya no admitirá nuevos registros y no se podrá reabrir.">
+                        @csrf
+                        <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                            Cerrar atención
+                        </button>
+                    </form>
+                @endif
+            @else
+                <p role="note" class="flex items-start gap-3 text-sm text-on-surface-variant">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                    @if ($atencion->cerrada_at)
+                        Cerrada el {{ $atencion->cerrada_at->format('d/m/Y H:i') }} por {{ $atencion->cerradaPor?->name ?? 'un usuario sin cuenta' }}.
+                    @else
+                        Atención cerrada.
+                    @endif
+                </p>
+            @endif
         </div>
     </section>
 
@@ -107,6 +144,48 @@
         </article>
     </section>
 
+    <section class="mt-6 grid min-w-0 gap-6 xl:grid-cols-2">
+        @include('portal.mascotas.partials.cartilla', [
+            'mascota' => $atencion->mascota,
+            'atencionEditable' => $atencion->estado === 'abierta' ? $atencion : null,
+            'verDetalleClinico' => true,
+        ])
+
+        <article id="registrar-alergia" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <h2 class="text-lg font-bold text-primary">Registrar alergia</h2>
+            @if ($atencion->estado === 'abierta')
+                <p class="mt-1 text-sm text-on-surface-variant">La alergia queda en la cartilla de {{ $atencion->mascota->nombre }} y se avisa en sus próximas atenciones.</p>
+                <x-alerta-errores bag="alergia" :excepto="['sustancia', 'reaccion', 'severidad', 'observaciones']" class="mt-4" />
+                <form method="POST" action="{{ route('portal.atenciones.alergias.store', $atencion) }}" class="mt-4 flex flex-col gap-4">
+                    @csrf
+                    <x-campo name="sustancia" label="Sustancia o alérgeno" bag="alergia" requerido>
+                        <input id="sustancia" name="sustancia" value="{{ old('sustancia') }}" maxlength="255" required aria-describedby="sustancia-error" @error('sustancia', 'alergia') aria-invalid="true" @enderror class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                    </x-campo>
+                    <x-campo name="severidad" label="Severidad" bag="alergia">
+                        <select id="severidad" name="severidad" aria-describedby="severidad-error" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                            <option value="">Sin especificar</option>
+                            @foreach ($severidades as $severidad)
+                                <option value="{{ $severidad }}" @selected(old('severidad') === $severidad)>{{ ucfirst($severidad) }}</option>
+                            @endforeach
+                        </select>
+                    </x-campo>
+                    <x-campo name="reaccion" label="Reacción observada" bag="alergia">
+                        <textarea id="reaccion" name="reaccion" rows="2" maxlength="2000" aria-describedby="reaccion-error" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('reaccion') }}</textarea>
+                    </x-campo>
+                    <x-campo name="observaciones" label="Observaciones" bag="alergia">
+                        <textarea id="observaciones" name="observaciones" rows="2" maxlength="2000" aria-describedby="observaciones-error" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('observaciones') }}</textarea>
+                    </x-campo>
+                    <x-boton class="w-fit text-sm">Registrar alergia</x-boton>
+                </form>
+            @else
+                <p role="note" class="mt-3 flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                    Esta atención está cerrada y no admite cambios en las alergias.
+                </p>
+            @endif
+        </article>
+    </section>
+
     <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -126,6 +205,7 @@
                 </article>
             @endforeach
         </div>
+        @if ($atencion->estado === 'abierta')
         <form method="POST" action="{{ route('portal.atenciones.notas.store', $atencion) }}" class="mt-6 flex flex-col gap-4 border-t border-outline-variant/40 pt-5">
             @csrf
             <div class="flex flex-col gap-2">
@@ -142,10 +222,19 @@
                 Agregar nueva versión
             </button>
         </form>
+        @else
+        <p role="note" class="mt-6 flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+            Esta atención está cerrada y no admite nuevas notas.
+        </p>
+        @endif
     </section>
 
     <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
         <h2 class="text-lg font-bold text-primary">Historial clínico de {{ $atencion->mascota->nombre }}</h2>
+        @if ($hayMasHistorial)
+            <p class="mt-2 text-sm text-on-surface-variant">Se muestran las {{ $historial->count() }} atenciones anteriores más recientes; hay registros más antiguos que no se muestran.</p>
+        @endif
         @forelse ($historial as $registro)
             <article class="mt-3 rounded-xl bg-surface-container-low p-4">
                 <div class="flex flex-wrap justify-between gap-2">
@@ -154,6 +243,7 @@
                         <span class="text-xs font-semibold text-error">Hospitalización recomendada</span>
                     @endif
                 </div>
+                <p class="mt-1 text-xs text-on-surface-variant">Atendió: {{ trim(($registro->profesional?->nombre ?? '').' '.($registro->profesional?->apellido ?? '')) ?: 'Sin profesional asignado' }}</p>
                 @if ($registro->notas->first())
                     <p class="mt-2 whitespace-pre-line text-sm leading-6 text-on-surface-variant">{{ $registro->notas->first()->contenido }}</p>
                 @endif

@@ -5,7 +5,7 @@
 @section('page-heading', 'Propietarios')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <a href="{{ route('portal.dashboard') }}" class="font-semibold text-primary">Inicio</a>
+        <a href="{{ route(auth()->user()?->portalHomeRouteName() ?? 'portal.citas.index') }}" class="font-semibold text-primary">Inicio</a>
         <span aria-hidden="true"> / </span>
         <span aria-current="page">Propietarios</span>
     </nav>
@@ -22,7 +22,7 @@
     <section class="flex flex-col gap-5">
         <div class="flex flex-col gap-2">
             <h2 class="text-2xl font-bold text-primary">Directorio de propietarios</h2>
-            <p class="text-on-surface-variant">Busca y administra los datos de contacto de tus clientes.</p>
+            <p class="text-on-surface-variant">{{ ($puedeEditar ?? false) ? 'Busca y administra los datos de contacto de tus clientes.' : 'Busca o registra clientes y consulta sus mascotas.' }}</p>
         </div>
 
         <form method="GET" action="{{ route('portal.propietarios.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
@@ -56,10 +56,17 @@
                         <span class="break-all">{{ $propietario->email ?: 'Sin correo' }}</span>
                     </div>
                     <p class="text-sm text-on-surface-variant">{{ $propietario->mascotas_count }} {{ $propietario->mascotas_count === 1 ? 'mascota' : 'mascotas' }}</p>
-                    <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
-                        Editar
-                    </a>
+                    @if ($puedeEditar ?? false)
+                        <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                            Editar
+                        </a>
+                    @else
+                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                            Ver ficha
+                        </a>
+                    @endif
                 </article>
             @empty
                 <div class="grid min-h-48 place-items-center px-6 py-10 text-center">

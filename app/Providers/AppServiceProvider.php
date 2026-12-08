@@ -2,11 +2,19 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\LazyLoadingViolationException;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,12 +31,156 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('login', function (Request $request): Limit {
+        $this->configureLazyLoadingDetection();
+        $this->configureHttpsInProduction();
+        $this->configureDevCommands();
+        $this->configurePasswordDefaults();
+        $this->configureRouteBindings();
+
+        RateLimiter::for('login', function (Request $request): array {
             $email = $request->string('email')->lower()->toString();
 
-            return Limit::perMinute(5)->by(
-                Str::transliterate($email.'|'.$request->ip()),
-            );
+            return [
+                Limit::perMinute(5)->by(
+                    'email-ip:'.Str::transliterate($email.'|'.$request->ip()),
+                ),
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
+            ];
+        });
+
+        $this->configurePortalRateLimiters();
+    }
+
+    /**
+     * Define los limitadores con nombre del portal, cada uno con su propio contador.
+     *
+     * Los middleware `throttle:N,1` sin nombre identifican al usuario
+     * autenticado solo por su id, de modo que todas las rutas que los usan
+     * comparten contador: consultar la pantalla de vinculación agotaba el cupo
+     * de las escrituras. Con un prefijo propio en cada clave, cada grupo de
+     * rutas lleva su cuenta por usuario (o por IP si no hay sesión).
+     *
+     * - `agenda-clientes`: JSON de búsqueda de propietarios y de las mascotas
+     *   de un propietario (`portal.citas.propietarios.*`), 60/min.
+     * - `agenda-horarios`: JSON de horarios disponibles
+     *   (`portal.citas.horarios-disponibles`), 30/min. Tiene cupo propio porque
+     *   cada consulta evalúa la agenda completa del día del profesional.
+     * - `vinculacion-consulta`: pantalla de vinculación, 30/min.
+     * - `vinculacion-escritura`: vincular y deshacer una vinculación, 10/min.
+     * - `comercial-escritura`: escrituras de caja (abrir, movimientos, cerrar) y
+     *   registro de ventas, 30/min. Cupo holgado para un mostrador con mucha
+     *   actividad, pero que frena el envío automatizado de formularios.
+     */
+    private function configurePortalRateLimiters(): void
+    {
+        RateLimiter::for('agenda-clientes', function (Request $request): Limit {
+            return Limit::perMinute(60)->by('agenda-clientes|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('agenda-horarios', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('agenda-horarios|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('vinculacion-consulta', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('vinculacion-consulta|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('vinculacion-escritura', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('vinculacion-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('comercial-escritura', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('comercial-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+    }
+
+    /**
+     * Regla por defecto de las contraseñas (`Password::defaults()`), usada por
+     * la gestión de usuarios, la cuenta del profesional y
+     * `app:create-administrator`: mínimo de 12 caracteres y máximo de 72, el
+     * límite de bcrypt (los caracteres posteriores se ignorarían al cifrar).
+     */
+    private function configurePasswordDefaults(): void
+    {
+        Password::defaults(fn (): Password => Password::min(12)->max(72));
+    }
+
+    /**
+     * Binding explícito y GLOBAL del parámetro de ruta `{usuario}`: en todas
+     * las rutas que lo declaren solo resuelve cuentas del personal
+     * (`User::personal()`), de modo que una cuenta de Propietario (o un id
+     * inexistente) responde 404 antes de validar la petición o de llegar al
+     * controlador.
+     *
+     * Hoy lo usan únicamente `portal.usuarios.edit`, `portal.usuarios.update`
+     * y `portal.usuarios.estado`. Una ruta futura que necesite resolver
+     * cualquier cuenta (incluidas las de Propietario) debe usar otro nombre de
+     * parámetro, por ejemplo `{cuenta}`, en lugar de `{usuario}`.
+     */
+    private function configureRouteBindings(): void
+    {
+        Route::bind('usuario', fn (string $valor): User => User::query()
+            ->personal()
+            ->whereKey($valor)
+            ->firstOrFail());
+    }
+
+    /**
+     * En producción, todas las URL generadas (`route()`, `url()`, `asset()`)
+     * usan `https`, aunque la petición llegue al servidor por HTTP desde la
+     * CDN. En los demás entornos se respeta el esquema de la petición.
+     */
+    private function configureHttpsInProduction(): void
+    {
+        URL::forceHttps($this->app->isProduction());
+    }
+
+    /**
+     * Excluye el proceso de cola (`queue:listen`) de `php artisan dev`.
+     *
+     * La aplicación no despacha trabajos ni define clases `ShouldQueue`, y
+     * `queue:listen` arranca el framework completo cada pocos segundos, lo que
+     * consume CPU y memoria en desarrollo sin aportar nada. La lista de
+     * exclusiones solo se consulta al ejecutar `dev`/`dev:list`, por lo que
+     * declararla en `boot()` es efectiva. Si en el futuro se usan colas, debe
+     * eliminarse esta llamada.
+     */
+    private function configureDevCommands(): void
+    {
+        DevCommands::except('queue');
+    }
+
+    /**
+     * Activa la detección de cargas diferidas (N+1) fuera de producción.
+     *
+     * - Pruebas automatizadas: se lanza `LazyLoadingViolationException` para que
+     *   la prueba falle y el N+1 se detecte antes de llegar a producción.
+     * - Resto de entornos no productivos (`local`): se registra un
+     *   `Log::warning` con la clase del modelo y el nombre de la relación, sin
+     *   atributos ni datos personales, y la relación se carga de forma diferida
+     *   para no romper pantallas que las pruebas no cubren.
+     * - Producción: la detección queda desactivada y no hay coste adicional.
+     *
+     * Igual que el manejador por defecto del framework, se ignoran los modelos
+     * sin persistir o recién creados, donde la carga diferida no es un N+1.
+     */
+    private function configureLazyLoadingDetection(): void
+    {
+        Model::preventLazyLoading(! $this->app->isProduction());
+
+        Model::handleLazyLoadingViolationUsing(function (Model $model, string $relation): void {
+            if (! $model->exists || $model->wasRecentlyCreated) {
+                return;
+            }
+
+            if ($this->app->runningUnitTests()) {
+                throw new LazyLoadingViolationException($model, $relation);
+            }
+
+            Log::warning('Carga diferida de relación detectada.', [
+                'modelo' => $model::class,
+                'relacion' => $relation,
+            ]);
         });
     }
 }

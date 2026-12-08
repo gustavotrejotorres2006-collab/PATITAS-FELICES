@@ -1,15 +1,27 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
+use App\Http\Controllers\Portal\BloqueoAgendaController;
+use App\Http\Controllers\Portal\CajaController;
+use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
+use App\Http\Controllers\Portal\CompraController;
+use App\Http\Controllers\Portal\ConfiguracionClinicaController;
+use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
 use App\Http\Controllers\Portal\MascotaController;
+use App\Http\Controllers\Portal\ProductoController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
-use App\Services\InventarioService;
+use App\Http\Controllers\Portal\ProveedorController;
+use App\Http\Controllers\Portal\ServicioController;
+use App\Http\Controllers\Portal\UsuarioController;
+use App\Http\Controllers\Portal\VentaController;
+use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,43 +43,125 @@ Route::middleware(['auth', 'role:Administrador'])
     ->prefix('portal')
     ->name('portal.')
     ->group(function (): void {
-        Route::get('/', function (InventarioService $inventarioService) {
-            $productosCriticos = $inventarioService->criticalVaccineProducts();
-
-            return view('portal.dashboard', compact('productosCriticos'));
-        })->name('dashboard');
+        Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
         Route::post('inventario/productos', [InventarioController::class, 'storeProduct'])->name('inventario.productos.store');
+        Route::get('inventario/productos/{producto}/edit', [ProductoController::class, 'edit'])->name('inventario.productos.edit');
+        Route::put('inventario/productos/{producto}', [ProductoController::class, 'update'])->name('inventario.productos.update');
+        Route::patch('inventario/productos/{producto}/estado', [ProductoController::class, 'cambiarEstado'])->name('inventario.productos.estado');
+        Route::get('inventario/productos/{producto}/kardex', [ProductoController::class, 'kardex'])->name('inventario.productos.kardex');
+        Route::get('inventario/proveedores', [ProveedorController::class, 'index'])->name('inventario.proveedores.index');
         Route::post('inventario/proveedores', [InventarioController::class, 'storeProvider'])->name('inventario.proveedores.store');
-        Route::post('inventario/compras', [InventarioController::class, 'storePurchase'])->name('inventario.compras.store');
+        Route::get('inventario/proveedores/{proveedor}/edit', [ProveedorController::class, 'edit'])->name('inventario.proveedores.edit');
+        Route::put('inventario/proveedores/{proveedor}', [ProveedorController::class, 'update'])->name('inventario.proveedores.update');
+        Route::patch('inventario/proveedores/{proveedor}/estado', [ProveedorController::class, 'cambiarEstado'])->name('inventario.proveedores.estado');
+        Route::get('inventario/compras', [CompraController::class, 'index'])->name('inventario.compras.index');
+        Route::get('inventario/compras/create', [CompraController::class, 'create'])->name('inventario.compras.create');
+        Route::post('inventario/compras', [CompraController::class, 'store'])->name('inventario.compras.store');
+        Route::get('inventario/compras/{compra}', [CompraController::class, 'show'])->name('inventario.compras.show');
         Route::post('inventario/consumos', [InventarioController::class, 'storeConsumption'])->name('inventario.consumos.store');
         Route::get('inventario/reportes', [InventarioController::class, 'report'])->name('inventario.reportes');
 
-        Route::resource('propietarios', PropietarioController::class)->except(['destroy']);
-        Route::resource('mascotas', MascotaController::class)
-            ->only(['index', 'show', 'edit', 'update']);
+        Route::resource('propietarios', PropietarioController::class)->only(['edit', 'update']);
+        Route::get('propietarios/{propietario}/vinculacion', [VinculacionPropietarioController::class, 'create'])
+            ->middleware('throttle:vinculacion-consulta')
+            ->name('propietarios.vinculacion.create');
+        Route::middleware('throttle:vinculacion-escritura')->group(function (): void {
+            Route::post('propietarios/{propietario}/vinculaciones', [VinculacionPropietarioController::class, 'store'])
+                ->name('propietarios.vinculaciones.store');
+            Route::post('vinculaciones/{vinculacion}/revertir', [VinculacionPropietarioController::class, 'revert'])
+                ->name('vinculaciones.revertir');
+        });
+        Route::resource('mascotas', MascotaController::class)->only(['edit', 'update']);
         Route::resource('profesionales', ProfesionalController::class)
             ->except(['destroy'])
             ->parameters(['profesionales' => 'profesional']);
+        Route::resource('bloqueos-agenda', BloqueoAgendaController::class)
+            ->except(['show'])
+            ->parameters(['bloqueos-agenda' => 'bloqueo']);
         Route::resource('especialidades', EspecialidadController::class)
             ->except(['show', 'destroy'])
             ->parameters(['especialidades' => 'especialidad']);
+        Route::resource('categorias-servicio', CategoriaServicioController::class)
+            ->except(['show', 'destroy'])
+            ->parameters(['categorias-servicio' => 'categoria']);
+        Route::resource('servicios', ServicioController::class)
+            ->except(['show', 'destroy']);
+        Route::resource('usuarios', UsuarioController::class)
+            ->except(['show', 'destroy'])
+            ->parameters(['usuarios' => 'usuario']);
+        Route::patch('usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado'])
+            ->name('usuarios.estado');
 
-        Route::get('propietarios/{propietario}/mascotas/create', [MascotaController::class, 'create'])
-            ->name('propietarios.mascotas.create');
-        Route::post('propietarios/{propietario}/mascotas', [MascotaController::class, 'store'])
-            ->name('propietarios.mascotas.store');
+        Route::get('configuracion', [ConfiguracionClinicaController::class, 'edit'])->name('configuracion.edit');
+        Route::put('configuracion', [ConfiguracionClinicaController::class, 'update'])->name('configuracion.update');
     });
 
 Route::middleware(['auth', 'role:Administrador,Recepcionista'])
     ->prefix('portal')
     ->name('portal.')
     ->group(function (): void {
+        Route::middleware('throttle:agenda-clientes')->group(function (): void {
+            Route::get('citas/propietarios/buscar', [AgendaClienteController::class, 'buscarPropietarios'])
+                ->name('citas.propietarios.buscar');
+            Route::get('citas/propietarios/{propietario}/mascotas', [AgendaClienteController::class, 'mascotas'])
+                ->name('citas.propietarios.mascotas');
+        });
+
+        Route::get('citas/horarios-disponibles', [AgendaClienteController::class, 'horariosDisponibles'])
+            ->middleware('throttle:agenda-horarios')
+            ->name('citas.horarios-disponibles');
+
+        Route::resource('propietarios', PropietarioController::class)
+            ->only(['index', 'create', 'store', 'show']);
+        Route::resource('mascotas', MascotaController::class)->only(['index', 'show']);
+        Route::get('propietarios/{propietario}/mascotas/create', [MascotaController::class, 'create'])
+            ->name('propietarios.mascotas.create');
+        Route::post('propietarios/{propietario}/mascotas', [MascotaController::class, 'store'])
+            ->name('propietarios.mascotas.store');
+
         Route::resource('citas', CitaController::class)
             ->only(['index', 'create', 'store']);
         Route::patch('citas/{cita}/cancelar', [CitaController::class, 'cancel'])
             ->name('citas.cancelar');
+        Route::patch('citas/{cita}/confirmar', [CitaController::class, 'confirm'])
+            ->name('citas.confirmar');
+        Route::get('citas/{cita}/reprogramar', [CitaController::class, 'editSchedule'])
+            ->name('citas.reprogramar');
+        Route::patch('citas/{cita}/reprogramar', [CitaController::class, 'reschedule'])
+            ->name('citas.reprogramar.update');
+        Route::patch('citas/{cita}/no-asistio', [CitaController::class, 'markNoShow'])
+            ->name('citas.no-asistio');
+
+        Route::get('caja', [CajaController::class, 'index'])->name('caja.index');
+        Route::get('caja/{caja}/cierre', [CajaController::class, 'cierre'])
+            ->whereNumber('caja')
+            ->name('caja.cierre');
+        Route::middleware('throttle:comercial-escritura')->group(function (): void {
+            Route::post('caja/abrir', [CajaController::class, 'abrir'])->name('caja.abrir');
+            Route::post('caja/{caja}/movimientos', [CajaController::class, 'storeMovimiento'])
+                ->whereNumber('caja')
+                ->name('caja.movimientos.store');
+            Route::post('caja/{caja}/cerrar', [CajaController::class, 'cerrar'])
+                ->whereNumber('caja')
+                ->name('caja.cerrar');
+            Route::post('ventas', [VentaController::class, 'store'])->name('ventas.store');
+        });
+        Route::get('cajas', [CajaController::class, 'historial'])->name('cajas.index');
+        Route::get('cajas/{caja}', [CajaController::class, 'show'])
+            ->whereNumber('caja')
+            ->name('cajas.show');
+
+        Route::get('ventas', [VentaController::class, 'index'])->name('ventas.index');
+        Route::get('ventas/create', [VentaController::class, 'create'])->name('ventas.create');
+        Route::get('ventas/{venta}', [VentaController::class, 'show'])
+            ->whereNumber('venta')
+            ->name('ventas.show');
+        Route::get('ventas/propietarios/{propietario}/referencias', [VentaController::class, 'referencias'])
+            ->middleware('throttle:agenda-clientes')
+            ->whereNumber('propietario')
+            ->name('ventas.propietarios.referencias');
     });
 
 Route::middleware(['auth', 'role:Veterinario'])
@@ -77,8 +171,12 @@ Route::middleware(['auth', 'role:Veterinario'])
         Route::get('atenciones', [AtencionController::class, 'index'])->name('atenciones.index');
         Route::get('atenciones/{cita}/create', [AtencionController::class, 'create'])->name('atenciones.create');
         Route::post('atenciones/{cita}', [AtencionController::class, 'store'])->name('atenciones.store');
+        Route::get('expedientes', [AtencionController::class, 'expedientes'])->name('atenciones.expedientes');
         Route::get('expedientes/{atencion}', [AtencionController::class, 'show'])->name('atenciones.show');
         Route::post('expedientes/{atencion}/notas', [AtencionController::class, 'storeNote'])->name('atenciones.notas.store');
+        Route::post('expedientes/{atencion}/cerrar', [AtencionController::class, 'close'])->name('atenciones.cerrar');
+        Route::post('expedientes/{atencion}/alergias', [AtencionController::class, 'storeAllergy'])->name('atenciones.alergias.store');
+        Route::post('expedientes/{atencion}/alergias/{alergia}/desactivar', [AtencionController::class, 'deactivateAllergy'])->name('atenciones.alergias.desactivar');
     });
 
 Route::middleware(['auth', 'role:Administrador,Veterinario'])
@@ -97,6 +195,12 @@ Route::middleware(['auth', 'role:Administrador,Veterinario'])
             ->name('cirugias.store');
         Route::post('cirugias/{cirugia}/completar', [HospitalizacionController::class, 'completeSurgery'])
             ->name('cirugias.completar');
+        Route::post('cirugias/{cirugia}/cancelar', [HospitalizacionController::class, 'cancelSurgery'])
+            ->name('cirugias.cancelar');
+        Route::get('cirugias/{cirugia}/reprogramar', [HospitalizacionController::class, 'editSurgerySchedule'])
+            ->name('cirugias.reprogramar');
+        Route::post('cirugias/{cirugia}/reprogramar', [HospitalizacionController::class, 'rescheduleSurgery'])
+            ->name('cirugias.reprogramar.update');
         Route::post('espacios-clinicos', [HospitalizacionController::class, 'storeSpace'])
             ->name('espacios.store');
         Route::post('espacios-clinicos/{espacio}/desinfectar', [HospitalizacionController::class, 'disinfect'])

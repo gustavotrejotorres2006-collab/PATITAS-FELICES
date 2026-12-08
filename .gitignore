@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Credenciales de demostración: solo en local, nunca en el repositorio
+/Docs/Credenciales de demostración.md
