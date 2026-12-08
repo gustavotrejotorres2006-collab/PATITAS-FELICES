@@ -15,7 +15,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 aria-invalid:border-error';
+        $claseCampo = 'campo min-h-12 w-full px-4 py-3';
         $claseLeyenda = 'flex items-center gap-3 text-base font-bold text-primary';
         $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';
         $etiquetasEstadoQuirofano = ['disponible' => 'Disponible', 'ocupado' => 'Ocupado', 'limpieza' => 'En limpieza'];

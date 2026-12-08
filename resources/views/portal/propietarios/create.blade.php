@@ -38,7 +38,7 @@
 
             @if (! empty($posiblesDuplicados))
                 <label for="confirmar_posible_duplicado" class="flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm font-semibold text-primary">
-                    <input id="confirmar_posible_duplicado" name="confirmar_posible_duplicado" type="checkbox" value="1" @checked(old('confirmar_posible_duplicado')) class="mt-0.5 size-5 rounded border-outline-variant text-primary focus:ring-secondary">
+                    <input id="confirmar_posible_duplicado" name="confirmar_posible_duplicado" type="checkbox" value="1" @checked(old('confirmar_posible_duplicado')) class="mt-0.5 size-5 rounded border-outline text-primary focus:ring-secondary">
                     Confirmo que es una persona distinta y quiero registrarla
                 </label>
             @endif

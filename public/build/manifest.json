@@ -36,7 +36,7 @@
     "src": "_plus-jakarta-sans-700-normal-DqEcQeE5.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CPQG9pbD.css",
+    "file": "assets/app-Bg32lReK.css",
     "name": "app",
     "names": [
       "app.css"
@@ -50,5 +50,11 @@
   "resources/fonts/material-symbols-outlined.woff2": {
     "file": "assets/material-symbols-outlined-PzRS8C99.woff2",
     "src": "resources/fonts/material-symbols-outlined.woff2"
+  },
+  "resources/js/sitio-publico.js": {
+    "file": "assets/sitio-publico-DwQwOL0N.js",
+    "name": "sitio-publico",
+    "src": "resources/js/sitio-publico.js",
+    "isEntry": true
   }
 }

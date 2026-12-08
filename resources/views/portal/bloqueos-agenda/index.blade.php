@@ -24,7 +24,7 @@
 @section('content')
     @php
         $hayFiltros = $profesionalFiltro !== null || $vigencia !== 'vigentes';
-        $claseFiltro = 'min-h-12 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseFiltro = 'campo min-h-12 bg-surface-container-lowest px-4 py-3';
         $ahora = now();
     @endphp
     <section class="flex flex-col gap-5">

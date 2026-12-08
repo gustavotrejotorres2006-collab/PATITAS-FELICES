@@ -19,7 +19,7 @@
          * Clases compartidas por los controles del formulario. La variante aria-invalid
          * resalta el borde cuando el campo tiene un error de validación.
          */
-        $claseCampo = 'min-h-12 w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant aria-invalid:border-error';
+        $claseCampo = 'campo min-h-12 w-full px-4 py-3';
         $claseLeyenda = 'flex items-center gap-3 text-base font-bold text-primary';
         $claseNumeroPaso = 'grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-sm font-bold text-on-primary';
         $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';
@@ -200,7 +200,7 @@
 
                 @if (! empty($posiblesDuplicados))
                     <label for="confirmar_posible_duplicado" class="flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm font-semibold text-primary has-focus-visible:ring-2 has-focus-visible:ring-secondary/40">
-                        <input id="confirmar_posible_duplicado" name="confirmar_posible_duplicado" form="form-cita" type="checkbox" value="1" @checked(old('confirmar_posible_duplicado')) @error('confirmar_posible_duplicado') aria-invalid="true" aria-describedby="confirmar_posible_duplicado-error" @enderror class="mt-0.5 size-5 rounded border-outline-variant accent-primary">
+                        <input id="confirmar_posible_duplicado" name="confirmar_posible_duplicado" form="form-cita" type="checkbox" value="1" @checked(old('confirmar_posible_duplicado')) @error('confirmar_posible_duplicado') aria-invalid="true" aria-describedby="confirmar_posible_duplicado-error" @enderror class="mt-0.5 size-5 rounded border-outline accent-primary">
                         Confirmo que es una persona distinta y quiero registrarla
                     </label>
                     @error('confirmar_posible_duplicado') <p id="confirmar_posible_duplicado-error" class="text-sm text-error">{{ $message }}</p> @enderror

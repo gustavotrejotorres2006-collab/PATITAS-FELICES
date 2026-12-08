@@ -14,7 +14,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseCampo = 'campo min-h-12 w-full min-w-0 px-4 py-3';
         $esperado = \App\Services\Dinero::formatear($arqueo['esperado_efectivo']);
     @endphp
     <section class="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-5">
@@ -32,7 +32,7 @@
                 <input id="monto_contado" name="monto_contado" type="number" inputmode="decimal" min="0" max="{{ \App\Services\CajaService::MONTO_MAXIMO }}" step="0.01" value="{{ old('monto_contado') }}" required class="{{ $claseCampo }}" aria-describedby="monto_contado-ayuda @error('monto_contado') monto_contado-error @enderror" @error('monto_contado') aria-invalid="true" @enderror>
             </x-campo>
             <x-campo name="observaciones" label="Observaciones">
-                <textarea id="observaciones" name="observaciones" rows="3" maxlength="1000" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('observaciones') aria-invalid="true" aria-describedby="observaciones-error" @enderror>{{ old('observaciones') }}</textarea>
+                <textarea id="observaciones" name="observaciones" rows="3" maxlength="1000" class="campo w-full min-w-0 px-4 py-3" @error('observaciones') aria-invalid="true" aria-describedby="observaciones-error" @enderror>{{ old('observaciones') }}</textarea>
             </x-campo>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
                 <a href="{{ route('portal.cajas.show', $caja) }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>

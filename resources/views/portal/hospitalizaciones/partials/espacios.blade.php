@@ -33,10 +33,10 @@
             <form method="POST" action="{{ route('portal.espacios.store') }}" class="grid gap-4 px-5 pb-5 pt-2 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.6fr)_auto] sm:items-start sm:px-6">
                 @csrf
                 <x-campo name="nombre" id="space-name" label="Nombre del espacio" bag="espacio">
-                    <input id="space-name" name="nombre" value="{{ $erroresEspacio->any() ? old('nombre') : '' }}" maxlength="150" required @error('nombre', 'espacio') aria-invalid="true" aria-describedby="space-name-error" @enderror class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="space-name" name="nombre" value="{{ $erroresEspacio->any() ? old('nombre') : '' }}" maxlength="150" required @error('nombre', 'espacio') aria-invalid="true" aria-describedby="space-name-error" @enderror class="campo min-h-11 px-3">
                 </x-campo>
                 <x-campo name="tipo" id="space-type" label="Tipo" bag="espacio">
-                    <select id="space-type" name="tipo" required @error('tipo', 'espacio') aria-invalid="true" aria-describedby="space-type-error" @enderror class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <select id="space-type" name="tipo" required @error('tipo', 'espacio') aria-invalid="true" aria-describedby="space-type-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
                         <option value="quirofano" @selected(old('tipo') === 'quirofano')>Quirófano</option>
                         <option value="hospitalizacion" @selected(old('tipo') === 'hospitalizacion')>Hospitalización</option>
                     </select>

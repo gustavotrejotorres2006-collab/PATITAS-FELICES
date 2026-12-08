@@ -22,33 +22,36 @@
         </a>
 
         <header class="border-b border-outline-variant/50 bg-surface-container-lowest">
-            <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-6 lg:px-8">
-                <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
-                    <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
-                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
-                    </span>
-                    <span class="min-w-0 leading-tight">
-                        <span class="block truncate text-lg font-bold tracking-tight">{{ $nombreClinica }}</span>
-                        <span class="block truncate text-xs font-medium text-on-surface-variant">Cuidado veterinario</span>
-                    </span>
-                </a>
+            {{-- El padding va fuera de `max-w-7xl`, como en las secciones, para alinear los bordes. --}}
+            <div class="px-4 sm:px-6 lg:px-8">
+                <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 py-4 sm:gap-6">
+                    <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
+                        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
+                            <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
+                        </span>
+                        <span class="min-w-0 leading-tight">
+                            <span class="block truncate text-lg font-bold tracking-tight">{{ $nombreClinica }}</span>
+                            <span class="block truncate text-xs font-medium text-on-surface-variant">Cuidado veterinario</span>
+                        </span>
+                    </a>
 
-                <nav aria-label="Navegación principal" class="hidden items-center gap-7 md:flex">
-                    @yield('public-navigation')
-                </nav>
+                    <nav aria-label="Navegación principal" class="hidden items-center gap-7 md:flex">
+                        @yield('public-navigation')
+                    </nav>
 
-                <div class="flex shrink-0 items-center gap-3">
-                    @yield('header-actions')
-                    @hasSection('header-actions')
-                    @else
-                        <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
-                            <span>Contáctanos</span>
-                            <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
-                        </a>
-                    @endif
+                    <div class="flex shrink-0 items-center gap-3">
+                        @yield('header-actions')
+                        @hasSection('header-actions')
+                        @else
+                            <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
+                                <span>Contáctanos</span>
+                                <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
-            <nav aria-label="Navegación móvil" class="flex flex-wrap gap-2 border-t border-outline-variant/40 px-4 py-2 md:hidden">
+            <nav aria-label="Navegación móvil" class="flex gap-2 overflow-x-auto border-t border-outline-variant/40 px-4 py-2 [scrollbar-width:none] sm:px-6 md:hidden">
                 @yield('mobile-navigation')
             </nav>
         </header>
@@ -58,12 +61,14 @@
         </main>
 
         <footer id="contacto" class="border-t border-outline-variant/50 bg-surface-container-lowest">
-            <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 text-sm text-on-surface-variant sm:px-6 lg:px-8">
-                @include('layouts.partials.contacto-clinica')
-                <div class="flex flex-col gap-3 border-t border-outline-variant/40 pt-6 md:flex-row md:items-center md:justify-between">
-                    <a href="{{ route('home') }}" class="rounded-md font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">{{ $nombreClinica }}</a>
-                    <p>Atención veterinaria cercana para quienes llenan tu vida de alegría.</p>
-                    <p>&copy; {{ now()->year }} {{ $nombreClinica }}. Todos los derechos reservados.</p>
+            <div class="px-4 sm:px-6 lg:px-8">
+                <div class="mx-auto flex max-w-7xl flex-col gap-8 py-8 text-sm text-on-surface-variant">
+                    @include('layouts.partials.contacto-clinica')
+                    <div class="flex flex-col gap-3 border-t border-outline-variant/40 pt-6 md:flex-row md:items-center md:justify-between">
+                        <a href="{{ route('home') }}" class="rounded-md font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">{{ $nombreClinica }}</a>
+                        <p>Atención veterinaria cercana para quienes llenan tu vida de alegría.</p>
+                        <p>&copy; {{ now()->year }} {{ $nombreClinica }}. Todos los derechos reservados.</p>
+                    </div>
                 </div>
             </div>
         </footer>

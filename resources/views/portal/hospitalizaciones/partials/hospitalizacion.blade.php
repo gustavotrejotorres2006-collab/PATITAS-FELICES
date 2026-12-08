@@ -15,11 +15,11 @@
     <h2 id="admission-heading" class="text-lg font-bold text-primary">Ingresar a hospitalización</h2>
     <p class="mt-1 text-sm leading-6 text-on-surface-variant">Solo se muestran atenciones con recomendación médica, nota previa y espacio disponible.</p>
     <x-alerta-errores bag="ingreso" :excepto="['atencion_id', 'espacio_id']" class="mt-4" />
-    <form method="POST" action="{{ route('portal.hospitalizaciones.store') }}" class="mt-5 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-start">
+    <form method="POST" action="{{ route('portal.hospitalizaciones.store') }}" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-start">
         @csrf
         <input type="hidden" name="formulario" value="ingreso">
         <x-campo name="atencion_id" id="admission-atencion" label="Paciente y atención" bag="ingreso">
-            <select id="admission-atencion" name="atencion_id" required @error('atencion_id', 'ingreso') aria-invalid="true" aria-describedby="admission-atencion-error" @enderror class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+            <select id="admission-atencion" name="atencion_id" required @error('atencion_id', 'ingreso') aria-invalid="true" aria-describedby="admission-atencion-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
                 <option value="">Selecciona una atención recomendada</option>
                 @foreach ($admissionAttentions as $attention)
                     <option value="{{ $attention->id }}" @selected($repoblarIngreso && old('atencion_id') == $attention->id)>
@@ -29,7 +29,7 @@
             </select>
         </x-campo>
         <x-campo name="espacio_id" id="admission-space" label="Cama disponible" bag="ingreso">
-            <select id="admission-space" name="espacio_id" required @error('espacio_id', 'ingreso') aria-invalid="true" aria-describedby="admission-space-error" @enderror class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+            <select id="admission-space" name="espacio_id" required @error('espacio_id', 'ingreso') aria-invalid="true" aria-describedby="admission-space-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
                 <option value="">Selecciona una cama</option>
                 @foreach ($espaciosDisponibles->where('tipo', 'hospitalizacion') as $space)
                     <option value="{{ $space->id }}" @selected($repoblarIngreso && old('espacio_id') == $space->id)>{{ $space->nombre }}</option>
@@ -103,19 +103,19 @@
                         @endif
                         <div class="flex flex-col gap-2">
                             <label for="temperature-{{ $hospitalization->id }}" class="text-xs font-semibold text-primary">Temperatura (°C)</label>
-                            <input id="temperature-{{ $hospitalization->id }}" type="number" name="temperatura_c" value="{{ $repoblarMonitoreo ? old('temperatura_c') : '' }}" min="20" max="50" step="0.01" required @if ($repoblarMonitoreo && $erroresMonitoreo->has('temperatura_c')) aria-invalid="true" @endif class="min-h-10 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                            <input id="temperature-{{ $hospitalization->id }}" type="number" name="temperatura_c" value="{{ $repoblarMonitoreo ? old('temperatura_c') : '' }}" min="20" max="50" step="0.01" required @if ($repoblarMonitoreo && $erroresMonitoreo->has('temperatura_c')) aria-invalid="true" @endif class="campo min-h-10 px-3">
                         </div>
                         <div class="flex flex-col gap-2">
                             <label for="heart-rate-{{ $hospitalization->id }}" class="text-xs font-semibold text-primary">Frecuencia cardiaca</label>
-                            <input id="heart-rate-{{ $hospitalization->id }}" type="number" name="frecuencia_cardiaca" value="{{ $repoblarMonitoreo ? old('frecuencia_cardiaca') : '' }}" min="1" max="500" @if ($repoblarMonitoreo && $erroresMonitoreo->has('frecuencia_cardiaca')) aria-invalid="true" @endif class="min-h-10 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                            <input id="heart-rate-{{ $hospitalization->id }}" type="number" name="frecuencia_cardiaca" value="{{ $repoblarMonitoreo ? old('frecuencia_cardiaca') : '' }}" min="1" max="500" @if ($repoblarMonitoreo && $erroresMonitoreo->has('frecuencia_cardiaca')) aria-invalid="true" @endif class="campo min-h-10 px-3">
                         </div>
                         <div class="flex flex-col gap-2 sm:col-span-2">
                             <label for="treatment-{{ $hospitalization->id }}" class="text-xs font-semibold text-primary">Tratamiento administrado</label>
-                            <textarea id="treatment-{{ $hospitalization->id }}" name="tratamiento" rows="2" maxlength="5000" required @if ($repoblarMonitoreo && $erroresMonitoreo->has('tratamiento')) aria-invalid="true" @endif class="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-on-surface">{{ $repoblarMonitoreo ? old('tratamiento') : '' }}</textarea>
+                            <textarea id="treatment-{{ $hospitalization->id }}" name="tratamiento" rows="2" maxlength="5000" required @if ($repoblarMonitoreo && $erroresMonitoreo->has('tratamiento')) aria-invalid="true" @endif class="campo px-3 py-2">{{ $repoblarMonitoreo ? old('tratamiento') : '' }}</textarea>
                         </div>
                         <div class="flex flex-col gap-2 sm:col-span-2">
                             <label for="progress-{{ $hospitalization->id }}" class="text-xs font-semibold text-primary">Nota de progreso</label>
-                            <textarea id="progress-{{ $hospitalization->id }}" name="nota_progreso" rows="3" maxlength="10000" required @if ($repoblarMonitoreo && $erroresMonitoreo->has('nota_progreso')) aria-invalid="true" @endif class="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-on-surface">{{ $repoblarMonitoreo ? old('nota_progreso') : '' }}</textarea>
+                            <textarea id="progress-{{ $hospitalization->id }}" name="nota_progreso" rows="3" maxlength="10000" required @if ($repoblarMonitoreo && $erroresMonitoreo->has('nota_progreso')) aria-invalid="true" @endif class="campo px-3 py-2">{{ $repoblarMonitoreo ? old('nota_progreso') : '' }}</textarea>
                         </div>
                         <button type="submit" class="min-h-10 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary sm:col-span-2">Guardar monitoreo y nota clínica</button>
                     </form>

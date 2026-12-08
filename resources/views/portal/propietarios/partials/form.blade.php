@@ -18,7 +18,7 @@
     $campoId = fn (string $campo): string => $prefijo ? "{$prefijo}_{$campo}" : $campo;
     $campoClave = fn (string $campo): string => $prefijo ? "{$prefijo}.{$campo}" : $campo;
     $campoError = fn (string $campo): string => str_replace('_', '-', $campoId($campo)).'-error';
-    $claseCampo = 'min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'campo min-h-12 px-4 py-3';
 @endphp
 <div class="grid gap-5 sm:grid-cols-2">
     <div class="flex flex-col gap-2">
@@ -48,7 +48,7 @@
     </div>
     <div class="flex flex-col gap-2 sm:col-span-2">
         <label for="{{ $campoId('direccion') }}" class="text-sm font-semibold text-primary">Dirección</label>
-        <textarea id="{{ $campoId('direccion') }}" name="{{ $campoNombre('direccion') }}" @if ($formulario) form="{{ $formulario }}" @endif rows="3" maxlength="2000" autocomplete="street-address" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error($campoClave('direccion')) aria-invalid="true" aria-describedby="{{ $campoError('direccion') }}" @enderror>{{ old($campoClave('direccion'), $modeloPropietario->direccion ?? '') }}</textarea>
+        <textarea id="{{ $campoId('direccion') }}" name="{{ $campoNombre('direccion') }}" @if ($formulario) form="{{ $formulario }}" @endif rows="3" maxlength="2000" autocomplete="street-address" class="campo px-4 py-3" @error($campoClave('direccion')) aria-invalid="true" aria-describedby="{{ $campoError('direccion') }}" @enderror>{{ old($campoClave('direccion'), $modeloPropietario->direccion ?? '') }}</textarea>
         @error($campoClave('direccion')) <p id="{{ $campoError('direccion') }}" class="text-sm text-error">{{ $message }}</p> @enderror
     </div>
     @if ($esAlta)
