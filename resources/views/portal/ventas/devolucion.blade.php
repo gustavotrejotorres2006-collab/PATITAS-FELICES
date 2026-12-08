@@ -55,7 +55,7 @@
 
                 <fieldset class="flex min-w-0 flex-col gap-4">
                     <legend class="font-bold text-primary">¿Qué se devuelve?</legend>
-                    <p class="text-sm text-on-surface-variant">Deja en blanco las líneas que no se devuelven. Los servicios solo reembolsan el dinero.</p>
+                    <p class="text-sm text-on-surface-variant">Deja en blanco las líneas que no se devuelven. «Merma» no regresa el producto a las existencias; los servicios solo reembolsan el dinero.</p>
                     @error('lineas')
                         <p class="text-sm text-error">{{ $message }}</p>
                     @enderror
@@ -86,8 +86,8 @@
                                 @if ($esProducto)
                                     <x-campo name="lineas.{{ $detalle->id }}.destino" :id="$idDestino" label="Destino del producto" class="min-w-0 sm:col-start-2 lg:col-start-auto">
                                         <select id="{{ $idDestino }}" name="lineas[{{ $detalle->id }}][destino]" class="{{ $claseCampo }}" @error('lineas.'.$detalle->id.'.destino') aria-invalid="true" aria-describedby="{{ $idDestino }}-error" @enderror>
-                                            <option value="{{ DevolucionService::DESTINO_REINGRESO }}" @selected(old('lineas.'.$detalle->id.'.destino', DevolucionService::DESTINO_REINGRESO) === DevolucionService::DESTINO_REINGRESO)>Vuelve al inventario</option>
-                                            <option value="{{ DevolucionService::DESTINO_MERMA }}" @selected(old('lineas.'.$detalle->id.'.destino') === DevolucionService::DESTINO_MERMA)>Merma (no se reingresa)</option>
+                                            <option value="{{ DevolucionService::DESTINO_REINGRESO }}" @selected(old('lineas.'.$detalle->id.'.destino', DevolucionService::DESTINO_REINGRESO) === DevolucionService::DESTINO_REINGRESO)>Al inventario</option>
+                                            <option value="{{ DevolucionService::DESTINO_MERMA }}" @selected(old('lineas.'.$detalle->id.'.destino') === DevolucionService::DESTINO_MERMA)>Merma</option>
                                         </select>
                                     </x-campo>
                                 @endif

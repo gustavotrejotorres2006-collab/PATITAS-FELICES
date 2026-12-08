@@ -38,27 +38,26 @@
             </x-campo>
             <x-boton type="submit" class="min-h-12 justify-center">Consultar</x-boton>
             <a href="{{ route('portal.ventas.reportes.exportar', $filtros) }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span>
                 Exportar CSV
             </a>
         </form>
 
-        <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
                 <dt class="text-sm text-on-surface-variant">Ventas</dt>
-                <dd class="mt-1 text-2xl font-bold text-primary tabular-nums">{{ number_format($resumen['ventas']) }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary tabular-nums sm:text-2xl">{{ number_format($resumen['ventas']) }}</dd>
             </div>
             <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
                 <dt class="text-sm text-on-surface-variant">Vendido</dt>
-                <dd class="mt-1 text-2xl font-bold text-primary tabular-nums">{{ Dinero::formatear($resumen['vendido']) }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary tabular-nums sm:text-2xl">{{ Dinero::formatear($resumen['vendido']) }}</dd>
             </div>
             <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
-                <dt class="text-sm text-on-surface-variant">Reembolsado ({{ $resumen['devoluciones'] }} {{ $resumen['devoluciones'] === 1 ? 'devolución' : 'devoluciones' }})</dt>
-                <dd class="mt-1 text-2xl font-bold text-error tabular-nums">{{ Dinero::formatear(-$resumen['reembolsado']) }}</dd>
+                <dt class="text-sm text-on-surface-variant">Reembolsado · {{ $resumen['devoluciones'] }} {{ $resumen['devoluciones'] === 1 ? 'devolución' : 'devoluciones' }}</dt>
+                <dd class="mt-1 text-xl font-bold break-words text-error tabular-nums sm:text-2xl">{{ Dinero::formatear(-$resumen['reembolsado']) }}</dd>
             </div>
             <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
                 <dt class="text-sm text-on-surface-variant">Neto</dt>
-                <dd class="mt-1 text-2xl font-bold text-primary tabular-nums">{{ Dinero::formatear($resumen['neto']) }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary tabular-nums sm:text-2xl">{{ Dinero::formatear($resumen['neto']) }}</dd>
             </div>
         </dl>
 

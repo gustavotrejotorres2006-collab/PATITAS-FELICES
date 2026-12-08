@@ -28,7 +28,6 @@
             </div>
             @if ($admiteDevolucion)
                 <a href="{{ route('portal.ventas.devoluciones.create', $venta) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">undo</span>
                     Registrar devolución
                 </a>
             @endif
