@@ -296,6 +296,7 @@ describe('edición', function (): void {
                 'rol' => 'Recepcionista',
                 'password' => 'nueva-contraseña-1',
                 'password_confirmation' => 'nueva-contraseña-1',
+                'password_actual' => 'password',
             ])
             ->assertSessionHasNoErrors();
 
@@ -548,6 +549,7 @@ describe('cuenta vinculada a un profesional', function (): void {
             ->put(route('portal.usuarios.update', $usuario), [
                 'password' => 'clave-veterinaria-1',
                 'password_confirmation' => 'clave-veterinaria-1',
+                'password_actual' => 'password',
             ])
             ->assertSessionHasNoErrors();
 
@@ -684,6 +686,7 @@ describe('sesiones con cualquier driver', function (): void {
                 'rol' => 'Recepcionista',
                 'password' => 'nueva-contraseña-1',
                 'password_confirmation' => 'nueva-contraseña-1',
+                'password_actual' => 'password',
             ])
             ->assertSessionHasNoErrors();
 
@@ -704,6 +707,7 @@ describe('sesiones con cualquier driver', function (): void {
             'rol' => 'Administrador',
             'password' => 'nueva-contraseña-1',
             'password_confirmation' => 'nueva-contraseña-1',
+            'password_actual' => 'password',
         ])->assertRedirect(route('portal.usuarios.index'))->assertSessionHasNoErrors();
 
         expect(Hash::check('nueva-contraseña-1', $administrador->refresh()->password))->toBeTrue();
@@ -856,5 +860,43 @@ describe('Superadministrador y Administradores', function (): void {
             ->assertOk()
             ->assertSee(route('portal.usuarios.index'), false)
             ->assertSee(route('portal.inventario.index'), false);
+    });
+});
+
+describe('confirmación del Administrador al cambiar una contraseña', function (): void {
+    it('exige la contraseña del actor para cambiar la de otra cuenta', function (array $confirmacion, string $mensaje): void {
+        $administrador = usuarioGestionAdministrador();
+        $usuario = UserFactory::new()->recepcionista()->create();
+        $hashAnterior = $usuario->password;
+
+        $this->actingAs($administrador)
+            ->put(route('portal.usuarios.update', $usuario), [
+                'name' => $usuario->name,
+                'email' => $usuario->email,
+                'rol' => 'Recepcionista',
+                'password' => 'nueva-contraseña-1',
+                'password_confirmation' => 'nueva-contraseña-1',
+                ...$confirmacion,
+            ])
+            ->assertSessionHasErrors(['password_actual' => $mensaje]);
+
+        expect($usuario->fresh()->password)->toBe($hashAnterior);
+    })->with([
+        'sin confirmar' => [[], 'Escribe tu contraseña para cambiar la de esta cuenta.'],
+        'incorrecta' => [['password_actual' => 'no-es-la-mia'], 'Tu contraseña no es correcta.'],
+    ]);
+
+    it('no pide la contraseña del actor si no se cambia la contraseña', function (): void {
+        $usuario = UserFactory::new()->recepcionista()->create();
+
+        $this->actingAs(usuarioGestionAdministrador())
+            ->put(route('portal.usuarios.update', $usuario), [
+                'name' => 'Nombre nuevo',
+                'email' => $usuario->email,
+                'rol' => 'Recepcionista',
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect($usuario->fresh()->name)->toBe('Nombre nuevo');
     });
 });

@@ -413,6 +413,7 @@ class ProfesionalManagementTest extends TestCase
                 'usuario_email' => strtoupper($account->email),
                 'usuario_password' => 'NuevaClave2026',
                 'usuario_password_confirmation' => 'NuevaClave2026',
+                'password_actual' => 'password',
                 'horarios' => $this->weeklySchedule(),
             ])
             ->assertSessionHasNoErrors();
@@ -483,5 +484,28 @@ class ProfesionalManagementTest extends TestCase
         }
 
         return $schedule;
+    }
+
+    public function test_changing_the_linked_account_password_requires_the_administrator_password(): void
+    {
+        $administrator = $this->createAdministrator();
+        $profesional = ProfesionalFactory::new()->veterinario()->create();
+        $account = $profesional->user;
+        $previousHash = $account->password;
+
+        $this->actingAs($administrator)
+            ->put(route('portal.profesionales.update', $profesional), [
+                'nombre' => $profesional->nombre,
+                'apellido' => $profesional->apellido,
+                'estado' => 'activo',
+                'usuario_email' => $account->email,
+                'usuario_password' => 'NuevaClave2026',
+                'usuario_password_confirmation' => 'NuevaClave2026',
+                'password_actual' => 'no-es-la-mia',
+                'horarios' => $this->weeklySchedule(),
+            ])
+            ->assertSessionHasErrors(['password_actual' => 'Tu contraseña no es correcta.']);
+
+        $this->assertSame($previousHash, $account->fresh()->password);
     }
 }
