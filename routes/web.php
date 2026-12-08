@@ -5,6 +5,7 @@ use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\BloqueoAgendaController;
 use App\Http\Controllers\Portal\CajaController;
+use App\Http\Controllers\Portal\CatalogoVacunaController;
 use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\CompraController;
@@ -93,6 +94,10 @@ Route::middleware(['auth', 'role:Administrador'])
             ->parameters(['categorias-servicio' => 'categoria']);
         Route::resource('servicios', ServicioController::class)
             ->except(['show', 'destroy']);
+        Route::get('vacunas', [CatalogoVacunaController::class, 'index'])->name('vacunas.index');
+        Route::patch('vacunas/{vacuna}', [CatalogoVacunaController::class, 'update'])
+            ->whereNumber('vacuna')
+            ->name('vacunas.update');
         Route::resource('usuarios', UsuarioController::class)
             ->except(['show', 'destroy'])
             ->parameters(['usuarios' => 'usuario']);

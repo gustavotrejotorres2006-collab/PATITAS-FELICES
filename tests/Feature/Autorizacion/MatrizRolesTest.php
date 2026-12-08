@@ -15,6 +15,8 @@
  *   horarios disponibles): Administrador y Recepcionista.
  * - Atenciones y expedientes (incluido el cierre de la atención): solo Veterinario.
  * - Hospitalizaciones, cirugías y espacios clínicos: Administrador y Veterinario.
+ * - Caja, ventas y devoluciones: Administrador y Recepcionista. Reportes de
+ *   ventas, catálogo de vacunas y datos de la clínica: solo Administrador.
  *
  * Las pruebas negativas dan a todo usuario un profesional activo vinculado y
  * afirman el mensaje propio de `RoleMiddleware`: así el 403 no puede provenir de
@@ -25,12 +27,14 @@
  * (H-5) y la asignación masiva de `role_id` al actualizar un profesional (H-8).
  */
 
+use App\Models\CatalogoVacuna;
 use App\Models\CategoriaServicio;
 use App\Models\Cirugia;
 use App\Models\Especialidad;
 use App\Models\Hospitalizacion;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Venta;
 use Database\Factories\AtencionFactory;
 use Database\Factories\BloqueoAgendaFactory;
 use Database\Factories\CirugiaFactory;
@@ -42,10 +46,33 @@ use Database\Factories\PropietarioFactory;
 use Database\Factories\ServicioFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
+
+/**
+ * Vacuna del catálogo para usarla como parámetro de ruta.
+ */
+function matrizVacuna(): CatalogoVacuna
+{
+    return CatalogoVacuna::query()->create(['nombre' => 'Vacuna matriz', 'activo' => true]);
+}
+
+/**
+ * Venta mínima para usarla como parámetro de ruta.
+ */
+function matrizVenta(): Venta
+{
+    return Venta::query()->create([
+        'folio' => 'VTA-MATRIZ-'.Str::upper((string) Str::ulid()),
+        'fecha' => now(),
+        'total' => '10.00',
+        'subtotal' => '10.00',
+        'estado' => 'pagada',
+    ]);
+}
 
 /**
  * Crea una hospitalización internada en una cama ocupada para usarla como parámetro de ruta.
@@ -139,6 +166,25 @@ dataset('rutas administrativas', [
     'usuarios.edit' => [fn (): array => ['get', route('portal.usuarios.edit', UserFactory::new()->recepcionista()->create())]],
     'usuarios.update' => [fn (): array => ['put', route('portal.usuarios.update', UserFactory::new()->recepcionista()->create())]],
     'usuarios.estado' => [fn (): array => ['patch', route('portal.usuarios.estado', UserFactory::new()->recepcionista()->create())]],
+    'ventas.reportes' => [fn (): array => ['get', route('portal.ventas.reportes')]],
+    'ventas.reportes.exportar' => [fn (): array => ['get', route('portal.ventas.reportes.exportar')]],
+    'vacunas.index' => [fn (): array => ['get', route('portal.vacunas.index')]],
+    'vacunas.update' => [fn (): array => ['patch', route('portal.vacunas.update', matrizVacuna())]],
+    'configuracion.edit' => [fn (): array => ['get', route('portal.configuracion.edit')]],
+    'configuracion.update' => [fn (): array => ['put', route('portal.configuracion.update')]],
+]);
+
+dataset('rutas de caja y ventas', [
+    'caja.index' => [fn (): array => ['get', route('portal.caja.index')]],
+    'caja.abrir' => [fn (): array => ['post', route('portal.caja.abrir')]],
+    'cajas.index' => [fn (): array => ['get', route('portal.cajas.index')]],
+    'ventas.index' => [fn (): array => ['get', route('portal.ventas.index')]],
+    'ventas.create' => [fn (): array => ['get', route('portal.ventas.create')]],
+    'ventas.store' => [fn (): array => ['post', route('portal.ventas.store')]],
+    'ventas.show' => [fn (): array => ['get', route('portal.ventas.show', matrizVenta())]],
+    'ventas.devoluciones.create' => [fn (): array => ['get', route('portal.ventas.devoluciones.create', matrizVenta())]],
+    'ventas.devoluciones.store' => [fn (): array => ['post', route('portal.ventas.devoluciones.store', matrizVenta())]],
+    'ventas.propietarios.referencias' => [fn (): array => ['get', route('portal.ventas.propietarios.referencias', PropietarioFactory::new()->create())]],
 ]);
 
 dataset('rutas de clientes en recepción', [
@@ -318,6 +364,9 @@ describe('portal administrativo', function (): void {
         'portal.categorias-servicio.create',
         'portal.usuarios.index',
         'portal.usuarios.create',
+        'portal.ventas.reportes',
+        'portal.vacunas.index',
+        'portal.configuracion.edit',
     ]);
 
     it('permite al Administrador abrir las vistas de detalle y edición', function (string $url): void {
@@ -338,6 +387,23 @@ describe('portal administrativo', function (): void {
         'categorias-servicio.edit' => [fn (): string => route('portal.categorias-servicio.edit', matrizCategoriaServicio())],
         'usuarios.edit' => [fn (): string => route('portal.usuarios.edit', UserFactory::new()->recepcionista()->create())],
     ]);
+});
+
+describe('caja y ventas', function (): void {
+    it('rechaza desde el middleware a los roles distintos de Administrador y Recepcionista', function (string $rol, array $ruta): void {
+        [$metodo, $url] = $ruta;
+
+        $this->actingAs(matrizUsuarioConProfesional($rol))
+            ->{$metodo}($url)
+            ->assertForbidden()
+            ->assertSee(matrizMensajeDelMiddleware());
+    })->with(['Veterinario', 'Propietario'])->with('rutas de caja y ventas');
+
+    it('permite abrir la caja, el listado y el formulario de ventas', function (string $rol, string $nombreRuta): void {
+        $this->actingAs(matrizUsuario($rol))
+            ->get(route($nombreRuta))
+            ->assertOk();
+    })->with(['Administrador', 'Recepcionista'])->with(['portal.caja.index', 'portal.cajas.index', 'portal.ventas.index', 'portal.ventas.create']);
 });
 
 describe('clientes en recepción', function (): void {
