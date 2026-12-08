@@ -9,7 +9,7 @@ class Reembolso extends Model
 {
     protected $table = 'reembolsos';
 
-    protected $fillable = ['devolucion_id', 'pago_id', 'metodo', 'monto', 'referencia'];
+    protected $fillable = ['devolucion_id', 'pago_id', 'metodo', 'monto', 'referencia', 'caja_id'];
 
     protected $casts = [
         'monto' => 'decimal:2',
@@ -18,6 +18,14 @@ class Reembolso extends Model
     public function devolucion(): BelongsTo
     {
         return $this->belongsTo(Devolucion::class, 'devolucion_id');
+    }
+
+    /**
+     * Caja desde la que se pagó el reembolso.
+     */
+    public function caja(): BelongsTo
+    {
+        return $this->belongsTo(Caja::class, 'caja_id');
     }
 
     public function pago(): BelongsTo

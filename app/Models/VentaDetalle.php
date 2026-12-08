@@ -43,4 +43,12 @@ class VentaDetalle extends Model
     {
         return $this->hasMany(VentaDetalleLote::class, 'venta_detalle_id');
     }
+
+    /**
+     * Líneas de devolución que afectan a esta línea de venta.
+     */
+    public function devoluciones(): HasMany
+    {
+        return $this->hasMany(DevolucionDetalle::class, 'venta_detalle_id');
+    }
 }

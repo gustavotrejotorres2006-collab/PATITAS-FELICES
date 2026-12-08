@@ -10,6 +10,7 @@ use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\CompraController;
 use App\Http\Controllers\Portal\ConfiguracionClinicaController;
 use App\Http\Controllers\Portal\DashboardController;
+use App\Http\Controllers\Portal\DevolucionController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
@@ -147,6 +148,9 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
                 ->whereNumber('caja')
                 ->name('caja.cerrar');
             Route::post('ventas', [VentaController::class, 'store'])->name('ventas.store');
+            Route::post('ventas/{venta}/devoluciones', [DevolucionController::class, 'store'])
+                ->whereNumber('venta')
+                ->name('ventas.devoluciones.store');
         });
         Route::get('cajas', [CajaController::class, 'historial'])->name('cajas.index');
         Route::get('cajas/{caja}', [CajaController::class, 'show'])
@@ -158,6 +162,9 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         Route::get('ventas/{venta}', [VentaController::class, 'show'])
             ->whereNumber('venta')
             ->name('ventas.show');
+        Route::get('ventas/{venta}/devoluciones/create', [DevolucionController::class, 'create'])
+            ->whereNumber('venta')
+            ->name('ventas.devoluciones.create');
         Route::get('ventas/propietarios/{propietario}/referencias', [VentaController::class, 'referencias'])
             ->middleware('throttle:agenda-clientes')
             ->whereNumber('propietario')

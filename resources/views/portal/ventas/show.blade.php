@@ -17,12 +17,21 @@
     @php
         $importe = fn (mixed $valor): string => Dinero::formatear(Dinero::aCentavos((string) $valor));
         $etiquetasMetodo = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia'];
+        $etiquetasEstado = ['pagada' => 'pagada', 'devuelta_parcial' => 'con devolución parcial', 'devuelta' => 'devuelta'];
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
         <x-alerta-exito />
-        <div class="min-w-0">
-            <h2 class="text-2xl font-bold break-all text-primary">{{ $venta->folio }}</h2>
-            <p class="mt-1 text-on-surface-variant">Venta {{ $venta->estado }} el {{ $venta->fecha?->format('d/m/Y H:i') }}{{ $venta->usuario ? ' por '.$venta->usuario->name : '' }}, en la caja #{{ $venta->caja_id }}.</p>
+        <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+                <h2 class="text-2xl font-bold break-all text-primary">{{ $venta->folio }}</h2>
+                <p class="mt-1 text-on-surface-variant">Venta {{ $etiquetasEstado[$venta->estado] ?? $venta->estado }} el {{ $venta->fecha?->format('d/m/Y H:i') }}{{ $venta->usuario ? ' por '.$venta->usuario->name : '' }}, en la caja #{{ $venta->caja_id }}.</p>
+            </div>
+            @if ($admiteDevolucion)
+                <a href="{{ route('portal.ventas.devoluciones.create', $venta) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">undo</span>
+                    Registrar devolución
+                </a>
+            @endif
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -95,5 +104,48 @@
                 @endforeach
             </dl>
         </section>
+
+        @if ($venta->devoluciones->isNotEmpty())
+            <section aria-labelledby="devoluciones-titulo" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+                <h3 id="devoluciones-titulo" class="font-bold text-primary">Devoluciones</h3>
+                <ul class="mt-3 flex flex-col divide-y divide-outline-variant/40">
+                    @php
+                        $lineasVenta = $venta->detalles->keyBy('id');
+                    @endphp
+                    @foreach ($venta->devoluciones as $devolucion)
+                        <li class="flex min-w-0 flex-col gap-2 py-3 text-sm">
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <p class="font-semibold break-all text-on-surface">{{ $devolucion->folio }}</p>
+                                <p class="font-semibold whitespace-nowrap text-error">−{{ $importe($devolucion->total) }}</p>
+                            </div>
+                            <p class="text-on-surface-variant">
+                                {{ $devolucion->fecha?->format('d/m/Y H:i') }}{{ $devolucion->usuario ? ' · registró '.$devolucion->usuario->name : '' }}{{ $devolucion->autorizador && $devolucion->autorizado_por !== $devolucion->usuario_id ? ' · autorizó '.$devolucion->autorizador->name : '' }}
+                            </p>
+                            <p class="break-words text-on-surface-variant">Motivo: {{ $devolucion->motivo }}</p>
+                            <ul class="flex flex-col gap-1 text-on-surface-variant">
+                                @foreach ($devolucion->detalles as $linea)
+                                    @php
+                                        $lineaVenta = $lineasVenta->get($linea->venta_detalle_id);
+                                        $esProducto = $lineaVenta?->tipo === 'producto';
+                                    @endphp
+                                    <li class="break-words">
+                                        {{ $lineaVenta?->descripcion ?? 'Línea #'.$linea->venta_detalle_id }} ·
+                                        {{ $esProducto ? number_format((float) $linea->cantidad, 3) : number_format((float) $linea->cantidad, 0) }} ·
+                                        {{ $importe($linea->monto) }}
+                                        @if ($esProducto)
+                                            · {{ $linea->reingresa_inventario ? 'reingresado al inventario' : 'merma' }}
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                            <p class="text-on-surface-variant">
+                                Reembolso:
+                                {{ $devolucion->reembolsos->map(fn ($reembolso) => ($etiquetasMetodo[$reembolso->metodo] ?? $reembolso->metodo).' '.$importe($reembolso->monto))->join(', ') }}
+                            </p>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
     </section>
 @endsection

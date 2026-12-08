@@ -624,6 +624,60 @@ class InventarioService
     }
 
     /**
+     * Reingresa al lote indicado una cantidad devuelta (en milésimas) y
+     * registra el movimiento de `entrada` con su referencia.
+     *
+     * Bloquea el lote y comprueba sobre la fila bloqueada que la existencia
+     * resultante no supere `cantidad_inicial`. Un lote `agotado` vuelve a
+     * `disponible`; cualquier otro estado se conserva. Quien llama debe haber
+     * bloqueado antes el producto (`bloquearProductos()`), para respetar el
+     * orden productos → lotes de `consume()`.
+     *
+     * @throws ValidationException Si el reingreso excede la cantidad inicial del lote.
+     */
+    public function reingresarALote(
+        LoteInventario $lote,
+        int $milesimas,
+        ?User $user,
+        string $motivo,
+        ?string $referenciaTipo = null,
+        ?int $referenciaId = null,
+    ): MovimientoInventario {
+        if ($milesimas <= 0) {
+            throw ValidationException::withMessages(['cantidad' => 'La cantidad a reingresar debe ser mayor que cero.']);
+        }
+
+        return DB::transaction(function () use ($lote, $milesimas, $user, $motivo, $referenciaTipo, $referenciaId): MovimientoInventario {
+            $bloqueado = LoteInventario::query()->whereKey($lote->getKey())->lockForUpdate()->firstOrFail();
+            $disponibles = (int) round((float) $bloqueado->cantidad_disponible * 1000);
+            $iniciales = (int) round((float) $bloqueado->cantidad_inicial * 1000);
+
+            if ($disponibles + $milesimas > $iniciales) {
+                throw ValidationException::withMessages([
+                    'cantidad' => 'El reingreso supera la cantidad inicial del lote.',
+                ]);
+            }
+
+            $bloqueado->update([
+                'cantidad_disponible' => ($disponibles + $milesimas) / 1000,
+                'estado' => $bloqueado->estado === 'agotado' ? 'disponible' : $bloqueado->estado,
+            ]);
+
+            return MovimientoInventario::query()->create([
+                'producto_id' => $bloqueado->producto_id,
+                'lote_id' => $bloqueado->id,
+                'tipo' => 'entrada',
+                'cantidad' => $milesimas / 1000,
+                'costo_unitario' => $bloqueado->costo_unitario,
+                'referencia_tipo' => $referenciaTipo,
+                'referencia_id' => $referenciaId,
+                'motivo' => $motivo,
+                'usuario_id' => $user?->id,
+            ]);
+        }, attempts: 3);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function registerMovement(array $data): MovimientoInventario
