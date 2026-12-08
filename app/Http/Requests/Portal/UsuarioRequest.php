@@ -14,8 +14,9 @@ use Illuminate\Validation\Rules\Password;
  *
  * - `email` se normaliza a minúsculas y sin espacios, y es único sin
  *   distinguir mayúsculas (ignorando la cuenta editada).
- * - `rol` admite solo los roles asignables; en la edición admite además el
- *   rol actual del personal (por ejemplo, un Veterinario sin profesional).
+ * - `rol` admite solo los roles que el actor puede asignar; en la edición
+ *   admite además el rol actual del personal (por ejemplo, un Veterinario
+ *   sin profesional).
  * - `password` es obligatoria en el alta y opcional en la edición; sigue
  *   `Password::defaults()` y debe confirmarse.
  * - En una cuenta vinculada a un profesional, `name`, `email` y `rol` están
@@ -25,11 +26,15 @@ use Illuminate\Validation\Rules\Password;
 class UsuarioRequest extends FormRequest
 {
     /**
-     * La autorización por rol la aplica `RoleMiddleware` en la ruta.
+     * `RoleMiddleware` exige el rol Administrador en la ruta; en la edición,
+     * además, el actor debe poder gestionar la cuenta
+     * (`User::puedeGestionarCuenta()`).
      */
     public function authorize(): bool
     {
-        return true;
+        $usuario = $this->usuarioActual();
+
+        return $usuario === null || (bool) $this->user()?->puedeGestionarCuenta($usuario);
     }
 
     /**
@@ -74,7 +79,7 @@ class UsuarioRequest extends FormRequest
                 'max:255',
                 new CorreoUsuarioDisponible($usuario?->id),
             ],
-            'rol' => ['required', 'string', Rule::in($usuario?->rolesSeleccionables() ?? User::ROLES_ASIGNABLES)],
+            'rol' => ['required', 'string', Rule::in($usuario?->rolesSeleccionables($this->user()) ?? $this->user()->rolesAsignables())],
             'password' => $password,
         ];
     }

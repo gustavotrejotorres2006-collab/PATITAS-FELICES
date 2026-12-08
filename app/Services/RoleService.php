@@ -15,6 +15,7 @@ class RoleService
      * Descripción con la que se crea cada rol del personal si aún no existe.
      */
     private const DESCRIPCIONES_PERSONAL = [
+        'Superadministrador' => 'Cuenta principal del portal',
         'Administrador' => 'Acceso administrador al portal',
         'Recepcionista' => 'Acceso a la agenda y al registro de clientes.',
         'Veterinario' => 'Acceso al módulo médico y a expedientes clínicos.',

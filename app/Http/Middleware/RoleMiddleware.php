@@ -32,6 +32,11 @@ class RoleMiddleware
             }
         }
 
+        // El Superadministrador hereda todos los permisos del Administrador.
+        if (in_array('administrador', $allowedRoles, true)) {
+            $allowedRoles[] = 'superadministrador';
+        }
+
         if (
             $user?->estado === 'activo'
             && $userRole?->activo

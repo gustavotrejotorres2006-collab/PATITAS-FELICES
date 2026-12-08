@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Portal;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -12,11 +13,14 @@ use Illuminate\Validation\Rule;
 class CambiarEstadoUsuarioRequest extends FormRequest
 {
     /**
-     * La autorización por rol la aplica `RoleMiddleware` en la ruta.
+     * `RoleMiddleware` exige el rol Administrador en la ruta; además, el
+     * actor debe poder gestionar la cuenta (`User::puedeGestionarCuenta()`).
      */
     public function authorize(): bool
     {
-        return true;
+        $usuario = $this->route('usuario');
+
+        return $usuario instanceof User && (bool) $this->user()?->puedeGestionarCuenta($usuario);
     }
 
     /**

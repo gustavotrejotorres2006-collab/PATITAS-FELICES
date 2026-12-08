@@ -1,20 +1,21 @@
 {{--
     Datos de contacto de la clínica para el pie del sitio público.
 
-    Lee `config('clinica.contacto.*')` y `config('clinica.redes.*')`; cada dato
+    Lee los datos de `ConfiguracionClinicaService` (editables en el portal, con
+    `config('clinica.*')` como respaldo); cada dato
     vacío se omite y, si no hay ninguno, se muestra un texto neutro. Las redes
     solo se enlazan si son URL http(s), para no aceptar esquemas como `javascript:`.
 --}}
 @php
-    $contactoClinica = (array) config('clinica.contacto', []);
+    $contactoClinica = app(\App\Services\ConfiguracionClinicaService::class)->contacto();
     $telefonoClinica = trim((string) ($contactoClinica['telefono'] ?? ''));
     $whatsappClinica = preg_replace('/\D+/', '', (string) ($contactoClinica['whatsapp'] ?? ''));
     $correoClinica = trim((string) ($contactoClinica['correo'] ?? ''));
     $direccionClinica = trim((string) ($contactoClinica['direccion'] ?? ''));
     $horarioClinica = trim((string) ($contactoClinica['horario'] ?? ''));
     $redesClinica = collect([
-        'Facebook' => config('clinica.redes.facebook'),
-        'Instagram' => config('clinica.redes.instagram'),
+        'Facebook' => $contactoClinica['facebook_url'],
+        'Instagram' => $contactoClinica['instagram_url'],
     ])->filter(fn ($url): bool => is_string($url) && preg_match('#^https?://#i', $url) === 1);
     $hayContacto = filled($telefonoClinica) || filled($whatsappClinica) || filled($correoClinica)
         || filled($direccionClinica) || filled($horarioClinica) || $redesClinica->isNotEmpty();
