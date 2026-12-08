@@ -42,18 +42,44 @@ until [ "$(git rev-parse HEAD)" = "$SHA_ESPERADO" ]; do
     esperado=$((esperado + INTERVALO_SEGUNDOS))
 done
 
-# Hostinger ejecuta `composer install` justo después del pull: se espera a que
-# termine para no regenerar las cachés con el autoloader a medio escribir.
-while pgrep -u "$(id -u)" -f "composer" > /dev/null; do
+# Hostinger ejecuta `composer install` después del pull, pero puede tardar en
+# arrancarlo: se exige no ver ningún proceso de Composer durante
+# CHEQUEOS_SIN_COMPOSER intervalos seguidos, para no ejecutar artisan con el
+# autoloader a medio escribir.
+CHEQUEOS_SIN_COMPOSER=3
+sin_composer=0
+while [ "$sin_composer" -lt "$CHEQUEOS_SIN_COMPOSER" ]; do
     if [ "$esperado" -ge "$ESPERA_MAXIMA_SEGUNDOS" ]; then
         echo "composer install sigue en ejecución tras $ESPERA_MAXIMA_SEGUNDOS s." >&2
         exit 1
     fi
+
+    if pgrep -u "$(id -u)" -f "composer" > /dev/null; then
+        sin_composer=0
+    else
+        sin_composer=$((sin_composer + 1))
+    fi
+
     sleep "$INTERVALO_SEGUNDOS"
     esperado=$((esperado + INTERVALO_SEGUNDOS))
 done
 
+# PHP del servidor oculta los errores: se envían a stderr para verlos en Actions.
+artisan() {
+    "$PHP" -d display_errors=stderr artisan "$@" --no-interaction --no-ansi
+}
+
+# Ejecuta migraciones y cachés; devuelve el código de error del primer paso que falle.
+migrar_y_cachear() {
+    artisan migrate --force && artisan optimize
+}
+
 echo "Desplegado $SHA_ESPERADO; ejecutando migraciones y cachés."
-"$PHP" artisan migrate --force --no-interaction --no-ansi
-"$PHP" artisan optimize --no-interaction --no-ansi
+
+if ! migrar_y_cachear; then
+    echo "Primer intento fallido; se reintenta en 30 s." >&2
+    sleep 30
+    migrar_y_cachear
+fi
+
 echo "Post-despliegue completado."
