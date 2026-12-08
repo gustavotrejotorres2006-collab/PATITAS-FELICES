@@ -54,12 +54,12 @@
                             </label>
                             <div class="flex flex-col gap-1">
                                 <label for="inicio-{{ $numeroDia }}" class="text-sm font-medium text-on-surface-variant">Desde</label>
-                                <input id="inicio-{{ $numeroDia }}" type="time" name="horarios[{{ $numeroDia }}][hora_inicio]" value="{{ $inicio }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error("horarios.{$numeroDia}.hora_inicio") aria-invalid="true" @enderror>
+                                <input id="inicio-{{ $numeroDia }}" type="time" name="horarios[{{ $numeroDia }}][hora_inicio]" value="{{ $inicio }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error("horarios.{$numeroDia}.hora_inicio") aria-invalid="true" @enderror>
                                 @error("horarios.{$numeroDia}.hora_inicio") <p class="text-sm text-error">{{ $message }}</p> @enderror
                             </div>
                             <div class="flex flex-col gap-1">
                                 <label for="fin-{{ $numeroDia }}" class="text-sm font-medium text-on-surface-variant">Hasta</label>
-                                <input id="fin-{{ $numeroDia }}" type="time" name="horarios[{{ $numeroDia }}][hora_fin]" value="{{ $fin }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error("horarios.{$numeroDia}.hora_fin") aria-invalid="true" @enderror>
+                                <input id="fin-{{ $numeroDia }}" type="time" name="horarios[{{ $numeroDia }}][hora_fin]" value="{{ $fin }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error("horarios.{$numeroDia}.hora_fin") aria-invalid="true" @enderror>
                                 @error("horarios.{$numeroDia}.hora_fin") <p class="text-sm text-error">{{ $message }}</p> @enderror
                             </div>
                         </div>

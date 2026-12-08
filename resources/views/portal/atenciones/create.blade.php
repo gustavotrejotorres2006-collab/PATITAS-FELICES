@@ -42,19 +42,19 @@
         <div class="grid gap-5 sm:grid-cols-2">
             <div class="flex flex-col gap-2">
                 <label for="fecha_atencion" class="text-sm font-semibold text-primary">Fecha y hora de atención <span aria-hidden="true">*</span></label>
-                <input id="fecha_atencion" name="fecha_atencion" type="datetime-local" value="{{ old('fecha_atencion', now()->format('Y-m-d\TH:i')) }}" max="{{ now()->format('Y-m-d\TH:i') }}" required class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                <input id="fecha_atencion" name="fecha_atencion" type="datetime-local" value="{{ old('fecha_atencion', now()->format('Y-m-d\TH:i')) }}" max="{{ now()->format('Y-m-d\TH:i') }}" required class="min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                 @error('fecha_atencion') <p class="text-sm text-error">{{ $message }}</p> @enderror
             </div>
 
             <div class="flex flex-col gap-2">
                 <label for="motivo" class="text-sm font-semibold text-primary">Motivo de consulta</label>
-                <input id="motivo" name="motivo" value="{{ old('motivo', $cita->motivo) }}" maxlength="2000" class="min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                <input id="motivo" name="motivo" value="{{ old('motivo', $cita->motivo) }}" maxlength="2000" class="min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                 @error('motivo') <p class="text-sm text-error">{{ $message }}</p> @enderror
             </div>
 
             <div class="flex flex-col gap-2 sm:col-span-2">
                 <label for="diagnostico" class="text-sm font-semibold text-primary">Diagnóstico <span aria-hidden="true">*</span></label>
-                <textarea id="diagnostico" name="diagnostico" rows="3" maxlength="1000" required class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('diagnostico') }}</textarea>
+                <textarea id="diagnostico" name="diagnostico" rows="3" maxlength="1000" required class="rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('diagnostico') }}</textarea>
                 @error('diagnostico') <p class="text-sm text-error">{{ $message }}</p> @enderror
             </div>
 
@@ -63,38 +63,38 @@
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div class="flex flex-col gap-2">
                         <label for="peso_kg" class="text-sm text-on-surface-variant">Peso (kg)</label>
-                        <input id="peso_kg" name="peso_kg" type="number" step="0.01" min="0.01" max="1000" value="{{ old('peso_kg') }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <input id="peso_kg" name="peso_kg" type="number" step="0.01" min="0.01" max="1000" value="{{ old('peso_kg') }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                         @error('peso_kg') <p class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">
                         <label for="temperatura_c" class="text-sm text-on-surface-variant">Temperatura (°C)</label>
-                        <input id="temperatura_c" name="temperatura_c" type="number" step="0.01" min="20" max="50" value="{{ old('temperatura_c') }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <input id="temperatura_c" name="temperatura_c" type="number" step="0.01" min="20" max="50" value="{{ old('temperatura_c') }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                         @error('temperatura_c') <p class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">
                         <label for="frecuencia_cardiaca" class="text-sm text-on-surface-variant">Frecuencia cardiaca (lpm)</label>
-                        <input id="frecuencia_cardiaca" name="frecuencia_cardiaca" type="number" min="1" max="500" value="{{ old('frecuencia_cardiaca') }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <input id="frecuencia_cardiaca" name="frecuencia_cardiaca" type="number" min="1" max="500" value="{{ old('frecuencia_cardiaca') }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                         @error('frecuencia_cardiaca') <p class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">
                         <label for="frecuencia_respiratoria" class="text-sm text-on-surface-variant">Frecuencia respiratoria (rpm)</label>
-                        <input id="frecuencia_respiratoria" name="frecuencia_respiratoria" type="number" min="1" max="300" value="{{ old('frecuencia_respiratoria') }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <input id="frecuencia_respiratoria" name="frecuencia_respiratoria" type="number" min="1" max="300" value="{{ old('frecuencia_respiratoria') }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                         @error('frecuencia_respiratoria') <p class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">
                         <label for="presion_arterial" class="text-sm text-on-surface-variant">Presión arterial</label>
-                        <input id="presion_arterial" name="presion_arterial" value="{{ old('presion_arterial') }}" maxlength="50" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <input id="presion_arterial" name="presion_arterial" value="{{ old('presion_arterial') }}" maxlength="50" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                         @error('presion_arterial') <p class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">
                         <label for="condicion_corporal" class="text-sm text-on-surface-variant">Condición corporal (1–9)</label>
-                        <input id="condicion_corporal" name="condicion_corporal" type="number" step="0.1" min="1" max="9" value="{{ old('condicion_corporal') }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <input id="condicion_corporal" name="condicion_corporal" type="number" step="0.1" min="1" max="9" value="{{ old('condicion_corporal') }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                         @error('condicion_corporal') <p class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="observaciones_vitales" class="text-sm text-on-surface-variant">Observaciones de signos vitales</label>
-                    <textarea id="observaciones_vitales" name="observaciones_vitales" rows="2" maxlength="2000" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('observaciones_vitales') }}</textarea>
+                    <textarea id="observaciones_vitales" name="observaciones_vitales" rows="2" maxlength="2000" class="rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('observaciones_vitales') }}</textarea>
                 </div>
             </fieldset>
 
@@ -120,7 +120,7 @@
 
             <div class="flex flex-col gap-2 sm:col-span-2">
                 <label for="nota" class="text-sm font-semibold text-primary">Nota clínica <span aria-hidden="true">*</span></label>
-                <textarea id="nota" name="nota" rows="5" maxlength="10000" required class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('nota') }}</textarea>
+                <textarea id="nota" name="nota" rows="5" maxlength="10000" required class="rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('nota') }}</textarea>
                 @error('nota') <p class="text-sm text-error">{{ $message }}</p> @enderror
             </div>
 

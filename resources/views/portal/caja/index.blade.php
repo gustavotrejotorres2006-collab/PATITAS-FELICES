@@ -13,7 +13,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
         <x-alerta-exito />

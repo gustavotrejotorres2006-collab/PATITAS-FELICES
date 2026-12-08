@@ -116,3 +116,24 @@ it('usa los valores de config/clinica.php mientras no haya datos guardados', fun
         ->assertOk()
         ->assertSee('mailto:respaldo@clinica.test', false);
 });
+
+it('dirige los botones de agendar al primer medio de contacto disponible', function (array $cambios, string $destino, bool $externo): void {
+    app(ConfiguracionClinicaService::class)->actualizar(configuracionClinicaDatos($cambios), UserFactory::new()->administrador()->create()->id, null, null);
+
+    $respuesta = $this->get(route('home'))->assertOk();
+
+    $enlace = fn (string $texto): string => '/href="'.preg_quote(e($destino), '/').'"[^>]*>\s*'.preg_quote($texto, '/').'/u';
+
+    expect($respuesta->getContent())
+        ->toMatch($enlace('Solicitar una cita'))
+        ->toMatch($enlace('<span class="sm:hidden">Agendar'));
+
+    if ($externo) {
+        $respuesta->assertSee('(se abre en una pestaña nueva)');
+    }
+})->with([
+    'WhatsApp con mensaje' => [[], 'https://wa.me/5215516349919?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20consulta%20para%20mi%20mascota.', true],
+    'teléfono sin WhatsApp' => [['whatsapp' => ''], 'tel:5215516349919', false],
+    'correo sin teléfonos' => [['whatsapp' => '', 'telefono' => ''], 'mailto:contacto@clinica.test?subject=Agendar%20una%20consulta', false],
+    'sección de contacto sin medios' => [['whatsapp' => '', 'telefono' => '', 'correo' => ''], '#contacto', false],
+]);

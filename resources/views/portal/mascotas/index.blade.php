@@ -20,7 +20,7 @@
 
         <form method="GET" action="{{ route('portal.mascotas.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
             <label for="buscar" class="sr-only">Buscar mascotas</label>
-            <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, especie, microchip o propietario" class="min-h-12 flex-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+            <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, especie, microchip o propietario" class="min-h-12 flex-1 rounded-lg border border-outline bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar

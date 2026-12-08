@@ -20,7 +20,7 @@
     $cuentaEncontrada = $cuentaEncontrada ?? null;
     $vinculacionActiva = $vinculacionActiva ?? null;
     $nombreCompleto = trim($propietario->nombre.' '.$propietario->apellido);
-    $claseCampo = 'min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
     $claseBotonPrimario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70';
     $metodos = [
         VinculacionPropietario::METODO_CORREO_COINCIDENTE => 'Correo coincidente',
@@ -140,7 +140,7 @@
                     <div class="flex flex-col gap-2">
                         <label for="motivo_reversion" class="text-sm font-semibold text-primary">Motivo de la reversión <span aria-hidden="true">*</span></label>
                         <p id="motivo-reversion-ayuda" class="text-xs text-on-surface-variant">Explica por qué se deshace la vinculación (queda en el historial).</p>
-                        <textarea id="motivo_reversion" name="motivo_reversion" rows="3" required maxlength="1000" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('motivo_reversion') aria-invalid="true" aria-describedby="motivo-reversion-ayuda motivo-reversion-error" @else aria-describedby="motivo-reversion-ayuda" @enderror>{{ old('motivo_reversion') }}</textarea>
+                        <textarea id="motivo_reversion" name="motivo_reversion" rows="3" required maxlength="1000" class="rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('motivo_reversion') aria-invalid="true" aria-describedby="motivo-reversion-ayuda motivo-reversion-error" @else aria-describedby="motivo-reversion-ayuda" @enderror>{{ old('motivo_reversion') }}</textarea>
                         @error('motivo_reversion') <p id="motivo-reversion-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">

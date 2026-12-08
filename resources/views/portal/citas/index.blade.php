@@ -64,7 +64,7 @@
             <form method="GET" action="{{ route('portal.citas.index') }}" class="flex flex-wrap items-end gap-3">
                 <div class="flex flex-col gap-2">
                     <label for="fecha" class="text-sm font-semibold text-primary">Filtrar por fecha</label>
-                    <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                    <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="min-h-11 rounded-lg border border-outline bg-surface px-3 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                 </div>
                 <button type="submit" class="min-h-11 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Aplicar

@@ -30,7 +30,7 @@
         <div class="flex flex-wrap gap-3">
             <form method="GET" action="{{ route('portal.profesionales.index') }}" role="search" class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row">
                 <label for="buscar-profesional" class="sr-only">Buscar profesionales</label>
-                <input id="buscar-profesional" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, cédula o teléfono" class="min-h-12 flex-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                <input id="buscar-profesional" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, cédula o teléfono" class="min-h-12 flex-1 rounded-lg border border-outline bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
                 <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                     <span class="material-symbols-outlined" aria-hidden="true">search</span>
                     Buscar

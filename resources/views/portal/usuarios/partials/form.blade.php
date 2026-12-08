@@ -8,7 +8,7 @@
     - Cuenta propia: el rol es de solo lectura (no se puede cambiar el propio rol).
 --}}
 @php
-    $claseCampo = 'min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
     $edicion = isset($usuario);
     $vinculado = $edicion && $usuario->profesional !== null;
     $esCuentaPropia = $edicion && $usuario->is(auth()->user());

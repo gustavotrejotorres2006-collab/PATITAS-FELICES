@@ -4,7 +4,7 @@
     inactiva) y, en la edición, `$servicio`.
 --}}
 @php
-    $claseCampo = 'min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
     $categoriaSeleccionada = (string) old('categoria_id', $servicio->categoria_id ?? '');
 @endphp
 <div class="flex flex-col gap-5">
@@ -33,7 +33,7 @@
         </x-campo>
     </div>
     <x-campo name="descripcion" label="Descripción">
-        <textarea id="descripcion" name="descripcion" rows="4" maxlength="2000" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('descripcion', $servicio->descripcion ?? '') }}</textarea>
+        <textarea id="descripcion" name="descripcion" rows="4" maxlength="2000" class="rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('descripcion', $servicio->descripcion ?? '') }}</textarea>
     </x-campo>
     @if (isset($servicio))
         <p class="text-sm text-on-surface-variant">Cambiar el precio o la duración solo afecta a las citas nuevas: las citas registradas conservan sus valores.</p>

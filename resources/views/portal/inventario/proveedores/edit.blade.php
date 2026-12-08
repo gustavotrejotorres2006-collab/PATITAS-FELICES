@@ -16,7 +16,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
         $activo = $proveedor->estado === 'activo';
     @endphp
     <section class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6">
@@ -49,7 +49,7 @@
                 </x-campo>
             </div>
             <x-campo name="direccion" label="Dirección">
-                <textarea id="direccion" name="direccion" rows="3" maxlength="2000" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('direccion') aria-invalid="true" aria-describedby="direccion-error" @enderror>{{ old('direccion', $proveedor->direccion) }}</textarea>
+                <textarea id="direccion" name="direccion" rows="3" maxlength="2000" class="w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('direccion') aria-invalid="true" aria-describedby="direccion-error" @enderror>{{ old('direccion', $proveedor->direccion) }}</textarea>
             </x-campo>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
                 <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>

@@ -14,7 +14,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
         $filas = fn (string $campo): \Illuminate\Support\Collection => collect(old($campo, [[]]))
             ->filter(fn (mixed $linea): bool => is_array($linea))
             ->values()
@@ -126,7 +126,7 @@
                 </fieldset>
 
                 <x-campo name="observaciones" label="Observaciones">
-                    <textarea id="observaciones" name="observaciones" rows="2" maxlength="1000" class="w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('observaciones') aria-invalid="true" aria-describedby="observaciones-error" @enderror>{{ old('observaciones') }}</textarea>
+                    <textarea id="observaciones" name="observaciones" rows="2" maxlength="1000" class="w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('observaciones') aria-invalid="true" aria-describedby="observaciones-error" @enderror>{{ old('observaciones') }}</textarea>
                 </x-campo>
 
                 <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
