@@ -85,6 +85,11 @@
             <x-campo name="password_confirmation" label="Confirmar contraseña" :requerido="! $edicion">
                 <input id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" @unless ($edicion) required @endunless class="{{ $claseCampo }}">
             </x-campo>
+            @if ($edicion)
+                <x-campo name="password_actual" label="Tu contraseña (para confirmar el cambio)" ayuda="Solo si cambias la contraseña de la cuenta." class="sm:col-span-2">
+                    <input id="password_actual" name="password_actual" type="password" autocomplete="current-password" class="{{ $claseCampo }}" @error('password_actual') aria-invalid="true" aria-describedby="password_actual-ayuda password_actual-error" @else aria-describedby="password_actual-ayuda" @enderror>
+                </x-campo>
+            @endif
         </div>
     </fieldset>
 </div>

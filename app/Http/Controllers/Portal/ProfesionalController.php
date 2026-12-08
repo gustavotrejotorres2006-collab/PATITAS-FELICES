@@ -202,6 +202,10 @@ class ProfesionalController extends Controller
                 : ['required_with:usuario_email', 'string', 'confirmed', Password::defaults()],
         ];
 
+        if ($profesional?->user_id) {
+            $rules['password_actual'] = ['nullable', 'required_with:usuario_password', 'string', 'current_password'];
+        }
+
         if ($withSchedule) {
             $rules['horarios'] = ['required', 'array', 'size:7'];
 
@@ -220,7 +224,11 @@ class ProfesionalController extends Controller
             'usuario_password.min' => 'La contraseña debe tener al menos 12 caracteres.',
             'usuario_password.max' => 'La contraseña admite como máximo 72 caracteres.',
             'usuario_password.confirmed' => 'Las contraseñas no coinciden.',
+            'password_actual.required_with' => 'Escribe tu contraseña para cambiar la de esta cuenta.',
+            'password_actual.current_password' => 'Tu contraseña no es correcta.',
         ]);
+
+        unset($data['password_actual']);
 
         if ($withSchedule) {
             foreach (self::DIAS as $dia => $nombre) {

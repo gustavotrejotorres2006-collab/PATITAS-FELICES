@@ -13,6 +13,10 @@
 @endsection
 
 @section('portal-header-actions')
+    <a href="{{ route('portal.vacunas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">vaccines</span>
+        Vacunas
+    </a>
     <a href="{{ route('portal.servicios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Nuevo servicio

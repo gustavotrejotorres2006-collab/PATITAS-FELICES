@@ -19,6 +19,12 @@ use InvalidArgumentException;
 class CitaService
 {
     /**
+     * Máximo de registros que devuelven los listados auxiliares sin
+     * paginación, para que no carguen tablas completas en memoria.
+     */
+    public const LIMITE_LISTADO = 500;
+
+    /**
      * Separación mínima, en minutos, entre dos citas del mismo profesional.
      */
     private const SEPARACION_CITA_MINUTOS = 30;
@@ -167,7 +173,7 @@ class CitaService
      */
     public function listForMascota(Mascota $mascota): Collection
     {
-        return $mascota->citas()->orderBy('inicio')->get();
+        return $mascota->citas()->orderBy('inicio')->limit(self::LIMITE_LISTADO)->get();
     }
 
     /**
@@ -175,7 +181,7 @@ class CitaService
      */
     public function listForProfesional(Profesional $profesional): Collection
     {
-        return $profesional->citas()->orderBy('inicio')->get();
+        return $profesional->citas()->orderBy('inicio')->limit(self::LIMITE_LISTADO)->get();
     }
 
     /**
@@ -183,7 +189,7 @@ class CitaService
      */
     public function listForOwner(Propietario $propietario): Collection
     {
-        return $propietario->citas()->orderBy('inicio')->get();
+        return $propietario->citas()->orderBy('inicio')->limit(self::LIMITE_LISTADO)->get();
     }
 
     /**

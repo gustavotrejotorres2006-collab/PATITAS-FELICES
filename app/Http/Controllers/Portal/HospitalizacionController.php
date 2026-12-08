@@ -50,6 +50,13 @@ class HospitalizacionController extends Controller
     public const string PESTANA_POR_DEFECTO = 'hospitalizacion';
 
     /**
+     * Máximo de atenciones abiertas (las más recientes) ofrecidas para
+     * internar o programar una cirugía, y de cirugías programadas mostradas
+     * (las más próximas). Acota el tablero si se acumulan registros sin cerrar.
+     */
+    public const int LIMITE_LISTADOS = 200;
+
+    /**
      * Muestra el tablero en la pestaña solicitada. Una pestaña ausente o
      * desconocida se sustituye por la predeterminada sin devolver error.
      */
@@ -71,6 +78,7 @@ class HospitalizacionController extends Controller
             ])
             ->with(['mascota:id,nombre,especie', 'propietario:id,nombre'])
             ->orderByDesc('fecha_atencion')
+            ->limit(self::LIMITE_LISTADOS)
             ->get();
         $admissionAttentions = $openAttentions
             ->filter(fn (Atencion $attention): bool => $attention->hospitalizacion_recomendada === true
@@ -119,6 +127,7 @@ class HospitalizacionController extends Controller
                 'anestesiologo:id,nombre,apellido',
             ])
             ->orderBy('programada_at')
+            ->limit(self::LIMITE_LISTADOS)
             ->get();
         $espacios = EspacioClinico::query()
             ->where('activo', true)

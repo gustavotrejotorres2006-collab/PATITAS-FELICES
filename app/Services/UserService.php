@@ -32,6 +32,12 @@ use Illuminate\Validation\ValidationException;
  */
 class UserService
 {
+    /**
+     * Máximo de registros que devuelven los listados auxiliares sin
+     * paginación, para que no carguen tablas completas en memoria.
+     */
+    public const LIMITE_LISTADO = 500;
+
     public const MENSAJE_ULTIMO_ADMINISTRADOR = 'No se puede dejar el portal sin ningún Administrador activo. Activa o asigna otro Administrador antes de hacer este cambio.';
 
     public const MENSAJE_ROL_PROPIO = 'No puedes cambiar tu propio rol.';
@@ -95,7 +101,7 @@ class UserService
      */
     public function listActive(): Collection
     {
-        return User::query()->where('estado', 'activo')->get();
+        return User::query()->where('estado', 'activo')->orderBy('name')->limit(self::LIMITE_LISTADO)->get();
     }
 
     /**

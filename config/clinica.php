@@ -48,4 +48,19 @@ return [
         'instagram' => env('CLINICA_INSTAGRAM_URL') ?: null,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Devoluciones
+    |--------------------------------------------------------------------------
+    |
+    | Días naturales, contados desde la fecha de la venta, durante los que se
+    | admite una devolución. Pasado el plazo, la venta ya no se puede
+    | devolver. Un valor menor que 1 se normaliza a 1.
+    |
+    */
+
+    'devoluciones' => [
+        'plazo_dias' => max(1, (int) env('CLINICA_PLAZO_DEVOLUCION_DIAS', 30)),
+    ],
+
 ];

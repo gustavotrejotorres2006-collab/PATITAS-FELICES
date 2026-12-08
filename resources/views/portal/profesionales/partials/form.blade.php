@@ -37,6 +37,11 @@
             <x-campo name="usuario_password_confirmation" :label="isset($profesional) && $profesional->user ? 'Confirmar nueva contraseña' : 'Confirmar contraseña'">
                 <input id="usuario_password_confirmation" name="usuario_password_confirmation" type="password" minlength="12" autocomplete="new-password" class="campo min-h-12 px-4 py-3" @error('usuario_password') aria-invalid="true" aria-describedby="usuario-password-error" @enderror>
             </x-campo>
+            @if (isset($profesional) && $profesional->user)
+                <x-campo name="password_actual" label="Tu contraseña (para confirmar el cambio)" ayuda="Solo si cambias la contraseña de la cuenta." class="sm:col-span-2">
+                    <input id="password_actual" name="password_actual" type="password" autocomplete="current-password" class="campo min-h-12 px-4 py-3" @error('password_actual') aria-invalid="true" aria-describedby="password_actual-ayuda password_actual-error" @else aria-describedby="password_actual-ayuda" @enderror>
+                </x-campo>
+            @endif
         </div>
     </fieldset>
     <fieldset class="flex flex-col gap-2 sm:col-span-2">

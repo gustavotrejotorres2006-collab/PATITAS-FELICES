@@ -105,6 +105,21 @@
     .campo {
         @apply rounded-lg border border-outline bg-surface text-on-surface outline-none transition-colors focus:border-secondary focus:ring-2 focus:ring-secondary/30 aria-invalid:border-error disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant;
     }
+
+    /*
+     * Indicador de desplazamiento horizontal en las tablas anchas (kardex,
+     * detalle de venta, listados en móvil): una sombra aparece en el borde por
+     * el que queda contenido oculto. Las dos primeras capas se desplazan con el
+     * contenido (`local`) y tapan la sombra fija (`scroll`) cuando se llega al
+     * extremo; sin desbordamiento no se ve nada. Solo CSS, sin JavaScript.
+     */
+    :where(.overflow-x-auto):has(> table) {
+        background:
+            linear-gradient(to right, var(--color-surface-container-lowest) 40%, transparent) left / 2.5rem 100% no-repeat local,
+            linear-gradient(to left, var(--color-surface-container-lowest) 40%, transparent) right / 2.5rem 100% no-repeat local,
+            radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent) left / 0.875rem 100% no-repeat scroll,
+            radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent) right / 0.875rem 100% no-repeat scroll;
+    }
 }
 
 /*
