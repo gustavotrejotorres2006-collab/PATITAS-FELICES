@@ -77,6 +77,7 @@ function animarEntrada() {
     const tarjeta = document.querySelector('[data-animar="tarjeta-hero"]');
     const huellas = document.querySelectorAll('[data-animar="huella"]');
     const insignia = document.querySelector('[data-animar="insignia"]');
+    const foto = document.querySelector('[data-animar="foto"]');
     const lineaDeTiempo = gsap.timeline({ defaults: { ease: salidaSuave } });
 
     if (titular) {
@@ -99,6 +100,11 @@ function animarEntrada() {
 
     if (tarjeta) {
         lineaDeTiempo.to(tarjeta, { autoAlpha: 1, scale: 1, duration: 0.9 }, 0.15);
+    }
+
+    if (foto) {
+        // La foto se asienta (de 1.12 a 1) mientras la tarjeta aparece.
+        lineaDeTiempo.to(foto, { scale: 1, duration: 1.6 }, 0.15);
     }
 
     if (insignia) {

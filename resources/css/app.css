@@ -156,6 +156,10 @@ html.lenis body {
         transform: scale(0.96);
     }
 
+    .animaciones [data-animar='foto'] {
+        transform: scale(1.12);
+    }
+
     .animaciones [data-animar='huella'] {
         opacity: 0;
         visibility: hidden;

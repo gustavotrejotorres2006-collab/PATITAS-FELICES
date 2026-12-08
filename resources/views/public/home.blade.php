@@ -84,28 +84,47 @@
 
             <div class="relative" data-inclinar>
                 <div class="absolute -right-8 -top-8 size-40 rounded-full bg-secondary-container/60 blur-2xl" aria-hidden="true"></div>
-                <div data-animar="tarjeta-hero" data-inclinar-superficie class="relative grid min-h-80 place-items-center overflow-hidden rounded-[2rem] bg-surface-container p-8 shadow-[0_20px_32px_-8px_rgba(44,58,140,0.14)] sm:min-h-96">
-                    {{-- Rastro de huellas que cruza la tarjeta en diagonal (decorativo). --}}
+                {{--
+                    Foto: «una persona que sostiene a un perro», de Anya Prygunova en Unsplash
+                    (https://unsplash.com/es/fotos/una-persona-que-sostiene-a-un-perro-u2H8mUzoF2Q),
+                    Licencia Unsplash. Versiones WebP 4:5 de 800 y 1400 px en public/images/hero.
+                --}}
+                <div data-animar="tarjeta-hero" data-inclinar-superficie class="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-surface-container shadow-[0_20px_32px_-8px_rgba(44,58,140,0.18)] sm:aspect-[4/3] lg:aspect-[4/5]">
+                    <img
+                        data-animar="foto"
+                        src="{{ asset('images/hero/perro-consulta-800.webp') }}"
+                        srcset="{{ asset('images/hero/perro-consulta-800.webp') }} 800w, {{ asset('images/hero/perro-consulta-1400.webp') }} 1400w"
+                        sizes="(min-width: 1024px) 40vw, 100vw"
+                        width="800"
+                        height="1000"
+                        alt="Chihuahua de pie sobre la mesa de consulta mientras una veterinaria lo sostiene con suavidad"
+                        fetchpriority="high"
+                        decoding="async"
+                        class="absolute inset-0 size-full object-cover object-[50%_35%]"
+                    >
+                    {{-- Rastro de huellas sobre la pared clara de la foto (decorativo). --}}
                     <div class="pointer-events-none absolute inset-0" aria-hidden="true">
                         @foreach ([
-                            ['left' => '8%', 'top' => '84%', 'giro' => '-28deg'],
-                            ['left' => '19%', 'top' => '70%', 'giro' => '-38deg'],
-                            ['left' => '27%', 'top' => '86%', 'giro' => '-28deg'],
-                            ['left' => '72%', 'top' => '16%', 'giro' => '-38deg'],
-                            ['left' => '80%', 'top' => '30%', 'giro' => '-28deg'],
-                            ['left' => '90%', 'top' => '12%', 'giro' => '-38deg'],
+                            ['left' => '5%', 'top' => '30%', 'giro' => '58deg'],
+                            ['left' => '12%', 'top' => '20%', 'giro' => '48deg'],
+                            ['left' => '19%', 'top' => '27%', 'giro' => '58deg'],
+                            ['left' => '26%', 'top' => '16%', 'giro' => '48deg'],
+                            ['left' => '33%', 'top' => '22%', 'giro' => '58deg'],
+                            ['left' => '40%', 'top' => '11%', 'giro' => '48deg'],
                         ] as $huella)
                             <span class="absolute" style="left: {{ $huella['left'] }}; top: {{ $huella['top'] }}; rotate: {{ $huella['giro'] }};">
-                                <span data-animar="huella" class="huella material-symbols-outlined block text-3xl text-primary">pets</span>
+                                <span data-animar="huella" class="huella material-symbols-outlined block text-2xl text-primary sm:text-3xl">pets</span>
                             </span>
                         @endforeach
                     </div>
-                    <div data-animar="insignia" class="relative flex max-w-sm flex-col items-center gap-5 text-center">
-                        <span class="grid size-24 place-items-center rounded-full bg-surface-container-lowest text-primary shadow-lg">
-                            <span class="material-symbols-outlined text-5xl" aria-hidden="true">pets</span>
+                    <div data-animar="insignia" class="absolute inset-x-4 bottom-4 flex items-center gap-4 rounded-2xl bg-surface-container-lowest p-4 shadow-[0_12px_24px_-8px_rgba(17,24,64,0.25)] sm:inset-x-auto sm:left-5 sm:max-w-xs">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-container text-on-primary">
+                            <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
                         </span>
-                        <p class="text-2xl font-bold text-primary">Un cuidado que se siente en casa</p>
-                        <p class="leading-7 text-on-surface-variant">Acompañamos a cada mascota y a quienes la quieren.</p>
+                        <div class="flex flex-col gap-0.5">
+                            <p class="font-bold leading-snug text-primary">Un cuidado que se siente en casa</p>
+                            <p class="text-sm leading-6 text-on-surface-variant">Acompañamos a cada mascota y a quienes la quieren.</p>
+                        </div>
                     </div>
                 </div>
             </div>
