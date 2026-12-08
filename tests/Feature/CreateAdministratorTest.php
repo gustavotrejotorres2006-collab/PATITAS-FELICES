@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Console\Commands\CreateAdministrator;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -11,7 +12,7 @@ class CreateAdministratorTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_command_creates_an_administrator_with_a_hashed_password(): void
+    public function test_command_creates_the_superadministrator_with_a_hashed_password(): void
     {
         $this->artisan('app:create-administrator', [
             'name' => 'Administradora',
@@ -19,14 +20,14 @@ class CreateAdministratorTest extends TestCase
         ])
             ->expectsQuestion('Contraseña del administrador (mínimo 12 caracteres)', 'una-clave-segura-123')
             ->expectsQuestion('Confirma la contraseña', 'una-clave-segura-123')
-            ->expectsOutputToContain('Cuenta de administrador creada correctamente.')
+            ->expectsOutputToContain('Cuenta de Superadministrador creada correctamente.')
             ->assertSuccessful();
 
         $administrator = User::query()->where('email', 'admin@patitasfelices.test')->firstOrFail();
 
         $this->assertModelExists($administrator);
         $this->assertSame('activo', $administrator->estado);
-        $this->assertSame('Administrador', $administrator->role->nombre);
+        $this->assertSame('Superadministrador', $administrator->role->nombre);
         $this->assertTrue(Hash::check('una-clave-segura-123', $administrator->password));
     }
 
@@ -42,7 +43,7 @@ class CreateAdministratorTest extends TestCase
             ->assertFailed();
 
         $this->assertDatabaseMissing('users', ['email' => 'admin@patitasfelices.test']);
-        $this->assertDatabaseMissing('roles', ['nombre' => 'Administrador']);
+        $this->assertDatabaseMissing('roles', ['nombre' => 'Superadministrador']);
     }
 
     public function test_command_does_not_create_a_second_administrator_for_the_same_email(): void
@@ -60,6 +61,20 @@ class CreateAdministratorTest extends TestCase
 
         $this->assertDatabaseCount('users', 1);
         $this->assertModelExists($existingUser);
-        $this->assertDatabaseMissing('roles', ['nombre' => 'Administrador']);
+        $this->assertDatabaseMissing('roles', ['nombre' => 'Superadministrador']);
+    }
+
+    public function test_command_refuses_to_create_a_second_superadministrator(): void
+    {
+        User::factory()->superadministrador()->create();
+
+        $this->artisan('app:create-administrator', [
+            'name' => 'Otra cuenta principal',
+            'email' => 'otra@patitasfelices.test',
+        ])
+            ->expectsOutputToContain(CreateAdministrator::MENSAJE_YA_EXISTE)
+            ->assertFailed();
+
+        $this->assertDatabaseMissing('users', ['email' => 'otra@patitasfelices.test']);
     }
 }

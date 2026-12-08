@@ -62,6 +62,14 @@ class UserFactory extends Factory
     }
 
     /**
+     * Cuenta principal con rol Superadministrador.
+     */
+    public function superadministrador(): static
+    {
+        return $this->conRol('Superadministrador');
+    }
+
+    /**
      * Usuario con rol Administrador.
      */
     public function administrador(): static

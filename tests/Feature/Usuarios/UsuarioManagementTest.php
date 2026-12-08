@@ -6,6 +6,8 @@
  *
  * - Alta de Recepcionista y Administrador con contraseña con hash que permite
  *   iniciar sesión; validación de contraseña, correo y rol.
+ * - Solo el Superadministrador crea y gestiona cuentas de Administrador, y
+ *   nadie más gestiona la suya; hereda además el acceso del Administrador.
  * - Las cuentas de Propietario no se editan ni cambian de estado (404).
  * - El actor no puede cambiar su propio rol ni desactivarse, y nunca se deja
  *   el portal sin Administrador activo.
@@ -46,6 +48,14 @@ beforeEach(function (): void {
 function usuarioGestionAdministrador(): User
 {
     return UserFactory::new()->administrador()->create();
+}
+
+/**
+ * Superadministrador (cuenta principal) autenticado para las peticiones de la prueba.
+ */
+function usuarioGestionSuperadministrador(): User
+{
+    return UserFactory::new()->superadministrador()->create();
 }
 
 /**
@@ -122,7 +132,7 @@ function usuarioGestionIniciarSesion(TestCase $prueba, User $usuario): string
 
 describe('alta', function (): void {
     it('registra una cuenta activa que puede iniciar sesión con su contraseña', function (string $rol, string $inicio): void {
-        $administrador = usuarioGestionAdministrador();
+        $administrador = usuarioGestionSuperadministrador();
 
         $this->actingAs($administrador)
             ->post(route('portal.usuarios.store'), usuarioGestionDatos([
@@ -249,7 +259,7 @@ describe('alta', function (): void {
 
 describe('edición', function (): void {
     it('actualiza nombre, correo y rol, y audita solo los nombres de los campos', function (): void {
-        $administrador = usuarioGestionAdministrador();
+        $administrador = usuarioGestionSuperadministrador();
         $usuario = UserFactory::new()->recepcionista()->create();
 
         $this->actingAs($administrador)
@@ -393,7 +403,7 @@ describe('estado', function (): void {
     });
 
     it('desactiva a otro Administrador cuando queda otro activo y lo reactiva', function (): void {
-        $administrador = usuarioGestionAdministrador();
+        $administrador = usuarioGestionSuperadministrador();
         $otro = usuarioGestionAdministrador();
 
         $this->actingAs($administrador)
@@ -429,7 +439,7 @@ describe('estado', function (): void {
     ]);
 
     it('degrada a otro Administrador cuando queda otro activo', function (): void {
-        $administrador = usuarioGestionAdministrador();
+        $administrador = usuarioGestionSuperadministrador();
         $otro = usuarioGestionAdministrador();
 
         $this->actingAs($administrador)
@@ -730,5 +740,121 @@ describe('inicio de sesión', function (): void {
             ->assertSessionHasNoErrors();
 
         $this->assertAuthenticatedAs($usuario);
+    });
+});
+
+describe('Superadministrador y Administradores', function (): void {
+    it('no permite a un Administrador crear otro Administrador', function (): void {
+        $this->actingAs(usuarioGestionAdministrador())
+            ->post(route('portal.usuarios.store'), usuarioGestionDatos(['rol' => 'Administrador']))
+            ->assertSessionHasErrors('rol');
+
+        expect(User::query()->where('email', 'ana.torres@clinica.test')->exists())->toBeFalse();
+    });
+
+    it('rechaza en el servicio que un Administrador asigne el rol Administrador', function (): void {
+        $administrador = usuarioGestionAdministrador();
+
+        app(UserService::class)->registrarPersonal(
+            ['name' => 'Ana', 'email' => 'ana@clinica.test', 'rol' => 'Administrador', 'password' => 'contraseña-segura-1'],
+            $administrador->id,
+            null,
+            null,
+        );
+    })->throws(AuthorizationException::class, UserService::MENSAJE_ROL_NO_ASIGNABLE);
+
+    it('no permite asignar el rol Superadministrador desde la gestión de usuarios', function (): void {
+        $this->actingAs(usuarioGestionSuperadministrador())
+            ->post(route('portal.usuarios.store'), usuarioGestionDatos(['rol' => 'Superadministrador']))
+            ->assertSessionHasErrors('rol');
+    });
+
+    it('impide a un Administrador gestionar la cuenta de otro Administrador o del Superadministrador', function (string $cuenta, string $metodo, string $ruta, array $datos): void {
+        $administrador = usuarioGestionAdministrador();
+        $objetivo = $cuenta === 'superadministrador' ? usuarioGestionSuperadministrador() : usuarioGestionAdministrador();
+        $original = $objetivo->only(['name', 'estado', 'role_id']);
+
+        $this->actingAs($administrador)
+            ->{$metodo}(route($ruta, $objetivo), $datos)
+            ->assertForbidden();
+
+        expect($objetivo->refresh()->only(['name', 'estado', 'role_id']))->toBe($original);
+    })->with([
+        'Administrador' => 'administrador',
+        'Superadministrador' => 'superadministrador',
+    ])->with([
+        'edición (formulario)' => ['get', 'portal.usuarios.edit', []],
+        'edición' => ['put', 'portal.usuarios.update', ['name' => 'Cambiado', 'email' => 'cambiado@clinica.test', 'rol' => 'Recepcionista']],
+        'estado' => ['patch', 'portal.usuarios.estado', ['estado' => 'inactivo']],
+    ]);
+
+    it('rechaza en el servicio que un Administrador desactive a otro Administrador', function (): void {
+        $administrador = usuarioGestionAdministrador();
+        $otro = usuarioGestionAdministrador();
+
+        app(UserService::class)->cambiarEstado($otro, 'inactivo', $administrador->id, null, null);
+    })->throws(AuthorizationException::class, UserService::MENSAJE_CUENTA_NO_GESTIONABLE);
+
+    it('permite al Administrador gestionar Recepcionistas', function (): void {
+        $recepcionista = UserFactory::new()->recepcionista()->create();
+
+        $this->actingAs(usuarioGestionAdministrador())
+            ->patch(route('portal.usuarios.estado', $recepcionista), ['estado' => 'inactivo'])
+            ->assertSessionHasNoErrors();
+
+        expect($recepcionista->refresh()->estado)->toBe('inactivo');
+    });
+
+    it('permite al Superadministrador editar sus datos pero no cambiar su rol ni desactivarse', function (): void {
+        $superadministrador = usuarioGestionSuperadministrador();
+
+        $this->actingAs($superadministrador)
+            ->put(route('portal.usuarios.update', $superadministrador), [
+                'name' => 'Cuenta principal',
+                'email' => $superadministrador->email,
+                'rol' => 'Superadministrador',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($superadministrador)
+            ->put(route('portal.usuarios.update', $superadministrador), [
+                'name' => 'Cuenta principal',
+                'email' => $superadministrador->email,
+                'rol' => 'Administrador',
+            ])
+            ->assertSessionHasErrors(['rol' => UserService::MENSAJE_ROL_PROPIO]);
+
+        $this->actingAs($superadministrador)
+            ->patch(route('portal.usuarios.estado', $superadministrador), ['estado' => 'inactivo'])
+            ->assertSessionHasErrors('estado');
+
+        $superadministrador->refresh()->load('role');
+
+        expect($superadministrador->name)->toBe('Cuenta principal')
+            ->and($superadministrador->role->nombre)->toBe('Superadministrador')
+            ->and($superadministrador->estado)->toBe('activo');
+    });
+
+    it('muestra al Administrador las acciones solo de las cuentas que puede gestionar', function (): void {
+        $administrador = usuarioGestionAdministrador();
+        $otroAdministrador = usuarioGestionAdministrador();
+        $superadministrador = usuarioGestionSuperadministrador();
+        $recepcionista = UserFactory::new()->recepcionista()->create();
+
+        $this->actingAs($administrador)
+            ->get(route('portal.usuarios.index'))
+            ->assertOk()
+            ->assertSee(route('portal.usuarios.edit', $recepcionista), false)
+            ->assertSee(route('portal.usuarios.edit', $administrador), false)
+            ->assertDontSee(route('portal.usuarios.edit', $otroAdministrador), false)
+            ->assertDontSee(route('portal.usuarios.edit', $superadministrador), false);
+    });
+
+    it('da al Superadministrador el acceso y el menú del Administrador', function (): void {
+        $this->actingAs(usuarioGestionSuperadministrador())
+            ->get(route('portal.dashboard'))
+            ->assertOk()
+            ->assertSee(route('portal.usuarios.index'), false)
+            ->assertSee(route('portal.inventario.index'), false);
     });
 });

@@ -447,7 +447,7 @@ class CajaService
     {
         $rol = strtolower($user->role?->nombre ?? '');
 
-        if (! in_array($rol, ['administrador', 'recepcionista'], true)) {
+        if (! $user->esAdministrador() && $rol !== 'recepcionista') {
             throw new AuthorizationException('Solo el Administrador y la Recepcionista operan la caja.');
         }
     }

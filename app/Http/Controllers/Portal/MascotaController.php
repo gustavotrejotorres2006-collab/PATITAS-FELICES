@@ -141,10 +141,9 @@ class MascotaController extends Controller
      */
     private function verDetalleClinico(Request $request): bool
     {
-        return in_array(
-            strtolower($request->user()?->role?->nombre ?? ''),
-            ['administrador', 'veterinario'],
-            true,
-        );
+        $usuario = $request->user();
+
+        return $usuario !== null
+            && ($usuario->esAdministrador() || strtolower($usuario->role?->nombre ?? '') === 'veterinario');
     }
 }

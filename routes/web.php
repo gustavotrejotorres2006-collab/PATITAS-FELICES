@@ -8,6 +8,7 @@ use App\Http\Controllers\Portal\CajaController;
 use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\CompraController;
+use App\Http\Controllers\Portal\ConfiguracionClinicaController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
@@ -92,6 +93,9 @@ Route::middleware(['auth', 'role:Administrador'])
             ->parameters(['usuarios' => 'usuario']);
         Route::patch('usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado'])
             ->name('usuarios.estado');
+
+        Route::get('configuracion', [ConfiguracionClinicaController::class, 'edit'])->name('configuracion.edit');
+        Route::put('configuracion', [ConfiguracionClinicaController::class, 'update'])->name('configuracion.update');
     });
 
 Route::middleware(['auth', 'role:Administrador,Recepcionista'])
