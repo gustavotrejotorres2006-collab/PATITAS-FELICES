@@ -62,7 +62,7 @@
     </x-campo>
 </div>
 
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     (() => {
         const opciones = document.querySelectorAll('input[data-alcance-bloqueo]');
         const campo = document.getElementById('campo-profesional-bloqueo');

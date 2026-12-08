@@ -9,7 +9,7 @@
     Se incluye una sola vez desde layouts.portal; usa delegación de eventos, por lo que también
     cubre formularios añadidos después de cargar la página.
 --}}
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     (() => {
         document.addEventListener('submit', (evento) => {
             const formulario = evento.target;

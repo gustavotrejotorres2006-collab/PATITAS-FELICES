@@ -448,7 +448,7 @@
 
     @include('portal.citas.partials.consulta-horarios-script')
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         (() => {
             const pasoPropietario = document.getElementById('paso-propietario');
             const formBusqueda = document.getElementById('form-buscar-propietario');
