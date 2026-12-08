@@ -144,7 +144,7 @@
         endpoint de la agenda, se cargan sus citas y atenciones y se estima el
         total y el cambio. Ningún cálculo del navegador se envía al servidor.
     --}}
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         (() => {
             const formulario = document.querySelector('[data-formulario-venta]');
 
