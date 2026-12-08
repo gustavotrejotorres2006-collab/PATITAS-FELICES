@@ -14,7 +14,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseCampo = 'campo min-h-12 w-full min-w-0 px-4 py-3';
         $categoriaSeleccionada = (string) old('categoria_id', $producto->categoria_id ?? '');
         $activo = $producto->estado === 'activo';
         $banderas = [
@@ -87,7 +87,7 @@
                 </x-campo>
             </div>
             <x-campo name="descripcion" label="Descripción">
-                <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000" class="w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('descripcion', $producto->descripcion) }}</textarea>
+                <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3">{{ old('descripcion', $producto->descripcion) }}</textarea>
             </x-campo>
             <fieldset class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <legend class="mb-2 text-sm font-semibold text-primary">Uso y control</legend>

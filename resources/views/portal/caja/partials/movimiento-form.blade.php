@@ -6,7 +6,7 @@
     - `puedeRetirar`: solo el Administrador ve la opción de retiro.
 --}}
 @php
-    $claseCampo = 'min-h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'campo min-h-12 w-full min-w-0 px-4 py-3';
     $erroresMovimiento = $errors->getBag('movimiento');
 @endphp
 <form method="POST" action="{{ route('portal.caja.movimientos.store', $caja) }}" class="flex min-w-0 flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">

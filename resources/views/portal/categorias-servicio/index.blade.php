@@ -28,7 +28,7 @@
         </div>
         <form method="GET" action="{{ route('portal.categorias-servicio.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
             <label for="buscar-categoria" class="sr-only">Buscar categorías</label>
-            <input id="buscar-categoria" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre de categoría" class="min-h-12 flex-1 rounded-lg border border-outline bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+            <input id="buscar-categoria" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre de categoría" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar

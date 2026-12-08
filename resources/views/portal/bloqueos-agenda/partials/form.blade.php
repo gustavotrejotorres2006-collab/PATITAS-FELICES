@@ -8,7 +8,7 @@
     elegir «Toda la clínica».
 --}}
 @php
-    $claseCampo = 'min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'campo min-h-12 px-4 py-3';
     $claseOpcion = 'flex min-h-12 items-start gap-3 rounded-lg border border-outline-variant/50 px-3 py-3 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-focus-visible:ring-2 has-focus-visible:ring-secondary/40';
     $alcanceActual = isset($bloqueo) ? ($bloqueo->profesional_id === null ? 'clinica' : 'profesional') : 'profesional';
     $alcance = (string) old('alcance', $alcanceActual);

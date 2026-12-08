@@ -13,7 +13,7 @@
     $campoId = fn (string $campo): string => $prefijo ? "{$prefijo}_{$campo}" : $campo;
     $campoClave = fn (string $campo): string => $prefijo ? "{$prefijo}.{$campo}" : $campo;
     $campoError = fn (string $campo): string => str_replace('_', '-', $campoId($campo)).'-error';
-    $claseCampo = 'min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'campo min-h-12 px-4 py-3';
     $especiesDisponibles = defined(\App\Models\Mascota::class.'::ESPECIES')
         ? \App\Models\Mascota::ESPECIES
         : ($especies ?? ['perro', 'gato', 'ave', 'conejo', 'reptil', 'otro']);
@@ -70,7 +70,7 @@
     </div>
     <div class="flex flex-col gap-2 sm:col-span-2">
         <label for="{{ $campoId('observaciones') }}" class="text-sm font-semibold text-primary">Observaciones</label>
-        <textarea id="{{ $campoId('observaciones') }}" name="{{ $campoNombre('observaciones') }}" rows="4" maxlength="5000" aria-describedby="{{ $campoId('observaciones') }}-ayuda @error($campoClave('observaciones')) {{ $campoError('observaciones') }} @enderror" class="rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error($campoClave('observaciones')) aria-invalid="true" @enderror>{{ old($campoClave('observaciones'), $modeloMascota->observaciones ?? '') }}</textarea>
+        <textarea id="{{ $campoId('observaciones') }}" name="{{ $campoNombre('observaciones') }}" rows="4" maxlength="5000" aria-describedby="{{ $campoId('observaciones') }}-ayuda @error($campoClave('observaciones')) {{ $campoError('observaciones') }} @enderror" class="campo px-4 py-3" @error($campoClave('observaciones')) aria-invalid="true" @enderror>{{ old($campoClave('observaciones'), $modeloMascota->observaciones ?? '') }}</textarea>
         <p id="{{ $campoId('observaciones') }}-ayuda" class="text-xs leading-5 text-on-surface-variant">Solo datos administrativos o de manejo (p. ej., carácter, cuidados al recibirla). La información clínica se registra en la atención.</p>
         @error($campoClave('observaciones')) <p id="{{ $campoError('observaciones') }}" class="text-sm text-error">{{ $message }}</p> @enderror
     </div>

@@ -19,7 +19,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseCampo = 'campo min-h-12 px-4 py-3';
         $campos = [
             ['name' => 'telefono', 'label' => 'Teléfono', 'type' => 'tel', 'maxlength' => 30, 'autocomplete' => 'tel', 'ayuda' => 'Se muestra tal como lo escribas, por ejemplo 55 1634 9919.'],
             ['name' => 'whatsapp', 'label' => 'WhatsApp', 'type' => 'tel', 'maxlength' => 25, 'autocomplete' => 'off', 'ayuda' => 'Con código de país, por ejemplo 52 1 55 1634 9919. Se guarda solo con dígitos.'],

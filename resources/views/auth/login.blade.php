@@ -33,7 +33,7 @@
                         autofocus
                         aria-describedby="@error('email') email-error @enderror"
                         @error('email') aria-invalid="true" @enderror
-                        class="min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none transition focus:border-secondary focus:ring-2 focus:ring-secondary/30"
+                        class="campo min-h-12 px-4 py-3"
                     >
                     @error('email')
                         <p id="email-error" class="text-sm font-medium text-error">{{ $message }}</p>
@@ -50,7 +50,7 @@
                         required
                         aria-describedby="@error('password') password-error @enderror"
                         @error('password') aria-invalid="true" @enderror
-                        class="min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none transition focus:border-secondary focus:ring-2 focus:ring-secondary/30"
+                        class="campo min-h-12 px-4 py-3"
                     >
                     @error('password')
                         <p id="password-error" class="text-sm font-medium text-error">{{ $message }}</p>

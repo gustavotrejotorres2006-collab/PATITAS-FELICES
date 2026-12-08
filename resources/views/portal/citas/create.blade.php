@@ -19,7 +19,7 @@
          * Clases compartidas por los controles del formulario. La variante aria-invalid
          * resalta el borde cuando el campo tiene un error de validación.
          */
-        $claseCampo = 'min-h-12 w-full rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant aria-invalid:border-error';
+        $claseCampo = 'campo min-h-12 w-full px-4 py-3';
         $claseLeyenda = 'flex items-center gap-3 text-base font-bold text-primary';
         $claseNumeroPaso = 'grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-sm font-bold text-on-primary';
         $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';

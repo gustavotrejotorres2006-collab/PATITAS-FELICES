@@ -16,7 +16,7 @@
 
 @section('content')
     @php
-        $claseFiltro = 'min-h-12 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseFiltro = 'campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3';
         $hayFiltros = $desde !== null || $hasta !== null;
         $unidad = $producto->unidad_base;
     @endphp

@@ -12,10 +12,11 @@
     'type' => 'submit',
 ])
 @php
+    $claseFoco = 'focus-visible:outline-2 focus-visible:outline-offset-2';
     $clasesPorVariante = [
-        'primario' => 'inline-flex min-h-11 items-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary',
-        'secundario' => 'inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low',
-        'peligro' => 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-error/40 px-4 font-semibold text-error hover:bg-error/10',
+        'primario' => 'inline-flex min-h-11 items-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary '.$claseFoco.' focus-visible:outline-secondary',
+        'secundario' => 'inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low '.$claseFoco.' focus-visible:outline-secondary',
+        'peligro' => 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-error/40 px-4 font-semibold text-error hover:bg-error/10 '.$claseFoco.' focus-visible:outline-error',
     ];
 @endphp
 <button {{ $attributes->merge(['type' => $type, 'class' => $clasesPorVariante[$variante] ?? $clasesPorVariante['primario']]) }}>{{ $slot }}</button>

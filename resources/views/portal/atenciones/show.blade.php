@@ -159,10 +159,10 @@
                 <form method="POST" action="{{ route('portal.atenciones.alergias.store', $atencion) }}" class="mt-4 flex flex-col gap-4">
                     @csrf
                     <x-campo name="sustancia" label="Sustancia o alérgeno" bag="alergia" requerido>
-                        <input id="sustancia" name="sustancia" value="{{ old('sustancia') }}" maxlength="255" required aria-describedby="sustancia-error" @error('sustancia', 'alergia') aria-invalid="true" @enderror class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <input id="sustancia" name="sustancia" value="{{ old('sustancia') }}" maxlength="255" required aria-describedby="sustancia-error" @error('sustancia', 'alergia') aria-invalid="true" @enderror class="campo min-h-11 w-full min-w-0 px-3">
                     </x-campo>
                     <x-campo name="severidad" label="Severidad" bag="alergia">
-                        <select id="severidad" name="severidad" aria-describedby="severidad-error" class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface px-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                        <select id="severidad" name="severidad" aria-describedby="severidad-error" class="campo min-h-11 w-full min-w-0 px-3">
                             <option value="">Sin especificar</option>
                             @foreach ($severidades as $severidad)
                                 <option value="{{ $severidad }}" @selected(old('severidad') === $severidad)>{{ ucfirst($severidad) }}</option>
@@ -170,10 +170,10 @@
                         </select>
                     </x-campo>
                     <x-campo name="reaccion" label="Reacción observada" bag="alergia">
-                        <textarea id="reaccion" name="reaccion" rows="2" maxlength="2000" aria-describedby="reaccion-error" class="w-full min-w-0 rounded-lg border border-outline bg-surface px-3 py-2 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('reaccion') }}</textarea>
+                        <textarea id="reaccion" name="reaccion" rows="2" maxlength="2000" aria-describedby="reaccion-error" class="campo w-full min-w-0 px-3 py-2">{{ old('reaccion') }}</textarea>
                     </x-campo>
                     <x-campo name="observaciones" label="Observaciones" bag="alergia">
-                        <textarea id="observaciones" name="observaciones" rows="2" maxlength="2000" aria-describedby="observaciones-error" class="w-full min-w-0 rounded-lg border border-outline bg-surface px-3 py-2 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('observaciones') }}</textarea>
+                        <textarea id="observaciones" name="observaciones" rows="2" maxlength="2000" aria-describedby="observaciones-error" class="campo w-full min-w-0 px-3 py-2">{{ old('observaciones') }}</textarea>
                     </x-campo>
                     <x-boton class="w-fit text-sm">Registrar alergia</x-boton>
                 </form>
@@ -210,7 +210,7 @@
             @csrf
             <div class="flex flex-col gap-2">
                 <label for="contenido" class="text-sm font-semibold text-primary">Agregar nota de seguimiento</label>
-                <textarea id="contenido" name="contenido" rows="4" maxlength="10000" required class="rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">{{ old('contenido') }}</textarea>
+                <textarea id="contenido" name="contenido" rows="4" maxlength="10000" required class="campo px-4 py-3">{{ old('contenido') }}</textarea>
                 @error('contenido') <p class="text-sm text-error">{{ $message }}</p> @enderror
             </div>
             <label class="flex min-h-12 items-start gap-3 rounded-lg bg-error-container/50 px-4 py-3 text-sm font-semibold text-on-error-container">

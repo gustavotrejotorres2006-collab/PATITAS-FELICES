@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-5">
     <div class="flex flex-col gap-2">
         <label for="nombre" class="text-sm font-semibold text-primary">Nombre <span aria-hidden="true">*</span></label>
-        <input id="nombre" name="nombre" value="{{ old('nombre', $categoria->nombre ?? '') }}" maxlength="255" required class="min-h-12 rounded-lg border border-outline bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('nombre') aria-invalid="true" aria-describedby="nombre-ayuda nombre-error" @else aria-describedby="nombre-ayuda" @enderror>
+        <input id="nombre" name="nombre" value="{{ old('nombre', $categoria->nombre ?? '') }}" maxlength="255" required class="campo min-h-12 px-4 py-3" @error('nombre') aria-invalid="true" aria-describedby="nombre-ayuda nombre-error" @else aria-describedby="nombre-ayuda" @enderror>
         <p id="nombre-ayuda" class="text-sm text-on-surface-variant">Si el nombre contiene «cirugía», sus servicios se consideran quirúrgicos: se programan en quirófano, no en la agenda.</p>
         @error('nombre') <p id="nombre-error" class="text-sm text-error">{{ $message }}</p> @enderror
     </div>
