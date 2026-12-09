@@ -14,12 +14,25 @@
 @endsection
 
 @section('portal-header-actions')
-    @if ($puedeEditar ?? false)
-        <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
-            Editar ficha
-        </a>
-    @endif
+    @php
+        $usuarioActual = auth()->user();
+        $puedeFusionarMascota = $usuarioActual !== null
+            && ($usuarioActual->esAdministrador() || strtolower($usuarioActual->role?->nombre ?? '') === 'recepcionista');
+    @endphp
+    <div class="flex flex-wrap items-center gap-2">
+        @if ($puedeEditar ?? false)
+            <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                Editar ficha
+            </a>
+        @endif
+        @if ($puedeFusionarMascota)
+            <a href="{{ route('portal.mascotas.fusion.create', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">pets</span>
+                Fusionar con otra mascota
+            </a>
+        @endif
+    </div>
 @endsection
 
 @section('content')

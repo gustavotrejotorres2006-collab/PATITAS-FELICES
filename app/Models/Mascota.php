@@ -52,16 +52,48 @@ class Mascota extends Model
         'validado_at',
     ];
 
+    /**
+     * Conversiones de atributos. Las columnas de fusión (`fusionado_en_id`,
+     * `fusionado_at`, `fusionado_por`) no son asignables masivamente: solo las
+     * escribe el servicio de fusión con `forceFill()`.
+     *
+     * @var array<string, string>
+     */
     protected $casts = [
         'esterilizado' => 'boolean',
         'fecha_nacimiento' => 'date',
         'validado_at' => 'datetime',
         'deleted_at' => 'datetime',
+        'fusionado_at' => 'datetime',
     ];
 
     public function validador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'validado_por');
+    }
+
+    /**
+     * Mascota que conserva la información cuando esta fue fusionada en ella.
+     */
+    public function fusionadoEn(): BelongsTo
+    {
+        return $this->belongsTo(Mascota::class, 'fusionado_en_id');
+    }
+
+    /**
+     * Usuario que ejecutó la fusión de esta mascota.
+     */
+    public function fusionadoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'fusionado_por');
+    }
+
+    /**
+     * Indica si esta mascota es un duplicado ya fusionado en otra.
+     */
+    public function estaFusionada(): bool
+    {
+        return $this->fusionado_en_id !== null;
     }
 
     public function propietarios(): BelongsToMany
@@ -128,6 +160,15 @@ class Mascota extends Model
                 ->limit(self::LIMITE_CARTILLA + 1),
             'alergiasActivas',
         ]);
+    }
+
+    /**
+     * Excluye las mascotas duplicadas que ya fueron fusionadas en otra.
+     */
+    #[Scope]
+    protected function sinFusionar(Builder $query): void
+    {
+        $query->whereNull('mascotas.fusionado_en_id');
     }
 
     /**

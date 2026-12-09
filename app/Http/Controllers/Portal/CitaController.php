@@ -115,6 +115,7 @@ class CitaController extends Controller
         $propietarioSeleccionado = filter_var($propietarioId, FILTER_VALIDATE_INT) !== false
             ? Propietario::query()
                 ->activo()
+                ->sinFusionar()
                 ->whereKey((int) $propietarioId)
                 ->first(['id', 'codigo', 'nombre', 'apellido', 'telefono'])
             : null;

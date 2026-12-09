@@ -54,6 +54,19 @@ class PropietarioFactory extends Factory
     }
 
     /**
+     * Duplicado ya fusionado en `$destino`: inactivo y con la trazabilidad de la
+     * fusión. `fusionado_por` queda nulo salvo que se indique con `state()`.
+     */
+    public function fusionadoEn(Propietario $destino): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'estado' => 'inactivo',
+            'fusionado_en_id' => $destino->getKey(),
+            'fusionado_at' => now(),
+        ]);
+    }
+
+    /**
      * Crea y vincula `$cantidad` mascotas mediante el pivote `mascota_propietario`,
      * con el propietario como principal y el vínculo activo desde hoy.
      */

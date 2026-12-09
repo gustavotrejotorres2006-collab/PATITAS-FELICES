@@ -46,6 +46,43 @@ class VinculacionPropietarioService
      */
     public const PATRON_NUMERO_DOCUMENTO = '/\d{5,}/';
 
+    /**
+     * Resultado de la fusión para la cuenta: el duplicado no tiene cuenta.
+     */
+    public const FUSION_CUENTA_NINGUNA = 'ninguna';
+
+    /**
+     * Resultado de la fusión para la cuenta: ambos propietarios tienen la misma cuenta.
+     */
+    public const FUSION_CUENTA_MISMA = 'misma';
+
+    /**
+     * Resultado de la fusión para la cuenta: la cuenta del duplicado pasa al conservado.
+     */
+    public const FUSION_CUENTA_TRANSFERIR = 'transferir';
+
+    /**
+     * Resultado de la fusión para la cuenta: cada propietario tiene una cuenta distinta.
+     */
+    public const FUSION_CUENTA_CONFLICTO = 'conflicto';
+
+    /**
+     * Resultado de la fusión para la cuenta: hay una vinculación pendiente que impide fusionar.
+     */
+    public const FUSION_CUENTA_PENDIENTE = 'pendiente';
+
+    /**
+     * Resultado de la fusión para la cuenta: solo el conservado tiene cuenta y
+     * pasa a ver también las mascotas y el historial del duplicado.
+     */
+    public const FUSION_CUENTA_AMPLIAR = 'ampliar';
+
+    /**
+     * Mensaje cuando una fusión (de propietarios o de mascotas) afecta a una
+     * cuenta de cliente vinculada y el actor no es Administrador.
+     */
+    public const MENSAJE_FUSION_REQUIERE_ADMINISTRADOR = 'Esta fusión afecta a una cuenta de cliente vinculada; debe realizarla un Administrador';
+
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
 
     /**
@@ -270,6 +307,169 @@ class VinculacionPropietarioService
 
             return $vinculacionBloqueada;
         }, attempts: 3);
+    }
+
+    /**
+     * Determina qué ocurre con la cuenta de usuario al fusionar `$duplicado`
+     * en `$conservado` (solo lectura; una de las constantes `FUSION_CUENTA_*`):
+     *
+     * - `ninguna`: ninguno de los dos tiene cuenta.
+     * - `ampliar`: solo el conservado tiene cuenta; esa cuenta pasa a ver las
+     *   mascotas y el historial del duplicado.
+     * - `misma`: ambos tienen la misma cuenta; el duplicado la pierde.
+     * - `transferir`: solo el duplicado tiene cuenta; pasa al conservado.
+     * - `conflicto`: cada uno tiene una cuenta distinta.
+     * - `pendiente`: el duplicado tiene una vinculación pendiente, o el
+     *   conservado la tiene y habría que transferirle una cuenta.
+     */
+    public function accionCuentaPorFusion(Propietario $conservado, Propietario $duplicado): string
+    {
+        if ($this->tieneVinculacionPendiente($duplicado)) {
+            return self::FUSION_CUENTA_PENDIENTE;
+        }
+
+        if ($duplicado->user_id === null) {
+            return $conservado->user_id === null
+                ? self::FUSION_CUENTA_NINGUNA
+                : self::FUSION_CUENTA_AMPLIAR;
+        }
+
+        if ($conservado->user_id === null) {
+            return $this->tieneVinculacionPendiente($conservado)
+                ? self::FUSION_CUENTA_PENDIENTE
+                : self::FUSION_CUENTA_TRANSFERIR;
+        }
+
+        return (int) $conservado->user_id === (int) $duplicado->user_id
+            ? self::FUSION_CUENTA_MISMA
+            : self::FUSION_CUENTA_CONFLICTO;
+    }
+
+    /**
+     * Motivo por el que la cuenta impide la fusión, o NULL si puede hacerse.
+     *
+     * Toda fusión que afecta a una cuenta de cliente (`misma`, `transferir` o
+     * `ampliar`) exige que el actor sea Administrador, igual que vincular o
+     * revertir una vinculación; sin actor (vista previa genérica) ese
+     * requisito no se evalúa.
+     */
+    public function bloqueoCuentaPorFusion(string $accion, ?User $actor): ?string
+    {
+        return match ($accion) {
+            self::FUSION_CUENTA_CONFLICTO => 'Los dos propietarios están vinculados a cuentas de usuario distintas; deshaz una de las vinculaciones antes de fusionarlos.',
+            self::FUSION_CUENTA_PENDIENTE => 'Hay una vinculación de cuenta pendiente en uno de los propietarios; resuélvela antes de fusionarlos.',
+            self::FUSION_CUENTA_MISMA,
+            self::FUSION_CUENTA_TRANSFERIR,
+            self::FUSION_CUENTA_AMPLIAR => $actor !== null && ! $actor->esAdministrador()
+                ? self::MENSAJE_FUSION_REQUIERE_ADMINISTRADOR
+                : null,
+            default => null,
+        };
+    }
+
+    /**
+     * Ajusta la cuenta de usuario al fusionar `$duplicado` en `$conservado`.
+     *
+     * Debe invocarse dentro de la transacción de `FusionPropietarioService`,
+     * con ambos propietarios ya bloqueados (`lockForUpdate`). Bloquea después
+     * la cuenta y las vinculaciones activas implicadas, respetando el orden
+     * propietarios → mascotas → cuenta/vinculación de la fusión.
+     *
+     * - Sin cuenta en ninguno: no hace nada.
+     * - Cuenta solo en el conservado (solo Administrador): no cambia ninguna
+     *   vinculación; la cuenta pasa a ver lo que se movió del duplicado.
+     * - Misma cuenta (solo Administrador): el duplicado queda sin cuenta y su vinculación activa
+     *   pasa a `revertida` con el motivo «Fusionada en {código}».
+     * - Transferencia (solo Administrador): se revierte la vinculación del
+     *   duplicado, la cuenta pasa al conservado y se crea en él una vinculación
+     *   activa con el método `fusion` y la fotografía (`snapshot`) del conservado.
+     * - Cuentas distintas o vinculación pendiente: se rechaza.
+     *
+     * No registra auditoría propia: el resultado se incluye en la auditoría de
+     * la fusión.
+     *
+     * @return array{accion: string, user_id?: int, vinculacion_revertida_id?: int|null, vinculacion_id?: int}
+     *
+     * @throws ValidationException
+     */
+    public function transferirPorFusion(Propietario $conservado, Propietario $duplicado, User $actor): array
+    {
+        $accion = $this->accionCuentaPorFusion($conservado, $duplicado);
+        $bloqueo = $this->bloqueoCuentaPorFusion($accion, $actor);
+
+        if ($bloqueo !== null) {
+            throw ValidationException::withMessages(['cuenta' => [$bloqueo]]);
+        }
+
+        if ($accion === self::FUSION_CUENTA_NINGUNA) {
+            return ['accion' => $accion];
+        }
+
+        if ($accion === self::FUSION_CUENTA_AMPLIAR) {
+            return ['accion' => $accion, 'user_id' => (int) $conservado->user_id];
+        }
+
+        $cuentaId = (int) $duplicado->user_id;
+
+        if ($accion === self::FUSION_CUENTA_TRANSFERIR) {
+            User::query()->whereKey($cuentaId)->lockForUpdate()->first(['users.id']);
+        }
+
+        $vinculacionRevertida = VinculacionPropietario::query()
+            ->where('propietario_id', $duplicado->id)
+            ->activa()
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->first();
+
+        $vinculacionRevertida?->forceFill([
+            'estado' => VinculacionPropietario::ESTADO_REVERTIDA,
+            'revertida_por' => $actor->id,
+            'revertida_at' => now(),
+            'motivo_reversion' => 'Fusionada en '.$conservado->codigo,
+        ])->save();
+
+        $duplicado->forceFill(['user_id' => null])->save();
+
+        if ($accion === self::FUSION_CUENTA_MISMA) {
+            return [
+                'accion' => $accion,
+                'user_id' => $cuentaId,
+                'vinculacion_revertida_id' => $vinculacionRevertida?->id,
+            ];
+        }
+
+        $conservado->forceFill(['user_id' => $cuentaId])->save();
+
+        $vinculacion = VinculacionPropietario::query()->create([
+            'propietario_id' => $conservado->id,
+            'user_id' => $cuentaId,
+            'estado' => VinculacionPropietario::ESTADO_ACTIVA,
+            'metodo_verificacion' => VinculacionPropietario::METODO_FUSION,
+            'evidencia' => null,
+            'solicitada_por' => $actor->id,
+            'verificada_por' => $actor->id,
+            'vinculada_at' => now(),
+            'snapshot' => $this->snapshot($conservado),
+        ]);
+
+        return [
+            'accion' => $accion,
+            'user_id' => $cuentaId,
+            'vinculacion_revertida_id' => $vinculacionRevertida?->id,
+            'vinculacion_id' => $vinculacion->id,
+        ];
+    }
+
+    /**
+     * Indica si el propietario tiene una vinculación pendiente.
+     */
+    private function tieneVinculacionPendiente(Propietario $propietario): bool
+    {
+        return VinculacionPropietario::query()
+            ->where('propietario_id', $propietario->id)
+            ->where('estado', VinculacionPropietario::ESTADO_PENDIENTE)
+            ->exists();
     }
 
     /**

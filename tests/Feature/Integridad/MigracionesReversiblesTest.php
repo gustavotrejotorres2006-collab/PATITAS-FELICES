@@ -490,3 +490,73 @@ describe('ventas ligadas a citas y atenciones (Etapa 6, funcionalidad 5)', funct
         expect($llaves->only(['cita_id', 'atencion_id'])->all())->toEqual(['cita_id' => 'restrict', 'atencion_id' => 'restrict']);
     });
 });
+
+describe('fusión de propietarios y mascotas duplicados (Etapa 7)', function (): void {
+    $migracion = fn (): object => require database_path('migrations/2026_12_08_221937_add_fusion_columns_to_propietarios_and_mascotas_table.php');
+
+    it('crea en MariaDB las llaves de fusión y las revierte antes que sus columnas', function () use ($migracion): void {
+        $sentencias = fn (string $tabla): array => [
+            "alter table `{$tabla}` add `fusionado_en_id` bigint unsigned null",
+            "alter table `{$tabla}` add constraint `{$tabla}_fusionado_en_id_foreign` foreign key (`fusionado_en_id`) references `{$tabla}` (`id`) on delete restrict",
+            "alter table `{$tabla}` add `fusionado_at` timestamp null",
+            "alter table `{$tabla}` add `fusionado_por` bigint unsigned null",
+            "alter table `{$tabla}` add constraint `{$tabla}_fusionado_por_foreign` foreign key (`fusionado_por`) references `users` (`id`) on delete set null",
+        ];
+
+        expect(migracionesSentenciasMariadb($migracion(), 'up'))->toBe([...$sentencias('propietarios'), ...$sentencias('mascotas')])
+            ->and(migracionesSentenciasMariadb($migracion(), 'down'))->toBe(collect(['mascotas', 'propietarios'])
+            ->flatMap(fn (string $tabla): array => [
+                "alter table `{$tabla}` drop foreign key `{$tabla}_fusionado_por_foreign`",
+                "alter table `{$tabla}` drop `fusionado_por`",
+                "alter table `{$tabla}` drop `fusionado_at`",
+                "alter table `{$tabla}` drop foreign key `{$tabla}_fusionado_en_id_foreign`",
+                "alter table `{$tabla}` drop `fusionado_en_id`",
+            ])
+            ->all());
+    });
+
+    it('conserva en SQLite los registros que dependen de propietarios y mascotas al reconstruir las tablas', function () use ($migracion): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+        migracionesConConexion('migraciones_aisladas', fn () => $migracion()->down());
+        $conexion = DB::connection('migraciones_aisladas');
+        $propietarioId = $conexion->table('propietarios')->insertGetId(['codigo' => 'P-1', 'nombre' => 'Ana']);
+        $mascotaId = $conexion->table('mascotas')->insertGetId(['codigo' => 'M-1', 'nombre' => 'Firulais', 'especie' => 'perro']);
+        $conexion->table('mascota_propietario')->insert(['mascota_id' => $mascotaId, 'propietario_id' => $propietarioId]);
+        $conexion->table('permisos_mascota')->insert(['mascota_id' => $mascotaId, 'propietario_id' => $propietarioId, 'permiso' => 'ver']);
+
+        migracionesConConexion('migraciones_aisladas', fn () => $migracion()->up());
+
+        expect($conexion->table('mascota_propietario')->count())->toBe(1)
+            ->and($conexion->table('permisos_mascota')->count())->toBe(1);
+    });
+
+    it('impide en SQLite borrar el registro destino de una fusión y anula el usuario que la ejecutó', function (): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+        $llaves = collect(['propietarios', 'mascotas'])->mapWithKeys(fn (string $tabla): array => [
+            $tabla => collect(Schema::connection('migraciones_aisladas')->getForeignKeys($tabla))
+                ->filter(fn (array $llave): bool => str_starts_with($llave['columns'][0], 'fusionado_'))
+                ->mapWithKeys(fn (array $llave): array => [$llave['columns'][0] => $llave['foreign_table'].' on delete '.$llave['on_delete']])
+                ->sortKeys()
+                ->all(),
+        ]);
+
+        expect($llaves->all())->toEqual([
+            'propietarios' => ['fusionado_en_id' => 'propietarios on delete restrict', 'fusionado_por' => 'users on delete set null'],
+            'mascotas' => ['fusionado_en_id' => 'mascotas on delete restrict', 'fusionado_por' => 'users on delete set null'],
+        ]);
+    });
+});
+
+describe('teléfono normalizado de propietarios (Etapa 7)', function (): void {
+    it('crea en MariaDB la columna y su índice, y los revierte soltando antes el índice', function (): void {
+        $migracion = require database_path('migrations/2026_12_08_221936_add_telefono_normalizado_to_propietarios_table.php');
+
+        expect(migracionesSentenciasMariadb($migracion, 'up'))->toBe([
+            'alter table `propietarios` add `telefono_normalizado` varchar(10) null',
+            'alter table `propietarios` add index `propietarios_telefono_normalizado_index`(`telefono_normalizado`)',
+        ])->and(migracionesSentenciasMariadb($migracion, 'down'))->toBe([
+            'alter table `propietarios` drop index `propietarios_telefono_normalizado_index`',
+            'alter table `propietarios` drop `telefono_normalizado`',
+        ]);
+    });
+});

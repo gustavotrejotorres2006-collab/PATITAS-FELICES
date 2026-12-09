@@ -27,12 +27,22 @@
                 Editar
             </a>
         @endif
+        @if ($puedeFusionar ?? false)
+            <a href="{{ route('portal.propietarios.fusion.create', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
+                Fusionar duplicado
+            </a>
+        @endif
     </div>
 @endsection
 
 @section('content')
     <section class="flex flex-col gap-6">
         <x-alerta-exito variante="suave" />
+
+        @if (($puedeFusionar ?? false) && ($posiblesDuplicados ?? collect())->isNotEmpty())
+            @include('portal.propietarios.partials.posibles-duplicados-ficha', ['propietario' => $propietario, 'posiblesDuplicados' => $posiblesDuplicados])
+        @endif
 
         <article class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
             <div>

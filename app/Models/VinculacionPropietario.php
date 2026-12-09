@@ -30,6 +30,11 @@ class VinculacionPropietario extends Model
 
     public const METODO_PRESENCIAL = 'presencial';
 
+    /**
+     * Vinculación trasladada desde un propietario duplicado al fusionarlo.
+     */
+    public const METODO_FUSION = 'fusion';
+
     protected $table = 'vinculaciones_propietario';
 
     protected $fillable = [

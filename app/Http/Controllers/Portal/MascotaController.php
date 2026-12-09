@@ -25,6 +25,7 @@ class MascotaController extends Controller
         $search = trim($filters['buscar'] ?? '');
 
         $mascotas = Mascota::query()
+            ->sinFusionar()
             ->with([
                 'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
             ])
@@ -58,10 +59,20 @@ class MascotaController extends Controller
      * Ficha de la mascota con su cartilla (vacunaciones y alergias activas,
      * `Mascota::cargarCartilla()`); no muestra atenciones ni notas clínicas.
      * El detalle clínico de la cartilla (reacción y observaciones de alergias,
-     * lote de vacunas) solo se muestra con `$verDetalleClinico`.
+     * lote de vacunas) solo se muestra con `$verDetalleClinico`. Una mascota
+     * ya fusionada redirige a la ficha de la conservada.
      */
-    public function show(Request $request, Mascota $mascota): View
+    public function show(Request $request, Mascota $mascota): View|RedirectResponse
     {
+        if ($mascota->estaFusionada()) {
+            $conservada = Mascota::withTrashed()->find($mascota->fusionado_en_id, ['id', 'codigo', 'nombre']);
+            $nombre = $conservada === null ? 'otra mascota' : "{$conservada->codigo} · {$conservada->nombre}";
+
+            return redirect()
+                ->route('portal.mascotas.show', $mascota->fusionado_en_id)
+                ->with('success', "Este registro se fusionó en {$nombre}.");
+        }
+
         $mascota->load([
             'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
         ]);
@@ -72,13 +83,23 @@ class MascotaController extends Controller
         return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico'));
     }
 
+    /**
+     * Formulario de edición; 404 si la mascota ya fue fusionada.
+     */
     public function edit(Mascota $mascota): View
     {
+        abort_if($mascota->estaFusionada(), 404);
+
         return view('portal.mascotas.edit', compact('mascota'));
     }
 
+    /**
+     * Actualiza los datos de la mascota; 404 si ya fue fusionada.
+     */
     public function update(MascotaRequest $request, Mascota $mascota): RedirectResponse
     {
+        abort_if($mascota->estaFusionada(), 404);
+
         $this->mascotaService->update(
             $mascota,
             $request->datosMascota(),

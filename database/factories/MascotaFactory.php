@@ -64,6 +64,19 @@ class MascotaFactory extends Factory
     }
 
     /**
+     * Duplicado ya fusionado en `$destino`: inactivo y con la trazabilidad de la
+     * fusión. `fusionado_por` queda nulo salvo que se indique con `state()`.
+     */
+    public function fusionadaEn(Mascota $destino): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'estado' => 'inactivo',
+            'fusionado_en_id' => $destino->getKey(),
+            'fusionado_at' => now(),
+        ]);
+    }
+
+    /**
      * Mascota de especie gato.
      */
     public function gato(): static

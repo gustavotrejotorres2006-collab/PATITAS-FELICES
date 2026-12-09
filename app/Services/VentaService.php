@@ -510,7 +510,15 @@ class VentaService
      * Bloquea y valida la cita y la atención, y determina el propietario.
      *
      * Si solo llega la atención, se bloquea su cita (si la tiene). Orden:
-     * cita y después atención.
+     * cita, atención y después el propietario. El propietario se lee con
+     * `lockForUpdate()` para serializar la venta con la fusión de propietarios
+     * (`FusionPropietarioService`): mientras una fusión está en curso la venta
+     * espera y, al terminar, el duplicado ya está inactivo y se rechaza, de
+     * modo que ninguna venta nueva queda colgando de él. La fusión bloquea en
+     * orden inverso (propietario y después citas y atenciones), así que la
+     * concurrencia también puede resolverse por interbloqueo: el motor aborta
+     * una de las dos transacciones y esta se reintenta (`attempts: 3`), ya
+     * con el estado confirmado por la otra.
      *
      * @param  array<string, mixed>  $datos
      * @return array{0: ?Cita, 1: ?Atencion, 2: ?int}
@@ -554,7 +562,11 @@ class VentaService
             throw ValidationException::withMessages(['atencion_id' => 'La atención no pertenece al propietario seleccionado.']);
         }
 
-        if ($propietarioId !== null && ! Propietario::query()->whereKey($propietarioId)->where('estado', 'activo')->exists()) {
+        $propietario = $propietarioId === null
+            ? null
+            : Propietario::query()->whereKey($propietarioId)->lockForUpdate()->first(['id', 'estado']);
+
+        if ($propietarioId !== null && ($propietario === null || $propietario->estado !== 'activo')) {
             throw ValidationException::withMessages([
                 $propietarioIndicado !== null ? 'propietario_id' : $campoCita => 'El propietario no existe o está inactivo.',
             ]);

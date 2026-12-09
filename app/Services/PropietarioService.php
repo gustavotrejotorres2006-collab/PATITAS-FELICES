@@ -31,17 +31,6 @@ class PropietarioService
      */
     private const LIMITE_DUPLICADOS = 10;
 
-    /**
-     * Número mínimo de dígitos para comparar teléfonos.
-     */
-    private const MINIMO_DIGITOS_TELEFONO = 7;
-
-    /**
-     * Expresión SQL portable (SQLite/MariaDB) que reduce el teléfono
-     * almacenado a sus dígitos, quitando los separadores admitidos.
-     */
-    private const TELEFONO_NORMALIZADO_SQL = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(telefono, ' ', ''), '-', ''), '(', ''), ')', ''), '.', ''), '+', '')";
-
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
 
     /**
@@ -83,31 +72,33 @@ class PropietarioService
     }
 
     /**
-     * Propietarios (activos o inactivos, no eliminados) que comparten el
-     * teléfono —comparando solo dígitos— o el correo —sin distinguir
-     * mayúsculas— con los datos indicados. Nunca compara por nombre.
+     * Propietarios (activos o inactivos, no eliminados ni fusionados) que
+     * comparten el teléfono —comparando `telefono_normalizado`, es decir, los
+     * últimos 10 dígitos según `Propietario::normalizarTelefono()`— o el
+     * correo —sin distinguir mayúsculas— con los datos indicados. Nunca
+     * compara por nombre.
      *
      * @return Collection<int, Propietario>
      */
     public function posiblesDuplicados(?string $telefono, ?string $email, ?int $excluirId = null): Collection
     {
-        $digitos = $this->soloDigitos($telefono);
-        $compararTelefono = strlen($digitos) >= self::MINIMO_DIGITOS_TELEFONO;
+        $telefonoNormalizado = Propietario::normalizarTelefono($telefono);
         $correo = Str::lower(trim((string) $email));
         $compararCorreo = $correo !== '';
 
-        if (! $compararTelefono && ! $compararCorreo) {
+        if ($telefonoNormalizado === null && ! $compararCorreo) {
             return new Collection;
         }
 
         return Propietario::query()
-            ->where(function (Builder $query) use ($compararTelefono, $digitos, $compararCorreo, $correo): void {
-                if ($compararTelefono) {
-                    $query->orWhereRaw(self::TELEFONO_NORMALIZADO_SQL.' = ?', [$digitos]);
+            ->sinFusionar()
+            ->where(function (Builder $query) use ($telefonoNormalizado, $compararCorreo, $correo): void {
+                if ($telefonoNormalizado !== null) {
+                    $query->orWhere('propietarios.telefono_normalizado', $telefonoNormalizado);
                 }
 
                 if ($compararCorreo) {
-                    $query->orWhereRaw('LOWER(email) = ?', [$correo]);
+                    $query->orWhereRaw('LOWER(propietarios.email) = ?', [$correo]);
                 }
             })
             ->when($excluirId !== null, fn (Builder $query) => $query->whereKeyNot($excluirId))
@@ -115,6 +106,18 @@ class PropietarioService
             ->orderBy('apellido')
             ->limit(self::LIMITE_DUPLICADOS)
             ->get(['id', 'codigo', 'nombre', 'apellido', 'telefono', 'email', 'estado']);
+    }
+
+    /**
+     * Posibles duplicados de un propietario ya registrado (mismo teléfono
+     * normalizado o mismo correo), excluyéndolo a él mismo, a los fusionados
+     * y a los eliminados lógicamente. Lo usan la ficha y la pantalla de fusión.
+     *
+     * @return Collection<int, Propietario>
+     */
+    public function posiblesDuplicadosDe(Propietario $propietario): Collection
+    {
+        return $this->posiblesDuplicados($propietario->telefono, $propietario->email, $propietario->getKey());
     }
 
     /**
@@ -139,7 +142,7 @@ class PropietarioService
     }
 
     /**
-     * Busca propietarios activos por código, nombre, apellido, teléfono o
+     * Busca propietarios activos y no fusionados por código, nombre, apellido, teléfono o
      * correo, ordenados por nombre y limitados a `$limite` resultados.
      *
      * @return Collection<int, Propietario>
@@ -148,6 +151,7 @@ class PropietarioService
     {
         return Propietario::query()
             ->activo()
+            ->sinFusionar()
             ->buscar($termino)
             ->orderBy('nombre')
             ->orderBy('apellido')
@@ -195,13 +199,13 @@ class PropietarioService
      */
     public function resumenDuplicados(Collection $duplicados, array $datos): array
     {
-        $digitos = $this->soloDigitos($datos['telefono'] ?? null);
+        $telefono = Propietario::normalizarTelefono($datos['telefono'] ?? null);
         $correo = Str::lower(trim((string) ($datos['email'] ?? '')));
 
-        return $duplicados->map(function (Propietario $duplicado) use ($digitos, $correo): array {
+        return $duplicados->map(function (Propietario $duplicado) use ($telefono, $correo): array {
             $coincidePor = [];
 
-            if ($digitos !== '' && $this->soloDigitos($duplicado->telefono) === $digitos) {
+            if ($telefono !== null && Propietario::normalizarTelefono($duplicado->telefono) === $telefono) {
                 $coincidePor[] = 'telefono';
             }
 

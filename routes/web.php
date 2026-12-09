@@ -13,6 +13,8 @@ use App\Http\Controllers\Portal\ConfiguracionClinicaController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\DevolucionController;
 use App\Http\Controllers\Portal\EspecialidadController;
+use App\Http\Controllers\Portal\FusionMascotaController;
+use App\Http\Controllers\Portal\FusionPropietarioController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
 use App\Http\Controllers\Portal\MascotaController;
@@ -126,6 +128,28 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         Route::resource('propietarios', PropietarioController::class)
             ->only(['index', 'create', 'store', 'show']);
         Route::resource('mascotas', MascotaController::class)->only(['index', 'show']);
+        Route::middleware('throttle:fusion-consulta')->group(function (): void {
+            Route::get('propietarios/{propietario}/fusion', [FusionPropietarioController::class, 'create'])
+                ->whereNumber('propietario')
+                ->name('propietarios.fusion.create');
+            Route::get('propietarios/{propietario}/fusion/{duplicado}', [FusionPropietarioController::class, 'preview'])
+                ->whereNumber(['propietario', 'duplicado'])
+                ->name('propietarios.fusion.preview');
+            Route::get('mascotas/{mascota}/fusion', [FusionMascotaController::class, 'create'])
+                ->whereNumber('mascota')
+                ->name('mascotas.fusion.create');
+            Route::get('mascotas/{mascota}/fusion/{duplicado}', [FusionMascotaController::class, 'preview'])
+                ->whereNumber(['mascota', 'duplicado'])
+                ->name('mascotas.fusion.preview');
+        });
+        Route::middleware('throttle:fusion-escritura')->group(function (): void {
+            Route::post('propietarios/{propietario}/fusion/{duplicado}', [FusionPropietarioController::class, 'store'])
+                ->whereNumber(['propietario', 'duplicado'])
+                ->name('propietarios.fusion.store');
+            Route::post('mascotas/{mascota}/fusion/{duplicado}', [FusionMascotaController::class, 'store'])
+                ->whereNumber(['mascota', 'duplicado'])
+                ->name('mascotas.fusion.store');
+        });
         Route::get('propietarios/{propietario}/mascotas/create', [MascotaController::class, 'create'])
             ->name('propietarios.mascotas.create');
         Route::post('propietarios/{propietario}/mascotas', [MascotaController::class, 'store'])

@@ -38,8 +38,8 @@ class MascotaService
     }
 
     /**
-     * Mascotas activas con vínculo activo con el propietario, ordenadas por
-     * nombre, con las columnas necesarias para agendar una cita.
+     * Mascotas activas y no fusionadas con vínculo activo con el propietario,
+     * ordenadas por nombre, con las columnas necesarias para agendar una cita.
      *
      * @return Collection<int, Mascota>
      */
@@ -47,6 +47,7 @@ class MascotaService
     {
         return Mascota::query()
             ->activaDePropietario($propietario->id)
+            ->sinFusionar()
             ->orderBy('nombre')
             ->get(['id', 'nombre', 'especie', 'raza']);
     }

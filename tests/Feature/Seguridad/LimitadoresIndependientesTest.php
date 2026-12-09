@@ -9,12 +9,17 @@
  * - `vinculacion-consulta` (30/min): `portal.propietarios.vinculacion.create`.
  * - `vinculacion-escritura` (10/min): `portal.propietarios.vinculaciones.store`
  *   y `portal.vinculaciones.revertir`, que comparten cupo entre sí.
+ * - `fusion-consulta` (30/min): elección del duplicado y vista previa de la
+ *   fusión de propietarios y de mascotas.
+ * - `fusion-escritura` (5/min): `portal.propietarios.fusion.store` y
+ *   `portal.mascotas.fusion.store`, que comparten cupo entre sí.
  *
  * También cubre la redirección al índice al deshacer la vinculación de una
  * ficha eliminada lógicamente.
  */
 
 use App\Models\VinculacionPropietario;
+use Database\Factories\MascotaFactory;
 use Database\Factories\ProfesionalFactory;
 use Database\Factories\PropietarioFactory;
 use Database\Factories\ServicioFactory;
@@ -126,6 +131,57 @@ it('comparte entre vincular y deshacer el cupo de diez escrituras por minuto', f
 
     $this->post($urlRevertir, limitadoresDatosReversion())->assertTooManyRequests();
     $this->post($urlVincular)->assertTooManyRequests();
+});
+
+it('bloquea con 429 la sexta fusión del minuto en ambas rutas sin consumir el cupo de consulta', function (): void {
+    $this->freezeTime();
+    $duplicado = PropietarioFactory::new()->create();
+    $propietarioMascotas = PropietarioFactory::new()->create();
+    $conservada = MascotaFactory::new()->conPropietario($propietarioMascotas)->create();
+    $duplicada = MascotaFactory::new()->conPropietario($propietarioMascotas)->create();
+    $urlPropietarios = route('portal.propietarios.fusion.store', [$this->propietario, $duplicado]);
+    $urlMascotas = route('portal.mascotas.fusion.store', [$conservada, $duplicada]);
+
+    foreach (range(1, 3) as $intento) {
+        $this->post($urlPropietarios)->assertRedirect()->assertSessionHasErrors('huella');
+    }
+
+    foreach (range(1, 2) as $intento) {
+        $this->post($urlMascotas)->assertRedirect()->assertSessionHasErrors('huella');
+    }
+
+    $this->post($urlPropietarios)->assertTooManyRequests();
+    $this->post($urlMascotas)->assertTooManyRequests();
+    $this->get(route('portal.propietarios.fusion.preview', [$this->propietario, $duplicado]))->assertOk();
+    expect($duplicado->fresh()->fusionado_en_id)->toBeNull()
+        ->and($duplicada->fresh()->fusionado_en_id)->toBeNull();
+});
+
+it('lleva un cupo de fusión por usuario', function (): void {
+    $this->freezeTime();
+    $url = route('portal.propietarios.fusion.store', [$this->propietario, PropietarioFactory::new()->create()]);
+
+    foreach (range(1, 5) as $intento) {
+        $this->post($url)->assertRedirect();
+    }
+
+    $this->post($url)->assertTooManyRequests();
+    $this->actingAs(UserFactory::new()->recepcionista()->create())
+        ->post($url)
+        ->assertRedirect()
+        ->assertSessionHasErrors('huella');
+});
+
+it('bloquea con 429 la consulta 31 de las pantallas de fusión', function (): void {
+    $this->freezeTime();
+    $url = route('portal.propietarios.fusion.create', $this->propietario);
+
+    foreach (range(1, 30) as $intento) {
+        $this->get($url)->assertOk();
+    }
+
+    $this->get($url)->assertTooManyRequests();
+    $this->get(route('portal.mascotas.fusion.create', MascotaFactory::new()->conPropietario()->create()))->assertTooManyRequests();
 });
 
 it('redirige al índice al deshacer la vinculación de una ficha eliminada lógicamente', function (): void {
