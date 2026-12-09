@@ -37,7 +37,7 @@ jobs:
 
     steps:
       - name: Obtener el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Preparar PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -46,10 +46,10 @@ jobs:
           extensions: mbstring, intl, pdo_sqlite, bcmath
           coverage: none
 
-      - name: Preparar Node.js 22
-        uses: actions/setup-node@v4
+      - name: Preparar Node.js 24
+        uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
 
       - name: Instalar dependencias de PHP (con desarrollo, para las pruebas)
