@@ -12,6 +12,7 @@
  * MariaDB en modo `pretend`, que genera el SQL sin conectarse a ningún servidor.
  */
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -402,6 +403,56 @@ describe('caja abierta única por usuario (Etapa 6, funcionalidad 4)', function 
         ])->and(migracionesSentenciasMariadb($migracion(), 'down'))->toBe([
             'alter table `cajas` drop index `cajas_abierta_usuario_id_unique`',
             'alter table `cajas` drop `abierta_usuario_id`',
+        ]);
+    });
+});
+
+describe('índices redundantes de atenciones y notas clínicas', function (): void {
+    /**
+     * Instancia de la migración que elimina los índices redundantes.
+     */
+    $migracion = fn (): object => require database_path('migrations/2026_12_08_220915_drop_redundant_indexes_from_atenciones_and_notas_clinicas.php');
+
+    /**
+     * Indica si existe cada índice redundante en la conexión aislada.
+     *
+     * @return array{cita: bool, notas: bool}
+     */
+    $estado = fn (): array => [
+        'cita' => Schema::connection('migraciones_aisladas')->hasIndex('atenciones', 'atenciones_cita_id_index'),
+        'notas' => Schema::connection('migraciones_aisladas')->hasIndex('notas_clinicas', 'notas_clinicas_atencion_version_index'),
+    ];
+
+    it('es idempotente en ambos sentidos en SQLite', function () use ($migracion, $estado): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+        migracionesConConexion('migraciones_aisladas', fn () => $migracion()->up());
+        $trasSubir = $estado();
+
+        migracionesConConexion('migraciones_aisladas', function () use ($migracion): void {
+            $migracion()->down();
+            $migracion()->down();
+        });
+
+        expect($trasSubir)->toBe(['cita' => false, 'notas' => false])
+            ->and($estado())->toBe(['cita' => true, 'notas' => true]);
+    });
+
+    it('conserva el índice si ningún otro índice lo cubre', function () use ($migracion, $estado): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+
+        migracionesConConexion('migraciones_aisladas', function () use ($migracion): void {
+            $migracion()->down();
+            Schema::table('atenciones', fn (Blueprint $table) => $table->dropUnique('atenciones_cita_id_unique'));
+            $migracion()->up();
+        });
+
+        expect($estado())->toBe(['cita' => true, 'notas' => false]);
+    });
+
+    it('vuelve a crear en MariaDB los índices redundantes al revertir', function () use ($migracion): void {
+        expect(migracionesSentenciasMariadb($migracion(), 'down'))->toBe([
+            'alter table `notas_clinicas` add index `notas_clinicas_atencion_version_index`(`atencion_id`, `version`)',
+            'alter table `atenciones` add index `atenciones_cita_id_index`(`cita_id`)',
         ]);
     });
 });
