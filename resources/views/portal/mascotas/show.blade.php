@@ -61,10 +61,6 @@
                 <p class="mt-1 text-on-surface">{{ $mascota->color ?: 'No registrado' }}</p>
             </div>
             <div>
-                <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Microchip</p>
-                <p class="mt-1 break-all text-on-surface">{{ $mascota->microchip ?: 'No registrado' }}</p>
-            </div>
-            <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Esterilización</p>
                 <p class="mt-1 text-on-surface">{{ $mascota->esterilizado ? 'Sí' : 'No' }}</p>
             </div>

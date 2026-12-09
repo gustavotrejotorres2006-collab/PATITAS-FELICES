@@ -116,7 +116,6 @@
                             <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
                         </div>
                         <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
-                        <p class="text-sm text-on-surface-variant">{{ $mascota->microchip ? 'Microchip: '.$mascota->microchip : 'Sin microchip registrado' }}</p>
                     </article>
                 @empty
                     <div class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-8 text-center sm:col-span-2 xl:col-span-3">

@@ -43,7 +43,6 @@ class Mascota extends Model
         'sexo',
         'fecha_nacimiento',
         'color',
-        'microchip',
         'esterilizado',
         'foto_path',
         'observaciones',

@@ -60,7 +60,7 @@ function recepcionDatosMascota(array $cambios = []): array
         'nombre' => 'Moka',
         'especie' => 'perro',
         'raza' => 'Mestiza',
-        'microchip' => 'CHIP-RECEPCION-1',
+        'color' => 'Canela claro',
     ], $cambios);
 }
 
@@ -505,11 +505,11 @@ describe('alta de mascota', function (): void {
             ->and($auditoria->user_id)->toBe($recepcionista->id)
             ->and($auditoria->datos_nuevos['codigo'])->toBe($mascota->codigo)
             ->and($auditoria->datos_nuevos['propietario_id'])->toBe($propietario->id)
-            ->and($auditoria->datos_nuevos['campos'])->toContain('nombre', 'especie', 'raza', 'microchip');
+            ->and($auditoria->datos_nuevos['campos'])->toContain('nombre', 'especie', 'raza', 'color');
 
         $registro = (string) Auditoria::query()->whereKey($auditoria->id)->toBase()->value('datos_nuevos');
 
-        foreach (['Moka', 'Mestiza', 'CHIP-RECEPCION-1'] as $valor) {
+        foreach (['Moka', 'Mestiza', 'Canela claro'] as $valor) {
             expect($registro)->not->toContain($valor);
         }
     });

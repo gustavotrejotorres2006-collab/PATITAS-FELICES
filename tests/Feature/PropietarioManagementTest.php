@@ -170,7 +170,6 @@ class PropietarioManagementTest extends TestCase
                 'sexo' => 'hembra',
                 'fecha_nacimiento' => '2023-02-10',
                 'color' => 'café',
-                'microchip' => 'CHIP-0001',
                 'esterilizado' => '1',
                 'observaciones' => 'Alergia estacional',
                 'codigo' => 'M-FAKE',
@@ -179,7 +178,7 @@ class PropietarioManagementTest extends TestCase
             ])
             ->assertRedirect(route('portal.propietarios.show', $owner));
 
-        $pet = Mascota::query()->where('microchip', 'CHIP-0001')->firstOrFail();
+        $pet = Mascota::query()->where('nombre', 'Moka')->firstOrFail();
 
         $this->assertModelExists($pet);
         $this->assertTrue($pet->esterilizado);
@@ -212,26 +211,6 @@ class PropietarioManagementTest extends TestCase
         $this->assertDatabaseCount('mascota_propietario', 0);
     }
 
-    public function test_pet_registration_rejects_a_microchip_already_used_by_another_pet(): void
-    {
-        $administrator = $this->createAdministrator();
-        $owner = $this->createOwner();
-        $this->createPet($owner, ['microchip' => 'CHIP-DUPLICADO']);
-
-        $this->actingAs($administrator)
-            ->from(route('portal.propietarios.mascotas.create', $owner))
-            ->post(route('portal.propietarios.mascotas.store', $owner), [
-                'nombre' => 'Otra mascota',
-                'especie' => 'gato',
-                'microchip' => 'CHIP-DUPLICADO',
-            ])
-            ->assertRedirect(route('portal.propietarios.mascotas.create', $owner))
-            ->assertSessionHasErrors('microchip');
-
-        $this->assertDatabaseCount('mascotas', 1);
-        $this->assertDatabaseCount('mascota_propietario', 1);
-    }
-
     public function test_pet_cannot_be_registered_for_an_inactive_owner(): void
     {
         $administrator = $this->createAdministrator();
@@ -247,7 +226,6 @@ class PropietarioManagementTest extends TestCase
                 'especie' => 'perro',
                 'sexo' => 'hembra',
                 'fecha_nacimiento' => '2023-02-10',
-                'microchip' => 'CHIP-INACTIVO',
             ])
             ->assertNotFound();
 
@@ -271,6 +249,25 @@ class PropietarioManagementTest extends TestCase
         $this->actingAs($administrator)
             ->get(route('portal.propietarios.mascotas.create', $owner))
             ->assertOk();
+    }
+
+    public function test_pet_forms_no_longer_offer_the_microchip_field(): void
+    {
+        $administrator = $this->createAdministrator();
+        $owner = $this->createOwner();
+        $pet = $this->createPet($owner);
+
+        $this->actingAs($administrator)
+            ->get(route('portal.propietarios.mascotas.create', $owner))
+            ->assertOk()
+            ->assertSee('name="color"', false)
+            ->assertDontSee(['microchip', 'Microchip']);
+
+        $this->actingAs($administrator)
+            ->get(route('portal.mascotas.edit', $pet))
+            ->assertOk()
+            ->assertSee('name="color"', false)
+            ->assertDontSee(['microchip', 'Microchip']);
     }
 
     public function test_inactive_owner_detail_hides_the_pet_registration_link(): void
@@ -328,7 +325,6 @@ class PropietarioManagementTest extends TestCase
         $owner = $this->createOwner();
         $pet = $this->createPet($owner, [
             'codigo' => 'M-EDITAR',
-            'microchip' => 'CHIP-EDITAR',
             'validado_por' => $administrator->id,
         ]);
 
@@ -339,7 +335,6 @@ class PropietarioManagementTest extends TestCase
                 'raza' => 'Criolla',
                 'sexo' => 'hembra',
                 'color' => 'gris',
-                'microchip' => 'CHIP-EDITAR',
                 'esterilizado' => '1',
                 'observaciones' => 'Control anual',
                 'codigo' => 'M-ALTERADO',
@@ -361,30 +356,6 @@ class PropietarioManagementTest extends TestCase
             'propietario_id' => $owner->id,
             'es_principal' => true,
         ]);
-    }
-
-    public function test_pet_update_rejects_a_microchip_owned_by_another_pet(): void
-    {
-        $administrator = $this->createAdministrator();
-        $owner = $this->createOwner();
-        $petWithChip = $this->createPet($owner, ['microchip' => 'CHIP-EXISTENTE']);
-        $petToUpdate = $this->createPet($owner, [
-            'codigo' => 'M-002',
-            'nombre' => 'Coco',
-        ]);
-
-        $this->actingAs($administrator)
-            ->from(route('portal.mascotas.edit', $petToUpdate))
-            ->put(route('portal.mascotas.update', $petToUpdate), [
-                'nombre' => 'Coco',
-                'especie' => 'gato',
-                'microchip' => 'CHIP-EXISTENTE',
-            ])
-            ->assertRedirect(route('portal.mascotas.edit', $petToUpdate))
-            ->assertSessionHasErrors('microchip');
-
-        $this->assertSame('CHIP-EXISTENTE', $petWithChip->refresh()->microchip);
-        $this->assertNull($petToUpdate->refresh()->microchip);
     }
 
     public function test_soft_deleted_pet_is_not_available_for_detail_or_update(): void

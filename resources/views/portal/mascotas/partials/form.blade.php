@@ -64,11 +64,6 @@
         @error($campoClave('color')) <p id="{{ $campoError('color') }}" class="text-sm text-error">{{ $message }}</p> @enderror
     </div>
     <div class="flex flex-col gap-2 sm:col-span-2">
-        <label for="{{ $campoId('microchip') }}" class="text-sm font-semibold text-primary">Número de microchip</label>
-        <input id="{{ $campoId('microchip') }}" name="{{ $campoNombre('microchip') }}" value="{{ old($campoClave('microchip'), $modeloMascota->microchip ?? '') }}" maxlength="255" class="{{ $claseCampo }}" @error($campoClave('microchip')) aria-invalid="true" aria-describedby="{{ $campoError('microchip') }}" @enderror>
-        @error($campoClave('microchip')) <p id="{{ $campoError('microchip') }}" class="text-sm text-error">{{ $message }}</p> @enderror
-    </div>
-    <div class="flex flex-col gap-2 sm:col-span-2">
         <label for="{{ $campoId('observaciones') }}" class="text-sm font-semibold text-primary">Observaciones</label>
         <textarea id="{{ $campoId('observaciones') }}" name="{{ $campoNombre('observaciones') }}" rows="4" maxlength="5000" aria-describedby="{{ $campoId('observaciones') }}-ayuda @error($campoClave('observaciones')) {{ $campoError('observaciones') }} @enderror" class="campo px-4 py-3" @error($campoClave('observaciones')) aria-invalid="true" @enderror>{{ old($campoClave('observaciones'), $modeloMascota->observaciones ?? '') }}</textarea>
         <p id="{{ $campoId('observaciones') }}-ayuda" class="text-sm leading-5 text-on-surface-variant">Solo datos administrativos o de manejo (p. ej., carácter, cuidados al recibirla). La información clínica se registra en la atención.</p>

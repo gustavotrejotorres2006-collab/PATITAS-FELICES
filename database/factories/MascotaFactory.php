@@ -26,12 +26,12 @@ class MascotaFactory extends Factory
     protected $model = Mascota::class;
 
     /**
-     * Estado por defecto: perro activo, sin microchip ni validación.
+     * Estado por defecto: perro activo y sin validación.
      *
      * El código sigue el formato de `MascotaService::create()`; `especie` y `sexo`
      * usan los valores aceptados por `MascotaController`.
      *
-     * @return array{codigo: string, nombre: string, especie: string, raza: string, sexo: string, fecha_nacimiento: string, color: string, microchip: null, esterilizado: bool, foto_path: null, observaciones: null, estado: string, validado_por: null, validado_at: null}
+     * @return array{codigo: string, nombre: string, especie: string, raza: string, sexo: string, fecha_nacimiento: string, color: string, esterilizado: bool, foto_path: null, observaciones: null, estado: string, validado_por: null, validado_at: null}
      */
     public function definition(): array
     {
@@ -43,7 +43,6 @@ class MascotaFactory extends Factory
             'sexo' => fake()->randomElement(['macho', 'hembra']),
             'fecha_nacimiento' => fake()->dateTimeBetween('-10 years', '-3 months')->format('Y-m-d'),
             'color' => fake()->safeColorName(),
-            'microchip' => null,
             'esterilizado' => false,
             'foto_path' => null,
             'observaciones' => null,

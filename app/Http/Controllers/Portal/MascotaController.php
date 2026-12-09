@@ -33,7 +33,7 @@ class MascotaController extends Controller
                 $patron = '%'.Propietario::escaparLike($search).'%';
 
                 $query->where(function (Builder $query) use ($patron): void {
-                    foreach (['codigo', 'nombre', 'especie', 'microchip'] as $columna) {
+                    foreach (['codigo', 'nombre', 'especie'] as $columna) {
                         $query->orWhereRaw("mascotas.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
                     }
 

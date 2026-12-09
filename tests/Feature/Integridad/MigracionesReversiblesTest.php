@@ -560,3 +560,48 @@ describe('teléfono normalizado de propietarios (Etapa 7)', function (): void {
         ]);
     });
 });
+
+describe('eliminación del microchip de mascotas', function (): void {
+    $migracion = fn (): object => require database_path('migrations/2026_12_08_230255_drop_microchip_from_mascotas_table.php');
+
+    /**
+     * Indica si existen la columna y su índice único en la conexión aislada.
+     *
+     * @return array{columna: bool, indice: bool}
+     */
+    $estado = fn (): array => [
+        'columna' => Schema::connection('migraciones_aisladas')->hasColumn('mascotas', 'microchip'),
+        'indice' => Schema::connection('migraciones_aisladas')->hasIndex('mascotas', 'mascotas_microchip_unique', 'unique'),
+    ];
+
+    it('deja la tabla sin la columna ni su índice tras migrar', function () use ($estado): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+
+        expect($estado())->toBe(['columna' => false, 'indice' => false]);
+    });
+
+    it('es idempotente en ambos sentidos en SQLite', function () use ($migracion, $estado): void {
+        Artisan::call('migrate', ['--database' => 'migraciones_aisladas', '--no-interaction' => true]);
+
+        migracionesConConexion('migraciones_aisladas', function () use ($migracion): void {
+            $migracion()->down();
+            $migracion()->down();
+        });
+        $trasRevertir = $estado();
+
+        migracionesConConexion('migraciones_aisladas', function () use ($migracion): void {
+            $migracion()->up();
+            $migracion()->up();
+        });
+
+        expect($trasRevertir)->toBe(['columna' => true, 'indice' => true])
+            ->and($estado())->toBe(['columna' => false, 'indice' => false]);
+    });
+
+    it('recrea en MariaDB la columna después de color y su índice único al revertir', function () use ($migracion): void {
+        expect(migracionesSentenciasMariadb($migracion(), 'down'))->toBe([
+            'alter table `mascotas` add `microchip` varchar(255) null after `color`',
+            'alter table `mascotas` add unique `mascotas_microchip_unique`(`microchip`)',
+        ]);
+    });
+});
