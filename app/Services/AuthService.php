@@ -11,10 +11,10 @@ use Illuminate\Validation\ValidationException;
 class AuthService
 {
     /**
-     * Mensaje para las cuentas de cliente (rol «Propietario»), que aún no
-     * tienen acceso al portal del personal.
+     * Mensaje para las cuentas de cliente (rol «Propietario»), que no inician
+     * sesión con contraseña sino con su cuenta de Google.
      */
-    public const MENSAJE_CUENTA_CLIENTE = 'Tu cuenta de cliente todavía no tiene acceso a este portal.';
+    public const MENSAJE_CUENTA_CLIENTE = 'Las cuentas de cliente inician sesión con «Continuar con Google».';
 
     /**
      * Autentica al usuario solo si su cuenta está activa y tiene un rol activo.

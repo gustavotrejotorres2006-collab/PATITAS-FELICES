@@ -546,7 +546,7 @@ describe('inicio de sesión de cuentas cliente', function (): void {
         $this->post(route('login.store'), ['email' => $cuenta->email, 'password' => 'password'])
             ->assertSessionHasErrors(['email' => AuthService::MENSAJE_CUENTA_CLIENTE]);
 
-        expect(AuthService::MENSAJE_CUENTA_CLIENTE)->toBe('Tu cuenta de cliente todavía no tiene acceso a este portal.');
+        expect(AuthService::MENSAJE_CUENTA_CLIENTE)->toBe('Las cuentas de cliente inician sesión con «Continuar con Google».');
         $this->assertGuest();
     });
 

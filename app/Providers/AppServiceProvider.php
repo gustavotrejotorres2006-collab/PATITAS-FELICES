@@ -73,9 +73,16 @@ class AppServiceProvider extends ServiceProvider
      * - `comercial-escritura`: escrituras de caja (abrir, movimientos, cerrar) y
      *   registro de ventas, 30/min. Cupo holgado para un mostrador con mucha
      *   actividad, pero que frena el envío automatizado de formularios.
+     * - `login-google`: inicio de sesión con Google de los clientes (redirección
+     *   a Google y callback, `auth.google.*`), 10/min por IP: las rutas son de
+     *   invitado, por lo que no hay usuario con el que contar.
      */
     private function configurePortalRateLimiters(): void
     {
+        RateLimiter::for('login-google', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('login-google|'.$request->ip());
+        });
+
         RateLimiter::for('agenda-clientes', function (Request $request): Limit {
             return Limit::perMinute(60)->by('agenda-clientes|'.($request->user()?->id ?? $request->ip()));
         });
