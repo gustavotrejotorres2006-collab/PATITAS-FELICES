@@ -349,7 +349,7 @@ describe('cuentas y fichas', function (): void {
         'cuenta inactiva' => [fn (): User => UserFactory::new()->conRol('Propietario')->inactivo()->create(['email' => 'cuenta@example.com'])],
         'rol Propietario inactivo' => [fn (): User => UserFactory::new()->create([
             'email' => 'cuenta@example.com',
-            'role_id' => Role::query()->create(['nombre' => 'Propietario', 'activo' => false])->id,
+            'role_id' => Role::query()->updateOrCreate(['nombre' => 'Propietario'], ['activo' => false])->id,
         ])],
     ]);
 
@@ -560,7 +560,7 @@ describe('inicio de sesión de cuentas cliente', function (): void {
     })->with([
         'contraseña incorrecta' => [fn (): User => vinculacionCuentaCliente(), 'incorrecta'],
         'rol Propietario inactivo' => [fn (): User => UserFactory::new()->create([
-            'role_id' => Role::query()->create(['nombre' => 'Propietario', 'activo' => false])->id,
+            'role_id' => Role::query()->updateOrCreate(['nombre' => 'Propietario'], ['activo' => false])->id,
         ]), 'password'],
     ]);
 });

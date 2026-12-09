@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Cliente\InicioController;
 use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\BloqueoAgendaController;
@@ -43,6 +44,16 @@ Route::middleware('guest')->group(function (): void {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+/*
+ * Portal de propietarios (cuentas de cliente con rol Propietario).
+ */
+Route::middleware(['auth', 'role:Propietario'])
+    ->prefix('mi-cuenta')
+    ->name('cliente.')
+    ->group(function (): void {
+        Route::get('/', InicioController::class)->name('inicio');
+    });
 
 Route::middleware(['auth', 'role:Administrador'])
     ->prefix('portal')

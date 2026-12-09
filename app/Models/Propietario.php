@@ -16,11 +16,41 @@ class Propietario extends Model
 {
     use SoftDeletes;
 
+    /**
+     * Origen de la ficha: capturada por el personal de la clínica.
+     */
+    public const ORIGEN_CLINICA = 'clinica';
+
+    /**
+     * Origen de la ficha: registrada por el propio cliente desde el portal de propietarios.
+     */
+    public const ORIGEN_PORTAL = 'portal';
+
+    /**
+     * Valores válidos de la columna `origen`.
+     *
+     * @var list<string>
+     */
+    public const ORIGENES = [self::ORIGEN_CLINICA, self::ORIGEN_PORTAL];
+
     protected $table = 'propietarios';
+
+    /**
+     * Valores por defecto de los atributos, iguales a los de la base de datos
+     * para que el modelo recién creado los refleje sin recargarse.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'origen' => self::ORIGEN_CLINICA,
+    ];
 
     /**
      * Atributos asignables masivamente. `user_id` queda fuera a propósito: la
      * cuenta del propietario solo la asigna o retira `VinculacionPropietarioService`.
+     * `origen` tampoco es asignable: vale `clinica` por defecto y solo el alta
+     * desde el portal de propietarios lo fija explícitamente (`forceFill()`)
+     * a `portal`, de modo que un formulario no pueda falsearlo.
      *
      * @var list<string>
      */

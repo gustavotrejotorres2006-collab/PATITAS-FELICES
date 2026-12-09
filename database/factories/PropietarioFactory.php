@@ -54,6 +54,16 @@ class PropietarioFactory extends Factory
     }
 
     /**
+     * Ficha registrada por el propio cliente desde el portal de propietarios.
+     */
+    public function desdePortal(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'origen' => Propietario::ORIGEN_PORTAL,
+        ]);
+    }
+
+    /**
      * Duplicado ya fusionado en `$destino`: inactivo y con la trazabilidad de la
      * fusión. `fusionado_por` queda nulo salvo que se indique con `state()`.
      */

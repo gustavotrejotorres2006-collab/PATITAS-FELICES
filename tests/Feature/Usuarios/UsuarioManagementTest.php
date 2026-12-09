@@ -221,7 +221,7 @@ describe('alta', function (): void {
     ]);
 
     it('rechaza los roles que no se asignan desde aquí', function (string $rol): void {
-        Role::query()->create(['nombre' => $rol, 'activo' => true]);
+        Role::query()->updateOrCreate(['nombre' => $rol], ['activo' => true]);
 
         $this->actingAs(usuarioGestionAdministrador())
             ->post(route('portal.usuarios.store'), usuarioGestionDatos(['rol' => $rol]))
@@ -231,7 +231,7 @@ describe('alta', function (): void {
     })->with(['Propietario', 'Veterinario']);
 
     it('ignora role_id y estado enviados en el formulario', function (): void {
-        $propietario = Role::query()->create(['nombre' => 'Propietario', 'activo' => true]);
+        $propietario = Role::query()->updateOrCreate(['nombre' => 'Propietario'], ['activo' => true]);
 
         $this->actingAs(usuarioGestionAdministrador())
             ->post(route('portal.usuarios.store'), usuarioGestionDatos([
