@@ -2,11 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\Atencion;
+use App\Models\Cirugia;
+use App\Models\Cita;
 use App\Models\Propietario;
+use App\Models\Venta;
+use App\Models\VinculacionPropietario;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PropietarioService
 {
@@ -14,6 +20,11 @@ class PropietarioService
      * Mensaje de error cuando el alta coincide con un propietario existente.
      */
     public const MENSAJE_POSIBLE_DUPLICADO = 'Ya existe un propietario registrado con el mismo teléfono o correo. Revisa las coincidencias: selecciona el existente o confirma que se trata de otra persona.';
+
+    /**
+     * Acción de auditoría del borrado definitivo de un propietario sin historial.
+     */
+    public const ACCION_ELIMINADO_DEFINITIVAMENTE = 'propietario_eliminado_definitivamente';
 
     /**
      * Número máximo de coincidencias que devuelve `posiblesDuplicados()`.
@@ -208,5 +219,118 @@ class PropietarioService
                 'coincide_por' => $coincidePor,
             ];
         })->values()->all();
+    }
+
+    /**
+     * Elimina físicamente (`forceDelete`) un propietario que no tenga historial y
+     * registra la operación en la auditoría sin copiar sus datos personales.
+     *
+     * Bloquea la fila del propietario (incluso si ya estaba dado de baja con
+     * soft delete) para que nadie le agregue historial entre la verificación y
+     * el borrado.
+     *
+     * @throws ValidationException Si el propietario conserva historial.
+     */
+    public function eliminarDefinitivamente(
+        Propietario $propietario,
+        ?int $userId = null,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): void {
+        DB::transaction(function () use ($propietario, $userId, $ip, $userAgent): void {
+            $bloqueado = Propietario::withTrashed()
+                ->whereKey($propietario->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->asegurarEliminacionDefinitivaPermitida($bloqueado);
+
+            $bloqueado->forceDelete();
+
+            $this->auditoriaService->registrar(
+                self::ACCION_ELIMINADO_DEFINITIVAMENTE,
+                'propietario',
+                $bloqueado->id,
+                ['codigo' => $bloqueado->codigo],
+                null,
+                $userId,
+                $ip,
+                $userAgent,
+            );
+        }, attempts: 3);
+    }
+
+    /**
+     * Guard reutilizable: lanza una excepción con un mensaje claro si el
+     * propietario tiene historial y, por tanto, no admite el borrado definitivo.
+     *
+     * Lo invocan `eliminarDefinitivamente()` y el evento `forceDeleting` del
+     * modelo `Propietario`, de modo que también protege un `forceDelete()`
+     * directo sobre el modelo.
+     *
+     * @throws ValidationException
+     */
+    public function asegurarEliminacionDefinitivaPermitida(Propietario $propietario): void
+    {
+        $motivos = $this->motivosHistorial($propietario);
+
+        if ($motivos === []) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'propietario' => sprintf(
+                'No se puede eliminar definitivamente al propietario %s porque conserva historial (%s). Desactívalo en lugar de eliminarlo.',
+                $propietario->codigo,
+                implode(', ', $motivos),
+            ),
+        ]);
+    }
+
+    /**
+     * Indica si el propietario tiene historial que impide su borrado definitivo.
+     */
+    public function tieneHistorial(Propietario $propietario): bool
+    {
+        return $this->motivosHistorial($propietario) !== [];
+    }
+
+    /**
+     * Describe el historial que conserva el propietario. Una lista vacía
+     * significa que puede eliminarse definitivamente.
+     *
+     * Se considera historial:
+     * - Cualquier vínculo con mascotas, activo o inactivo e incluidas las
+     *   mascotas dadas de baja con soft delete (sus citas, atenciones y ventas
+     *   dependen de ese vínculo).
+     * - Citas, atenciones, ventas o cirugías registradas a su nombre.
+     * - Una cuenta de usuario vinculada o cualquier registro en la bitácora de
+     *   vinculaciones.
+     *
+     * @return list<string>
+     */
+    public function motivosHistorial(Propietario $propietario): array
+    {
+        $id = $propietario->getKey();
+
+        $verificaciones = [
+            'mascotas vinculadas' => fn (): bool => DB::table('mascota_propietario')->where('propietario_id', $id)->exists(),
+            'citas' => fn (): bool => Cita::query()->where('propietario_id', $id)->exists(),
+            'atenciones' => fn (): bool => Atencion::query()->where('propietario_id', $id)->exists(),
+            'ventas' => fn (): bool => Venta::query()->where('propietario_id', $id)->exists(),
+            'cirugías' => fn (): bool => Cirugia::query()->where('propietario_id', $id)->exists(),
+            'cuenta de usuario vinculada' => fn (): bool => $propietario->user_id !== null
+                || VinculacionPropietario::query()->where('propietario_id', $id)->exists(),
+        ];
+
+        $motivos = [];
+
+        foreach ($verificaciones as $motivo => $verificar) {
+            if ($verificar()) {
+                $motivos[] = $motivo;
+            }
+        }
+
+        return $motivos;
     }
 }

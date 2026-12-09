@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PropietarioService;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,21 @@ class Propietario extends Model
     protected $casts = [
         'deleted_at' => 'datetime',
     ];
+
+    /**
+     * Impide el borrado definitivo (`forceDelete()`) de un propietario con
+     * historial delegando en `PropietarioService::asegurarEliminacionDefinitivaPermitida()`.
+     *
+     * El borrado lógico (`delete()`) no se ve afectado. Un borrado masivo por
+     * query builder o `forceDeleteQuietly()` no dispara eventos de modelo y queda
+     * protegido únicamente por las llaves foráneas de la base de datos.
+     */
+    protected static function booted(): void
+    {
+        static::forceDeleting(function (Propietario $propietario): void {
+            app(PropietarioService::class)->asegurarEliminacionDefinitivaPermitida($propietario);
+        });
+    }
 
     public function user(): BelongsTo
     {
