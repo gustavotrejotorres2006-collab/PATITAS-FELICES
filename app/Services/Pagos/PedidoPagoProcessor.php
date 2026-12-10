@@ -2,25 +2,46 @@
 
 namespace App\Services\Pagos;
 
+use App\Models\Devolucion;
+use App\Models\DevolucionDetalle;
 use App\Models\LoteInventario;
+use App\Models\Pago;
 use App\Models\PagoEnLinea;
 use App\Models\Pedido;
 use App\Models\PedidoDetalle;
 use App\Models\Producto;
+use App\Models\Reembolso;
 use App\Models\User;
 use App\Models\Venta;
+use App\Models\VentaDetalle;
+use App\Models\VentaDetalleLote;
 use App\Services\AuditoriaService;
+use App\Services\DevolucionService;
 use App\Services\Dinero;
 use App\Services\InventarioService;
 use App\Services\VentaService;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use UnexpectedValueException;
 
 class PedidoPagoProcessor implements ProcesadorPagoEnLinea
 {
+    /**
+     * Método de pago y de reembolso de las ventas en línea.
+     */
+    public const METODO_MERCADO_PAGO = 'mercado_pago';
+
+    /**
+     * Motivos de cancelación que admiten reconfirmar el pedido si después
+     * llega un pago aprobado (reserva vencida o reintento tras un rechazo).
+     * Cualquier otro motivo provoca el reembolso automático del pago.
+     *
+     * @var list<string>
+     */
+    public const MOTIVOS_RECONFIRMABLES = ['expirado', 'pago_rechazado'];
+
     public function __construct(
         private VentaService $ventaService,
         private MercadoPagoClient $mercadoPago,
@@ -47,7 +68,7 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
 
             if (
                 $pedido->estado === Pedido::ESTADO_CANCELADO
-                && $pedido->cancelado_motivo !== 'expirado'
+                && ! in_array($pedido->cancelado_motivo, self::MOTIVOS_RECONFIRMABLES, true)
             ) {
                 return true;
             }
@@ -164,6 +185,52 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
         $this->aplicarReembolso($pago, $actor, $ip, $userAgent);
     }
 
+    /**
+     * Registra un contracargo: no revierte la venta ni el inventario, pero
+     * deja constancia para conciliación. La entrega queda bloqueada porque
+     * el pago local ya no está `approved` (ver `PedidoService::entregar()`).
+     */
+    public function contracargo(PagoEnLinea $pago): void
+    {
+        DB::transaction(function () use ($pago): void {
+            $pedido = Pedido::query()
+                ->whereKey($pago->pagable_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->auditoriaService->registrar(
+                'pedido_contracargo',
+                'pedido',
+                $pedido->id,
+                null,
+                [
+                    'estado' => $pedido->estado,
+                    'venta_id' => $pedido->venta_id,
+                    'total' => Dinero::deCentavos($pago->monto),
+                    'mp_payment_id' => $pago->mp_payment_id,
+                ],
+                null,
+                null,
+                null,
+            );
+        }, attempts: 3);
+    }
+
+    /**
+     * Aplica un reembolso ya confirmado por Mercado Pago.
+     *
+     * El pedido se vuelve a bloquear y su estado se revalida aquí, después de
+     * la llamada a la API, para cerrar la carrera con la entrega:
+     *
+     * - `pagado` o `listo_para_recoger`: la mercancía sigue en la clínica y se
+     *   reingresa a los mismos lotes que consumió la venta.
+     * - `entregado`: la mercancía ya salió; se registra el reembolso sin tocar
+     *   el inventario y se deja una auditoría para conciliación.
+     *
+     * Si existe venta, se registra una devolución completa con su reembolso
+     * por `mercado_pago` (sin caja) y la venta queda `devuelta`, de modo que
+     * el reporte de ventas resta el ingreso el día del reembolso.
+     */
     private function aplicarReembolso(
         PagoEnLinea $pago,
         ?User $actor,
@@ -189,48 +256,39 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
                 'reembolsado_at' => $pagoBloqueado->reembolsado_at ?? now(),
             ])->save();
 
-            if ($pedido->venta_id !== null) {
-                $venta = Venta::query()
-                    ->whereKey($pedido->venta_id)
-                    ->with(['detalles' => fn (HasMany $query) => $query
-                        ->where('tipo', VentaService::TIPO_PRODUCTO)
-                        ->orderBy('id')
-                        ->with(['lotes' => fn (HasMany $query) => $query->orderBy('id')])])
-                    ->firstOrFail();
-                $productoIds = $venta->detalles
-                    ->pluck('producto_id')
-                    ->filter()
-                    ->map(fn (mixed $id): int => (int) $id)
-                    ->unique()
-                    ->sort()
-                    ->values();
-
-                Producto::query()
-                    ->withTrashed()
-                    ->whereKey($productoIds->all())
-                    ->orderBy('id')
-                    ->lockForUpdate()
-                    ->get(['id']);
-
-                foreach ($venta->detalles as $detalle) {
-                    foreach ($detalle->lotes as $detalleLote) {
-                        $this->inventarioService->reingresarALote(
-                            LoteInventario::query()->findOrFail($detalleLote->lote_id),
-                            (int) round((float) $detalleLote->cantidad * 1000),
-                            $actor,
-                            'Reembolso del pedido '.$pedido->folio,
-                            Pedido::class,
-                            (int) $pedido->getKey(),
-                        );
-                    }
-                }
-            }
-
             $estadoAnterior = $pedido->estado;
+            $reingresaInventario = in_array(
+                $estadoAnterior,
+                [Pedido::ESTADO_PAGADO, Pedido::ESTADO_LISTO_PARA_RECOGER],
+                true,
+            );
+            $devolucion = $pedido->venta_id === null
+                ? null
+                : $this->registrarDevolucion($pedido, $pagoBloqueado, $reingresaInventario, $actor);
+
             $pedido->update([
                 'estado' => Pedido::ESTADO_REEMBOLSADO,
                 'reservado_hasta' => null,
             ]);
+
+            if ($estadoAnterior === Pedido::ESTADO_ENTREGADO) {
+                $this->auditoriaService->registrar(
+                    'pedido_reembolso_entregado_por_conciliar',
+                    'pedido',
+                    $pedido->id,
+                    ['estado' => $estadoAnterior],
+                    [
+                        'estado' => Pedido::ESTADO_REEMBOLSADO,
+                        'total' => Dinero::deCentavos($pagoBloqueado->monto),
+                        'mp_payment_id' => $pagoBloqueado->mp_payment_id,
+                        'motivo' => 'Se reembolsó un pedido ya entregado; la mercancía no se reingresó al inventario.',
+                    ],
+                    $actor?->getKey(),
+                    $ip,
+                    $userAgent,
+                );
+            }
+
             $this->auditoriaService->registrar(
                 'pedido_reembolsado',
                 'pedido',
@@ -238,13 +296,135 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
                 ['estado' => $estadoAnterior],
                 [
                     'estado' => Pedido::ESTADO_REEMBOLSADO,
-                    'total' => Dinero::deCentavos($pago->monto),
+                    'total' => Dinero::deCentavos($pagoBloqueado->monto),
+                    'devolucion' => $devolucion?->folio,
+                    'reingreso_inventario' => $devolucion !== null && $reingresaInventario,
                 ],
                 $actor?->getKey(),
                 $ip,
                 $userAgent,
             );
         }, attempts: 3);
+    }
+
+    /**
+     * Registra la devolución completa de la venta en línea del pedido, su
+     * reembolso por Mercado Pago y, si corresponde, el reingreso a los lotes.
+     *
+     * Debe llamarse dentro de una transacción con el pedido bloqueado.
+     */
+    private function registrarDevolucion(
+        Pedido $pedido,
+        PagoEnLinea $pago,
+        bool $reingresaInventario,
+        ?User $actor,
+    ): ?Devolucion {
+        $venta = Venta::query()
+            ->whereKey($pedido->venta_id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        if ($venta->estado === VentaService::ESTADO_DEVUELTA) {
+            return null;
+        }
+
+        $detalles = VentaDetalle::query()
+            ->where('venta_id', $venta->id)
+            ->orderBy('id')
+            ->get();
+        $productoIds = $detalles
+            ->where('tipo', VentaService::TIPO_PRODUCTO)
+            ->pluck('producto_id')
+            ->filter()
+            ->map(fn (mixed $id): int => (int) $id)
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($reingresaInventario) {
+            Producto::query()
+                ->withTrashed()
+                ->whereKey($productoIds->all())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get(['id']);
+        }
+
+        $devolucion = Devolucion::query()->create([
+            'folio' => 'DEV-'.Str::upper((string) Str::ulid()),
+            'venta_id' => $venta->id,
+            'usuario_id' => $actor?->getKey(),
+            'autorizado_por' => $actor?->getKey(),
+            'fecha' => now(),
+            'motivo' => 'Reembolso en Mercado Pago del pedido '.$pedido->folio.'.',
+            'total' => $venta->getRawOriginal('total'),
+            'estado' => DevolucionService::ESTADO_PROCESADA,
+        ]);
+
+        foreach ($detalles as $detalle) {
+            $esProducto = $detalle->tipo === VentaService::TIPO_PRODUCTO;
+            $reingresa = $reingresaInventario && $esProducto;
+
+            DevolucionDetalle::query()->create([
+                'devolucion_id' => $devolucion->id,
+                'venta_detalle_id' => $detalle->id,
+                'cantidad' => $detalle->getRawOriginal('cantidad'),
+                'monto' => $detalle->getRawOriginal('total'),
+                'condicion_producto' => $reingresa ? DevolucionService::DESTINO_REINGRESO : null,
+                'reingresa_inventario' => $reingresa,
+            ]);
+
+            if (! $esProducto) {
+                continue;
+            }
+
+            $consumos = VentaDetalleLote::query()
+                ->where('venta_detalle_id', $detalle->id)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($consumos as $consumo) {
+                $libre = (int) round((float) $consumo->getRawOriginal('cantidad') * 1000)
+                    - (int) round((float) $consumo->getRawOriginal('cantidad_devuelta') * 1000);
+
+                if ($libre <= 0) {
+                    continue;
+                }
+
+                $consumo->update(['cantidad_devuelta' => $consumo->getRawOriginal('cantidad')]);
+
+                if ($reingresa) {
+                    $this->inventarioService->reingresarALote(
+                        LoteInventario::query()->findOrFail($consumo->lote_id),
+                        $libre,
+                        $actor,
+                        'Reembolso del pedido '.$pedido->folio,
+                        Pedido::class,
+                        (int) $pedido->getKey(),
+                    );
+                }
+            }
+        }
+
+        $pagoVenta = Pago::query()
+            ->where('venta_id', $venta->id)
+            ->where('metodo', self::METODO_MERCADO_PAGO)
+            ->orderBy('id')
+            ->first();
+
+        Reembolso::query()->create([
+            'devolucion_id' => $devolucion->id,
+            'pago_id' => $pagoVenta?->id,
+            'caja_id' => null,
+            'metodo' => self::METODO_MERCADO_PAGO,
+            'monto' => $venta->getRawOriginal('total'),
+            'referencia' => $pago->mp_payment_id,
+        ]);
+
+        $venta->update(['estado' => VentaService::ESTADO_DEVUELTA]);
+
+        return $devolucion;
     }
 
     private function solicitarReembolsoSinExistencias(PagoEnLinea $pago): void
@@ -272,11 +452,20 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
             throw new UnexpectedValueException('Mercado Pago devolvió un estado de reembolso no reconocido.');
         }
 
-        $pago->forceFill([
-            'estado_mp' => 'refunded',
-            'reembolsado_at' => $pago->reembolsado_at ?? now(),
-        ])->save();
+        $pagoActualizado = DB::transaction(function () use ($pago): PagoEnLinea {
+            $pagoBloqueado = PagoEnLinea::query()
+                ->whereKey($pago->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $this->reembolsado($pago->fresh());
+            $pagoBloqueado->forceFill([
+                'estado_mp' => 'refunded',
+                'reembolsado_at' => $pagoBloqueado->reembolsado_at ?? now(),
+            ])->save();
+
+            return $pagoBloqueado;
+        }, attempts: 3);
+
+        $this->reembolsado($pagoActualizado);
     }
 }

@@ -68,6 +68,7 @@ class PedidoService
                 ->whereKey($cuenta->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+            $this->exigirSinPedidoPendiente($cuentaBloqueada);
             $cantidades = $this->normalizarCarrito($carrito);
             $productos = Producto::query()
                 ->whereKey(array_keys($cantidades))
@@ -319,6 +320,8 @@ class PedidoService
                 ]);
             }
 
+            $this->exigirPagoAprobado($pedido);
+
             $pedido->update(['estado' => Pedido::ESTADO_LISTO_PARA_RECOGER]);
             $this->auditoriaService->registrar(
                 'pedido_listo_para_recoger',
@@ -348,6 +351,8 @@ class PedidoService
                     'pedido' => 'Solo se pueden entregar pedidos marcados como listos para recoger.',
                 ]);
             }
+
+            $this->exigirPagoAprobado($pedido);
 
             $pedido->update([
                 'estado' => Pedido::ESTADO_ENTREGADO,
@@ -426,7 +431,9 @@ class PedidoService
             $pago = $pedido->pagoEnLinea()->lockForUpdate()->firstOrFail();
 
             if ($pago->estado_mp !== 'approved' || $pago->mp_payment_id === null) {
-                throw LogicException('El pedido no tiene un pago aprobado que se pueda reembolsar.');
+                throw ValidationException::withMessages([
+                    'pedido' => 'El pago de este pedido no está aprobado en Mercado Pago (puede estar reembolsado o en contracargo), por lo que no se puede reembolsar desde aquí. Revisa el pago en el panel de Mercado Pago.',
+                ]);
             }
 
             return $pago;
@@ -515,6 +522,46 @@ class PedidoService
             });
 
         return $liberados;
+    }
+
+    /**
+     * Rechaza un pedido nuevo si la cuenta ya tiene otro pendiente de pago
+     * con la reserva vigente. Debe llamarse con la fila de la cuenta
+     * bloqueada para serializar dos solicitudes simultáneas.
+     *
+     * @throws ValidationException
+     */
+    private function exigirSinPedidoPendiente(User $cuenta): void
+    {
+        $pendiente = Pedido::query()
+            ->where('user_id', $cuenta->getKey())
+            ->where('estado', Pedido::ESTADO_PENDIENTE_PAGO)
+            ->where('reservado_hasta', '>', now())
+            ->exists();
+
+        if ($pendiente) {
+            throw ValidationException::withMessages([
+                'carrito' => 'Ya tienes un pedido pendiente de pago. Termina de pagarlo desde «Mis pedidos» o espera a que venza su reserva para iniciar otra compra.',
+            ]);
+        }
+    }
+
+    /**
+     * Impide preparar o entregar un pedido cuyo pago dejó de estar aprobado
+     * (reembolso o contracargo notificados por Mercado Pago). Debe llamarse
+     * con el pedido bloqueado.
+     *
+     * @throws ValidationException
+     */
+    private function exigirPagoAprobado(Pedido $pedido): void
+    {
+        $pago = $pedido->pagoEnLinea()->lockForUpdate()->first();
+
+        if ($pago !== null && $pago->estado_mp !== 'approved') {
+            throw ValidationException::withMessages([
+                'pedido' => 'El pago de este pedido ya no está aprobado en Mercado Pago (fue reembolsado o tiene un contracargo). No entregues la mercancía y consulta al Administrador.',
+            ]);
+        }
     }
 
     /**

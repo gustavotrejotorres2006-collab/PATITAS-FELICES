@@ -19,4 +19,11 @@ interface ProcesadorPagoEnLinea
     public function rechazado(PagoEnLinea $pago): void;
 
     public function reembolsado(PagoEnLinea $pago): void;
+
+    /**
+     * Atiende un contracargo (`charged_back`): el tarjetahabiente desconoció
+     * el cargo y Mercado Pago retiró el dinero. El procesador no revierte
+     * operaciones por sí mismo; deja constancia para la conciliación.
+     */
+    public function contracargo(PagoEnLinea $pago): void;
 }

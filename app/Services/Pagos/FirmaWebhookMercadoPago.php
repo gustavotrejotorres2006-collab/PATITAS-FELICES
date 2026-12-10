@@ -32,9 +32,9 @@ class FirmaWebhookMercadoPago
         $timestamp = $componentes['ts'] ?? null;
         $firmaV1 = $componentes['v1'] ?? null;
 
-        if (! is_string($timestamp) || preg_match('/^[0-9]{1,12}$/', $timestamp) !== 1
+        if (! is_string($timestamp) || preg_match('/^[0-9]{1,13}$/', $timestamp) !== 1
             || ! is_string($firmaV1) || preg_match('/^[a-fA-F0-9]{64}$/', $firmaV1) !== 1
-            || abs(now()->timestamp - (int) $timestamp) > self::TOLERANCIA_SEGUNDOS) {
+            || abs(now()->timestamp - $this->segundos($timestamp)) > self::TOLERANCIA_SEGUNDOS) {
             return false;
         }
 
@@ -42,6 +42,16 @@ class FirmaWebhookMercadoPago
         $esperada = hash_hmac('sha256', $manifiesto, $secreto);
 
         return hash_equals($esperada, strtolower($firmaV1));
+    }
+
+    /**
+     * Convierte `ts` a segundos: Mercado Pago puede enviarlo en segundos o en
+     * milisegundos (13 dígitos). Solo se usa para la tolerancia; el
+     * manifiesto firma el valor original.
+     */
+    private function segundos(string $timestamp): int
+    {
+        return strlen($timestamp) === 13 ? intdiv((int) $timestamp, 1000) : (int) $timestamp;
     }
 
     /**

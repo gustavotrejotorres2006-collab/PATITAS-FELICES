@@ -2,7 +2,9 @@
 
 namespace App\Services\Pagos;
 
+use App\Models\Auditoria;
 use App\Models\PagoEnLinea;
+use App\Services\AuditoriaService;
 use App\Services\Dinero;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -35,11 +37,39 @@ class PagoEnLineaService
     public const RESULTADO_TRANSICION_IGNORADA = 'transicion_ignorada';
 
     /**
+     * Resultado de notificación de otro pago cuando el pago local ya se cobró.
+     */
+    public const RESULTADO_PAGO_ID_DISTINTO = 'pago_id_distinto';
+
+    /**
+     * Estados locales en los que el dinero ya se cobró (o se cobró y después
+     * se reembolsó o contracargó): el identificador de Mercado Pago queda fijo
+     * y otro intento de pago no puede sustituirlo.
+     *
+     * Los intentos `rejected`, `cancelled` o `pending` sí se sustituyen por un
+     * intento `approved` posterior (reintento con otra tarjeta en Checkout Pro).
+     *
+     * @var list<string>
+     */
+    public const ESTADOS_CON_COBRO = ['approved', 'refunded', 'charged_back'];
+
+    /**
+     * Acción de auditoría para un segundo cobro aprobado sobre un pago local
+     * ya cobrado; requiere conciliación manual (no se reembolsa en automático).
+     */
+    public const AUDITORIA_PAGO_DUPLICADO = 'pago_duplicado_por_conciliar';
+
+    /**
+     * El servicio de auditoría es opcional para conservar la firma usada por
+     * el contenedor y las pruebas existentes; si no se recibe, se resuelve
+     * desde el contenedor al momento de usarlo.
+     *
      * @param  iterable<ProcesadorPagoEnLinea>  $procesadores
      */
     public function __construct(
         private MercadoPagoClient $mercadoPago,
         private iterable $procesadores,
+        private ?AuditoriaService $auditoriaService = null,
     ) {}
 
     /**
@@ -185,18 +215,35 @@ class PagoEnLineaService
             }
 
             if ($pago->mp_payment_id !== null && $pago->mp_payment_id !== $paymentId) {
-                Log::warning('Mercado Pago notificó un identificador distinto para el mismo pago local.', [
-                    'pago_en_linea_id' => $pago->id,
-                    'mp_payment_id' => $paymentId,
-                ]);
+                if (in_array($pago->estado_mp, self::ESTADOS_CON_COBRO, true)) {
+                    Log::warning('Mercado Pago notificó un identificador distinto para un pago local ya cobrado.', [
+                        'pago_en_linea_id' => $pago->id,
+                        'mp_payment_id' => $paymentId,
+                    ]);
 
-                return ['resultado' => 'pago_id_distinto'];
+                    if ($status === 'approved') {
+                        $this->auditarCobroDuplicado($pago, $paymentId);
+                    }
+
+                    return ['resultado' => self::RESULTADO_PAGO_ID_DISTINTO];
+                }
+
+                if ($status !== 'approved' && ! in_array($pago->estado_mp, ['rejected', 'cancelled'], true)) {
+                    Log::info('Se ignoró la notificación de otro intento mientras el intento vigente sigue en proceso.', [
+                        'pago_en_linea_id' => $pago->id,
+                        'estado_local' => $pago->estado_mp,
+                        'estado_recibido' => $status,
+                    ]);
+
+                    return ['resultado' => self::RESULTADO_TRANSICION_IGNORADA];
+                }
             }
 
             $accion = match ($status) {
                 'approved' => 'aprobado',
                 'rejected', 'cancelled' => 'rechazado',
                 'refunded' => 'reembolsado',
+                'charged_back' => 'contracargo',
                 default => null,
             };
             $procesador = $accion === null ? null : $this->procesadorPara($pago->pagable_type);
@@ -257,6 +304,7 @@ class PagoEnLineaService
                 'aprobado' => $resultado['procesador']->aprobado($pagoActualizado),
                 'rechazado' => $resultado['procesador']->rechazado($pagoActualizado),
                 'reembolsado' => $resultado['procesador']->reembolsado($pagoActualizado),
+                'contracargo' => $resultado['procesador']->contracargo($pagoActualizado),
                 default => null,
             };
 
@@ -333,5 +381,46 @@ class PagoEnLineaService
     {
         return filter_var($url, FILTER_VALIDATE_URL) !== false
             && strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https';
+    }
+
+    /**
+     * Registra en la auditoría un segundo cobro aprobado sobre un pago local
+     * ya cobrado (el cliente reabrió el enlace de pago y pagó de nuevo, o un
+     * intento sustituido se aprobó después) para conciliarlo manualmente.
+     *
+     * No reembolsa: la devolución del cobro duplicado la decide el personal.
+     * Se llama dentro de la transacción que bloquea el pago local, por lo que
+     * la comprobación de duplicados no compite con otra notificación.
+     */
+    private function auditarCobroDuplicado(PagoEnLinea $pago, string $paymentIdDuplicado): void
+    {
+        $yaAuditado = Auditoria::query()
+            ->where('accion', self::AUDITORIA_PAGO_DUPLICADO)
+            ->where('entidad', 'pago_en_linea')
+            ->where('entidad_id', $pago->id)
+            ->get(['datos_nuevos'])
+            ->contains(fn (Auditoria $auditoria): bool => ($auditoria->datos_nuevos['mp_payment_id_duplicado'] ?? null) === $paymentIdDuplicado);
+
+        if ($yaAuditado) {
+            return;
+        }
+
+        ($this->auditoriaService ?? app(AuditoriaService::class))->registrar(
+            self::AUDITORIA_PAGO_DUPLICADO,
+            'pago_en_linea',
+            (int) $pago->getKey(),
+            null,
+            [
+                'pago_en_linea_id' => (int) $pago->getKey(),
+                'pagable_type' => $pago->pagable_type,
+                'pagable_id' => (int) $pago->pagable_id,
+                'mp_payment_id' => $pago->mp_payment_id,
+                'mp_payment_id_duplicado' => $paymentIdDuplicado,
+                'monto' => Dinero::deCentavos($pago->monto),
+            ],
+            null,
+            null,
+            null,
+        );
     }
 }

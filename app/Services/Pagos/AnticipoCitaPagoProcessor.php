@@ -22,7 +22,7 @@ class AnticipoCitaPagoProcessor implements ProcesadorPagoEnLinea
 
     public function tipoPagable(): string
     {
-        return AnticipoCita::class;
+        return (new AnticipoCita)->getMorphClass();
     }
 
     public function aprobado(PagoEnLinea $pago): void
@@ -96,6 +96,27 @@ class AnticipoCitaPagoProcessor implements ProcesadorPagoEnLinea
                 return;
             }
 
+            if ($this->anticipoComprometido($anticipo)) {
+                $this->auditoriaService->registrar(
+                    'anticipo_reembolso_por_conciliar',
+                    'anticipo_cita',
+                    $anticipo->id,
+                    null,
+                    [
+                        'estado' => $anticipo->estado,
+                        'venta_aplicada_id' => $anticipo->venta_aplicada_id,
+                        'monto' => $anticipo->monto,
+                        'mp_payment_id' => $pago->mp_payment_id,
+                        'motivo' => 'Mercado Pago reembolsó un anticipo ya aplicado o retenido.',
+                    ],
+                    null,
+                    null,
+                    null,
+                );
+
+                return;
+            }
+
             $estadoAnterior = $anticipo->estado;
             $anticipo->update(['estado' => 'reembolsado']);
 
@@ -110,6 +131,46 @@ class AnticipoCitaPagoProcessor implements ProcesadorPagoEnLinea
                 null,
             );
         }, attempts: 3);
+    }
+
+    /**
+     * Registra el contracargo para conciliación sin modificar el anticipo ni
+     * la cita: la clínica decide cómo recuperar el importe.
+     */
+    public function contracargo(PagoEnLinea $pago): void
+    {
+        DB::transaction(function () use ($pago): void {
+            $anticipo = AnticipoCita::query()
+                ->whereKey($pago->pagable_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->auditoriaService->registrar(
+                'anticipo_contracargo',
+                'anticipo_cita',
+                $anticipo->id,
+                null,
+                [
+                    'estado' => $anticipo->estado,
+                    'venta_aplicada_id' => $anticipo->venta_aplicada_id,
+                    'monto' => $anticipo->monto,
+                    'mp_payment_id' => $pago->mp_payment_id,
+                ],
+                null,
+                null,
+                null,
+            );
+        }, attempts: 3);
+    }
+
+    /**
+     * Indica si el anticipo ya se aplicó a una venta o quedó retenido por la
+     * clínica: en ambos casos un reembolso externo no debe liberarlo.
+     */
+    private function anticipoComprometido(AnticipoCita $anticipo): bool
+    {
+        return $anticipo->venta_aplicada_id !== null
+            || in_array($anticipo->estado, ['aplicado', 'retenido'], true);
     }
 
     /**

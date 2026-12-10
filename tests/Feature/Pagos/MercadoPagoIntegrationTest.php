@@ -43,6 +43,8 @@ function registrarProcesadorPagoDePrueba(): object
 
         public int $reembolsos = 0;
 
+        public int $contracargos = 0;
+
         public function tipoPagable(): string
         {
             return 'App\\Models\\Pedido';
@@ -61,6 +63,11 @@ function registrarProcesadorPagoDePrueba(): object
         public function reembolsado(PagoEnLinea $pago): void
         {
             $this->reembolsos++;
+        }
+
+        public function contracargo(PagoEnLinea $pago): void
+        {
+            $this->contracargos++;
         }
     };
 

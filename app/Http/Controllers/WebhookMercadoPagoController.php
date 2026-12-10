@@ -20,8 +20,7 @@ class WebhookMercadoPagoController extends Controller
         PagoEnLineaService $pagoEnLinea,
     ): JsonResponse {
         $requestId = $request->header('x-request-id');
-        $dataIdValor = $request->input('data.id');
-        $dataId = is_string($dataIdValor) || is_int($dataIdValor) ? (string) $dataIdValor : null;
+        $dataId = $this->dataId($request);
         $tipoValor = $request->input('type');
         $tipo = is_string($tipoValor) ? Str::limit($tipoValor, 100, '') : 'desconocido';
 
@@ -53,5 +52,28 @@ class WebhookMercadoPagoController extends Controller
         ])->save();
 
         return response()->json(['recibido' => true]);
+    }
+
+    /**
+     * Obtiene `data.id` tal como lo firma Mercado Pago: primero de la query
+     * (`?data.id=`, que PHP recibe como `data_id`) y, si falta, del cuerpo.
+     * Los identificadores alfanuméricos se pasan a minúsculas, como indica
+     * Mercado Pago para el manifiesto de la firma.
+     */
+    private function dataId(Request $request): ?string
+    {
+        $valor = $request->query('data_id');
+
+        if (! is_string($valor) || $valor === '') {
+            $valor = $request->input('data.id');
+        }
+
+        if (! is_string($valor) && ! is_int($valor)) {
+            return null;
+        }
+
+        $dataId = (string) $valor;
+
+        return preg_match('/^[a-zA-Z0-9]+$/', $dataId) === 1 ? strtolower($dataId) : $dataId;
     }
 }
