@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cita;
 use App\Models\Mascota;
+use App\Models\Propietario;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -34,11 +35,18 @@ use Illuminate\Validation\ValidationException;
  *   para el mismo propietario; si lo tiene, el de M2 se queda en M2.
  * - `mascotas.fusionado_en_id`: las fusionadas antes en M2 pasan a apuntar a M1.
  *
- * No se completan datos vacíos de M1 con los de M2.
+ * No se completan datos vacíos de M1 con los de M2. Tampoco cambian
+ * `origen`, `validado_por` ni `validado_at` de M1: si M1 es de la clínica y
+ * M2 la registró el cliente desde el portal, M1 sigue sin requerir
+ * validación; si M1 es del portal y está pendiente, sigue pendiente hasta que
+ * el personal la valide. M2 conserva sus valores como trazabilidad.
  *
  * Si algún propietario con vínculo activo de M1 o de M2 tiene una cuenta de
  * cliente (`user_id`), la fusión le daría acceso al historial de la otra
- * mascota; por eso solo puede realizarla un Administrador.
+ * mascota; por eso solo puede realizarla un Administrador. Si esa cuenta no
+ * tiene la identidad verificada (`VinculacionPropietarioService::cuentaSinVerificar()`)
+ * y la otra mascota tiene registros clínicos o propietarios de la clínica,
+ * nadie puede fusionarlas hasta verificar la cuenta.
  */
 class FusionMascotaService
 {
@@ -58,7 +66,10 @@ class FusionMascotaService
         'atenciones' => 'atenciones',
     ];
 
-    public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
+    public function __construct(
+        private VinculacionPropietarioService $vinculacionService,
+        private AuditoriaService $auditoriaService = new AuditoriaService,
+    ) {}
 
     /**
      * Número máximo de mascotas candidatas que se ofrecen para fusionar.
@@ -300,7 +311,49 @@ class FusionMascotaService
             $bloqueos[] = VinculacionPropietarioService::MENSAJE_FUSION_REQUIERE_ADMINISTRADOR;
         }
 
+        if ($this->exponeDatosACuentaSinVerificar($conservada, $duplicada)
+            || $this->exponeDatosACuentaSinVerificar($duplicada, $conservada)) {
+            $bloqueos[] = VinculacionPropietarioService::MENSAJE_FUSION_MASCOTA_CUENTA_SIN_VERIFICAR;
+        }
+
         return $bloqueos;
+    }
+
+    /**
+     * Indica si fusionar daría a una cuenta sin identidad verificada, ligada a
+     * un propietario con vínculo activo de `$mascota`, acceso a datos de la
+     * clínica de `$otra`: registros clínicos de esa mascota o propietarios
+     * con vínculo activo registrados en la clínica.
+     *
+     * Las mascotas tienen pocos propietarios, por lo que se evalúa cada uno
+     * con `cuentaSinVerificar()` en lugar de duplicar su regla en SQL.
+     */
+    private function exponeDatosACuentaSinVerificar(Mascota $mascota, Mascota $otra): bool
+    {
+        $propietariosConCuenta = Propietario::withTrashed()
+            ->join('mascota_propietario', 'mascota_propietario.propietario_id', '=', 'propietarios.id')
+            ->where('mascota_propietario.mascota_id', $mascota->id)
+            ->where('mascota_propietario.estado', 'activo')
+            ->whereNotNull('propietarios.user_id')
+            ->get(['propietarios.id', 'propietarios.origen', 'propietarios.user_id']);
+
+        $hayCuentaSinVerificar = $propietariosConCuenta->contains(
+            fn (Propietario $propietario): bool => $this->vinculacionService->cuentaSinVerificar($propietario),
+        );
+
+        if (! $hayCuentaSinVerificar) {
+            return false;
+        }
+
+        $otraTienePropietarioDeLaClinica = DB::table('mascota_propietario')
+            ->join('propietarios', 'propietarios.id', '=', 'mascota_propietario.propietario_id')
+            ->where('mascota_propietario.mascota_id', $otra->id)
+            ->where('mascota_propietario.estado', 'activo')
+            ->where('propietarios.origen', Propietario::ORIGEN_CLINICA)
+            ->exists();
+
+        return $otraTienePropietarioDeLaClinica
+            || $this->vinculacionService->mascotasTienenDatosDeLaClinica([(int) $otra->id]);
     }
 
     /**

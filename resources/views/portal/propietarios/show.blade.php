@@ -76,6 +76,11 @@
                         @if ($vinculacionActiva->vinculada_at)
                             <p class="mt-1 text-sm text-on-surface-variant">Vinculada desde el {{ $vinculacionActiva->vinculada_at->format('d/m/Y H:i') }}</p>
                         @endif
+                        @if ($vinculacionActiva->cuenta && auth()->user()?->esAdministrador())
+                            <div class="mt-3">
+                                @include('portal.propietarios.partials.estado-cuenta-cliente', ['cuenta' => $vinculacionActiva->cuenta])
+                            </div>
+                        @endif
                     @else
                         <p class="mt-1 text-sm text-on-surface-variant">Sin cuenta vinculada</p>
                     @endif
@@ -116,6 +121,9 @@
                             <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
                         </div>
                         <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
+                        @if ($mascota->estaPendienteDeValidar())
+                            <p class="inline-flex w-fit rounded-full border border-tertiary/40 bg-surface-container-high px-3 py-1 text-xs font-semibold text-on-surface">Pendiente de validar</p>
+                        @endif
                     </article>
                 @empty
                     <div class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-8 text-center sm:col-span-2 xl:col-span-3">

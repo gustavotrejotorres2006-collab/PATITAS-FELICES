@@ -18,6 +18,7 @@
             ['route' => 'portal.dashboard', 'label' => 'Resumen', 'icon' => 'space_dashboard', 'active' => request()->routeIs('portal.dashboard')],
             ['route' => 'portal.inventario.index', 'label' => 'Inventario', 'icon' => 'inventory_2', 'active' => request()->routeIs('portal.inventario.*')],
             $propietarios,
+            ['route' => 'portal.vinculaciones.solicitudes', 'label' => 'Solicitudes de vinculación', 'icon' => 'person_add', 'active' => request()->routeIs('portal.vinculaciones.*')],
             $mascotas,
             ['route' => 'portal.profesionales.index', 'label' => 'Profesionales', 'icon' => 'medical_services', 'active' => request()->routeIs('portal.profesionales.*', 'portal.especialidades.*', 'portal.bloqueos-agenda.*')],
             ['route' => 'portal.servicios.index', 'label' => 'Servicios', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.servicios.*', 'portal.categorias-servicio.*', 'portal.vacunas.*')],

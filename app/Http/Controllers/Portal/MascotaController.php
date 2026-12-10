@@ -75,12 +75,14 @@ class MascotaController extends Controller
 
         $mascota->load([
             'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
+            'validador:id,name',
         ]);
         $mascota->cargarCartilla();
         $puedeEditar = $this->puedeEditar($request);
         $verDetalleClinico = $this->verDetalleClinico($request);
+        $puedeValidar = $this->puedeValidar($request);
 
-        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico'));
+        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico', 'puedeValidar'));
     }
 
     /**
@@ -111,6 +113,31 @@ class MascotaController extends Controller
         return redirect()
             ->route('portal.mascotas.show', $mascota)
             ->with('success', 'Los datos de la mascota se actualizaron correctamente.');
+    }
+
+    /**
+     * Marca como validada una mascota registrada por el cliente desde su
+     * portal (Administrador y Recepcionista); 404 si ya fue fusionada. Las
+     * mascotas registradas por la clínica no requieren validación.
+     */
+    public function validar(Request $request, Mascota $mascota): RedirectResponse
+    {
+        abort_if($mascota->estaFusionada(), 404);
+
+        $validada = $this->mascotaService->validar(
+            $mascota,
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.mascotas.show', $mascota)
+            ->with('success', match (true) {
+                $validada => 'La mascota quedó validada.',
+                $mascota->origen !== Mascota::ORIGEN_PORTAL => 'La mascota la registró la clínica; no requiere validación.',
+                default => 'La mascota ya estaba validada.',
+            });
     }
 
     public function create(Propietario $propietario): View
@@ -153,6 +180,19 @@ class MascotaController extends Controller
     private function puedeEditar(Request $request): bool
     {
         return $request->user()?->esAdministrador() ?? false;
+    }
+
+    /**
+     * Indica si el usuario autenticado puede validar mascotas registradas sin
+     * validar: Administrador y Recepcionista (los roles de la ruta
+     * `portal.mascotas.validar`).
+     */
+    private function puedeValidar(Request $request): bool
+    {
+        $usuario = $request->user();
+
+        return $usuario !== null
+            && ($usuario->esAdministrador() || strtolower($usuario->role?->nombre ?? '') === 'recepcionista');
     }
 
     /**

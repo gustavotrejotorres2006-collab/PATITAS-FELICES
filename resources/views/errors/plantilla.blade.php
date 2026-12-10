@@ -2,8 +2,12 @@
     Plantilla común de las páginas de error 403, 404, 419 y 429.
 
     Se renderiza también fuera del grupo de middleware `web` (por ejemplo, un
-    404 de una ruta inexistente, sin sesión iniciada), por lo que no consulta
-    la base de datos: solo usa `@auth` para elegir la acción de la cabecera.
+    404 de una ruta inexistente, sin sesión iniciada). Sin sesión no consulta la
+    base de datos: `@auth` solo lee el guard. Con sesión, el destino del botón
+    sale de `portalHomeRouteName()`, que lee la relación `role` del usuario: es
+    una sola consulta (Eloquent conserva la relación en memoria) y se acepta
+    para que un cliente vaya a «Mi cuenta» y el personal a su inicio del portal.
+    Si la ruta no existe (o la consulta falla), se usa `portal.dashboard`.
 
     Secciones que define cada página: `title`, `codigo`, `icono` (un span con la clase de
     Material Symbols y el nombre literal del icono), `titulo-error` y `mensaje-error`.
@@ -12,8 +16,17 @@
 
 @section('header-actions')
     @auth
-        <a href="{{ route('portal.dashboard') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-            <span>Ir al portal</span>
+        @php
+            try {
+                $rutaInicioCuenta = auth()->user()->portalHomeRouteName();
+            } catch (\Throwable) {
+                $rutaInicioCuenta = 'portal.dashboard';
+            }
+            $rutaInicioCuenta = Route::has($rutaInicioCuenta) ? $rutaInicioCuenta : 'portal.dashboard';
+            $esCuentaCliente = $rutaInicioCuenta === 'cliente.inicio';
+        @endphp
+        <a href="{{ route($rutaInicioCuenta) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <span>{{ $esCuentaCliente ? 'Ir a mi cuenta' : 'Ir al portal' }}</span>
             <span class="material-symbols-outlined text-lg" aria-hidden="true">space_dashboard</span>
         </a>
     @else

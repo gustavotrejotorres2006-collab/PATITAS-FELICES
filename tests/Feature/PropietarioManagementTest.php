@@ -7,6 +7,7 @@ use App\Models\Propietario;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -418,11 +419,19 @@ class PropietarioManagementTest extends TestCase
      */
     private function createPet(Propietario $owner, array $attributes = []): Mascota
     {
+        $camposValidacion = ['validado_por', 'validado_at'];
+
         $pet = Mascota::query()->create(array_merge([
             'codigo' => 'M-001',
             'nombre' => 'Luna',
             'especie' => 'gato',
-        ], $attributes));
+        ], Arr::except($attributes, $camposValidacion)));
+
+        $validacion = Arr::only($attributes, $camposValidacion);
+
+        if ($validacion !== []) {
+            $pet->forceFill($validacion)->save();
+        }
 
         $owner->mascotas()->attach($pet, [
             'es_principal' => true,

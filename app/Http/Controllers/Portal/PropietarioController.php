@@ -110,7 +110,7 @@ class PropietarioController extends Controller
         $puedeEditar = $this->puedeEditar($request);
         $puedeVincular = $puedeEditar;
         $vinculacionActiva = $puedeVincular
-            ? $propietario->vinculaciones()->activa()->with('cuenta:id,name,email')->first()
+            ? $propietario->vinculaciones()->activa()->with('cuenta:id,name,email,estado')->first()
             : null;
 
         $puedeFusionar = $this->puedeFusionar($request);

@@ -76,6 +76,19 @@ class MascotaFactory extends Factory
     }
 
     /**
+     * Mascota registrada por el cliente desde el portal de propietarios
+     * (origen `portal`), sin validar por el personal.
+     */
+    public function desdePortal(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'origen' => Mascota::ORIGEN_PORTAL,
+            'validado_por' => null,
+            'validado_at' => null,
+        ]);
+    }
+
+    /**
      * Mascota de especie gato.
      */
     public function gato(): static

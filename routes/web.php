@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Cliente\AltaController;
+use App\Http\Controllers\Cliente\CitaController as ClienteCitaController;
 use App\Http\Controllers\Cliente\InicioController;
+use App\Http\Controllers\Cliente\MascotaController as ClienteMascotaController;
+use App\Http\Controllers\Cliente\VinculacionController as ClienteVinculacionController;
 use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\BloqueoAgendaController;
@@ -12,6 +16,7 @@ use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\CompraController;
 use App\Http\Controllers\Portal\ConfiguracionClinicaController;
+use App\Http\Controllers\Portal\CuentaClienteController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\DevolucionController;
 use App\Http\Controllers\Portal\EspecialidadController;
@@ -26,6 +31,7 @@ use App\Http\Controllers\Portal\PropietarioController;
 use App\Http\Controllers\Portal\ProveedorController;
 use App\Http\Controllers\Portal\ReporteVentasController;
 use App\Http\Controllers\Portal\ServicioController;
+use App\Http\Controllers\Portal\SolicitudVinculacionController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
@@ -59,6 +65,23 @@ Route::middleware(['auth', 'role:Propietario'])
     ->name('cliente.')
     ->group(function (): void {
         Route::get('/', InicioController::class)->name('inicio');
+
+        Route::get('mascotas', [ClienteMascotaController::class, 'index'])->name('mascotas.index');
+        Route::get('mascotas/create', [ClienteMascotaController::class, 'create'])->name('mascotas.create');
+        Route::get('mascotas/{mascota}', [ClienteMascotaController::class, 'show'])
+            ->whereNumber('mascota')
+            ->name('mascotas.show');
+        Route::get('citas', [ClienteCitaController::class, 'index'])->name('citas.index');
+        Route::get('citas/{cita}', [ClienteCitaController::class, 'show'])
+            ->whereNumber('cita')
+            ->name('citas.show');
+        Route::get('alta', [AltaController::class, 'create'])->name('alta.create');
+
+        Route::middleware('throttle:cliente-escritura')->group(function (): void {
+            Route::post('mascotas', [ClienteMascotaController::class, 'store'])->name('mascotas.store');
+            Route::post('alta', [AltaController::class, 'store'])->name('alta.store');
+            Route::post('vinculacion', [ClienteVinculacionController::class, 'store'])->name('vinculacion.solicitar');
+        });
     });
 
 Route::middleware(['auth', 'role:Administrador'])
@@ -92,11 +115,23 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::get('propietarios/{propietario}/vinculacion', [VinculacionPropietarioController::class, 'create'])
             ->middleware('throttle:vinculacion-consulta')
             ->name('propietarios.vinculacion.create');
+        Route::get('vinculaciones/solicitudes', [SolicitudVinculacionController::class, 'index'])
+            ->middleware('throttle:vinculacion-consulta')
+            ->name('vinculaciones.solicitudes');
         Route::middleware('throttle:vinculacion-escritura')->group(function (): void {
             Route::post('propietarios/{propietario}/vinculaciones', [VinculacionPropietarioController::class, 'store'])
                 ->name('propietarios.vinculaciones.store');
             Route::post('vinculaciones/{vinculacion}/revertir', [VinculacionPropietarioController::class, 'revert'])
                 ->name('vinculaciones.revertir');
+            Route::post('vinculaciones/{vinculacion}/confirmar', [SolicitudVinculacionController::class, 'confirmar'])
+                ->whereNumber('vinculacion')
+                ->name('vinculaciones.confirmar');
+            Route::post('vinculaciones/{vinculacion}/rechazar', [SolicitudVinculacionController::class, 'rechazar'])
+                ->whereNumber('vinculacion')
+                ->name('vinculaciones.rechazar');
+            Route::patch('cuentas-cliente/{cuenta}/estado', [CuentaClienteController::class, 'cambiarEstado'])
+                ->whereNumber('cuenta')
+                ->name('cuentas-cliente.estado');
         });
         Route::resource('mascotas', MascotaController::class)->only(['edit', 'update']);
         Route::resource('profesionales', ProfesionalController::class)
@@ -145,6 +180,9 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         Route::resource('propietarios', PropietarioController::class)
             ->only(['index', 'create', 'store', 'show']);
         Route::resource('mascotas', MascotaController::class)->only(['index', 'show']);
+        Route::patch('mascotas/{mascota}/validar', [MascotaController::class, 'validar'])
+            ->whereNumber('mascota')
+            ->name('mascotas.validar');
         Route::middleware('throttle:fusion-consulta')->group(function (): void {
             Route::get('propietarios/{propietario}/fusion', [FusionPropietarioController::class, 'create'])
                 ->whereNumber('propietario')

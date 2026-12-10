@@ -28,9 +28,13 @@ use Illuminate\Validation\ValidationException;
  *   Pagos, devoluciones y reembolsos cuelgan de la venta y solo se cuentan.
  * - `propietarios.fusionado_en_id`: los fusionados antes en P2 pasan a apuntar
  *   a P1 (se aplana la cadena).
- * - La cuenta de usuario la resuelve `VinculacionPropietarioService::transferirPorFusion()`.
+ * - La cuenta de usuario la resuelve `VinculacionPropietarioService::transferirPorFusion()`
+ *   con la acción calculada una sola vez, con las filas bloqueadas y antes de
+ *   mover nada (la misma que respalda la huella de la vista previa).
  *   Si cualquiera de los dos propietarios tiene cuenta (`misma`, `transferir`
- *   o `ampliar`), solo puede fusionar un Administrador.
+ *   o `ampliar`), solo puede fusionar un Administrador. Si la cuenta proviene
+ *   de una ficha del portal sin identidad verificada y la otra es de la
+ *   clínica (`verificar`), nadie puede fusionar hasta verificarla.
  *
  * No se mueven la bitácora de vinculaciones ni la auditoría, y no se completan
  * datos vacíos de P1 con los de P2.
@@ -177,7 +181,7 @@ class FusionPropietarioService
                 'fusionado_por' => $actor->id,
             ])->save();
 
-            $resultadoCuenta = $this->vinculacionService->transferirPorFusion($p1, $p2, $actor);
+            $resultadoCuenta = $this->vinculacionService->transferirPorFusion($p1, $p2, $actor, $cuenta);
 
             $this->auditoriaService->registrar(
                 'propietario_fusionado',

@@ -111,8 +111,11 @@ class AccesoGoogleService
     }
 
     /**
-     * Ficha de propietario activa, sin cuenta y sin fusionar cuyo correo
-     * coincide (sin distinguir mayúsculas) con el de la cuenta. Es solo una
+     * Ficha de propietario registrada en la clínica (origen `clinica`),
+     * activa, sin cuenta y sin fusionar cuyo correo coincide (sin distinguir
+     * mayúsculas) con el de la cuenta. Las fichas del portal nunca se
+     * sugieren: su correo lo fijó el cliente y solo se vinculan con
+     * verificación presencial. Es solo una
      * sugerencia para que un Administrador verifique y vincule; nunca se
      * vincula automáticamente. NULL si no hay exactamente una coincidencia.
      *
@@ -131,6 +134,7 @@ class AccesoGoogleService
             ->activo()
             ->sinCuenta()
             ->sinFusionar()
+            ->where('propietarios.origen', Propietario::ORIGEN_CLINICA)
             ->whereRaw('LOWER(propietarios.email) = ?', [$correo])
             ->orderBy('propietarios.id')
             ->limit(2)

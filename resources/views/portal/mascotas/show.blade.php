@@ -39,6 +39,29 @@
     <section class="flex flex-col gap-6">
         <x-alerta-exito variante="suave" />
 
+        @if ($mascota->estaPendienteDeValidar())
+            <div role="note" class="flex flex-col gap-3 rounded-2xl border border-tertiary/40 bg-surface-container-high px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="flex items-start gap-3 text-sm font-semibold text-on-surface">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">schedule</span>
+                    Registrada por el cliente; pendiente de validar
+                </p>
+                @if ($puedeValidar ?? false)
+                    <form method="POST" action="{{ route('portal.mascotas.validar', $mascota) }}" data-confirmacion="¿Marcar a {{ $mascota->nombre }} como validada? Confirma antes que sus datos coinciden con el paciente.">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">pets</span>
+                            Marcar como validada
+                        </button>
+                    </form>
+                @endif
+            </div>
+        @elseif ($mascota->validado_at !== null)
+            <p class="text-xs text-on-surface-variant">
+                Validada por {{ $mascota->validador?->name ?? 'personal de la clínica' }} el {{ $mascota->validado_at->format('d/m/Y H:i') }}
+            </p>
+        @endif
+
         <article class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de paciente</p>

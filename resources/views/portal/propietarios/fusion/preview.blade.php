@@ -7,7 +7,7 @@
     - $resumen (array{conteos: array<string, int>, cuenta: string, bloqueos: list<string>, huella: string}):
       resultado de FusionPropietarioService::vistaPrevia(). Claves de conteos: mascotas_mover,
       mascotas_combinar, citas, citas_abiertas, atenciones, cirugias, ventas, pagos, devoluciones,
-      permisos_mover, permisos_conservados. cuenta: ninguna|ampliar|misma|transferir|conflicto|pendiente.
+      permisos_mover, permisos_conservados. cuenta: ninguna|ampliar|misma|transferir|conflicto|pendiente|verificar.
     - $puedeFusionar (bool): true si no hay bloqueos.
 --}}
 @extends('layouts.portal')
@@ -44,6 +44,11 @@
         'transferir' => 'La cuenta de usuario del registro que se fusiona pasará al propietario que se conserva. El cliente seguirá entrando con su misma cuenta.',
         'conflicto' => 'Cada propietario está vinculado a una cuenta de usuario distinta. Deshaz una de las vinculaciones antes de fusionar.',
         'pendiente' => 'Hay una vinculación de cuenta pendiente en uno de los propietarios. Resuélvela antes de fusionar.',
+        'verificar' => 'Una de las fichas la registró el cliente en el portal y su cuenta no tiene la identidad verificada: fusionar le daría acceso a los datos de la otra ficha.',
+    ];
+    $origenes = [
+        \App\Models\Propietario::ORIGEN_PORTAL => 'Registrada por el cliente en el portal',
+        \App\Models\Propietario::ORIGEN_CLINICA => 'Registrada en la clínica',
     ];
     $estados = ['activo' => 'Activo', 'inactivo' => 'Inactivo'];
 @endphp
@@ -104,6 +109,10 @@
                             <dd class="mt-1 text-on-surface">{{ $estados[$registro->estado] ?? $registro->estado }}</dd>
                         </div>
                         <div class="min-w-0">
+                            <dt class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Origen</dt>
+                            <dd class="mt-1 text-on-surface">{{ $origenes[$registro->origen] ?? $origenes[\App\Models\Propietario::ORIGEN_CLINICA] }}</dd>
+                        </div>
+                        <div class="min-w-0">
                             <dt class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Mascotas activas</dt>
                             <dd class="mt-1 text-on-surface tabular-nums">{{ $registro->mascotas_count ?? 0 }}</dd>
                         </div>
@@ -136,7 +145,7 @@
             'urlCancelar' => route('portal.propietarios.show', $conservado),
             'descripcionRegistro' => 'el propietario '.$duplicado->codigo,
             'avisoCuenta' => $avisosCuenta[$resumen['cuenta']] ?? null,
-            'avisoCuentaBloquea' => in_array($resumen['cuenta'], ['conflicto', 'pendiente'], true),
+            'avisoCuentaBloquea' => in_array($resumen['cuenta'], ['conflicto', 'pendiente', 'verificar'], true),
         ])
     </section>
 @endsection

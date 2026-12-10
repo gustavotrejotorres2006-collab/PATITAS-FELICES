@@ -33,8 +33,45 @@ class Mascota extends Model
      */
     public const LIMITE_CARTILLA = 50;
 
+    /**
+     * Origen de la mascota: registrada por el personal de la clínica.
+     */
+    public const ORIGEN_CLINICA = 'clinica';
+
+    /**
+     * Origen de la mascota: registrada por el cliente desde el portal de propietarios.
+     */
+    public const ORIGEN_PORTAL = 'portal';
+
+    /**
+     * Valores válidos de la columna `origen`.
+     *
+     * @var list<string>
+     */
+    public const ORIGENES = [self::ORIGEN_CLINICA, self::ORIGEN_PORTAL];
+
     protected $table = 'mascotas';
 
+    /**
+     * Valores por defecto de los atributos, iguales a los de la base de datos
+     * para que el modelo recién creado los refleje sin recargarse.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'origen' => self::ORIGEN_CLINICA,
+    ];
+
+    /**
+     * Atributos asignables masivamente. `validado_por` y `validado_at` no lo
+     * son (defensa en profundidad): la validación de una mascota registrada
+     * desde el portal solo la escribe el personal con `forceFill()`.
+     * `origen` tampoco es asignable: vale `clinica` por defecto y solo el alta
+     * desde el portal de propietarios lo fija explícitamente (`forceFill()`)
+     * a `portal`, de modo que un formulario no pueda falsearlo.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'codigo',
         'nombre',
@@ -47,8 +84,6 @@ class Mascota extends Model
         'foto_path',
         'observaciones',
         'estado',
-        'validado_por',
-        'validado_at',
     ];
 
     /**
@@ -95,6 +130,16 @@ class Mascota extends Model
         return $this->fusionado_en_id !== null;
     }
 
+    /**
+     * Indica si la mascota la registró el cliente desde su portal y el
+     * personal aún no la valida. Las registradas por la clínica nunca quedan
+     * pendientes, aunque `validado_at` sea nulo.
+     */
+    public function estaPendienteDeValidar(): bool
+    {
+        return $this->origen === self::ORIGEN_PORTAL && $this->validado_at === null;
+    }
+
     public function propietarios(): BelongsToMany
     {
         return $this->belongsToMany(Propietario::class, 'mascota_propietario', 'mascota_id', 'propietario_id')
@@ -123,6 +168,14 @@ class Mascota extends Model
     public function vacunaciones(): HasMany
     {
         return $this->hasMany(Vacunacion::class, 'mascota_id');
+    }
+
+    /**
+     * Desparasitaciones aplicadas a la mascota.
+     */
+    public function desparasitaciones(): HasMany
+    {
+        return $this->hasMany(Desparasitacion::class, 'mascota_id');
     }
 
     /**

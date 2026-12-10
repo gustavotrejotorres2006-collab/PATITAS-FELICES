@@ -147,6 +147,14 @@ describe('acceso a /mi-cuenta', function (): void {
             ->assertForbidden();
     })->with(['superadministrador', 'administrador', 'recepcionista', 'veterinario']);
 
+    it('niega el acceso del Propietario al portal del personal', function (): void {
+        $propietario = UserFactory::new()->propietario()->create();
+
+        $this->actingAs($propietario)
+            ->get(route('portal.dashboard'))
+            ->assertForbidden();
+    });
+
     it('niega el acceso al Propietario con cuenta o rol desactivados', function (Closure $crearUsuario): void {
         $this->actingAs($crearUsuario())
             ->get(route('cliente.inicio'))

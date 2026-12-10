@@ -412,6 +412,35 @@ describe('cuentas y fichas', function (): void {
     });
 });
 
+describe('fichas fusionadas', function (): void {
+    it('rechaza vincular una ficha fusionada aunque conserve el estado activo', function (): void {
+        $conservada = PropietarioFactory::new()->create();
+        $fusionada = PropietarioFactory::new()->create([
+            'email' => 'fusionada@example.com',
+            'fusionado_en_id' => $conservada->id,
+            'fusionado_at' => now(),
+        ]);
+        $cuenta = vinculacionCuentaCliente(['email' => 'fusionada@example.com']);
+
+        $this->actingAs($this->administrador)
+            ->post(route('portal.propietarios.vinculaciones.store', $fusionada), vinculacionDatosCorreo($cuenta))
+            ->assertSessionHasErrors(['propietario' => 'La ficha se fusionó en otra; no se puede vincular.']);
+
+        expect(fn () => app(VinculacionPropietarioService::class)->vincular(
+            $fusionada,
+            $cuenta,
+            VinculacionPropietario::METODO_PRESENCIAL,
+            'INE terminación 1234',
+            $this->administrador,
+            null,
+            null,
+        ))->toThrow(ValidationException::class, 'La ficha se fusionó en otra; no se puede vincular.');
+
+        vinculacionAfirmarSinCambios($fusionada);
+        expect(VinculacionPropietario::query()->exists())->toBeFalse();
+    });
+});
+
 describe('validación de la petición', function (): void {
     it('rechaza datos incompletos o inválidos', function (Closure $datos, string $campo): void {
         $propietario = PropietarioFactory::new()->create(['email' => 'cliente@example.com']);

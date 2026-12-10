@@ -501,6 +501,7 @@ describe('AccesoGoogleService::fichaSugerida', function (): void {
             ->create(['email' => 'cliente@example.com', 'estado' => 'activo'])],
         'ficha inactiva' => [fn () => PropietarioFactory::new()->inactivo()->create(['email' => 'cliente@example.com'])],
         'dos coincidencias' => [fn () => PropietarioFactory::new()->count(2)->create(['email' => 'cliente@example.com'])],
+        'ficha registrada en el portal' => [fn () => PropietarioFactory::new()->desdePortal()->create(['email' => 'cliente@example.com'])],
     ]);
 });
 

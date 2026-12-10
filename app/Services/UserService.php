@@ -317,6 +317,85 @@ class UserService
     }
 
     /**
+     * Activa o desactiva una cuenta de cliente (rol Propietario) desde el
+     * portal del personal. Solo la ejecuta un Administrador activo
+     * (incluido el Superadministrador).
+     *
+     * Bloquea en orden de id al actor y a la cuenta. Al desactivar renueva el
+     * `remember_token` y elimina las sesiones guardadas; `RoleMiddleware`
+     * rechaza además cualquier petición de una cuenta inactiva. La auditoría
+     * solo guarda el id de la cuenta y el estado. Si el estado no cambia,
+     * no escribe nada.
+     *
+     * @param  'activo'|'inactivo'  $estado
+     *
+     * @throws AuthorizationException si el actor ya no es Administrador activo.
+     * @throws ModelNotFoundException si la cuenta no existe o no es de un Propietario.
+     * @throws ValidationException si el estado no es válido.
+     */
+    public function cambiarEstadoCuentaCliente(
+        User $cuenta,
+        string $estado,
+        User $actor,
+        ?string $ip,
+        ?string $userAgent,
+    ): User {
+        if (! in_array($estado, ['activo', 'inactivo'], true)) {
+            throw ValidationException::withMessages(['estado' => 'El estado de la cuenta debe ser activo o inactivo.']);
+        }
+
+        return DB::transaction(function () use ($cuenta, $estado, $actor, $ip, $userAgent): User {
+            $bloqueados = User::query()
+                ->whereKey([$cuenta->getKey(), $actor->getKey()])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->with('role')
+                ->get();
+
+            $actorBloqueado = $bloqueados->firstWhere('id', $actor->getKey());
+
+            if (! $actorBloqueado instanceof User || ! $this->esAdministradorActivo($actorBloqueado)) {
+                throw new AuthorizationException(self::MENSAJE_ACTOR_NO_AUTORIZADO);
+            }
+
+            $objetivo = $bloqueados->firstWhere('id', $cuenta->getKey());
+
+            if (! $objetivo instanceof User || ! $objetivo->esPropietario()) {
+                throw (new ModelNotFoundException)->setModel(User::class, [$cuenta->getKey()]);
+            }
+
+            $estadoAnterior = $objetivo->estado;
+
+            if ($estadoAnterior === $estado) {
+                return $objetivo;
+            }
+
+            if ($estado === 'inactivo') {
+                $objetivo->setRememberToken(Str::random(60));
+            }
+
+            $objetivo->forceFill(['estado' => $estado])->save();
+
+            if ($estado === 'inactivo') {
+                $this->eliminarSesionesGuardadas($objetivo, null);
+            }
+
+            $this->auditoriaService->registrar(
+                $estado === 'inactivo' ? 'cuenta_cliente_desactivada' : 'cuenta_cliente_activada',
+                'usuario',
+                $objetivo->id,
+                ['estado' => $estadoAnterior],
+                ['estado' => $estado],
+                (int) $actorBloqueado->getKey(),
+                $ip,
+                $userAgent,
+            );
+
+            return $objetivo;
+        }, attempts: 3);
+    }
+
+    /**
      * Crea una cuenta activa con el rol indicado y registra `usuario_registrado`.
      *
      * @throws ValidationException

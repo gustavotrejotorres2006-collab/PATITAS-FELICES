@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Mascota;
 use App\Models\Propietario;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -148,6 +149,48 @@ class MascotaService
                 ...$atributos,
                 'fecha_inicio' => today()->toDateString(),
             ]);
+        }, attempts: 3);
+    }
+
+    /**
+     * Marca como validada una mascota registrada por el cliente desde su
+     * portal (origen `portal`). Bloquea la fila; si la mascota es de origen
+     * `clinica` (no requiere validación) o si otra petición ya la validó, no
+     * cambia nada y devuelve `false`. `validado_por` y
+     * `validado_at` no son asignables en masa, por eso se usa `forceFill()`.
+     * La auditoría solo guarda ids.
+     *
+     * @return bool `true` si la mascota se validó en esta llamada.
+     */
+    public function validar(Mascota $mascota, User $actor, ?string $ip, ?string $userAgent): bool
+    {
+        return DB::transaction(function () use ($mascota, $actor, $ip, $userAgent): bool {
+            $bloqueada = Mascota::query()
+                ->whereKey($mascota->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $bloqueada->estaPendienteDeValidar()) {
+                return false;
+            }
+
+            $bloqueada->forceFill([
+                'validado_por' => $actor->getKey(),
+                'validado_at' => now(),
+            ])->save();
+
+            $this->auditoriaService->registrar(
+                'mascota_validada',
+                'mascota',
+                $bloqueada->id,
+                null,
+                ['validado_por' => $actor->getKey()],
+                (int) $actor->getKey(),
+                $ip,
+                $userAgent,
+            );
+
+            return true;
         }, attempts: 3);
     }
 

@@ -76,6 +76,9 @@ class AppServiceProvider extends ServiceProvider
      * - `login-google`: inicio de sesión con Google de los clientes (redirección
      *   a Google y callback, `auth.google.*`), 10/min por IP: las rutas son de
      *   invitado, por lo que no hay usuario con el que contar.
+     * - `cliente-escritura`: escrituras del portal de clientes (alta de la
+     *   ficha propia, alta de mascotas y solicitud de vinculación,
+     *   `cliente.*.store` y `cliente.vinculacion.solicitar`), 10/min.
      */
     private function configurePortalRateLimiters(): void
     {
@@ -107,6 +110,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by('fusion-escritura|'.($request->user()?->id ?? $request->ip()));
         });
 
+        RateLimiter::for('cliente-escritura', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('cliente-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+
         RateLimiter::for('comercial-escritura', function (Request $request): Limit {
             return Limit::perMinute(30)->by('comercial-escritura|'.($request->user()?->id ?? $request->ip()));
         });
@@ -131,9 +138,10 @@ class AppServiceProvider extends ServiceProvider
      * controlador.
      *
      * Hoy lo usan únicamente `portal.usuarios.edit`, `portal.usuarios.update`
-     * y `portal.usuarios.estado`. Una ruta futura que necesite resolver
-     * cualquier cuenta (incluidas las de Propietario) debe usar otro nombre de
-     * parámetro, por ejemplo `{cuenta}`, en lugar de `{usuario}`.
+     * y `portal.usuarios.estado`. Una ruta que necesite resolver cualquier
+     * cuenta (incluidas las de Propietario) debe usar otro nombre de
+     * parámetro: así lo hace `portal.cuentas-cliente.estado` con `{cuenta}`,
+     * cuyo servicio rechaza con 404 las cuentas que no son de Propietario.
      */
     private function configureRouteBindings(): void
     {
