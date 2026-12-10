@@ -19,7 +19,7 @@ class StoreCarritoRequest extends FormRequest
     {
         return [
             'producto_id' => ['required', 'integer', 'min:1'],
-            'cantidad' => ['required', 'numeric', 'gt:0', 'max:9999.999', 'decimal:0,3'],
+            'cantidad' => ['required', 'regex:/^\d{1,4}(\.\d{1,3})?$/', 'numeric', 'gt:0', 'max:9999.999', 'decimal:0,3'],
         ];
     }
 
@@ -30,6 +30,7 @@ class StoreCarritoRequest extends FormRequest
     {
         return [
             'cantidad.required' => 'Indica la cantidad que deseas agregar.',
+            'cantidad.regex' => 'La cantidad debe escribirse solo con dígitos y hasta tres decimales, por ejemplo 2 o 1.5.',
             'cantidad.numeric' => 'La cantidad debe ser un número.',
             'cantidad.gt' => 'La cantidad debe ser mayor que cero.',
             'cantidad.max' => 'La cantidad máxima es 9999.999.',

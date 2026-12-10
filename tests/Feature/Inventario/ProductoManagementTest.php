@@ -280,6 +280,26 @@ describe('edición', function (): void {
         Storage::disk('public')->assertExists($rutaNueva);
         Storage::disk('public')->assertMissing('productos/anterior.jpg');
     });
+
+    it('borra la fotografía nueva y conserva la anterior si la actualización falla', function (): void {
+        Storage::fake('public');
+        $administrador = productoGestionAdministrador();
+        $producto = ProductoFactory::new()->create(['foto_path' => 'productos/anterior.jpg']);
+        Storage::disk('public')->put('productos/anterior.jpg', 'imagen anterior');
+        $this->mock(InventarioService::class)
+            ->shouldReceive('actualizarProducto')
+            ->once()
+            ->andThrow(new RuntimeException('Falla simulada al actualizar.'));
+
+        $this->actingAs($administrador)
+            ->put(route('portal.inventario.productos.update', $producto), productoGestionDatos($producto, [
+                'foto' => UploadedFile::fake()->image('producto.png', 100, 100),
+            ]))
+            ->assertServerError();
+
+        expect(Storage::disk('public')->allFiles('productos'))->toBe(['productos/anterior.jpg'])
+            ->and($producto->fresh()->foto_path)->toBe('productos/anterior.jpg');
+    });
 });
 
 describe('estado', function (): void {

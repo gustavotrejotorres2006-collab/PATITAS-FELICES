@@ -88,7 +88,9 @@ Route::middleware(['auth', 'role:Propietario'])
         Route::get('citas/{cita}', [ClienteCitaController::class, 'show'])
             ->whereNumber('cita')
             ->name('citas.show');
-        Route::get('pagos/retorno', [ClienteCitaController::class, 'retorno'])->name('pagos.retorno');
+        Route::get('pagos/retorno', [ClienteCitaController::class, 'retorno'])
+            ->middleware('throttle:cliente-pago-retorno')
+            ->name('pagos.retorno');
         Route::get('alta', [AltaController::class, 'create'])->name('alta.create');
         Route::get('tienda', [TiendaController::class, 'index'])->name('tienda.index');
         Route::get('tienda/{producto}', [TiendaController::class, 'show'])

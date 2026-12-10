@@ -9,7 +9,8 @@
 #
 # Recibe por SSH el SHA del commit publicado en la rama `deploy`, espera a que
 # Hostinger lo despliegue (pull + composer install) y después ejecuta las
-# migraciones pendientes y regenera las cachés de producción.
+# migraciones pendientes, asegura el enlace public/storage y regenera las
+# cachés de producción.
 
 set -euo pipefail
 
@@ -69,9 +70,37 @@ artisan() {
     "$PHP" -d display_errors=stderr artisan "$@" --no-interaction --no-ansi
 }
 
-# Ejecuta migraciones y cachés; devuelve el código de error del primer paso que falle.
+# Enlace public/storage -> storage/app/public (fotografías de productos).
+#
+# Las fotografías se guardan en el disco `public` (storage/app/public), que no
+# es accesible desde el navegador. Storage::disk('public')->url() genera
+# APP_URL/storage/<ruta> (config/filesystems.php), así que APP_URL debe ser la
+# raíz del dominio, sin /public. El .htaccess de la raíz reescribe
+# /storage/<ruta> a public/storage/<ruta>, que solo existe si public/storage es
+# un enlace simbólico a storage/app/public. Ese enlace está en .gitignore: el
+# pull de Hostinger no lo crea, por lo que hay que ejecutar
+# `php artisan storage:link` en el servidor (este paso lo hace en cada
+# despliegue). Es idempotente: si el enlace ya existe y apunta a un destino
+# válido no se toca; si está roto se recrea con --force. Si public/storage
+# existe como carpeta real no se reemplaza (podría contener archivos): solo se
+# avisa para revisarlo a mano, sin detener el despliegue.
+asegurar_enlace_storage() {
+    if [ -L public/storage ] && [ -e public/storage ]; then
+        return 0
+    fi
+
+    if [ -e public/storage ] && [ ! -L public/storage ]; then
+        echo "Aviso: public/storage existe y no es un enlace simbólico; las fotografías no se servirán hasta revisarlo." >&2
+        return 0
+    fi
+
+    artisan storage:link --force
+}
+
+# Ejecuta migraciones, el enlace de storage y las cachés; devuelve el código de
+# error del primer paso que falle.
 migrar_y_cachear() {
-    artisan migrate --force && artisan optimize
+    artisan migrate --force && asegurar_enlace_storage && artisan optimize
 }
 
 echo "Desplegado $SHA_ESPERADO; ejecutando migraciones y cachés."

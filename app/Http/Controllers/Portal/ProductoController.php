@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
+use Throwable;
 
 /**
  * Edición, activación/desactivación y kardex de productos de inventario
@@ -44,6 +45,7 @@ class ProductoController extends Controller
     {
         $datos = $request->datosProducto();
         $fotoAnterior = $producto->foto_path;
+        $fotoNueva = null;
 
         if ($request->hasFile('foto')) {
             $fotoPath = $request->file('foto')->storePublicly('productos', 'public');
@@ -53,15 +55,24 @@ class ProductoController extends Controller
             }
 
             $datos['foto_path'] = $fotoPath;
+            $fotoNueva = $fotoPath;
         }
 
-        $this->inventarioService->actualizarProducto(
-            $producto,
-            $datos,
-            (int) $request->user()->getKey(),
-            $request->ip(),
-            $request->userAgent(),
-        );
+        try {
+            $this->inventarioService->actualizarProducto(
+                $producto,
+                $datos,
+                (int) $request->user()->getKey(),
+                $request->ip(),
+                $request->userAgent(),
+            );
+        } catch (Throwable $excepcion) {
+            if ($fotoNueva !== null) {
+                Storage::disk('public')->delete($fotoNueva);
+            }
+
+            throw $excepcion;
+        }
 
         if ($fotoAnterior !== null && isset($datos['foto_path']) && $fotoAnterior !== $datos['foto_path']
             && ! Storage::disk('public')->delete($fotoAnterior)) {

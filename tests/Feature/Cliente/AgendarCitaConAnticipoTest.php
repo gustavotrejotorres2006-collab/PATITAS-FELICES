@@ -19,6 +19,7 @@ use Database\Factories\UserFactory;
 use Database\Factories\VinculacionPropietarioFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
@@ -226,6 +227,38 @@ it('libera una retención vencida y vuelve a ofrecer el horario', function (): v
     expect($respuesta->json('horarios'))->toContain('10:00')
         ->and($cita->fresh()->estado)->toBe('expirada')
         ->and($cita->fresh()->retenida_hasta)->toBeNull();
+});
+
+it('agenda sobre un horario con retención vencida y libera esa retención', function (): void {
+    $primerEscenario = citaOnlineEscenario();
+    $segundoEscenario = citaOnlineEscenario();
+    $segundoEscenario['profesional'] = $primerEscenario['profesional'];
+    $segundoEscenario['servicio'] = $primerEscenario['servicio'];
+    $vencida = citaOnlineAgendar($primerEscenario);
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-07 07:31:00'));
+
+    $nueva = citaOnlineAgendar($segundoEscenario);
+
+    expect($nueva->estado)->toBe('pendiente_pago')
+        ->and($vencida->fresh()->estado)->toBe('expirada')
+        ->and($vencida->fresh()->retenida_hasta)->toBeNull();
+});
+
+it('difiere la liberación de retenciones hasta el commit de la transacción externa', function (): void {
+    $primerEscenario = citaOnlineEscenario();
+    $segundoEscenario = citaOnlineEscenario();
+    $vencida = citaOnlineAgendar($primerEscenario);
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-07 07:31:00'));
+
+    DB::transaction(function () use ($segundoEscenario, $vencida): void {
+        citaOnlineAgendar($segundoEscenario);
+
+        expect($vencida->fresh()->estado)->toBe('pendiente_pago');
+    });
+
+    expect($vencida->fresh()->estado)->toBe('expirada');
 });
 
 it('confirma la cita al validar el pago aprobado en el webhook', function (): void {

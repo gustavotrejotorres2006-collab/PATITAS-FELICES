@@ -98,6 +98,11 @@ class AppServiceProvider extends ServiceProvider
      *   `cliente.*.store` y `cliente.vinculacion.solicitar`), 10/min.
      * - `cliente-pago`: crear citas en línea, iniciar pagos y cancelar citas,
      *   5/min por cuenta.
+     * - `cliente-pago-retorno`: regreso desde Checkout Pro
+     *   (`cliente.pagos.retorno`), 20/min por cuenta. Tiene cupo propio para
+     *   que el retorno legítimo (que puede recargarse o repetirse con cada
+     *   intento de pago) no agote el de `cliente-pago`, pero frena el sondeo
+     *   automatizado de referencias externas.
      * - `mp-webhook`: notificaciones firmadas de Mercado Pago, 120/min por IP.
      */
     private function configurePortalRateLimiters(): void
@@ -136,6 +141,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('cliente-pago', function (Request $request): Limit {
             return Limit::perMinute(5)->by('cliente-pago|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('cliente-pago-retorno', function (Request $request): Limit {
+            return Limit::perMinute(20)->by('cliente-pago-retorno|'.($request->user()?->id ?? $request->ip()));
         });
 
         RateLimiter::for('mp-webhook', function (Request $request): Limit {

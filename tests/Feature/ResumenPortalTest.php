@@ -93,6 +93,26 @@ it('cuenta las citas no canceladas que inician dentro del día de hoy', function
     expect(app(ResumenPortalService::class)->citasDeHoy())->toBe(3);
 });
 
+it('excluye de las citas de hoy las expiradas y las retenciones de pago vencidas', function (): void {
+    CitaFactory::new()->programadaPara(today()->setTime(9, 0))->create();
+    CitaFactory::new()->noAsistio()->programadaPara(today()->setTime(9, 30))->create();
+    CitaFactory::new()->programadaPara(today()->setTime(10, 0))->create([
+        'estado' => 'pendiente_pago',
+        'retenida_hasta' => now()->addMinutes(15),
+    ]);
+    CitaFactory::new()->programadaPara(today()->setTime(11, 0))->create([
+        'estado' => 'pendiente_pago',
+        'retenida_hasta' => now()->subMinute(),
+    ]);
+    CitaFactory::new()->programadaPara(today()->setTime(12, 0))->create(['estado' => 'expirada']);
+
+    $servicio = app(ResumenPortalService::class);
+
+    expect($servicio->citasDeHoy())->toBe(3)
+        ->and($servicio->agendaDeHoy()->map(fn ($cita): string => $cita->inicio->format('H:i'))->all())
+        ->toBe(['09:00', '09:30', '10:00']);
+});
+
 it('cuenta solo las hospitalizaciones internadas, no las dadas de alta', function (): void {
     resumenHospitalizacion('internada');
     resumenHospitalizacion('alta');

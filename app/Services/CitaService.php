@@ -110,7 +110,7 @@ class CitaService
         string $estado = 'pendiente',
         ?CarbonImmutable $retenidaHasta = null,
     ): Cita {
-        $this->liberarRetencionesVencidas();
+        $this->liberarRetencionesVencidasFueraDeTransaccion();
 
         if (
             ! in_array($estado, ['pendiente', 'pendiente_pago'], true)
@@ -214,6 +214,28 @@ class CitaService
 
             return $citas->count();
         }, attempts: 3);
+    }
+
+    /**
+     * Libera las retenciones vencidas sin hacerlo dentro de una transacción
+     * abierta por quien llama.
+     *
+     * Fuera de una transacción la liberación ocurre de inmediato. Si
+     * `schedule()` u `horariosDisponibles()` se invocan dentro de otra
+     * transacción (por ejemplo, `AnticipoCitaService::agendar()`), la liberación
+     * se difiere hasta después del commit externo: así no se toman los bloqueos
+     * de todas las citas vencidas mientras la transacción externa conserva los
+     * de la cuenta, el profesional o la mascota, orden que podía provocar un
+     * deadlock con `confirmarPorPago()`. Si la transacción externa se revierte,
+     * la liberación se descarta y la realizará la siguiente consulta o el
+     * comando `pagos:liberar-vencidas`. Diferirla no altera la disponibilidad:
+     * `Cita::ocupaAgenda()` ya ignora las retenciones vencidas.
+     */
+    private function liberarRetencionesVencidasFueraDeTransaccion(): void
+    {
+        DB::afterCommit(function (): void {
+            $this->liberarRetencionesVencidas();
+        });
     }
 
     /**
@@ -756,7 +778,7 @@ class CitaService
         ?int $mascotaId = null,
         ?int $excluirCitaId = null,
     ): array {
-        $this->liberarRetencionesVencidas();
+        $this->liberarRetencionesVencidasFueraDeTransaccion();
 
         $duracion = $this->duracionAgendable($servicios);
         $excluirCitaId = $this->citaExcluible($excluirCitaId, $profesional->id, $mascotaId);
