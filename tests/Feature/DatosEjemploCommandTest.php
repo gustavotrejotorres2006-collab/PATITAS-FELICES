@@ -1,10 +1,16 @@
 <?php
 
+use App\Models\Auditoria;
 use App\Models\Cita;
 use App\Models\DatosEjemploRegistro;
 use App\Models\Mascota;
+use App\Models\MovimientoInventario;
 use App\Models\Propietario;
+use App\Models\Role;
 use App\Models\User;
+use App\Models\Venta;
+use Database\Factories\PagoEnLineaFactory;
+use Database\Factories\ProductoFactory;
 use Database\Factories\PropietarioFactory;
 use Database\Factories\ServicioFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -223,25 +229,326 @@ it('conserva todos los datos de ejemplo si un registro externo depende de ellos'
     }
 });
 
-it('permite cargar y borrar datos de ejemplo en producción cuando se invocan explícitamente', function (): void {
-    $rutaCredenciales = sys_get_temp_dir().DIRECTORY_SEPARATOR.'credenciales-datos-ejemplo-'.Str::uuid().'.json';
+const PREGUNTA_CARGA_PRODUCCION = 'Se crearán cuentas, clientes, ventas y productos de ejemplo en la base de PRODUCCIÓN. ¿Deseas continuar?';
+const PREGUNTA_BORRADO_PRODUCCION = 'Se borrarán los registros marcados como datos de ejemplo en la base de PRODUCCIÓN. ¿Deseas continuar?';
+
+function rutaCredencialesTemporal(): string
+{
+    return sys_get_temp_dir().DIRECTORY_SEPARATOR.'credenciales-datos-ejemplo-'.Str::uuid().'.json';
+}
+
+function retirarArchivo(string $ruta): void
+{
+    if (is_file($ruta)) {
+        unlink($ruta);
+    }
+}
+
+it('permite cargar y borrar en producción con --force y confirmación, y lo registra en auditoría', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
     app()->detectEnvironment(fn (): string => 'production');
 
     try {
-        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales, '--force' => true])
+            ->expectsConfirmation(PREGUNTA_CARGA_PRODUCCION, 'yes')
             ->assertSuccessful();
 
         $this->assertDatabaseCount('users', 9);
 
-        $this->artisan('datos-ejemplo:borrar')
+        $this->artisan('datos-ejemplo:borrar', ['--force' => true])
+            ->expectsConfirmation(PREGUNTA_BORRADO_PRODUCCION, 'yes')
             ->assertSuccessful();
 
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
-    } finally {
-        if (is_file($rutaCredenciales)) {
-            unlink($rutaCredenciales);
-        }
-    }
 
+        $carga = Auditoria::query()->where('accion', 'datos_ejemplo_cargados')->sole();
+        $borrado = Auditoria::query()->where('accion', 'datos_ejemplo_borrados')->sole();
+
+        expect($carga->entidad)->toBe('datos_ejemplo')
+            ->and($carga->user_id)->toBeNull()
+            ->and($carga->user_agent)->toBe('consola')
+            ->and($carga->datos_nuevos['entorno'])->toBe('production')
+            ->and($carga->datos_nuevos['operador'])->toBeString()->not->toBe('')
+            ->and($carga->datos_nuevos['resumen']['usuarios'])->toBe(9)
+            ->and($borrado->datos_nuevos['entorno'])->toBe('production')
+            ->and($borrado->datos_nuevos['resumen']['registros'])->toBeGreaterThan(0);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('exige --force en producción para cargar y para borrar', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+    app()->detectEnvironment(fn (): string => 'production');
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])
+            ->expectsOutputToContain('En producción, la carga de datos de ejemplo requiere la opción --force.')
+            ->assertFailed();
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
+        expect(is_file($rutaCredenciales))->toBeFalse();
+
+        $this->artisan('datos-ejemplo:borrar')
+            ->expectsOutputToContain('En producción, el borrado de datos de ejemplo requiere la opción --force.')
+            ->assertFailed();
+
+        $this->assertDatabaseCount('auditoria', 0);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('cancela en producción si se rechaza la confirmación o no hay interacción', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])->assertSuccessful();
+        app()->detectEnvironment(fn (): string => 'production');
+
+        $this->artisan('datos-ejemplo:borrar', ['--force' => true])
+            ->expectsConfirmation(PREGUNTA_BORRADO_PRODUCCION, 'no')
+            ->expectsOutputToContain('Operación cancelada; no se borraron datos de ejemplo.')
+            ->assertFailed();
+
+        expect($this->withoutMockingConsoleOutput()->artisan('datos-ejemplo:borrar', ['--force' => true, '--no-interaction' => true]))
+            ->toBe(1);
+
+        $this->assertDatabaseCount('users', 9);
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 1);
+        $this->assertDatabaseMissing('auditoria', ['accion' => 'datos_ejemplo_borrados']);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('rechaza la carga en producción si se responde que no a la confirmación', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+    app()->detectEnvironment(fn (): string => 'production');
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales, '--force' => true])
+            ->expectsConfirmation(PREGUNTA_CARGA_PRODUCCION, 'no')
+            ->expectsOutputToContain('Operación cancelada; no se cargaron datos de ejemplo.')
+            ->assertFailed();
+
+        expect($this->withoutMockingConsoleOutput()->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales, '--force' => true, '--no-interaction' => true]))
+            ->toBe(1);
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
+        expect(is_file($rutaCredenciales))->toBeFalse();
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('no pide --force ni confirmación fuera de producción y registra la operación en auditoría', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales, '--no-interaction' => true])
+            ->assertSuccessful();
+        $this->artisan('datos-ejemplo:borrar', ['--no-interaction' => true])
+            ->assertSuccessful();
+
+        expect(Auditoria::query()->where('accion', 'datos_ejemplo_cargados')->sole()->datos_nuevos['entorno'])->toBe('testing');
+        $this->assertDatabaseHas('auditoria', ['accion' => 'datos_ejemplo_borrados', 'entidad' => 'datos_ejemplo']);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('conserva los roles creados por la carga al borrar los datos de ejemplo', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])->assertSuccessful();
+
+        $this->assertDatabaseMissing('datos_ejemplo_registros', ['tabla' => 'roles']);
+
+        $this->artisan('datos-ejemplo:borrar')->assertSuccessful();
+
+        expect(Role::query()->pluck('nombre')->sort()->values()->all())
+            ->toBe(['Administrador', 'Propietario', 'Recepcionista', 'Veterinario']);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('conserva roles marcados por cargas anteriores aunque los usen cuentas reales', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])->assertSuccessful();
+
+        $rolAdministrador = Role::query()->where('nombre', 'Administrador')->firstOrFail();
+        DatosEjemploRegistro::query()->create([
+            'datos_ejemplo_carga_id' => DatosEjemploRegistro::query()->value('datos_ejemplo_carga_id'),
+            'tabla' => 'roles',
+            'registro_id' => $rolAdministrador->id,
+        ]);
+        $cuentaReal = User::factory()->create(['role_id' => $rolAdministrador->id]);
+
+        $this->artisan('datos-ejemplo:borrar')->assertSuccessful();
+
+        $this->assertModelExists($rolAdministrador);
+        $this->assertModelExists($cuentaReal);
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('desvincula las referencias externas nullOnDelete en lugar de fallar al borrar', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])->assertSuccessful();
+
+        $usuarioEjemplo = User::query()->firstOrFail();
+        $propietarioEjemplo = Propietario::query()->firstOrFail();
+        $auditoriaExterna = Auditoria::query()->create([
+            'user_id' => $usuarioEjemplo->id,
+            'accion' => 'inicio_sesion',
+            'entidad' => 'usuario',
+            'entidad_id' => $usuarioEjemplo->id,
+        ]);
+        $ventaExterna = Venta::query()->create([
+            'folio' => 'EXTERNA-VENTA-001',
+            'propietario_id' => $propietarioEjemplo->id,
+            'usuario_id' => $usuarioEjemplo->id,
+            'fecha' => now(),
+            'subtotal' => '100.00',
+            'descuento' => '0.00',
+            'total' => '100.00',
+            'estado' => 'pagada',
+        ]);
+
+        $this->artisan('datos-ejemplo:borrar')->assertSuccessful();
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseHas('auditoria', ['id' => $auditoriaExterna->id, 'user_id' => null, 'accion' => 'inicio_sesion']);
+        $this->assertDatabaseHas('ventas', ['id' => $ventaExterna->id, 'propietario_id' => null, 'usuario_id' => null]);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('rechaza rutas de credenciales dentro del proyecto o del directorio público', function (string $ruta): void {
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $ruta])
+            ->expectsOutputToContain('Guarda las credenciales fuera del proyecto y del directorio público')
+            ->assertFailed();
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
+        expect(is_file($ruta))->toBeFalse();
+    } finally {
+        retirarArchivo($ruta);
+    }
+})->with([
+    'raíz del proyecto' => fn (): string => base_path('credenciales-'.Str::uuid().'.json'),
+    'directorio público' => fn (): string => public_path('credenciales-'.Str::uuid().'.json'),
+    'storage público' => fn (): string => storage_path('app/public/credenciales-'.Str::uuid().'.json'),
+    'evasión con .. desde storage privado' => fn (): string => storage_path('app'.DIRECTORY_SEPARATOR.'private'.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR.'credenciales-'.Str::uuid().'.json'),
+    'separadores mixtos' => fn (): string => str_replace(DIRECTORY_SEPARATOR, '/', base_path()).'/config/credenciales-'.Str::uuid().'.json',
+]);
+
+it('rechaza rutas del proyecto escritas con otras mayúsculas en Windows', function (): void {
+    $ruta = mb_strtoupper(base_path()).DIRECTORY_SEPARATOR.'credenciales-'.Str::uuid().'.json';
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $ruta])
+            ->expectsOutputToContain('Guarda las credenciales fuera del proyecto y del directorio público')
+            ->assertFailed();
+
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
+    } finally {
+        retirarArchivo($ruta);
+    }
+})->onlyOnWindows();
+
+it('permite guardar las credenciales dentro de storage/app/private', function (): void {
+    $ruta = storage_path('app'.DIRECTORY_SEPARATOR.'private'.DIRECTORY_SEPARATOR.'credenciales-'.Str::uuid().'.json');
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $ruta])->assertSuccessful();
+
+        expect(is_file($ruta))->toBeTrue();
+    } finally {
+        retirarArchivo($ruta);
+    }
+});
+
+it('limpia las referencias polimórficas a registros de ejemplo sin tocar datos reales', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])->assertSuccessful();
+
+        $ventaEjemplo = Venta::query()->firstOrFail();
+        $productoReal = ProductoFactory::new()->create();
+        $movimientoExterno = MovimientoInventario::query()->create([
+            'producto_id' => $productoReal->id,
+            'tipo' => 'entrada',
+            'cantidad' => '1.000',
+            'referencia_tipo' => Venta::class,
+            'referencia_id' => $ventaEjemplo->id,
+            'motivo' => 'Ajuste real.',
+        ]);
+        $movimientoReal = MovimientoInventario::query()->create([
+            'producto_id' => $productoReal->id,
+            'tipo' => 'entrada',
+            'cantidad' => '2.000',
+            'referencia_tipo' => Venta::class,
+            'referencia_id' => 999999,
+            'motivo' => 'Movimiento real.',
+        ]);
+        $pagoDeEjemplo = PagoEnLineaFactory::new()->create([
+            'pagable_type' => (new Venta)->getMorphClass(),
+            'pagable_id' => $ventaEjemplo->id,
+        ]);
+        $pagoReal = PagoEnLineaFactory::new()->create([
+            'pagable_type' => (new Venta)->getMorphClass(),
+            'pagable_id' => 999999,
+        ]);
+
+        $this->artisan('datos-ejemplo:borrar')->assertSuccessful();
+
+        $this->assertDatabaseHas('movimientos_inventario', ['id' => $movimientoExterno->id, 'referencia_tipo' => null, 'referencia_id' => null]);
+        $this->assertDatabaseHas('movimientos_inventario', ['id' => $movimientoReal->id, 'referencia_tipo' => Venta::class, 'referencia_id' => 999999]);
+        $this->assertModelMissing($pagoDeEjemplo);
+        $this->assertModelExists($pagoReal);
+        $this->assertModelExists($productoReal);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
+});
+
+it('no borra nada si un pago en línea con cobro registrado apunta a un registro de ejemplo', function (): void {
+    $rutaCredenciales = rutaCredencialesTemporal();
+
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])->assertSuccessful();
+
+        $pagoCobrado = PagoEnLineaFactory::new()->create([
+            'pagable_type' => (new Venta)->getMorphClass(),
+            'pagable_id' => Venta::query()->value('id'),
+            'mp_payment_id' => 'MP-123',
+            'aprobado_at' => now(),
+        ]);
+
+        $this->artisan('datos-ejemplo:borrar')
+            ->expectsOutputToContain('Hay pagos en línea con cobro registrado asociados a datos de ejemplo; no se borró ningún registro.')
+            ->assertFailed();
+
+        $this->assertModelExists($pagoCobrado);
+        $this->assertDatabaseCount('users', 9);
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 1);
+    } finally {
+        retirarArchivo($rutaCredenciales);
+    }
 });

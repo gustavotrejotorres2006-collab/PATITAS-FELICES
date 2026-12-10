@@ -15,6 +15,7 @@ use App\Models\LoteInventario;
 use App\Models\Mascota;
 use App\Models\MovimientoInventario;
 use App\Models\Pago;
+use App\Models\PagoEnLinea;
 use App\Models\Producto;
 use App\Models\Profesional;
 use App\Models\Propietario;
@@ -36,15 +37,29 @@ use LogicException;
 use RuntimeException;
 use Throwable;
 
+/**
+ * Carga y borra el conjunto de datos ficticios de la clínica.
+ *
+ * Cada registro creado se marca en `datos_ejemplo_registros` para poder
+ * retirarlo después sin tocar información real. Los roles nunca se marcan:
+ * si la carga crea alguno, permanece después del borrado.
+ */
 class DatosEjemploService
 {
     private const CLAVE_CARGA = 'veterinaria';
 
     /**
+     * Tablas cuyos registros nunca se borran aunque cargas anteriores los
+     * hayan marcado como datos de ejemplo.
+     *
+     * @var list<string>
+     */
+    private const TABLAS_CONSERVADAS = ['roles'];
+
+    /**
      * @var array<string, class-string<Model>|null>
      */
     private const MODELOS_POR_TABLA = [
-        'roles' => Role::class,
         'users' => User::class,
         'profesionales' => Profesional::class,
         'propietarios' => Propietario::class,
@@ -93,7 +108,6 @@ class DatosEjemploService
         'mascotas',
         'propietarios',
         'users',
-        'roles',
     ];
 
     /**
@@ -173,6 +187,8 @@ class DatosEjemploService
         ['nombre' => 'Shampoo de avena para mascotas', 'categoria' => 'Higiene', 'unidad' => 'frasco', 'costo' => '49.00', 'precio' => '95.00'],
     ];
 
+    public function __construct(private AuditoriaService $auditoriaService) {}
+
     public function hayDatosCargados(): bool
     {
         return DatosEjemploCarga::query()->where('clave', self::CLAVE_CARGA)->exists();
@@ -187,7 +203,7 @@ class DatosEjemploService
             return null;
         }
 
-        $this->validarRutaSalida($rutaSalida);
+        $rutaSalida = $this->validarRutaSalida($rutaSalida);
         $archivoCreado = false;
 
         try {
@@ -214,10 +230,7 @@ class DatosEjemploService
                     $cuentas,
                 );
 
-                $this->escribirCredenciales($rutaSalida, $cuentas['credenciales']);
-                $archivoCreado = true;
-
-                return [
+                $resumen = [
                     'usuarios' => count($cuentas['credenciales']),
                     'propietarios' => count($propietarios),
                     'mascotas' => count($mascotas),
@@ -227,6 +240,12 @@ class DatosEjemploService
                     'ventas' => 12,
                     'devoluciones' => $devoluciones,
                 ];
+                $this->registrarAuditoria('datos_ejemplo_cargados', $carga, $resumen);
+
+                $this->escribirCredenciales($rutaSalida, $cuentas['credenciales']);
+                $archivoCreado = true;
+
+                return $resumen;
             }, attempts: 3);
         } catch (Throwable $exception) {
             if ($archivoCreado && is_file($rutaSalida) && ! unlink($rutaSalida)) {
@@ -237,6 +256,14 @@ class DatosEjemploService
         }
     }
 
+    /**
+     * Borra los registros marcados de la carga de ejemplo.
+     *
+     * Antes de borrar, desvincula las referencias externas que la base de
+     * datos pondría en `null` (llaves `nullOnDelete`) y las referencias
+     * polimórficas a registros de ejemplo. Cualquier otra dependencia externa
+     * cancela la operación completa sin borrar nada.
+     */
     public function borrar(): int
     {
         return DB::transaction(function (): int {
@@ -249,13 +276,26 @@ class DatosEjemploService
                 return 0;
             }
 
-            $registros = $carga->registros()->get();
+            $registros = $carga->registros()
+                ->whereNotIn('tabla', self::TABLAS_CONSERVADAS)
+                ->get();
             $idsPorTabla = $registros
                 ->groupBy('tabla')
                 ->map(fn ($grupo): array => $grupo->pluck('registro_id')->map(fn ($id): int => (int) $id)->all())
                 ->all();
 
-            $this->asegurarSinReferenciasExternas($idsPorTabla);
+            $desvinculaciones = $this->revisarReferenciasExternas($idsPorTabla);
+            $pagosEnLinea = $this->pagosEnLineaDeEjemplo($idsPorTabla);
+
+            foreach ($desvinculaciones as $desvinculacion) {
+                $this->desvincularReferencias($desvinculacion, $idsPorTabla);
+            }
+
+            $this->desvincularMovimientosPolimorficos($idsPorTabla);
+
+            if ($pagosEnLinea !== []) {
+                PagoEnLinea::query()->whereKey($pagosEnLinea)->delete();
+            }
 
             foreach (self::ORDEN_BORRADO as $tabla) {
                 $ids = $idsPorTabla[$tabla] ?? [];
@@ -295,6 +335,11 @@ class DatosEjemploService
             }
 
             $cantidad = $registros->count();
+            $this->registrarAuditoria('datos_ejemplo_borrados', $carga, [
+                'registros' => $cantidad,
+                'referencias_desvinculadas' => array_sum(array_column($desvinculaciones, 'filas')),
+                'pagos_en_linea_borrados' => count($pagosEnLinea),
+            ]);
             $carga->delete();
 
             return $cantidad;
@@ -317,7 +362,7 @@ class DatosEjemploService
         ];
 
         foreach ($descripciones as $nombre => $descripcion) {
-            $roles[$nombre] = $this->rolDisponible($carga, $nombre, $descripcion);
+            $roles[$nombre] = $this->rolDisponible($nombre, $descripcion);
         }
 
         foreach (self::CUENTAS as $cuenta) {
@@ -374,7 +419,11 @@ class DatosEjemploService
         ];
     }
 
-    private function rolDisponible(DatosEjemploCarga $carga, string $nombre, string $descripcion): Role
+    /**
+     * Devuelve el rol indicado o lo crea sin marcarlo como dato de ejemplo,
+     * de modo que el borrado posterior lo conserve.
+     */
+    private function rolDisponible(string $nombre, string $descripcion): Role
     {
         $rol = Role::query()->whereRaw('LOWER(nombre) = ?', [mb_strtolower($nombre)])->first();
 
@@ -384,7 +433,10 @@ class DatosEjemploService
                 'descripcion' => $descripcion,
                 'activo' => true,
             ]);
-            $this->guardarModelo($carga, $rol);
+
+            if (! $rol->save()) {
+                throw new RuntimeException('No se pudo guardar un rol necesario para los datos de ejemplo.');
+            }
         }
 
         if (! $rol->activo) {
@@ -860,28 +912,81 @@ class DatosEjemploService
         }
     }
 
-    private function validarRutaSalida(string $ruta): void
+    /**
+     * Valida la ruta del archivo de credenciales y devuelve su forma absoluta
+     * normalizada.
+     *
+     * Rechaza rutas dentro del directorio público y del propio proyecto
+     * (salvo `storage/app/private`), resolviendo el directorio padre con
+     * `realpath()` para impedir evasiones con `..` o enlaces simbólicos.
+     */
+    private function validarRutaSalida(string $ruta): string
     {
         if (trim($ruta) === '') {
             throw new InvalidArgumentException('Indica la ruta de salida con --salida=RUTA.');
         }
 
-        $directorio = dirname($ruta);
+        $nombreArchivo = basename(str_replace('\\', '/', $ruta));
+        $directorio = realpath(dirname($ruta));
 
-        if (! is_dir($directorio) || ! is_writable($directorio)) {
+        if (in_array($nombreArchivo, ['', '.', '..'], true)) {
+            throw new InvalidArgumentException('Indica un nombre de archivo válido para la ruta de salida.');
+        }
+
+        if ($directorio === false || ! is_dir($directorio) || ! is_writable($directorio)) {
             throw new InvalidArgumentException('El directorio de salida no existe o no permite escritura.');
         }
 
-        if (file_exists($ruta)) {
+        $rutaAbsoluta = rtrim($directorio, '/\\').DIRECTORY_SEPARATOR.$nombreArchivo;
+        $rutaNormalizada = $this->normalizarRuta($rutaAbsoluta);
+
+        if (! $this->estaDentroDe($rutaNormalizada, storage_path('app/private'))
+            && ($this->estaDentroDe($rutaNormalizada, public_path()) || $this->estaDentroDe($rutaNormalizada, base_path()))) {
+            throw new InvalidArgumentException('Guarda las credenciales fuera del proyecto y del directorio público (o dentro de storage/app/private).');
+        }
+
+        if (file_exists($rutaAbsoluta) || is_link($rutaAbsoluta)) {
             throw new InvalidArgumentException('El archivo de salida ya existe; elige una ruta nueva para no sobrescribirlo.');
         }
+
+        return $rutaAbsoluta;
     }
 
     /**
-     * @param  array<string, list<int>>  $idsPorTabla
+     * Unifica separadores y, en Windows, mayúsculas y minúsculas para poder
+     * comparar rutas de forma fiable.
      */
-    private function asegurarSinReferenciasExternas(array $idsPorTabla): void
+    private function normalizarRuta(string $ruta): string
     {
+        $normalizada = rtrim(str_replace('\\', '/', $ruta), '/');
+
+        return PHP_OS_FAMILY === 'Windows' ? mb_strtolower($normalizada) : $normalizada;
+    }
+
+    /**
+     * Indica si la ruta normalizada coincide con el directorio base o está
+     * dentro de él. El directorio base se resuelve con `realpath()` cuando
+     * existe.
+     */
+    private function estaDentroDe(string $rutaNormalizada, string $directorioBase): bool
+    {
+        $base = $this->normalizarRuta(realpath($directorioBase) ?: $directorioBase);
+
+        return $base !== '' && ($rutaNormalizada === $base || str_starts_with($rutaNormalizada, $base.'/'));
+    }
+
+    /**
+     * Revisa las llaves foráneas que apuntan a registros de ejemplo desde
+     * registros ajenos a la carga. Las llaves `nullOnDelete` se toleran y se
+     * devuelven para desvincularlas; cualquier otra cancela el borrado.
+     *
+     * @param  array<string, list<int>>  $idsPorTabla
+     * @return list<array{tabla: string, columna: string, tabla_padre: string, filas: int}>
+     */
+    private function revisarReferenciasExternas(array $idsPorTabla): array
+    {
+        $desvinculaciones = [];
+
         foreach (Schema::getTableListing(schemaQualified: false) as $tablaHija) {
             foreach (Schema::getForeignKeys($tablaHija) as $llaveForanea) {
                 $tablaPadre = $llaveForanea['foreign_table'] ?? null;
@@ -893,27 +998,167 @@ class DatosEjemploService
                     continue;
                 }
 
-                $filas = DB::table($tablaHija)
+                $tieneId = Schema::hasColumn($tablaHija, 'id');
+                $filasExternas = DB::table($tablaHija)
                     ->whereIn($columnasHijas[0], $idsPadre)
-                    ->get();
+                    ->when($tieneId && ($idsPorTabla[$tablaHija] ?? []) !== [], fn ($consulta) => $consulta->whereNotIn('id', $idsPorTabla[$tablaHija]))
+                    ->count();
 
-                if ($filas->isEmpty()) {
+                if ($filasExternas === 0) {
                     continue;
                 }
 
-                if (! Schema::hasColumn($tablaHija, 'id')) {
+                if (! $tieneId && ($idsPorTabla[$tablaHija] ?? []) !== []) {
                     throw new LogicException('Hay registros externos que dependen de datos de ejemplo; no se borró ningún registro.');
                 }
 
-                $idsHijosMarcados = $idsPorTabla[$tablaHija] ?? [];
-
-                foreach ($filas as $fila) {
-                    if (! in_array((int) $fila->id, $idsHijosMarcados, true)) {
-                        throw new LogicException('Hay registros externos que dependen de datos de ejemplo; no se borró ningún registro.');
-                    }
+                if (($llaveForanea['on_delete'] ?? null) !== 'set null') {
+                    throw new LogicException('Hay registros externos que dependen de datos de ejemplo; no se borró ningún registro.');
                 }
+
+                $desvinculaciones[] = [
+                    'tabla' => $tablaHija,
+                    'columna' => $columnasHijas[0],
+                    'tabla_padre' => $tablaPadre,
+                    'filas' => $filasExternas,
+                ];
             }
         }
+
+        return $desvinculaciones;
+    }
+
+    /**
+     * Pone en `null` una columna `nullOnDelete` de registros ajenos a la
+     * carga que apuntan a registros de ejemplo, igual que haría la base de
+     * datos al borrar el registro padre.
+     *
+     * @param  array{tabla: string, columna: string, tabla_padre: string, filas: int}  $desvinculacion
+     * @param  array<string, list<int>>  $idsPorTabla
+     */
+    private function desvincularReferencias(array $desvinculacion, array $idsPorTabla): void
+    {
+        $idsMarcados = $idsPorTabla[$desvinculacion['tabla']] ?? [];
+
+        DB::table($desvinculacion['tabla'])
+            ->whereIn($desvinculacion['columna'], $idsPorTabla[$desvinculacion['tabla_padre']])
+            ->when($idsMarcados !== [], fn ($consulta) => $consulta->whereNotIn('id', $idsMarcados))
+            ->update([$desvinculacion['columna'] => null]);
+    }
+
+    /**
+     * Quita la referencia polimórfica de los movimientos de inventario ajenos
+     * a la carga que apuntan a registros de ejemplo. El movimiento real se
+     * conserva; solo pierde la referencia al registro que se borrará.
+     *
+     * @param  array<string, list<int>>  $idsPorTabla
+     */
+    private function desvincularMovimientosPolimorficos(array $idsPorTabla): void
+    {
+        $idsMovimientosMarcados = $idsPorTabla['movimientos_inventario'] ?? [];
+
+        foreach ($this->tiposPolimorficos($idsPorTabla) as $tipo => $ids) {
+            DB::table('movimientos_inventario')
+                ->where('referencia_tipo', $tipo)
+                ->whereIn('referencia_id', $ids)
+                ->when($idsMovimientosMarcados !== [], fn ($consulta) => $consulta->whereNotIn('id', $idsMovimientosMarcados))
+                ->update(['referencia_tipo' => null, 'referencia_id' => null]);
+        }
+    }
+
+    /**
+     * Identifica los pagos en línea cuyo objeto pagable es un registro de
+     * ejemplo. Solo se pueden borrar si no tienen rastro de un cobro real en
+     * Mercado Pago; si lo tienen, se cancela el borrado completo.
+     *
+     * @param  array<string, list<int>>  $idsPorTabla
+     * @return list<int>
+     */
+    private function pagosEnLineaDeEjemplo(array $idsPorTabla): array
+    {
+        $ids = [];
+
+        foreach ($this->tiposPolimorficos($idsPorTabla) as $tipo => $idsPagables) {
+            $pagos = PagoEnLinea::query()
+                ->where('pagable_type', $tipo)
+                ->whereIn('pagable_id', $idsPagables)
+                ->get(['id', 'mp_payment_id', 'aprobado_at']);
+
+            foreach ($pagos as $pago) {
+                if ($pago->mp_payment_id !== null || $pago->aprobado_at !== null) {
+                    throw new LogicException('Hay pagos en línea con cobro registrado asociados a datos de ejemplo; no se borró ningún registro.');
+                }
+
+                $ids[] = (int) $pago->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Relaciona el tipo polimórfico de cada modelo de ejemplo con sus ids.
+     *
+     * @param  array<string, list<int>>  $idsPorTabla
+     * @return array<string, list<int>>
+     */
+    private function tiposPolimorficos(array $idsPorTabla): array
+    {
+        $tipos = [];
+
+        foreach ($idsPorTabla as $tabla => $ids) {
+            $modelo = self::MODELOS_POR_TABLA[$tabla] ?? null;
+
+            if ($modelo === null || $ids === []) {
+                continue;
+            }
+
+            $tipos[(new $modelo)->getMorphClass()] = $ids;
+        }
+
+        return $tipos;
+    }
+
+    /**
+     * Registra en la bitácora quién ejecutó la operación desde la consola,
+     * en qué entorno y con qué resultado.
+     *
+     * @param  array<string, int>  $resumen
+     */
+    private function registrarAuditoria(string $accion, DatosEjemploCarga $carga, array $resumen): void
+    {
+        $this->auditoriaService->registrar(
+            $accion,
+            'datos_ejemplo',
+            $carga->id,
+            null,
+            [
+                'operador' => $this->operadorConsola(),
+                'entorno' => app()->environment(),
+                'fecha' => now()->toIso8601String(),
+                'resumen' => $resumen,
+            ],
+            null,
+            null,
+            'consola',
+        );
+    }
+
+    /**
+     * Obtiene el usuario del sistema operativo que ejecuta el comando o
+     * `consola` si no se puede determinar.
+     */
+    private function operadorConsola(): string
+    {
+        foreach (['USER', 'USERNAME'] as $variable) {
+            $valor = getenv($variable);
+
+            if (is_string($valor) && trim($valor) !== '') {
+                return trim($valor);
+            }
+        }
+
+        return 'consola';
     }
 
     private function guardarModelo(DatosEjemploCarga $carga, Model $modelo): void
