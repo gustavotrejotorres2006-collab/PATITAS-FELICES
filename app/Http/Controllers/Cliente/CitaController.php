@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Cliente\StoreCitaOnlineRequest;
 use App\Models\AnticipoCita;
 use App\Models\PagoEnLinea;
+use App\Models\Pedido;
 use App\Services\AnticipoCitaService;
 use App\Services\CitaService;
 use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
+use App\Services\PedidoService;
 use App\Services\PortalClienteService;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -161,19 +164,22 @@ class CitaController extends Controller
     public function retorno(
         Request $request,
         PagoEnLineaService $pagoEnLineaService,
+        PedidoService $pedidoService,
     ): RedirectResponse {
         $datos = $request->validate([
             'external_reference' => ['required', 'string', 'regex:/^[0-9A-HJKMNP-TV-Z]{26}$/i'],
             'payment_id' => ['nullable', 'string', 'regex:/^[0-9]{1,30}$/'],
         ]);
-        $pago = $this->anticipoCitaService->pagoPorReferencia(
-            $request->user(),
-            $datos['external_reference'],
-        );
-        $anticipo = $pago->pagable;
-
-        if (! $anticipo instanceof AnticipoCita) {
-            throw new LogicException('La referencia de pago no corresponde a un anticipo de cita.');
+        try {
+            $pago = $this->anticipoCitaService->pagoPorReferencia(
+                $request->user(),
+                $datos['external_reference'],
+            );
+        } catch (ModelNotFoundException) {
+            $pago = $pedidoService->pagoPorReferencia(
+                $request->user(),
+                $datos['external_reference'],
+            );
         }
 
         if (isset($datos['payment_id'])) {
@@ -183,7 +189,19 @@ class CitaController extends Controller
             );
         }
 
-        return redirect()->route('cliente.citas.show', $anticipo->cita_id);
+        $pagable = $pago->pagable;
+
+        if ($pagable instanceof Pedido) {
+            $pedidoService->pedidoDelCliente($request->user(), (int) $pagable->getKey());
+
+            return redirect()->route('cliente.pedidos.show', $pagable->getKey());
+        }
+
+        if (! $pagable instanceof AnticipoCita) {
+            throw new LogicException('La referencia de pago no corresponde a un anticipo ni a un pedido.');
+        }
+
+        return redirect()->route('cliente.citas.show', $pagable->cita_id);
     }
 
     /**

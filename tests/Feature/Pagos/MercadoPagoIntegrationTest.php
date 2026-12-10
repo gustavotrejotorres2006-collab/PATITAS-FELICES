@@ -2,6 +2,7 @@
 
 use App\Models\PagoEnLinea;
 use App\Models\Propietario;
+use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
 use App\Services\Pagos\ProcesadorPagoEnLinea;
 use Database\Factories\PropietarioFactory;
@@ -63,8 +64,10 @@ function registrarProcesadorPagoDePrueba(): object
         }
     };
 
-    app()->instance($procesador::class, $procesador);
-    app()->tag([$procesador::class], 'pagos.en_linea.procesadores');
+    app()->instance(
+        PagoEnLineaService::class,
+        new PagoEnLineaService(app(MercadoPagoClient::class), [$procesador]),
+    );
 
     return $procesador;
 }

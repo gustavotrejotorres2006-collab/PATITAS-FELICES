@@ -31,6 +31,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\AtencionFactory;
 use Database\Factories\CitaFactory;
 use Database\Factories\LoteInventarioFactory;
+use Database\Factories\PedidoFactory;
 use Database\Factories\ProductoFactory;
 use Database\Factories\PropietarioFactory;
 use Database\Factories\ServicioFactory;
@@ -415,6 +416,37 @@ it('refleja en el arqueo de la caja la venta en efectivo y separa la tarjeta', f
 });
 
 describe('estado obsoleto', function (): void {
+    it('respeta las reservas vigentes y libera las vencidas para las ventas de mostrador', function (bool $vencida): void {
+        [$cajero] = registroVentaCajero();
+        $producto = registroVentaProducto(5);
+        $pedido = PedidoFactory::new()->create([
+            'reservado_hasta' => $vencida ? now()->subSecond() : now()->addMinutes(10),
+        ]);
+        $pedido->detalles()->create([
+            'producto_id' => $producto->id,
+            'cantidad' => '4.000',
+            'precio_unitario' => '80.00',
+            'total' => '320.00',
+        ]);
+
+        if ($vencida) {
+            $venta = registroVentaRegistrar($cajero, [
+                'productos' => [['producto_id' => $producto->id, 'cantidad' => '2']],
+                'pagos' => [['metodo' => 'efectivo', 'monto' => '160']],
+            ]);
+
+            expect($venta->total)->toBe('160.00');
+        } else {
+            expect(fn () => registroVentaRegistrar($cajero, [
+                'productos' => [['producto_id' => $producto->id, 'cantidad' => '2']],
+                'pagos' => [['metodo' => 'efectivo', 'monto' => '160']],
+            ]))->toThrow(ValidationException::class);
+        }
+    })->with([
+        'reserva vigente' => [false],
+        'reserva vencida' => [true],
+    ]);
+
     it('rechaza la venta si la caja se cerró por otra vía después de cargar el formulario', function (): void {
         [$cajero, $caja] = registroVentaCajero();
         $producto = registroVentaProducto();

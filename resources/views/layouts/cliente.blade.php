@@ -3,8 +3,8 @@
 
     Comparte tipografía, colores y marca con el sitio público. Móvil primero:
     - Cabecera con la marca, la cuenta autenticada y «Cerrar sesión».
-    - Navegación entre Inicio, Mis mascotas y Mis citas: en la cabecera desde
-      `md` y en una barra inferior fija en móvil (objetivos táctiles de 56 px).
+    - Navegación entre secciones: en la cabecera desde `md` y en una barra
+      inferior fija en móvil.
     - Avisos: por omisión muestra `session('success')` y todos los errores de
       validación. Las vistas con errores junto a cada campo redefinen la
       sección `alertas` para no repetirlos.
@@ -21,6 +21,8 @@
         ['route' => 'cliente.inicio', 'label' => 'Inicio', 'icon' => 'space_dashboard', 'active' => request()->routeIs('cliente.inicio', 'cliente.alta.*')],
         ['route' => 'cliente.mascotas.index', 'label' => 'Mis mascotas', 'icon' => 'pets', 'active' => request()->routeIs('cliente.mascotas.*')],
         ['route' => 'cliente.citas.index', 'label' => 'Mis citas', 'icon' => 'calendar_month', 'active' => request()->routeIs('cliente.citas.*')],
+        ['route' => 'cliente.tienda.index', 'label' => 'Tienda', 'icon' => 'storefront', 'active' => request()->routeIs('cliente.tienda.*', 'cliente.carrito.*')],
+        ['route' => 'cliente.pedidos.index', 'label' => 'Mis pedidos', 'icon' => 'receipt_long', 'active' => request()->routeIs('cliente.pedidos.*')],
     ];
 @endphp
 <!DOCTYPE html>
@@ -96,7 +98,7 @@
         </header>
 
         {{-- El espacio inferior en móvil reserva la altura de la barra de navegación fija. --}}
-        <main id="contenido" class="px-4 pt-6 pb-28 sm:px-6 sm:pt-8 md:pb-12 lg:px-8">
+        <main id="contenido" class="px-4 pt-6 pb-36 sm:px-6 sm:pt-8 md:pb-12 lg:px-8">
             <div class="mx-auto flex w-full max-w-5xl flex-col gap-6">
                 @hasSection('alertas')
                     @yield('alertas')
@@ -109,7 +111,7 @@
             </div>
         </main>
 
-        <footer class="border-t border-outline-variant/50 bg-surface-container-lowest pb-24 md:pb-0">
+        <footer class="border-t border-outline-variant/50 bg-surface-container-lowest pb-36 md:pb-0">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-5xl flex-col gap-6 py-8 text-sm text-on-surface-variant">
                     @include('layouts.partials.contacto-clinica')
@@ -122,7 +124,7 @@
         </footer>
 
         <nav aria-label="Secciones de mi cuenta (móvil)" class="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant/50 bg-surface-container-lowest/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-            <ul class="mx-auto grid max-w-md grid-cols-3">
+            <ul class="mx-auto grid max-w-xl grid-cols-5">
                 @foreach ($enlacesCliente as $enlace)
                     <li>
                         <a

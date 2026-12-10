@@ -7,6 +7,8 @@ use App\Models\Atencion;
 use App\Models\Caja;
 use App\Models\Cita;
 use App\Models\Pago;
+use App\Models\PagoEnLinea;
+use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\Propietario;
 use App\Models\Servicio;
@@ -26,19 +28,23 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use LogicException;
 
 /**
- * Ventas de mostrador: productos y servicios cobrados en la caja abierta del
- * usuario que registra la venta.
+ * Ventas de mostrador y en línea: las primeras se cobran en la caja abierta
+ * del usuario; las segundas proceden de pedidos pagados mediante Checkout Pro.
  *
  * Reglas de negocio:
  *
- * - Precios solo de la base de datos: producto = `productos.precio_venta`;
- *   servicio de la cita cobrada = `cita_servicios.precio` guardado al
- *   agendar; cualquier otro servicio = `servicios.precio` del catálogo.
+ * - Precios solo de la base de datos: producto = `productos.precio_venta`
+ *   para mostrador y precio guardado en el pedido para ventas en línea;
+ *   servicio de la cita cobrada = `cita_servicios.precio` guardado al agendar;
+ *   cualquier otro servicio = `servicios.precio` del catálogo.
  * - Sin descuentos, sin crédito y sin pago parcial: la suma de los pagos debe
  *   ser exactamente el total. El cambio solo se muestra en pantalla.
  * - Métodos de pago: efectivo, tarjeta, transferencia y anticipo de la cita.
+ * - La venta de mostrador descuenta las reservas activas de pedidos al
+ *   calcular las existencias disponibles.
  * - La Recepcionista solo ve sus ventas; el Administrador, todas.
  * - En v1 no hay cancelación de ventas: la única reversión es la devolución
  *   (`DevolucionService`), que genera reembolsos con su caja.
@@ -115,6 +121,7 @@ class VentaService
     public function __construct(
         private InventarioService $inventarioService = new InventarioService,
         private AuditoriaService $auditoriaService = new AuditoriaService,
+        private ReservaInventarioService $reservas = new ReservaInventarioService,
     ) {}
 
     /**
@@ -325,7 +332,7 @@ class VentaService
     /**
      * Registra el anticipo retenido como un cargo en una venta en línea.
      *
-     * @throws \LogicException Si el anticipo aún no está pagado y retenido.
+     * @throws LogicException Si el anticipo aún no está pagado y retenido.
      */
     public function registrarCargoAnticipo(AnticipoCita $anticipo, string $paymentId): Venta
     {
@@ -336,7 +343,7 @@ class VentaService
                 ->firstOrFail();
 
             if ($anticipoBloqueado->estado !== 'retenido') {
-                throw new \LogicException('Solo se puede registrar como cargo un anticipo retenido.');
+                throw new LogicException('Solo se puede registrar como cargo un anticipo retenido.');
             }
 
             $cita = Cita::query()->whereKey($anticipoBloqueado->cita_id)->firstOrFail();
@@ -349,7 +356,7 @@ class VentaService
 
             if ($ventaExistente !== null) {
                 if (Dinero::aCentavos((string) $ventaExistente->total) !== $total) {
-                    throw new \LogicException('La venta en línea existente no coincide con el anticipo retenido.');
+                    throw new LogicException('La venta en línea existente no coincide con el anticipo retenido.');
                 }
 
                 return $ventaExistente;
@@ -396,6 +403,117 @@ class VentaService
                     'canal' => 'en_linea',
                     'total' => Dinero::deCentavos($total),
                     'lineas' => 1,
+                    'metodos' => ['mercado_pago'],
+                ],
+                null,
+                null,
+                null,
+            );
+
+            return $venta;
+        }, attempts: 3);
+    }
+
+    /**
+     * Registra un pedido pagado como venta en línea y consume el inventario FEFO.
+     *
+     * @param  list<array{producto_id: int, cantidad: string, precio_unitario: string, total: string}>  $lineas
+     *
+     * @throws ValidationException
+     */
+    public function registrarEnLinea(array $lineas, ?int $propietarioId, PagoEnLinea $pago): Venta
+    {
+        if ($lineas === [] || $pago->pagable_type !== (new Pedido)->getMorphClass()) {
+            throw new LogicException('La venta en línea debe tener líneas y pertenecer a un pedido.');
+        }
+
+        if ($pago->estado_mp !== 'approved' || $pago->mp_payment_id === null) {
+            throw new LogicException('Solo se puede registrar una venta con un pago de Mercado Pago aprobado.');
+        }
+
+        return DB::transaction(function () use ($lineas, $propietarioId, $pago): Venta {
+            $pedido = Pedido::query()->whereKey($pago->pagable_id)->firstOrFail();
+            $productos = $this->bloquearProductosVendibles($lineas, (int) $pedido->getKey());
+            $lineasVenta = [];
+
+            foreach ($lineas as $indice => $linea) {
+                $producto = $productos->get((int) $linea['producto_id']);
+
+                if ($producto === null) {
+                    throw ValidationException::withMessages([
+                        "productos.{$indice}.producto_id" => 'El producto de la línea '.($indice + 1).' ya no está disponible.',
+                    ]);
+                }
+
+                $milesimas = $this->milesimas((string) $linea['cantidad'], "productos.{$indice}.cantidad");
+                $precio = Dinero::aCentavos((string) $linea['precio_unitario']);
+                $totalLinea = Dinero::aCentavos((string) $linea['total']);
+
+                if ($totalLinea !== intdiv($precio * $milesimas + 500, 1000)) {
+                    throw new LogicException('El importe de una línea del pedido no coincide con el precio reservado.');
+                }
+
+                $lineasVenta[] = [
+                    'tipo' => self::TIPO_PRODUCTO,
+                    'indice' => $indice,
+                    'producto' => $producto,
+                    'servicio' => null,
+                    'descripcion' => $producto->nombre,
+                    'milesimas' => $milesimas,
+                    'precio' => $precio,
+                    'total' => $totalLinea,
+                ];
+            }
+
+            $total = array_sum(array_column($lineasVenta, 'total'));
+
+            if ($total !== $pago->monto || $total !== Dinero::aCentavos((string) $pedido->total)) {
+                throw new LogicException('El total del pedido no coincide con el pago aprobado.');
+            }
+
+            $ventaExistente = Venta::query()
+                ->where('canal', 'en_linea')
+                ->whereHas('pagos', fn (Builder $query) => $query->where('referencia', $pago->mp_payment_id))
+                ->first();
+
+            if ($ventaExistente !== null) {
+                return $ventaExistente;
+            }
+
+            $venta = Venta::query()->create([
+                'folio' => 'VTA-'.Str::upper((string) Str::ulid()),
+                'propietario_id' => $propietarioId,
+                'caja_id' => null,
+                'usuario_id' => null,
+                'fecha' => now(),
+                'subtotal' => Dinero::deCentavos($total),
+                'descuento' => '0.00',
+                'total' => Dinero::deCentavos($total),
+                'estado' => self::ESTADO_PAGADA,
+                'canal' => 'en_linea',
+            ]);
+
+            foreach ($lineasVenta as $linea) {
+                $this->crearLinea($venta, $linea, null);
+            }
+
+            Pago::query()->create([
+                'venta_id' => $venta->id,
+                'metodo' => 'mercado_pago',
+                'monto' => Dinero::deCentavos($total),
+                'referencia' => $pago->mp_payment_id,
+            ]);
+
+            $this->auditoriaService->registrar(
+                'venta_en_linea_registrada',
+                'venta',
+                $venta->id,
+                null,
+                [
+                    'folio' => $venta->folio,
+                    'canal' => 'en_linea',
+                    'total' => Dinero::deCentavos($total),
+                    'lineas' => count($lineasVenta),
                     'metodos' => ['mercado_pago'],
                 ],
                 null,
@@ -647,7 +765,7 @@ class VentaService
      *
      * @throws ValidationException
      */
-    private function bloquearProductosVendibles(array $lineas): BaseCollection
+    private function bloquearProductosVendibles(array $lineas, ?int $pedidoIdExcluir = null): BaseCollection
     {
         if ($lineas === []) {
             return collect();
@@ -666,6 +784,22 @@ class VentaService
             if ($producto === null || $producto->estado !== 'activo' || ! $producto->venta_publico) {
                 throw ValidationException::withMessages([
                     "productos.{$indice}.producto_id" => 'El producto de la línea '.($indice + 1).' no existe, está inactivo o no se vende al público.',
+                ]);
+            }
+        }
+
+        $existencias = $this->reservas->existenciaDisponibleTienda(
+            $productos->modelKeys(),
+            $pedidoIdExcluir,
+        );
+
+        foreach ($lineas as $indice => $linea) {
+            $productoId = (int) $linea['producto_id'];
+            $requeridas = $this->milesimas((string) $linea['cantidad'], "productos.{$indice}.cantidad");
+
+            if (($existencias[$productoId] ?? 0) < $requeridas) {
+                throw ValidationException::withMessages([
+                    "productos.{$indice}.cantidad" => 'No hay existencias disponibles de «'.$productos->get($productoId)->nombre.'» para esa cantidad.',
                 ]);
             }
         }
@@ -862,7 +996,7 @@ class VentaService
      *
      * @throws ValidationException
      */
-    private function crearLinea(Venta $venta, array $linea, User $user): void
+    private function crearLinea(Venta $venta, array $linea, ?User $user): void
     {
         $detalle = VentaDetalle::query()->create([
             'venta_id' => $venta->id,

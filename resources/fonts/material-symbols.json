@@ -1,5 +1,7 @@
 [
     "add",
+    "add_shopping_cart",
+    "arrow_back",
     "arrow_forward",
     "bolt",
     "calendar_month",
@@ -19,13 +21,17 @@
     "medical_information",
     "medical_services",
     "open_in_new",
+    "package_2",
     "payments",
     "person_add",
     "pets",
+    "receipt_long",
     "schedule",
     "search",
+    "shopping_cart",
     "space_dashboard",
     "stethoscope",
+    "storefront",
     "summarize",
     "vaccines"
 ]

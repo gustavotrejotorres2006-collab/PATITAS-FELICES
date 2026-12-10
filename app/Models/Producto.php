@@ -14,7 +14,7 @@ class Producto extends Model
 
     protected $table = 'productos';
 
-    protected $fillable = ['categoria_id', 'codigo', 'codigo_barras', 'nombre', 'descripcion', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'venta_publico', 'uso_interno', 'maneja_lote', 'maneja_caducidad', 'estado'];
+    protected $fillable = ['categoria_id', 'codigo', 'codigo_barras', 'nombre', 'descripcion', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'venta_publico', 'uso_interno', 'maneja_lote', 'maneja_caducidad', 'estado', 'publicado_tienda', 'descripcion_tienda', 'foto_path'];
 
     protected $casts = [
         'costo_referencia' => 'decimal:2',
@@ -25,6 +25,7 @@ class Producto extends Model
         'uso_interno' => 'boolean',
         'maneja_lote' => 'boolean',
         'maneja_caducidad' => 'boolean',
+        'publicado_tienda' => 'boolean',
         'deleted_at' => 'datetime',
     ];
 
@@ -51,5 +52,10 @@ class Producto extends Model
     public function vacuna(): HasOne
     {
         return $this->hasOne(CatalogoVacuna::class, 'producto_id');
+    }
+
+    public function pedidoDetalles(): HasMany
+    {
+        return $this->hasMany(PedidoDetalle::class, 'producto_id');
     }
 }

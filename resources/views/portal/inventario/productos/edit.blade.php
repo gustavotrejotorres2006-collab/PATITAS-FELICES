@@ -28,7 +28,7 @@
     @endphp
     <section class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6">
         <x-alerta-exito />
-        <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion']" />
+        <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion', 'publicado_tienda', 'descripcion_tienda', 'foto']" />
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <h2 class="text-2xl font-bold break-words text-primary">{{ $producto->nombre }}</h2>
@@ -45,7 +45,7 @@
                 'mensajeActivar' => "¿Activar el producto {$producto->nombre}? Volverá a estar disponible para compras y salidas.",
             ])
         </div>
-        <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" enctype="multipart/form-data" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
             @csrf
             @method('PUT')
             <div class="grid gap-5 sm:grid-cols-2">
@@ -88,6 +88,20 @@
             </div>
             <x-campo name="descripcion" label="Descripción">
                 <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3">{{ old('descripcion', $producto->descripcion) }}</textarea>
+            </x-campo>
+            <x-campo name="descripcion_tienda" label="Descripción para la tienda" :ayuda="'Obligatoria para publicar el producto.'">
+                <textarea id="descripcion_tienda" name="descripcion_tienda" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3" @error('descripcion_tienda') aria-invalid="true" aria-describedby="descripcion_tienda-error" @enderror>{{ old('descripcion_tienda', $producto->descripcion_tienda) }}</textarea>
+            </x-campo>
+            <label class="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface">
+                <input type="hidden" name="publicado_tienda" value="0">
+                <input type="checkbox" name="publicado_tienda" value="1" @checked((bool) old('publicado_tienda', $producto->publicado_tienda)) class="size-4 accent-primary">
+                Publicar en la tienda en línea
+            </label>
+            @if ($producto->foto_path)
+                <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="Fotografía actual de {{ $producto->nombre }}" class="max-h-56 w-fit max-w-full rounded-xl object-contain">
+            @endif
+            <x-campo name="foto" label="Cambiar fotografía" :ayuda="'JPEG, PNG o WebP; máximo 2 MB.'">
+                <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="{{ $claseCampo }}" @error('foto') aria-invalid="true" aria-describedby="foto-error" @enderror>
             </x-campo>
             <fieldset class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <legend class="mb-2 text-sm font-semibold text-primary">Uso y control</legend>

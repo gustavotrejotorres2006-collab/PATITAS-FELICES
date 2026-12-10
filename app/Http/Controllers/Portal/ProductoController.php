@@ -11,7 +11,10 @@ use App\Models\Producto;
 use App\Services\InventarioService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
 
 /**
  * Edición, activación/desactivación y kardex de productos de inventario
@@ -39,13 +42,34 @@ class ProductoController extends Controller
 
     public function update(ProductoRequest $request, Producto $producto): RedirectResponse
     {
+        $datos = $request->datosProducto();
+        $fotoAnterior = $producto->foto_path;
+
+        if ($request->hasFile('foto')) {
+            $fotoPath = $request->file('foto')->storePublicly('productos', 'public');
+
+            if (! is_string($fotoPath)) {
+                throw new RuntimeException('No se pudo guardar la fotografía del producto.');
+            }
+
+            $datos['foto_path'] = $fotoPath;
+        }
+
         $this->inventarioService->actualizarProducto(
             $producto,
-            $request->datosProducto(),
+            $datos,
             (int) $request->user()->getKey(),
             $request->ip(),
             $request->userAgent(),
         );
+
+        if ($fotoAnterior !== null && isset($datos['foto_path']) && $fotoAnterior !== $datos['foto_path']
+            && ! Storage::disk('public')->delete($fotoAnterior)) {
+            Log::warning('No se pudo eliminar la fotografía anterior del producto.', [
+                'producto_id' => $producto->id,
+                'foto_path' => $fotoAnterior,
+            ]);
+        }
 
         return redirect()
             ->route('portal.inventario.index')

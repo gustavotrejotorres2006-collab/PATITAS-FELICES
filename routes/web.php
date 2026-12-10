@@ -3,9 +3,12 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Cliente\AltaController;
+use App\Http\Controllers\Cliente\CarritoController;
 use App\Http\Controllers\Cliente\CitaController as ClienteCitaController;
 use App\Http\Controllers\Cliente\InicioController;
 use App\Http\Controllers\Cliente\MascotaController as ClienteMascotaController;
+use App\Http\Controllers\Cliente\PedidoController as ClientePedidoController;
+use App\Http\Controllers\Cliente\TiendaController;
 use App\Http\Controllers\Cliente\VinculacionController as ClienteVinculacionController;
 use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
@@ -86,6 +89,15 @@ Route::middleware(['auth', 'role:Propietario'])
             ->name('citas.show');
         Route::get('pagos/retorno', [ClienteCitaController::class, 'retorno'])->name('pagos.retorno');
         Route::get('alta', [AltaController::class, 'create'])->name('alta.create');
+        Route::get('tienda', [TiendaController::class, 'index'])->name('tienda.index');
+        Route::get('tienda/{producto}', [TiendaController::class, 'show'])
+            ->whereNumber('producto')
+            ->name('tienda.show');
+        Route::get('carrito', [CarritoController::class, 'index'])->name('carrito.index');
+        Route::get('pedidos', [ClientePedidoController::class, 'index'])->name('pedidos.index');
+        Route::get('pedidos/{pedido}', [ClientePedidoController::class, 'show'])
+            ->whereNumber('pedido')
+            ->name('pedidos.show');
 
         Route::middleware('throttle:cliente-pago')->group(function (): void {
             Route::post('citas', [ClienteCitaController::class, 'store'])->name('citas.store');
@@ -95,9 +107,20 @@ Route::middleware(['auth', 'role:Propietario'])
             Route::patch('citas/{cita}/cancelar', [ClienteCitaController::class, 'cancelar'])
                 ->whereNumber('cita')
                 ->name('citas.cancelar');
+            Route::post('pedidos', [ClientePedidoController::class, 'store'])->name('pedidos.store');
+            Route::post('pedidos/{pedido}/pagar', [ClientePedidoController::class, 'pagar'])
+                ->whereNumber('pedido')
+                ->name('pedidos.pagar');
         });
 
         Route::middleware('throttle:cliente-escritura')->group(function (): void {
+            Route::post('carrito', [CarritoController::class, 'store'])->name('carrito.store');
+            Route::put('carrito/{producto}', [CarritoController::class, 'update'])
+                ->whereNumber('producto')
+                ->name('carrito.update');
+            Route::delete('carrito/{producto}', [CarritoController::class, 'destroy'])
+                ->whereNumber('producto')
+                ->name('carrito.destroy');
             Route::post('mascotas', [ClienteMascotaController::class, 'store'])->name('mascotas.store');
             Route::post('alta', [AltaController::class, 'store'])->name('alta.store');
             Route::post('vinculacion', [ClienteVinculacionController::class, 'store'])->name('vinculacion.solicitar');

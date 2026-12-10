@@ -20,6 +20,8 @@ use Database\Factories\ProductoFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
@@ -52,6 +54,8 @@ function productoGestionDatos(Producto $producto, array $cambios = []): array
         'uso_interno' => $producto->uso_interno ? '1' : '0',
         'maneja_lote' => $producto->maneja_lote ? '1' : '0',
         'maneja_caducidad' => $producto->maneja_caducidad ? '1' : '0',
+        'publicado_tienda' => $producto->publicado_tienda ? '1' : '0',
+        'descripcion_tienda' => $producto->descripcion_tienda,
         ...$cambios,
     ];
 }
@@ -223,6 +227,58 @@ describe('edición', function (): void {
             ->assertSessionHasErrors('stock_optimo');
 
         expect((float) $producto->fresh()->stock_optimo)->toBe(10.0);
+    });
+
+    it('solo permite publicar productos vendibles al público y con descripción', function (): void {
+        $producto = ProductoFactory::new()->create([
+            'venta_publico' => false,
+            'uso_interno' => true,
+        ]);
+        $datos = productoGestionDatos($producto, [
+            'publicado_tienda' => '1',
+            'descripcion_tienda' => 'Producto de prueba.',
+        ]);
+
+        $this->actingAs(productoGestionAdministrador())
+            ->from(route('portal.inventario.productos.edit', $producto))
+            ->put(route('portal.inventario.productos.update', $producto), $datos)
+            ->assertRedirect(route('portal.inventario.productos.edit', $producto))
+            ->assertSessionHasErrors('publicado_tienda');
+
+        expect($producto->fresh()->publicado_tienda)->toBeFalse();
+
+        $producto->update(['venta_publico' => true, 'uso_interno' => false]);
+
+        $this->actingAs(productoGestionAdministrador())
+            ->from(route('portal.inventario.productos.edit', $producto))
+            ->put(route('portal.inventario.productos.update', $producto), productoGestionDatos($producto, [
+                'publicado_tienda' => '1',
+                'descripcion_tienda' => '',
+            ]))
+            ->assertRedirect(route('portal.inventario.productos.edit', $producto))
+            ->assertSessionHasErrors('descripcion_tienda');
+
+        expect($producto->fresh()->publicado_tienda)->toBeFalse();
+    });
+
+    it('guarda una fotografía nueva en el disco público y elimina la anterior', function (): void {
+        Storage::fake('public');
+        $administrador = productoGestionAdministrador();
+        $producto = ProductoFactory::new()->create(['foto_path' => 'productos/anterior.jpg']);
+        Storage::disk('public')->put('productos/anterior.jpg', 'imagen anterior');
+
+        $this->actingAs($administrador)
+            ->put(route('portal.inventario.productos.update', $producto), productoGestionDatos($producto, [
+                'foto' => UploadedFile::fake()->image('producto.png', 100, 100),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $rutaNueva = $producto->fresh()->foto_path;
+
+        expect($rutaNueva)->toStartWith('productos/')
+            ->and($rutaNueva)->not->toBe('productos/anterior.jpg');
+        Storage::disk('public')->assertExists($rutaNueva);
+        Storage::disk('public')->assertMissing('productos/anterior.jpg');
     });
 });
 

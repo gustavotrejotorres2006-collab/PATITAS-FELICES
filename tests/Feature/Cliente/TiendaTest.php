@@ -1,0 +1,168 @@
+<?php
+
+use App\Models\Pedido;
+use App\Models\Producto;
+use Database\Factories\ProductoFactory;
+use Database\Factories\UserFactory;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Vite;
+use Tests\TestCase;
+
+uses(TestCase::class, RefreshDatabase::class);
+
+beforeEach(function (): void {
+    Vite::useHotFile(storage_path('framework/testing/hot-inexistente'));
+});
+
+it('muestra solo productos activos publicados y disponibles para venta al público', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $publicado = ProductoFactory::new()->conStock(3)->create([
+        'nombre' => 'Alimento publicado',
+        'publicado_tienda' => true,
+        'descripcion_tienda' => 'Alimento para mascotas.',
+    ]);
+    ProductoFactory::new()->conStock(3)->create([
+        'nombre' => 'Producto oculto',
+        'publicado_tienda' => false,
+    ]);
+    ProductoFactory::new()->conStock(3)->create([
+        'nombre' => 'Producto interno',
+        'publicado_tienda' => true,
+        'uso_interno' => true,
+    ]);
+    ProductoFactory::new()->inactivo()->create([
+        'nombre' => 'Producto inactivo',
+        'publicado_tienda' => true,
+    ]);
+
+    $this->actingAs($cuenta)
+        ->get(route('cliente.tienda.index'))
+        ->assertOk()
+        ->assertSee('Alimento publicado')
+        ->assertSee('Alimento para mascotas.')
+        ->assertDontSee('Producto oculto')
+        ->assertDontSee('Producto interno')
+        ->assertDontSee('Producto inactivo');
+
+    expect($publicado->fresh())->toBeInstanceOf(Producto::class);
+});
+
+it('permite agregar un producto publicado al carrito y rechaza productos ocultos', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $publicado = ProductoFactory::new()->conStock(4)->create(['publicado_tienda' => true]);
+    $oculto = ProductoFactory::new()->create(['publicado_tienda' => false]);
+
+    $this->actingAs($cuenta)
+        ->post(route('cliente.carrito.store'), [
+            'producto_id' => $publicado->id,
+            'cantidad' => '1.500',
+        ])
+        ->assertRedirect(route('cliente.carrito.index'))
+        ->assertSessionHas('carrito', [$publicado->id => '1.500']);
+
+    $this->actingAs($cuenta)
+        ->post(route('cliente.carrito.store'), [
+            'producto_id' => $oculto->id,
+            'cantidad' => '1',
+        ])
+        ->assertNotFound();
+});
+
+it('crea el pedido con precios de la base, reserva de 30 minutos y preferencia Checkout Pro', function (): void {
+    config([
+        'mercadopago.access_token' => 'test-access-token',
+        'mercadopago.webhook_secret' => 'test-webhook-secret',
+    ]);
+    Http::preventStrayRequests();
+    Http::fake([
+        'api.mercadopago.com/checkout/preferences' => Http::response([
+            'id' => 'preferencia-pedido-123',
+            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-123',
+        ], 201),
+    ]);
+    $this->travelTo(now()->setDate(2026, 12, 10)->setTime(12, 0));
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(5)->create([
+        'precio_venta' => '80.00',
+        'publicado_tienda' => true,
+    ]);
+
+    $this->actingAs($cuenta)
+        ->withSession(['carrito' => [$producto->id => '2.500']])
+        ->post(route('cliente.pedidos.store'))
+        ->assertRedirect('https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-123')
+        ->assertSessionMissing('carrito');
+
+    $pedido = Pedido::query()->with('detalles', 'pagoEnLinea')->sole();
+
+    expect($pedido->user_id)->toBe($cuenta->id)
+        ->and($pedido->estado)->toBe('pendiente_pago')
+        ->and($pedido->total)->toBe('200.00')
+        ->and($pedido->reservado_hasta->toDateTimeString())->toBe('2026-12-10 12:30:00')
+        ->and($pedido->detalles)->toHaveCount(1)
+        ->and($pedido->detalles->sole()->cantidad)->toBe('2.500')
+        ->and($pedido->detalles->sole()->precio_unitario)->toBe('80.00')
+        ->and($pedido->detalles->sole()->total)->toBe('200.00')
+        ->and($pedido->pagoEnLinea->monto)->toBe(20000)
+        ->and($pedido->pagoEnLinea->preference_id)->toBe('preferencia-pedido-123');
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.mercadopago.com/checkout/preferences'
+        && $request->data()['items'][0]['unit_price'] === 200.0
+        && $request->data()['expires'] === true
+        && $request->data()['payment_methods']['excluded_payment_types'] === [
+            ['id' => 'ticket'],
+            ['id' => 'atm'],
+        ]);
+});
+
+it('no crea pedidos si los pagos en línea están deshabilitados', function (): void {
+    config([
+        'mercadopago.access_token' => null,
+        'mercadopago.webhook_secret' => null,
+    ]);
+    Http::preventStrayRequests();
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(5)->create(['publicado_tienda' => true]);
+
+    $this->actingAs($cuenta)
+        ->withSession(['carrito' => [$producto->id => '1']])
+        ->post(route('cliente.pedidos.store'))
+        ->assertServiceUnavailable();
+
+    $this->assertDatabaseCount('pedidos', 0);
+    $this->assertDatabaseCount('pagos_en_linea', 0);
+    Http::assertNothingSent();
+});
+
+it('impide consumir existencias ya reservadas por otro pedido', function (): void {
+    config([
+        'mercadopago.access_token' => 'test-access-token',
+        'mercadopago.webhook_secret' => 'test-webhook-secret',
+    ]);
+    Http::fake([
+        'api.mercadopago.com/checkout/preferences' => Http::response([
+            'id' => 'preferencia-pedido',
+            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido',
+        ], 201),
+    ]);
+    $producto = ProductoFactory::new()->conStock(5)->create(['publicado_tienda' => true]);
+    $primeraCuenta = UserFactory::new()->propietario()->create();
+    $segundaCuenta = UserFactory::new()->propietario()->create();
+
+    $this->actingAs($primeraCuenta)
+        ->withSession(['carrito' => [$producto->id => '4']])
+        ->post(route('cliente.pedidos.store'))
+        ->assertRedirect();
+
+    $this->actingAs($segundaCuenta)
+        ->withSession(['carrito' => [$producto->id => '2']])
+        ->from(route('cliente.carrito.index'))
+        ->post(route('cliente.pedidos.store'))
+        ->assertRedirect(route('cliente.carrito.index'))
+        ->assertSessionHasErrors('carrito');
+
+    $this->assertDatabaseCount('pedidos', 1);
+    expect((float) $producto->lotes()->sole()->cantidad_disponible)->toBe(5.0);
+});

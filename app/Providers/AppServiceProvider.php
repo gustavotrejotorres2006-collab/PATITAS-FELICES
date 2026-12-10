@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Pagos\AnticipoCitaPagoProcessor;
 use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
+use App\Services\Pagos\PedidoPagoProcessor;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +29,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(AnticipoCitaPagoProcessor::class);
-        $this->app->tag([AnticipoCitaPagoProcessor::class], 'pagos.en_linea.procesadores');
+        $this->app->singleton(PedidoPagoProcessor::class);
+        $this->app->tag([
+            AnticipoCitaPagoProcessor::class,
+            PedidoPagoProcessor::class,
+        ], 'pagos.en_linea.procesadores');
 
         $this->app->bind(PagoEnLineaService::class, function (Application $app): PagoEnLineaService {
             return new PagoEnLineaService(
