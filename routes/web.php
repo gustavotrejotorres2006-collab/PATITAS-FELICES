@@ -35,7 +35,12 @@ use App\Http\Controllers\Portal\SolicitudVinculacionController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
+use App\Http\Controllers\WebhookMercadoPagoController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/webhooks/mercado-pago', WebhookMercadoPagoController::class)
+    ->middleware('throttle:mp-webhook')
+    ->name('webhooks.mercado-pago');
 
 Route::get('/', function () {
     return view('public.home');
