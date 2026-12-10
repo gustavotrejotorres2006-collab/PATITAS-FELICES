@@ -28,6 +28,7 @@ use App\Http\Controllers\Portal\FusionPropietarioController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
 use App\Http\Controllers\Portal\MascotaController;
+use App\Http\Controllers\Portal\PedidoController as PortalPedidoController;
 use App\Http\Controllers\Portal\ProductoController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
@@ -209,6 +210,21 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
     ->prefix('portal')
     ->name('portal.')
     ->group(function (): void {
+        Route::get('pedidos', [PortalPedidoController::class, 'index'])->name('pedidos.index');
+        Route::get('pedidos/{pedido}', [PortalPedidoController::class, 'show'])
+            ->whereNumber('pedido')
+            ->name('pedidos.show');
+        Route::middleware('throttle:comercial-escritura')->group(function (): void {
+            Route::patch('pedidos/{pedido}/listo', [PortalPedidoController::class, 'marcarListo'])
+                ->whereNumber('pedido')
+                ->name('pedidos.listo');
+            Route::patch('pedidos/{pedido}/entregar', [PortalPedidoController::class, 'entregar'])
+                ->whereNumber('pedido')
+                ->name('pedidos.entregar');
+            Route::patch('pedidos/{pedido}/cancelar', [PortalPedidoController::class, 'cancelar'])
+                ->whereNumber('pedido')
+                ->name('pedidos.cancelar');
+        });
         Route::middleware('throttle:agenda-clientes')->group(function (): void {
             Route::get('citas/propietarios/buscar', [AgendaClienteController::class, 'buscarPropietarios'])
                 ->name('citas.propietarios.buscar');
@@ -300,6 +316,16 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
             ->middleware('throttle:agenda-clientes')
             ->whereNumber('propietario')
             ->name('ventas.propietarios.referencias');
+    });
+
+Route::middleware(['auth', 'role:Administrador'])
+    ->prefix('portal')
+    ->name('portal.')
+    ->group(function (): void {
+        Route::patch('pedidos/{pedido}/reembolsar', [PortalPedidoController::class, 'reembolsar'])
+            ->middleware('throttle:comercial-escritura')
+            ->whereNumber('pedido')
+            ->name('pedidos.reembolsar');
     });
 
 Route::middleware(['auth', 'role:Veterinario'])
