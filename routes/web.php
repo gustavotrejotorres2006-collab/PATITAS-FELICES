@@ -76,11 +76,26 @@ Route::middleware(['auth', 'role:Propietario'])
         Route::get('mascotas/{mascota}', [ClienteMascotaController::class, 'show'])
             ->whereNumber('mascota')
             ->name('mascotas.show');
+        Route::get('citas/create', [ClienteCitaController::class, 'create'])->name('citas.create');
+        Route::get('citas/horarios', [ClienteCitaController::class, 'horarios'])
+            ->middleware('throttle:agenda-horarios')
+            ->name('citas.horarios');
         Route::get('citas', [ClienteCitaController::class, 'index'])->name('citas.index');
         Route::get('citas/{cita}', [ClienteCitaController::class, 'show'])
             ->whereNumber('cita')
             ->name('citas.show');
+        Route::get('pagos/retorno', [ClienteCitaController::class, 'retorno'])->name('pagos.retorno');
         Route::get('alta', [AltaController::class, 'create'])->name('alta.create');
+
+        Route::middleware('throttle:cliente-pago')->group(function (): void {
+            Route::post('citas', [ClienteCitaController::class, 'store'])->name('citas.store');
+            Route::post('citas/{cita}/pago', [ClienteCitaController::class, 'pagar'])
+                ->whereNumber('cita')
+                ->name('citas.pago');
+            Route::patch('citas/{cita}/cancelar', [ClienteCitaController::class, 'cancelar'])
+                ->whereNumber('cita')
+                ->name('citas.cancelar');
+        });
 
         Route::middleware('throttle:cliente-escritura')->group(function (): void {
             Route::post('mascotas', [ClienteMascotaController::class, 'store'])->name('mascotas.store');

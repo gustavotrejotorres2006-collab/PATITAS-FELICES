@@ -20,10 +20,12 @@
         : null;
     $clasesEstadoCita = [
         'pendiente' => 'border border-tertiary/40 bg-surface-container-high text-on-surface',
+        'pendiente_pago' => 'border border-tertiary/40 bg-surface-container-high text-on-surface',
         'confirmada' => 'bg-secondary-container text-on-secondary-container',
         'completada' => 'bg-surface-container text-on-surface-variant',
         'cancelada' => 'bg-error-container text-on-error-container',
         'no_asistio' => 'bg-error-container text-on-error-container',
+        'expirada' => 'bg-error-container text-on-error-container',
     ];
     $servicios = $cita->servicios->pluck('nombre')->filter()->join(', ');
     $profesional = $cita->profesional ? trim($cita->profesional->nombre.' '.$cita->profesional->apellido) : null;

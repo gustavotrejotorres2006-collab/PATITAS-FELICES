@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AnticipoCita;
 use App\Models\Atencion;
 use App\Models\Caja;
 use App\Models\Cita;
@@ -73,6 +74,10 @@ class VentaService
     public const TIPO_PRODUCTO = 'producto';
 
     public const TIPO_SERVICIO = 'servicio';
+
+    public const TIPO_CARGO = 'cargo';
+
+    public const DESCRIPCION_CARGO_ANTICIPO = 'Anticipo no reembolsable';
 
     /**
      * Métodos de pago admitidos.
@@ -295,6 +300,91 @@ class VentaService
                 $user->id,
                 $ip,
                 $userAgent,
+            );
+
+            return $venta;
+        }, attempts: 3);
+    }
+
+    /**
+     * Registra el anticipo retenido como un cargo en una venta en línea.
+     *
+     * @throws \LogicException Si el anticipo aún no está pagado y retenido.
+     */
+    public function registrarCargoAnticipo(AnticipoCita $anticipo, string $paymentId): Venta
+    {
+        return DB::transaction(function () use ($anticipo, $paymentId): Venta {
+            $anticipoBloqueado = AnticipoCita::query()
+                ->whereKey($anticipo->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($anticipoBloqueado->estado !== 'retenido') {
+                throw new \LogicException('Solo se puede registrar como cargo un anticipo retenido.');
+            }
+
+            $cita = Cita::query()->whereKey($anticipoBloqueado->cita_id)->firstOrFail();
+            $total = Dinero::aCentavos((string) $anticipoBloqueado->monto);
+            $ventaExistente = Venta::query()
+                ->where('cita_id', $cita->id)
+                ->where('canal', 'en_linea')
+                ->where('estado', '!=', self::ESTADO_DEVUELTA)
+                ->first();
+
+            if ($ventaExistente !== null) {
+                if (Dinero::aCentavos((string) $ventaExistente->total) !== $total) {
+                    throw new \LogicException('La venta en línea existente no coincide con el anticipo retenido.');
+                }
+
+                return $ventaExistente;
+            }
+
+            $venta = Venta::query()->create([
+                'folio' => 'VTA-'.Str::upper((string) Str::ulid()),
+                'propietario_id' => $cita->propietario_id,
+                'caja_id' => null,
+                'usuario_id' => null,
+                'cita_id' => $cita->id,
+                'fecha' => now(),
+                'subtotal' => Dinero::deCentavos($total),
+                'descuento' => '0.00',
+                'total' => Dinero::deCentavos($total),
+                'estado' => self::ESTADO_PAGADA,
+                'canal' => 'en_linea',
+            ]);
+
+            VentaDetalle::query()->create([
+                'venta_id' => $venta->id,
+                'tipo' => self::TIPO_CARGO,
+                'descripcion' => self::DESCRIPCION_CARGO_ANTICIPO,
+                'cantidad' => '1.000',
+                'precio_unitario' => Dinero::deCentavos($total),
+                'descuento' => '0.00',
+                'total' => Dinero::deCentavos($total),
+            ]);
+
+            Pago::query()->create([
+                'venta_id' => $venta->id,
+                'metodo' => 'mercado_pago',
+                'monto' => Dinero::deCentavos($total),
+                'referencia' => $paymentId,
+            ]);
+
+            $this->auditoriaService->registrar(
+                'venta_en_linea_registrada',
+                'venta',
+                $venta->id,
+                null,
+                [
+                    'folio' => $venta->folio,
+                    'canal' => 'en_linea',
+                    'total' => Dinero::deCentavos($total),
+                    'lineas' => 1,
+                    'metodos' => ['mercado_pago'],
+                ],
+                null,
+                null,
+                null,
             );
 
             return $venta;

@@ -32,6 +32,7 @@ class PagoEnLinea extends Model
         'payload_resumen',
         'aprobado_at',
         'reembolsado_at',
+        'dominio_procesado_at',
     ];
 
     /**
@@ -46,6 +47,7 @@ class PagoEnLinea extends Model
             'payload_resumen' => 'array',
             'aprobado_at' => 'datetime',
             'reembolsado_at' => 'datetime',
+            'dominio_procesado_at' => 'datetime',
         ];
     }
 

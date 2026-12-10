@@ -2,7 +2,7 @@
     Citas del cliente (solo lectura).
 
     Variables (CitaController@index):
-    - $proximasCitas (Collection<Cita>, máx. 50): pendientes o confirmadas desde hoy.
+    - $proximasCitas (Collection<Cita>, máx. 50): pendientes, pendientes de pago o confirmadas desde hoy.
     - $historial (LengthAwarePaginator<Cita>): citas pasadas o cerradas, paginadas.
 --}}
 @extends('layouts.cliente')
@@ -13,7 +13,11 @@
     <div class="flex flex-col gap-2">
         <p class="text-sm font-bold uppercase tracking-widest text-secondary">Mi cuenta</p>
         <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Mis citas</h1>
-        <p class="max-w-2xl leading-7 text-on-surface-variant">Para agendar, cambiar o cancelar una cita, comunícate con la clínica. Encontrarás nuestros datos al final de la página.</p>
+        <p class="max-w-2xl leading-7 text-on-surface-variant">Consulta tus próximas citas o agenda un nuevo horario para tu mascota.</p>
+        <a href="{{ route('cliente.citas.create') }}" class="inline-flex min-h-12 w-fit items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
+            Agendar cita
+        </a>
     </div>
 
     <section aria-labelledby="proximas-titulo" class="flex flex-col gap-4">

@@ -134,7 +134,7 @@ class PagoEnLineaService
      *
      * @return string Resultado para registrar en la bitácora del webhook.
      */
-    public function procesarNotificacion(string $paymentId): string
+    public function procesarNotificacion(string $paymentId, ?string $referenciaEsperada = null): string
     {
         $this->exigirServicioHabilitado();
         $detalle = $this->mercadoPago->obtenerPago($paymentId);
@@ -159,16 +159,20 @@ class PagoEnLineaService
             throw new UnexpectedValueException('Mercado Pago devolvió datos de pago incompletos.');
         }
 
+        if ($referenciaEsperada !== null && ! hash_equals($referenciaEsperada, $externalReference)) {
+            return self::RESULTADO_DESCONOCIDO;
+        }
+
         $montoCentavos = Dinero::aCentavos((string) $amount);
 
-        return DB::transaction(function () use ($paymentId, $externalReference, $status, $currency, $montoCentavos, $detalle): string {
+        $resultado = DB::transaction(function () use ($paymentId, $externalReference, $status, $currency, $montoCentavos, $detalle): array {
             $pago = PagoEnLinea::query()
                 ->where('external_reference', $externalReference)
                 ->lockForUpdate()
                 ->first();
 
             if ($pago === null) {
-                return self::RESULTADO_DESCONOCIDO;
+                return ['resultado' => self::RESULTADO_DESCONOCIDO];
             }
 
             if ($pago->monto !== $montoCentavos || $pago->moneda !== strtoupper($currency)) {
@@ -177,7 +181,7 @@ class PagoEnLineaService
                     'mp_payment_id' => $paymentId,
                 ]);
 
-                return self::RESULTADO_IMPORTE_MONEDA_INVALIDOS;
+                return ['resultado' => self::RESULTADO_IMPORTE_MONEDA_INVALIDOS];
             }
 
             if ($pago->mp_payment_id !== null && $pago->mp_payment_id !== $paymentId) {
@@ -186,11 +190,29 @@ class PagoEnLineaService
                     'mp_payment_id' => $paymentId,
                 ]);
 
-                return 'pago_id_distinto';
+                return ['resultado' => 'pago_id_distinto'];
             }
 
+            $accion = match ($status) {
+                'approved' => 'aprobado',
+                'rejected', 'cancelled' => 'rechazado',
+                'refunded' => 'reembolsado',
+                default => null,
+            };
+            $procesador = $accion === null ? null : $this->procesadorPara($pago->pagable_type);
+
             if ($pago->mp_payment_id === $paymentId && $pago->estado_mp === $status) {
-                return self::RESULTADO_SIN_CAMBIOS;
+                if ($procesador === null || $pago->dominio_procesado_at !== null) {
+                    return ['resultado' => self::RESULTADO_SIN_CAMBIOS];
+                }
+
+                return [
+                    'resultado' => 'procesado',
+                    'pago_id' => (int) $pago->getKey(),
+                    'accion' => $accion,
+                    'procesador' => $procesador,
+                    'estado' => $status,
+                ];
             }
 
             if ($pago->mp_payment_id === $paymentId
@@ -202,16 +224,8 @@ class PagoEnLineaService
                     'estado_recibido' => $status,
                 ]);
 
-                return self::RESULTADO_TRANSICION_IGNORADA;
+                return ['resultado' => self::RESULTADO_TRANSICION_IGNORADA];
             }
-
-            $accion = match ($status) {
-                'approved' => 'aprobado',
-                'rejected', 'cancelled' => 'rechazado',
-                'refunded' => 'reembolsado',
-                default => null,
-            };
-            $procesador = $accion === null ? null : $this->procesadorPara($pago->pagable_type);
 
             $pago->forceFill([
                 'mp_payment_id' => $paymentId,
@@ -219,19 +233,43 @@ class PagoEnLineaService
                 'payload_resumen' => [...($pago->payload_resumen ?? []), ...$this->resumenSeguro($detalle)],
                 'aprobado_at' => $status === 'approved' ? ($pago->aprobado_at ?? now()) : $pago->aprobado_at,
                 'reembolsado_at' => $status === 'refunded' ? ($pago->reembolsado_at ?? now()) : $pago->reembolsado_at,
+                'dominio_procesado_at' => $procesador === null ? now() : null,
             ])->save();
 
-            if ($procesador !== null) {
-                match ($accion) {
-                    'aprobado' => $procesador->aprobado($pago),
-                    'rechazado' => $procesador->rechazado($pago),
-                    'reembolsado' => $procesador->reembolsado($pago),
-                    default => null,
-                };
+            if ($procesador === null) {
+                return ['resultado' => 'procesado'];
             }
 
-            return 'procesado';
+            return [
+                'resultado' => 'procesado',
+                'pago_id' => (int) $pago->getKey(),
+                'accion' => $accion,
+                'procesador' => $procesador,
+                'estado' => $status,
+            ];
         }, attempts: 3);
+
+        if (isset($resultado['procesador'])) {
+            /** @var PagoEnLinea $pagoActualizado */
+            $pagoActualizado = PagoEnLinea::query()->findOrFail($resultado['pago_id']);
+
+            match ($resultado['accion']) {
+                'aprobado' => $resultado['procesador']->aprobado($pagoActualizado),
+                'rechazado' => $resultado['procesador']->rechazado($pagoActualizado),
+                'reembolsado' => $resultado['procesador']->reembolsado($pagoActualizado),
+                default => null,
+            };
+
+            DB::transaction(function () use ($resultado): void {
+                $pago = PagoEnLinea::query()->whereKey($resultado['pago_id'])->lockForUpdate()->firstOrFail();
+
+                if ($pago->estado_mp === $resultado['estado'] && $pago->dominio_procesado_at === null) {
+                    $pago->forceFill(['dominio_procesado_at' => now()])->save();
+                }
+            }, attempts: 3);
+        }
+
+        return $resultado['resultado'];
     }
 
     /**

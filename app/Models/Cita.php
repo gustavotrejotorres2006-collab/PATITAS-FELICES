@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Cita extends Model
 {
@@ -24,7 +25,7 @@ class Cita extends Model
      *
      * @var list<string>
      */
-    public const ESTADOS_SIN_OCUPACION = ['cancelada', 'no_asistio'];
+    public const ESTADOS_SIN_OCUPACION = ['cancelada', 'no_asistio', 'expirada'];
 
     /**
      * Estados en los que la cita sigue abierta: puede confirmarse,
@@ -36,11 +37,12 @@ class Cita extends Model
 
     protected $table = 'citas';
 
-    protected $fillable = ['folio', 'mascota_id', 'propietario_id', 'profesional_id', 'inicio', 'fin', 'estado', 'urgente', 'motivo', 'observaciones', 'creado_por', 'confirmado_por', 'confirmado_at'];
+    protected $fillable = ['folio', 'mascota_id', 'propietario_id', 'profesional_id', 'inicio', 'fin', 'retenida_hasta', 'estado', 'urgente', 'motivo', 'observaciones', 'creado_por', 'confirmado_por', 'confirmado_at'];
 
     protected $casts = [
         'inicio' => 'datetime',
         'fin' => 'datetime',
+        'retenida_hasta' => 'datetime',
         'urgente' => 'boolean',
         'confirmado_at' => 'datetime',
     ];
@@ -79,16 +81,26 @@ class Cita extends Model
         return $this->hasMany(Atencion::class, 'cita_id');
     }
 
+    public function anticipo(): HasOne
+    {
+        return $this->hasOne(AnticipoCita::class, 'cita_id');
+    }
+
     /**
-     * Limita la consulta a las citas que ocupan la agenda: excluye las
-     * canceladas y las marcadas como inasistencia (`ESTADOS_SIN_OCUPACION`).
+     * Limita la consulta a las citas que ocupan la agenda: excluye estados
+     * terminales y retenciones de pago que ya vencieron.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function ocupaAgenda(Builder $query): void
     {
-        $query->whereNotIn('citas.estado', self::ESTADOS_SIN_OCUPACION);
+        $query
+            ->whereNotIn('citas.estado', self::ESTADOS_SIN_OCUPACION)
+            ->where(function (Builder $query): void {
+                $query->where('citas.estado', '!=', 'pendiente_pago')
+                    ->orWhere('citas.retenida_hasta', '>', now());
+            });
     }
 
     /**
@@ -98,10 +110,12 @@ class Cita extends Model
     {
         return match ($this->estado) {
             'pendiente' => 'Pendiente',
+            'pendiente_pago' => 'Pendiente de pago',
             'confirmada' => 'Confirmada',
             'completada' => 'Completada',
             'cancelada' => 'Cancelada',
             'no_asistio' => 'No asistió',
+            'expirada' => 'Expirada',
             default => ucfirst(str_replace('_', ' ', (string) $this->estado)),
         };
     }

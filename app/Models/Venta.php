@@ -10,7 +10,7 @@ class Venta extends Model
 {
     protected $table = 'ventas';
 
-    protected $fillable = ['folio', 'propietario_id', 'caja_id', 'usuario_id', 'cita_id', 'atencion_id', 'fecha', 'subtotal', 'descuento', 'total', 'estado', 'observaciones'];
+    protected $fillable = ['folio', 'propietario_id', 'caja_id', 'usuario_id', 'cita_id', 'atencion_id', 'fecha', 'subtotal', 'descuento', 'total', 'estado', 'canal', 'observaciones'];
 
     protected $casts = [
         'usuario_id' => 'integer',

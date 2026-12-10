@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Pagos\AnticipoCitaPagoProcessor;
 use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -26,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(AnticipoCitaPagoProcessor::class);
+        $this->app->tag([AnticipoCitaPagoProcessor::class], 'pagos.en_linea.procesadores');
+
         $this->app->bind(PagoEnLineaService::class, function (Application $app): PagoEnLineaService {
             return new PagoEnLineaService(
                 $app->make(MercadoPagoClient::class),
@@ -87,6 +91,8 @@ class AppServiceProvider extends ServiceProvider
      * - `cliente-escritura`: escrituras del portal de clientes (alta de la
      *   ficha propia, alta de mascotas y solicitud de vinculación,
      *   `cliente.*.store` y `cliente.vinculacion.solicitar`), 10/min.
+     * - `cliente-pago`: crear citas en línea, iniciar pagos y cancelar citas,
+     *   5/min por cuenta.
      * - `mp-webhook`: notificaciones firmadas de Mercado Pago, 120/min por IP.
      */
     private function configurePortalRateLimiters(): void
@@ -121,6 +127,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('cliente-escritura', function (Request $request): Limit {
             return Limit::perMinute(10)->by('cliente-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('cliente-pago', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('cliente-pago|'.($request->user()?->id ?? $request->ip()));
         });
 
         RateLimiter::for('mp-webhook', function (Request $request): Limit {

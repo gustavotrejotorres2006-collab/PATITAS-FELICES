@@ -49,6 +49,13 @@ class PortalClienteService
     public const CITAS_POR_PAGINA = 15;
 
     /**
+     * Estados que se muestran en las próximas citas del cliente.
+     *
+     * @var list<string>
+     */
+    private const ESTADOS_ABIERTOS_PORTAL = ['pendiente', 'confirmada', 'pendiente_pago'];
+
+    /**
      * Columnas de la ficha visibles para su titular.
      *
      * @var list<string>
@@ -76,7 +83,7 @@ class PortalClienteService
      */
     private const COLUMNAS_CITA = [
         'citas.id', 'citas.folio', 'citas.mascota_id', 'citas.profesional_id',
-        'citas.inicio', 'citas.fin', 'citas.estado',
+        'citas.inicio', 'citas.fin', 'citas.retenida_hasta', 'citas.estado',
     ];
 
     public function __construct(
@@ -133,6 +140,23 @@ class PortalClienteService
     }
 
     /**
+     * Ficha propia con vínculo activo a la mascota solicitada.
+     *
+     * @throws ModelNotFoundException Si la mascota no pertenece a la cuenta.
+     */
+    public function propietarioDeMascota(User $cuenta, int $mascotaId): Propietario
+    {
+        $this->mascota($cuenta, $mascotaId);
+
+        return $this->consultaFichas($cuenta)
+            ->whereHas('mascotas', fn (Builder $query) => $query
+                ->whereKey($mascotaId)
+                ->where('mascota_propietario.estado', 'activo'))
+            ->orderBy('propietarios.id')
+            ->firstOrFail(self::COLUMNAS_FICHA);
+    }
+
+    /**
      * Cartilla de una mascota propia: vacunaciones (con el nombre de la
      * vacuna) y desparasitaciones, de la más reciente a la más antigua, con
      * sus próximas fechas. Hasta `Mascota::LIMITE_CARTILLA` de cada una. No
@@ -168,8 +192,8 @@ class PortalClienteService
     }
 
     /**
-     * Próximas citas abiertas (pendientes o confirmadas desde ahora) de las
-     * fichas propias, de la más cercana a la más lejana.
+     * Próximas citas abiertas (pendientes, pendientes de pago o confirmadas
+     * desde ahora) de las fichas propias, de la más cercana a la más lejana.
      *
      * @return Collection<int, Cita>
      */
@@ -177,7 +201,7 @@ class PortalClienteService
     {
         return $this->consultaCitas($cuenta)
             ->where('citas.inicio', '>=', now())
-            ->whereIn('citas.estado', Cita::ESTADOS_ABIERTOS)
+            ->whereIn('citas.estado', self::ESTADOS_ABIERTOS_PORTAL)
             ->orderBy('citas.inicio')
             ->orderBy('citas.id')
             ->limit($limite)
@@ -195,7 +219,7 @@ class PortalClienteService
         return $this->consultaCitas($cuenta)
             ->where(function (Builder $query): void {
                 $query->where('citas.inicio', '<', now())
-                    ->orWhereNotIn('citas.estado', Cita::ESTADOS_ABIERTOS);
+                    ->orWhereNotIn('citas.estado', self::ESTADOS_ABIERTOS_PORTAL);
             })
             ->orderByDesc('citas.inicio')
             ->orderByDesc('citas.id')

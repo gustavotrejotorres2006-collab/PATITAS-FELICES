@@ -149,7 +149,11 @@
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 id="citas-titulo" class="text-xl font-bold text-primary">Próximas citas</h2>
-                    <p class="mt-1 text-sm text-on-surface-variant">Para agendar, cambiar o cancelar una cita, comunícate con la clínica.</p>
+                    <p class="mt-1 text-sm text-on-surface-variant">Agenda un nuevo horario para tu mascota desde el portal.</p>
+                    <a href="{{ route('cliente.citas.create') }}" class="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
+                        Agendar cita
+                    </a>
                 </div>
                 <a href="{{ route('cliente.citas.index') }}" class="{{ $claseBotonSecundario }}">
                     Ver todas

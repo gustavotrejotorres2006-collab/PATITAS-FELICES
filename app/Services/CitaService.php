@@ -107,7 +107,19 @@ class CitaService
         ?string $motivo,
         int $userId,
         ?string $observaciones = null,
+        string $estado = 'pendiente',
+        ?CarbonImmutable $retenidaHasta = null,
     ): Cita {
+        $this->liberarRetencionesVencidas();
+
+        if (
+            ! in_array($estado, ['pendiente', 'pendiente_pago'], true)
+            || ($estado === 'pendiente_pago' && ($retenidaHasta === null || $retenidaHasta->lte(now())))
+            || ($estado === 'pendiente' && $retenidaHasta !== null)
+        ) {
+            throw new InvalidArgumentException('El estado o la retención de la cita no son válidos.');
+        }
+
         $fin = $inicio->addMinutes($this->duracionAgendable($servicios));
 
         return DB::transaction(function () use (
@@ -121,6 +133,8 @@ class CitaService
             $motivo,
             $userId,
             $observaciones,
+            $estado,
+            $retenidaHasta,
         ): Cita {
             $profesionalBloqueado = Profesional::query()
                 ->whereKey($profesional->id)
@@ -150,7 +164,8 @@ class CitaService
                 'profesional_id' => $profesional->id,
                 'inicio' => $inicio,
                 'fin' => $fin,
-                'estado' => 'pendiente',
+                'retenida_hasta' => $retenidaHasta,
+                'estado' => $estado,
                 'urgente' => $urgente,
                 'motivo' => $motivo,
                 'observaciones' => $observaciones,
@@ -160,6 +175,191 @@ class CitaService
             $cita->servicios()->attach($this->preciosConRecargo($servicios, $inicio, $fin));
 
             return $cita->load(['mascota', 'propietario', 'profesional', 'servicios.categoria']);
+        }, attempts: 3);
+    }
+
+    /**
+     * Cambia a expirada la retención de las citas sin pago vigente.
+     *
+     * @return int Número de retenciones liberadas.
+     */
+    public function liberarRetencionesVencidas(): int
+    {
+        return DB::transaction(function (): int {
+            $citas = Cita::query()
+                ->where('estado', 'pendiente_pago')
+                ->whereNotNull('retenida_hasta')
+                ->where('retenida_hasta', '<=', now())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($citas as $cita) {
+                $cita->update([
+                    'estado' => 'expirada',
+                    'retenida_hasta' => null,
+                ]);
+
+                $this->auditoriaService->registrar(
+                    'cita_retencion_expirada',
+                    'cita',
+                    $cita->id,
+                    ['estado' => 'pendiente_pago'],
+                    ['estado' => 'expirada'],
+                    null,
+                    null,
+                    null,
+                );
+            }
+
+            return $citas->count();
+        }, attempts: 3);
+    }
+
+    /**
+     * Confirma una cita retenida si el horario sigue disponible al aprobarse
+     * el pago. Devuelve false cuando no se puede atender la confirmación.
+     */
+    public function confirmarPorPago(Cita $cita): bool
+    {
+        $citaId = (int) $cita->getKey();
+        $profesionalId = $cita->profesional_id === null ? null : (int) $cita->profesional_id;
+        $mascotaId = (int) $cita->mascota_id;
+
+        if ($profesionalId === null) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($citaId, $profesionalId, $mascotaId): bool {
+            $profesional = Profesional::query()
+                ->whereKey($profesionalId)
+                ->lockForUpdate()
+                ->first();
+
+            $mascota = Mascota::query()
+                ->whereKey($mascotaId)
+                ->where('estado', 'activo')
+                ->lockForUpdate()
+                ->first();
+
+            $citaBloqueada = Cita::query()
+                ->whereKey($citaId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($citaBloqueada->profesional_id !== $profesionalId || $citaBloqueada->mascota_id !== $mascotaId) {
+                return false;
+            }
+
+            if ($citaBloqueada->estado === 'confirmada') {
+                return true;
+            }
+
+            if (! in_array($citaBloqueada->estado, ['pendiente_pago', 'expirada'], true)) {
+                return false;
+            }
+
+            $estadoAnterior = $citaBloqueada->estado;
+
+            try {
+                if (
+                    $profesional === null
+                    || $mascota === null
+                    || $citaBloqueada->inicio->lte(now())
+                ) {
+                    throw ValidationException::withMessages([
+                        'cita' => 'El horario retenido ya no se puede confirmar.',
+                    ]);
+                }
+
+                $this->ensurePropietarioVinculado(
+                    $citaBloqueada->mascota_id,
+                    $citaBloqueada->propietario_id,
+                    'cita',
+                );
+                $this->ensureAgendable(
+                    $profesional,
+                    $mascota->id,
+                    CarbonImmutable::instance($citaBloqueada->inicio),
+                    CarbonImmutable::instance($citaBloqueada->fin),
+                    excluirCitaId: $citaBloqueada->id,
+                );
+            } catch (ValidationException) {
+                if ($citaBloqueada->estado === 'pendiente_pago') {
+                    $estadoAnterior = $citaBloqueada->estado;
+
+                    $citaBloqueada->update([
+                        'estado' => 'expirada',
+                        'retenida_hasta' => null,
+                    ]);
+
+                    $this->auditoriaService->registrar(
+                        'cita_expirada_pago_tardio',
+                        'cita',
+                        $citaBloqueada->id,
+                        ['estado' => 'pendiente_pago'],
+                        ['estado' => 'expirada'],
+                        null,
+                        null,
+                        null,
+                    );
+                }
+
+                return false;
+            }
+
+            $citaBloqueada->update([
+                'estado' => 'confirmada',
+                'retenida_hasta' => null,
+                'confirmado_por' => null,
+                'confirmado_at' => now(),
+            ]);
+
+            $this->auditoriaService->registrar(
+                'cita_confirmada_pago',
+                'cita',
+                $citaBloqueada->id,
+                ['estado' => $estadoAnterior],
+                ['estado' => 'confirmada'],
+                null,
+                null,
+                null,
+            );
+
+            return true;
+        }, attempts: 3);
+    }
+
+    /**
+     * Libera una cita retenida cuando Mercado Pago rechaza o cancela el pago.
+     */
+    public function expirarPorPagoRechazado(Cita $cita): void
+    {
+        DB::transaction(function () use ($cita): void {
+            $citaBloqueada = Cita::query()
+                ->whereKey($cita->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($citaBloqueada->estado !== 'pendiente_pago') {
+                return;
+            }
+
+            $citaBloqueada->update([
+                'estado' => 'expirada',
+                'retenida_hasta' => null,
+            ]);
+
+            $this->auditoriaService->registrar(
+                'cita_pago_rechazado',
+                'cita',
+                $citaBloqueada->id,
+                ['estado' => 'pendiente_pago'],
+                ['estado' => 'expirada'],
+                null,
+                null,
+                null,
+            );
         }, attempts: 3);
     }
 
@@ -539,11 +739,10 @@ class CitaService
      * memoria, sin `lockForUpdate()`: el resultado es informativo y
      * `schedule()` sigue siendo la autoridad final dentro de su transacción.
      *
-     * `$mascotaId` no se liga a un propietario: los roles autorizados en la
-     * ruta (Administrador y Recepcionista) ya ven toda la agenda, por lo que
-     * la consulta no revela nada que no puedan ver. Si este cálculo se abre a
-     * otro rol (por ejemplo, Propietario), debe exigirse `propietario_id` y
-     * comprobar el vínculo activo mascota-propietario como hace `schedule()`.
+     * Cuando `$mascotaId` viene del portal de propietarios, el servicio
+     * `AnticipoCitaService` comprueba antes que la mascota y su ficha estén
+     * vinculadas a la cuenta autenticada. Las rutas de personal conservan el
+     * alcance autorizado por rol.
      *
      * @param  Collection<int, Servicio>  $servicios  Servicios con `categoria` precargada.
      * @return array{fecha: string, duracion_minutos: int, intervalo_minutos: int, horarios: list<string>}
@@ -557,6 +756,8 @@ class CitaService
         ?int $mascotaId = null,
         ?int $excluirCitaId = null,
     ): array {
+        $this->liberarRetencionesVencidas();
+
         $duracion = $this->duracionAgendable($servicios);
         $excluirCitaId = $this->citaExcluible($excluirCitaId, $profesional->id, $mascotaId);
         $inicioDelDia = $fecha->startOfDay();
