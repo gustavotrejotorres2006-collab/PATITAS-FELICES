@@ -16,7 +16,7 @@
     @use('App\Services\Dinero')
     @php
         $importe = fn (mixed $valor): string => Dinero::formatear(Dinero::aCentavos((string) $valor));
-        $etiquetasMetodo = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia'];
+        $etiquetasMetodo = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia', 'anticipo' => 'Anticipo de cita', 'mercado_pago' => 'Mercado Pago'];
         $etiquetasEstado = ['pagada' => 'pagada', 'devuelta_parcial' => 'con devolución parcial', 'devuelta' => 'devuelta'];
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
@@ -24,7 +24,7 @@
         <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <h2 class="text-2xl font-bold break-all text-primary">{{ $venta->folio }}</h2>
-                <p class="mt-1 text-on-surface-variant">Venta {{ $etiquetasEstado[$venta->estado] ?? $venta->estado }} el {{ $venta->fecha?->format('d/m/Y H:i') }}{{ $venta->usuario ? ' por '.$venta->usuario->name : '' }}, en la caja #{{ $venta->caja_id }}.</p>
+                <p class="mt-1 text-on-surface-variant">Venta {{ $etiquetasEstado[$venta->estado] ?? $venta->estado }} el {{ $venta->fecha?->format('d/m/Y H:i') }}{{ $venta->canal === 'en_linea' ? ' en tienda en línea' : ($venta->usuario ? ' por '.$venta->usuario->name : '') }}{{ $venta->caja_id !== null ? ', en la caja #'.$venta->caja_id : '' }}.</p>
             </div>
             @if ($admiteDevolucion)
                 <a href="{{ route('portal.ventas.devoluciones.create', $venta) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
@@ -73,7 +73,12 @@
                             <tr>
                                 <td class="px-5 py-3">
                                     <p class="font-semibold break-words text-on-surface">{{ $detalle->descripcion }}</p>
-                                    <p class="mt-1 text-xs text-on-surface-variant">{{ $detalle->tipo === 'producto' ? 'Producto '.($detalle->producto?->codigo ?? '') : 'Servicio '.($detalle->servicio?->codigo ?? '') }}</p>
+                                    <p class="mt-1 text-xs text-on-surface-variant">{{ match ($detalle->tipo) {
+                                        'producto' => 'Producto '.($detalle->producto?->codigo ?? ''),
+                                        'servicio' => 'Servicio '.($detalle->servicio?->codigo ?? ''),
+                                        'cargo' => 'Cargo',
+                                        default => $detalle->tipo,
+                                    } }}</p>
                                 </td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ $detalle->tipo === 'producto' ? number_format((float) $detalle->cantidad, 3).' '.($detalle->producto?->unidad_base ?? '') : number_format((float) $detalle->cantidad, 0) }}</td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface-variant">{{ $importe($detalle->precio_unitario) }}</td>

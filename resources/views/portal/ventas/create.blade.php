@@ -23,12 +23,13 @@
         $lineasProducto = $filas('productos');
         $lineasServicio = $filas('servicios');
         $pagosPrevios = collect(old('pagos', []))->filter(fn (mixed $pago): bool => is_array($pago))->keyBy('metodo');
-        $etiquetasMetodo = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia'];
+        $etiquetasMetodo = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia', 'anticipo' => 'Anticipo de cita'];
         $citaPrevia = (string) old('cita_id', '');
         $atencionPrevia = (string) old('atencion_id', '');
         if ($citaPrevia === '' && $atencionPrevia !== '') {
             $citaPrevia = (string) (collect($referencias['atenciones'] ?? [])->firstWhere('id', (int) $atencionPrevia)['cita_id'] ?? '');
         }
+        $anticipoPrevio = collect($referencias['citas'] ?? [])->firstWhere('id', (int) $citaPrevia)['anticipo'] ?? null;
     @endphp
     <section class="mx-auto flex max-w-5xl min-w-0 flex-col gap-6">
         <x-alerta-errores />
@@ -69,7 +70,7 @@
                             <select id="cita_id" name="cita_id" data-cita class="{{ $claseCampo }}" data-url-plantilla="{{ route('portal.ventas.propietarios.referencias', ['propietario' => '__PROPIETARIO__']) }}" @error('cita_id') aria-invalid="true" aria-describedby="cita_id-error" @enderror>
                                 <option value="">Sin cita</option>
                                 @foreach ($referencias['citas'] ?? [] as $cita)
-                                    <option value="{{ $cita['id'] }}" data-servicios="{{ json_encode($cita['servicios']) }}" @selected($citaPrevia === (string) $cita['id'])>{{ $cita['folio'] }} · {{ $cita['inicio'] }}</option>
+                                    <option value="{{ $cita['id'] }}" data-servicios="{{ json_encode($cita['servicios']) }}" data-anticipo="{{ $cita['anticipo'] ?? '' }}" @selected($citaPrevia === (string) $cita['id'])>{{ $cita['folio'] }} · {{ $cita['inicio'] }}</option>
                                 @endforeach
                             </select>
                         </x-campo>
@@ -104,15 +105,21 @@
 
                 <fieldset class="flex min-w-0 flex-col gap-4">
                     <legend class="font-bold text-primary">Pagos</legend>
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
                         @foreach ($metodos as $posicion => $metodo)
                             <div class="flex min-w-0 flex-col gap-2">
                                 <input type="hidden" name="pagos[{{ $posicion }}][metodo]" value="{{ $metodo }}">
                                 <label for="pago-{{ $metodo }}" class="text-sm font-semibold text-primary">{{ $etiquetasMetodo[$metodo] ?? $metodo }}</label>
-                                <input id="pago-{{ $metodo }}" name="pagos[{{ $posicion }}][monto]" type="number" inputmode="decimal" min="0.01" max="{{ \App\Services\CajaService::MONTO_MAXIMO }}" step="0.01" value="{{ $pagosPrevios->get($metodo)['monto'] ?? '' }}" data-pago="{{ $metodo }}" class="{{ $claseCampo }}">
+                                @php
+                                    $valorPago = $metodo === 'anticipo' && $anticipoPrevio !== null
+                                        ? number_format($anticipoPrevio / 100, 2, '.', '')
+                                        : ($metodo === 'anticipo' ? '' : ($pagosPrevios->get($metodo)['monto'] ?? ''));
+                                @endphp
+                                <input id="pago-{{ $metodo }}" name="pagos[{{ $posicion }}][monto]" type="number" inputmode="decimal" min="0.01" max="{{ \App\Services\CajaService::MONTO_MAXIMO }}" step="0.01" value="{{ $valorPago }}" data-pago="{{ $metodo }}" class="{{ $claseCampo }}" @if ($metodo === 'anticipo') readonly @if ($anticipoPrevio === null) disabled @endif @endif>
                             </div>
                         @endforeach
                     </div>
+                    <p class="text-sm text-on-surface-variant sm:col-span-4">El anticipo se carga automáticamente al seleccionar una cita; el importe definitivo siempre se toma de la base de datos.</p>
                     <div data-resumen hidden class="grid min-w-0 grid-cols-1 gap-3 rounded-xl bg-surface-container-low p-4 text-sm sm:grid-cols-2">
                         <p>Total estimado: <strong data-total-estimado class="text-primary">$0.00</strong></p>
                         <p>Pagos: <strong data-total-pagos class="text-primary">$0.00</strong> <span data-diferencia-pagos class="text-error"></span></p>
@@ -164,13 +171,19 @@
             const selectCita = formulario.querySelector('[data-cita]');
             const selectAtencion = formulario.querySelector('[data-atencion]');
 
-            const preciosDeCita = () => {
+            const opcionCitaSeleccionada = () => {
                 let opcion = selectCita.selectedOptions[0];
                 const atencion = selectAtencion.selectedOptions[0];
 
                 if ((! opcion || opcion.value === '') && atencion && atencion.dataset.citaId) {
                     opcion = Array.from(selectCita.options).find((o) => o.value === atencion.dataset.citaId);
                 }
+
+                return opcion;
+            };
+
+            const preciosDeCita = () => {
+                const opcion = opcionCitaSeleccionada();
 
                 try {
                     return opcion && opcion.dataset.servicios ? JSON.parse(opcion.dataset.servicios) : {};
@@ -179,7 +192,17 @@
                 }
             };
 
+            const actualizarPagoAnticipo = () => {
+                const campo = formulario.querySelector('[data-pago="anticipo"]');
+                const monto = Number.parseInt(opcionCitaSeleccionada()?.dataset.anticipo ?? '', 10);
+                const disponible = Number.isSafeInteger(monto) && monto > 0;
+
+                campo.disabled = ! disponible;
+                campo.value = disponible ? (monto / 100).toFixed(2) : '';
+            };
+
             const recalcular = () => {
+                actualizarPagoAnticipo();
                 const precios = preciosDeCita();
                 let total = 0;
 
@@ -334,7 +357,10 @@
                 }
 
                 const { data } = await respuesta.json();
-                reemplazarOpciones(selectCita, 'Sin cita', data.citas, (cita) => `${cita.folio} · ${cita.inicio ?? ''}`, (cita) => ({ servicios: JSON.stringify(cita.servicios) }));
+                reemplazarOpciones(selectCita, 'Sin cita', data.citas, (cita) => `${cita.folio} · ${cita.inicio ?? ''}`, (cita) => ({
+                    servicios: JSON.stringify(cita.servicios),
+                    anticipo: cita.anticipo === null ? '' : String(cita.anticipo),
+                }));
                 reemplazarOpciones(selectAtencion, 'Sin atención', data.atenciones, (atencion) => `${atencion.folio} · ${atencion.fecha ?? ''}`, (atencion) => ({ citaId: atencion.cita_id === null ? '' : String(atencion.cita_id) }));
                 recalcular();
             };

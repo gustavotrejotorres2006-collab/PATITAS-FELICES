@@ -21,11 +21,14 @@ use App\Models\MovimientoInventario;
 use App\Models\Reembolso;
 use App\Models\User;
 use App\Models\Venta;
+use App\Services\AnticipoCitaService;
 use App\Services\AutorizacionAdministradorService;
 use App\Services\CajaService;
 use App\Services\DevolucionService;
 use App\Services\VentaService;
 use Carbon\CarbonImmutable;
+use Database\Factories\AnticipoCitaFactory;
+use Database\Factories\CitaFactory;
 use Database\Factories\ProductoFactory;
 use Database\Factories\ServicioFactory;
 use Database\Factories\UserFactory;
@@ -198,6 +201,54 @@ it('rechaza la devolución fuera del plazo configurado', function (): void {
     expect(app(DevolucionService::class)->admiteDevolucion($venta))->toBeFalse()
         ->and(fn () => devolucionRegistrar($venta, [$servicio->id => ['1']], $admin))
         ->toThrow(ValidationException::class, 'El plazo de 7 días');
+});
+
+it('rechaza devolver ventas en línea y no crea devoluciones ni reembolsos', function (): void {
+    $admin = devolucionCajero();
+    $cita = CitaFactory::new()->confirmada()->create();
+    $anticipo = AnticipoCitaFactory::new()->create([
+        'cita_id' => $cita->id,
+        'monto' => '100.00',
+        'estado' => 'retenido',
+    ]);
+    $venta = app(VentaService::class)->registrarCargoAnticipo($anticipo, 'pago-mercado-pago-123');
+    $linea = $venta->detalles()->sole();
+
+    expect(app(DevolucionService::class)->admiteDevolucion($venta))->toBeFalse()
+        ->and(fn () => devolucionRegistrar($venta, [$linea->id => ['1']], $admin))
+        ->toThrow(ValidationException::class, 'No se admiten devoluciones de ventas en línea');
+
+    expect(Devolucion::query()->exists())->toBeFalse()
+        ->and(Reembolso::query()->exists())->toBeFalse()
+        ->and($venta->fresh()->estado)->toBe(VentaService::ESTADO_PAGADA);
+});
+
+it('permite cancelar en clínica tras devolver por completo el anticipo aplicado', function (): void {
+    $admin = devolucionCajero();
+    $cita = CitaFactory::new()->confirmada()->create();
+    $servicio = ServicioFactory::new()->create(['precio' => '150.00']);
+    $cita->servicios()->attach($servicio->id, ['precio' => '150.00', 'duracion_minutos' => 30]);
+    $anticipo = AnticipoCitaFactory::new()->create([
+        'cita_id' => $cita->id,
+        'monto' => '100.00',
+        'estado' => 'pagado',
+    ]);
+    $venta = app(VentaService::class)->registrar([
+        'cita_id' => $cita->id,
+        'servicios' => [['servicio_id' => $servicio->id, 'cantidad' => 1]],
+        'pagos' => [
+            ['metodo' => 'anticipo', 'monto' => '1.00'],
+            ['metodo' => 'efectivo', 'monto' => '50.00'],
+        ],
+    ], $admin);
+    $linea = $venta->detalles()->sole();
+
+    devolucionRegistrar($venta, [$linea->id => ['1']], $admin);
+    $citaCancelada = app(AnticipoCitaService::class)->cancelarPorClinica($cita, $admin->id);
+
+    expect($anticipo->fresh()->estado)->toBe('reembolsado')
+        ->and($citaCancelada->estado)->toBe('cancelada')
+        ->and($venta->fresh()->estado)->toBe(VentaService::ESTADO_DEVUELTA);
 });
 
 it('exige caja abierta y efectivo suficiente para el reembolso', function (): void {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AnticipoCita;
 use App\Models\Caja;
 use App\Models\Devolucion;
 use App\Models\DevolucionDetalle;
@@ -16,6 +17,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 
 /**
  * Devoluciones de ventas y sus reembolsos (Etapa 6, funcionalidad 6).
@@ -85,7 +87,8 @@ class DevolucionService
      */
     public function admiteDevolucion(Venta $venta): bool
     {
-        return $venta->estado !== VentaService::ESTADO_DEVUELTA
+        return $venta->canal !== 'en_linea'
+            && $venta->estado !== VentaService::ESTADO_DEVUELTA
             && CarbonImmutable::now()->lessThanOrEqualTo($this->fechaLimite($venta));
     }
 
@@ -115,7 +118,7 @@ class DevolucionService
      * Registra la devolución dentro de una transacción (`attempts: 3`).
      *
      * Orden de bloqueo: caja abierta de quien registra → venta → productos
-     * (id ascendente) → lotes, compatible con `VentaService::registrar()`.
+     * (id ascendente) → lotes → anticipo aplicado.
      * El bloqueo de la venta serializa dos devoluciones simultáneas de la
      * misma venta, de modo que nunca se devuelve más de lo vendido.
      *
@@ -142,6 +145,12 @@ class DevolucionService
         return DB::transaction(function () use ($venta, $datos, $solicitadas, $user, $autorizador, $ip, $userAgent): Devolucion {
             $caja = $this->bloquearCajaAbiertaDe($user);
             $bloqueada = Venta::query()->whereKey($venta->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($bloqueada->canal === 'en_linea') {
+                throw ValidationException::withMessages([
+                    'lineas' => 'No se admiten devoluciones de ventas en línea desde caja.',
+                ]);
+            }
 
             if ($bloqueada->estado === VentaService::ESTADO_DEVUELTA) {
                 throw ValidationException::withMessages(['lineas' => 'Esta venta ya se devolvió por completo.']);
@@ -240,6 +249,7 @@ class DevolucionService
 
             $completa = $this->lineas($bloqueada)->every(fn (array $linea): bool => $linea['disponible'] === 0);
             $bloqueada->update(['estado' => $completa ? VentaService::ESTADO_DEVUELTA : VentaService::ESTADO_DEVUELTA_PARCIAL]);
+            $this->actualizarAnticipoReembolsado($bloqueada, $user, $ip, $userAgent);
 
             $this->auditoriaService->registrar(
                 'venta_devuelta',
@@ -346,6 +356,57 @@ class DevolucionService
         }
 
         return $asignaciones;
+    }
+
+    /**
+     * Libera el anticipo aplicado cuando sus pagos ya se reembolsaron por
+     * completo mediante la devolución de la venta.
+     */
+    private function actualizarAnticipoReembolsado(
+        Venta $venta,
+        User $user,
+        ?string $ip,
+        ?string $userAgent,
+    ): void {
+        $anticipo = AnticipoCita::query()
+            ->where('venta_aplicada_id', $venta->id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($anticipo === null || $anticipo->estado !== 'aplicado') {
+            return;
+        }
+
+        $pago = Pago::query()
+            ->where('venta_id', $venta->id)
+            ->where('metodo', VentaService::METODO_ANTICIPO)
+            ->first();
+
+        if ($pago === null) {
+            throw new LogicException('La venta vinculada al anticipo no contiene su pago de anticipo.');
+        }
+
+        $montoReembolsado = Reembolso::query()
+            ->where('pago_id', $pago->id)
+            ->get(['monto'])
+            ->sum(fn (Reembolso $reembolso): int => Dinero::aCentavos((string) $reembolso->getRawOriginal('monto')));
+        $montoAnticipo = Dinero::aCentavos((string) $anticipo->getRawOriginal('monto'));
+
+        if ($montoReembolsado < $montoAnticipo) {
+            return;
+        }
+
+        $anticipo->update(['estado' => 'reembolsado']);
+        $this->auditoriaService->registrar(
+            'anticipo_reembolsado',
+            'anticipo_cita',
+            $anticipo->id,
+            ['estado' => 'aplicado'],
+            ['estado' => 'reembolsado', 'monto' => Dinero::deCentavos($montoAnticipo)],
+            $user->id,
+            $ip,
+            $userAgent,
+        );
     }
 
     /**

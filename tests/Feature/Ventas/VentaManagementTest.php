@@ -12,12 +12,16 @@
  * - Limitador `comercial-escritura` en las escrituras de caja y ventas.
  */
 
+use App\Models\AnticipoCita;
+use App\Models\Cita;
 use App\Models\Pago;
+use App\Models\Servicio;
 use App\Models\User;
 use App\Models\Venta;
 use App\Services\CajaService;
 use App\Services\VentaService;
 use Carbon\CarbonImmutable;
+use Database\Factories\AnticipoCitaFactory;
 use Database\Factories\AtencionFactory;
 use Database\Factories\CitaFactory;
 use Database\Factories\ProductoFactory;
@@ -71,6 +75,25 @@ function ventaGestionVenta(User $usuario): Venta
     return app(VentaService::class)->registrar(ventaGestionDatos(), $usuario);
 }
 
+/**
+ * Cita confirmada con un servicio de $250 y un anticipo pagado de $150.
+ *
+ * @return array{cita: Cita, servicio: Servicio, anticipo: AnticipoCita}
+ */
+function ventaGestionCitaConAnticipo(): array
+{
+    $cita = CitaFactory::new()->confirmada()->create();
+    $servicio = ServicioFactory::new()->create(['precio' => '250.00']);
+    $cita->servicios()->attach($servicio->id, ['precio' => '250.00', 'duracion_minutos' => 30]);
+    $anticipo = AnticipoCitaFactory::new()->create([
+        'cita_id' => $cita->id,
+        'monto' => '150.00',
+        'estado' => 'pagado',
+    ]);
+
+    return compact('cita', 'servicio', 'anticipo');
+}
+
 it('rechaza al Veterinario en todas las rutas de ventas', function (string $metodo, string $ruta): void {
     $venta = ventaGestionVenta(ventaGestionCajero('Administrador'));
     $url = match ($ruta) {
@@ -107,6 +130,7 @@ describe('registro', function (): void {
             ->get(route('portal.ventas.create'))
             ->assertOk()
             ->assertSee('Baño medicado')
+            ->assertSee('Anticipo de cita')
             ->assertSee('data-plantilla="producto"', false)
             ->assertSee(route('portal.citas.propietarios.buscar'), false);
 
@@ -126,6 +150,64 @@ describe('registro', function (): void {
             ->assertSee('Baño medicado')
             ->assertSee('$230.00')
             ->assertSee('Tarjeta');
+    });
+
+    it('aplica el anticipo persistido en la venta y no lo suma al efectivo', function (): void {
+        $cajero = ventaGestionCajero();
+        ['cita' => $cita, 'servicio' => $servicio, 'anticipo' => $anticipo] = ventaGestionCitaConAnticipo();
+        $datos = [
+            'cita_id' => $cita->id,
+            'servicios' => [['servicio_id' => $servicio->id, 'cantidad' => 1]],
+            'pagos' => [
+                ['metodo' => 'anticipo', 'monto' => '1.00'],
+                ['metodo' => 'efectivo', 'monto' => '25.00'],
+                ['metodo' => 'tarjeta', 'monto' => '25.00'],
+                ['metodo' => 'transferencia', 'monto' => '50.00'],
+            ],
+        ];
+
+        $this->actingAs($cajero)
+            ->getJson(route('portal.ventas.propietarios.referencias', $cita->propietario_id))
+            ->assertOk()
+            ->assertJsonPath('data.citas.0.anticipo', 15000);
+
+        $this->post(route('portal.ventas.store'), $datos)
+            ->assertRedirect(route('portal.ventas.show', Venta::query()->sole()));
+
+        $venta = Venta::query()->sole();
+        $arqueo = app(CajaService::class)->calcularArqueo($venta->caja);
+
+        expect($venta->total)->toBe('250.00')
+            ->and($venta->pagos()->where('metodo', 'anticipo')->sole()->monto)->toBe('150.00')
+            ->and($anticipo->fresh()->estado)->toBe('aplicado')
+            ->and($anticipo->fresh()->venta_aplicada_id)->toBe($venta->id)
+            ->and($arqueo['ventas_efectivo'])->toBe(2500)
+            ->and($arqueo['esperado_efectivo'])->toBe(12500)
+            ->and($arqueo['ventas_otros'])->toBe(15000);
+    });
+
+    it('rechaza aplicar de nuevo el anticipo después de devolver la venta previa', function (): void {
+        $cajero = ventaGestionCajero();
+        ['cita' => $cita, 'servicio' => $servicio, 'anticipo' => $anticipo] = ventaGestionCitaConAnticipo();
+        $datos = [
+            'cita_id' => $cita->id,
+            'servicios' => [['servicio_id' => $servicio->id, 'cantidad' => 1]],
+            'pagos' => [
+                ['metodo' => 'anticipo', 'monto' => '1.00'],
+                ['metodo' => 'efectivo', 'monto' => '100.00'],
+            ],
+        ];
+        $venta = app(VentaService::class)->registrar($datos, $cajero);
+        $venta->update(['estado' => VentaService::ESTADO_DEVUELTA]);
+
+        $this->actingAs($cajero)
+            ->from(route('portal.ventas.create'))
+            ->post(route('portal.ventas.store'), $datos)
+            ->assertSessionHasErrors('pagos');
+
+        expect(Venta::query()->count())->toBe(1)
+            ->and($anticipo->fresh()->estado)->toBe('aplicado')
+            ->and($anticipo->fresh()->venta_aplicada_id)->toBe($venta->id);
     });
 
     it('avisa en el formulario si el usuario no tiene caja abierta', function (): void {
@@ -275,7 +357,7 @@ it('al repoblar tras un error selecciona la cita de la atención elegida', funct
             'pagos' => [['metodo' => 'efectivo', 'monto' => '1.00']],
         ]))
         ->assertOk()
-        ->assertSee('<option value="'.$atencion->cita_id.'" data-servicios="[]" selected', false)
+        ->assertSee('<option value="'.$atencion->cita_id.'" data-servicios="[]" data-anticipo="" selected', false)
         ->assertSee('<option value="'.$atencion->id.'" data-cita-id="'.$atencion->cita_id.'" selected', false);
 
     expect(Venta::query()->count())->toBe(0);

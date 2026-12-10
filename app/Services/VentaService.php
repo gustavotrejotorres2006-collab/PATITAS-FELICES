@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -37,7 +38,7 @@ use InvalidArgumentException;
  *   agendar; cualquier otro servicio = `servicios.precio` del catálogo.
  * - Sin descuentos, sin crédito y sin pago parcial: la suma de los pagos debe
  *   ser exactamente el total. El cambio solo se muestra en pantalla.
- * - Métodos de pago: efectivo, tarjeta y transferencia (los del arqueo).
+ * - Métodos de pago: efectivo, tarjeta, transferencia y anticipo de la cita.
  * - La Recepcionista solo ve sus ventas; el Administrador, todas.
  * - En v1 no hay cancelación de ventas: la única reversión es la devolución
  *   (`DevolucionService`), que genera reembolsos con su caja.
@@ -84,7 +85,9 @@ class VentaService
      *
      * @var list<string>
      */
-    public const METODOS_PAGO = [CajaService::METODO_EFECTIVO, CajaService::METODO_TARJETA, CajaService::METODO_TRANSFERENCIA];
+    public const METODO_ANTICIPO = 'anticipo';
+
+    public const METODOS_PAGO = [CajaService::METODO_EFECTIVO, CajaService::METODO_TARJETA, CajaService::METODO_TRANSFERENCIA, self::METODO_ANTICIPO];
 
     /**
      * Máximo de líneas (productos + servicios) por venta.
@@ -171,7 +174,8 @@ class VentaService
      * Registra una venta pagada en la caja abierta del usuario.
      *
      * Todo ocurre en una transacción (`attempts: 3`) con el orden de bloqueo
-     * de la casa: caja → cita → atención → productos (id ascendente) → lotes.
+     * de la casa: caja → cita → atención → propietario → anticipo → productos
+     * (id ascendente) → lotes.
      *
      * 1. La primera lectura bloquea la caja abierta del usuario y comprueba
      *    `estado = 'abierta'` sobre la fila bloqueada; nunca se usa la caja de
@@ -179,19 +183,22 @@ class VentaService
      * 2. Bloquea la cita (la indicada o la de la atención) y la atención, y
      *    las valida: cita en estado cobrable, del propietario (indicado o
      *    deducido, siempre activo), atención de esa cita, y ninguna venta
-     *    previa no devuelta del todo de la misma cita o atención. El bloqueo
-     *    serializa dos cobros simultáneos de la misma cita (no hay índice
-     *    único: tras una devolución total se podrá volver a cobrar).
+     *    previa no devuelta del todo de la misma cita o atención. Si se aplica
+     *    un anticipo, también lo bloquea y toma el monto de la base de datos.
+     *    El bloqueo serializa dos cobros simultáneos de la misma cita (no hay
+     *    índice único: tras una devolución total se podrá volver a cobrar).
      * 3. Bloquea los productos (activos y de venta al público) y lee los
      *    servicios: los de la cita se cobran a su precio guardado, una sola
      *    vez y con cantidad 1; los demás, al precio del catálogo y activos.
      * 4. Calcula precios y total en centavos solo con datos de la base.
-     * 5. Exige que los pagos sumen exactamente el total.
+     * 5. Sustituye el monto del método anticipo por el monto pagado y disponible
+     *    de la cita, y exige que los pagos sumen exactamente el total.
      * 6. Crea la venta y sus líneas; cada producto se descuenta con
      *    `InventarioService::consume()` (FEFO) y sus lotes quedan en
      *    `venta_detalle_lotes`.
-     * 7. Crea los pagos (la caja se deduce de `ventas.caja_id`) y registra
-     *    `venta_registrada` (folio, total, líneas y métodos; sin nombres).
+     * 7. Crea los pagos (la caja se deduce de `ventas.caja_id`), marca el
+     *    anticipo como aplicado y registra `venta_registrada` (folio, total,
+     *    líneas y métodos; sin nombres).
      *
      * Los errores de una línea se informan en `productos.N.*` o
      * `servicios.N.*`, con el índice recibido.
@@ -210,6 +217,8 @@ class VentaService
         return DB::transaction(function () use ($datos, $lineasProducto, $lineasServicio, $pagos, $user, $ip, $userAgent): Venta {
             $caja = $this->bloquearCajaAbiertaDe($user);
             [$cita, $atencion, $propietarioId] = $this->bloquearReferencias($datos);
+            $anticipo = $this->bloquearAnticipoParaVenta($cita, $pagos);
+            $this->validarEstructura($lineasProducto, $lineasServicio, $pagos);
             $productos = $this->bloquearProductosVendibles($lineasProducto);
             $preciosCita = $this->preciosDeCita($cita);
             $servicios = $this->serviciosCobrables($lineasServicio, $preciosCita);
@@ -282,6 +291,13 @@ class VentaService
                     'venta_id' => $venta->id,
                     'metodo' => $pago['metodo'],
                     'monto' => Dinero::deCentavos($pagosCentavos[$posicion]),
+                ]);
+            }
+
+            if ($anticipo !== null) {
+                $anticipo->update([
+                    'estado' => 'aplicado',
+                    'venta_aplicada_id' => $venta->id,
                 ]);
             }
 
@@ -452,9 +468,10 @@ class VentaService
      * Citas cobrables (`ESTADOS_CITA_COBRABLES`) y atenciones recientes del
      * propietario que aún no tienen una venta vigente, para elegir qué se
      * cobra; `registrar()` lo vuelve a comprobar con la cita bloqueada. Cada cita incluye los
-     * precios guardados de sus servicios (centavos por servicio).
+     * precios guardados de sus servicios y el anticipo pagado disponible
+     * (centavos por servicio e importe de anticipo).
      *
-     * @return array{citas: BaseCollection<int, array{id: int, folio: string, inicio: ?string, servicios: array<int, int>}>, atenciones: BaseCollection<int, array{id: int, folio: string, fecha: ?string, cita_id: ?int}>}
+     * @return array{citas: BaseCollection<int, array{id: int, folio: string, inicio: ?string, servicios: array<int, int>, anticipo: ?int}>, atenciones: BaseCollection<int, array{id: int, folio: string, fecha: ?string, cita_id: ?int}>}
      */
     public function referenciasDe(Propietario $propietario): array
     {
@@ -462,7 +479,12 @@ class VentaService
             ->where('propietario_id', $propietario->id)
             ->whereIn('estado', self::ESTADOS_CITA_COBRABLES)
             ->whereNotIn('id', Venta::query()->whereNotNull('cita_id')->where('estado', '!=', self::ESTADO_DEVUELTA)->select('cita_id'))
-            ->with('servicios:id')
+            ->with([
+                'servicios:id',
+                'anticipo' => fn (HasOne $query) => $query
+                    ->where('estado', 'pagado')
+                    ->whereNull('venta_aplicada_id'),
+            ])
             ->orderByDesc('inicio')
             ->limit(self::REFERENCIAS_POR_TIPO)
             ->get(['id', 'folio', 'inicio']);
@@ -482,6 +504,9 @@ class VentaService
                 'servicios' => $cita->servicios->mapWithKeys(fn (Servicio $servicio): array => [
                     $servicio->id => Dinero::aCentavos((string) $servicio->pivot->getRawOriginal('precio')),
                 ])->all(),
+                'anticipo' => $cita->anticipo === null
+                    ? null
+                    : Dinero::aCentavos((string) $cita->anticipo->getRawOriginal('monto')),
             ])->values(),
             'atenciones' => $atenciones->map(fn (Atencion $atencion): array => [
                 'id' => $atencion->id,
@@ -524,9 +549,23 @@ class VentaService
             throw ValidationException::withMessages(['pagos' => 'Registra al menos un pago.']);
         }
 
+        $metodos = [];
+
         foreach ($pagos as $posicion => $pago) {
-            if (! in_array($pago['metodo'] ?? null, self::METODOS_PAGO, true)) {
+            $metodo = $pago['metodo'] ?? null;
+
+            if (! is_string($metodo) || ! in_array($metodo, self::METODOS_PAGO, true)) {
                 throw ValidationException::withMessages(["pagos.{$posicion}.metodo" => 'El método de pago no es válido.']);
+            }
+
+            if (in_array($metodo, $metodos, true)) {
+                throw ValidationException::withMessages(['pagos' => 'Cada método de pago debe usarse una sola vez.']);
+            }
+
+            $metodos[] = $metodo;
+
+            if ($metodo === self::METODO_ANTICIPO) {
+                continue;
             }
 
             try {
@@ -539,6 +578,44 @@ class VentaService
                 throw ValidationException::withMessages(["pagos.{$posicion}.monto" => 'El monto del pago debe ser mayor que cero y tener como máximo dos decimales.']);
             }
         }
+    }
+
+    /**
+     * Bloquea el anticipo pagado y disponible de la cita y sustituye cualquier
+     * monto recibido del formulario por el importe persistido.
+     *
+     * @param  list<array{metodo: string, monto: string}>  $pagos
+     *
+     * @throws ValidationException
+     */
+    private function bloquearAnticipoParaVenta(?Cita $cita, array &$pagos): ?AnticipoCita
+    {
+        $posicion = array_search(self::METODO_ANTICIPO, array_column($pagos, 'metodo'), true);
+
+        if ($posicion === false) {
+            return null;
+        }
+
+        if ($cita === null) {
+            throw ValidationException::withMessages([
+                'pagos' => 'Selecciona la cita cuyo anticipo se aplicará.',
+            ]);
+        }
+
+        $anticipo = AnticipoCita::query()
+            ->where('cita_id', $cita->id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($anticipo === null || $anticipo->estado !== 'pagado' || $anticipo->venta_aplicada_id !== null) {
+            throw ValidationException::withMessages([
+                'pagos' => 'La cita no tiene un anticipo pagado y disponible para aplicar.',
+            ]);
+        }
+
+        $pagos[$posicion]['monto'] = (string) $anticipo->getRawOriginal('monto');
+
+        return $anticipo;
     }
 
     /**
