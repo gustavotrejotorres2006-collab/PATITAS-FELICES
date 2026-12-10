@@ -183,8 +183,6 @@ class DatosEjemploService
      */
     public function cargar(string $rutaSalida): ?array
     {
-        $this->asegurarEntornoNoProductivo();
-
         if ($this->hayDatosCargados()) {
             return null;
         }
@@ -241,8 +239,6 @@ class DatosEjemploService
 
     public function borrar(): int
     {
-        $this->asegurarEntornoNoProductivo();
-
         return DB::transaction(function (): int {
             $carga = DatosEjemploCarga::query()
                 ->where('clave', self::CLAVE_CARGA)
@@ -917,13 +913,6 @@ class DatosEjemploService
                     }
                 }
             }
-        }
-    }
-
-    private function asegurarEntornoNoProductivo(): void
-    {
-        if (app()->isProduction()) {
-            throw new LogicException('Los comandos de datos de ejemplo no se pueden ejecutar en producción.');
         }
     }
 

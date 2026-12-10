@@ -223,18 +223,25 @@ it('conserva todos los datos de ejemplo si un registro externo depende de ellos'
     }
 });
 
-it('rechaza cargar y borrar datos de ejemplo en producción', function (): void {
+it('permite cargar y borrar datos de ejemplo en producción cuando se invocan explícitamente', function (): void {
     $rutaCredenciales = sys_get_temp_dir().DIRECTORY_SEPARATOR.'credenciales-datos-ejemplo-'.Str::uuid().'.json';
     app()->detectEnvironment(fn (): string => 'production');
 
-    $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])
-        ->expectsOutputToContain('Los comandos de datos de ejemplo no se pueden ejecutar en producción.')
-        ->assertFailed();
-    $this->artisan('datos-ejemplo:borrar')
-        ->expectsOutputToContain('Los comandos de datos de ejemplo no se pueden ejecutar en producción.')
-        ->assertFailed();
+    try {
+        $this->artisan('datos-ejemplo:cargar', ['--salida' => $rutaCredenciales])
+            ->assertSuccessful();
 
-    $this->assertDatabaseCount('users', 0);
-    $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
-    $this->assertFileDoesNotExist($rutaCredenciales);
+        $this->assertDatabaseCount('users', 9);
+
+        $this->artisan('datos-ejemplo:borrar')
+            ->assertSuccessful();
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('datos_ejemplo_cargas', 0);
+    } finally {
+        if (is_file($rutaCredenciales)) {
+            unlink($rutaCredenciales);
+        }
+    }
+
 });
