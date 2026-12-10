@@ -57,6 +57,36 @@ class ConfiguracionClinicaService
     }
 
     /**
+     * Destino de los botones «Agendar» del sitio público.
+     *
+     * Usa el primer medio de contacto disponible, en orden: WhatsApp (con un
+     * mensaje inicial), teléfono y correo. Si no hay ninguno, apunta a la
+     * sección de contacto del pie de la página.
+     *
+     * @param  array{telefono: ?string, whatsapp: ?string, correo: ?string, direccion: ?string, horario: ?string, facebook_url: ?string, instagram_url: ?string}|null  $contacto
+     * @return array{url: string, externo: bool}
+     */
+    public function destinoParaAgendar(?array $contacto = null): array
+    {
+        $contacto ??= $this->contacto();
+        $whatsapp = preg_replace('/\D+/', '', (string) $contacto['whatsapp']);
+        $telefono = preg_replace('/[^\d+]/', '', (string) $contacto['telefono']);
+
+        return match (true) {
+            filled($whatsapp) => [
+                'url' => 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Hola, me gustaría agendar una consulta para mi mascota.'),
+                'externo' => true,
+            ],
+            filled($telefono) => ['url' => 'tel:'.$telefono, 'externo' => false],
+            filled($contacto['correo']) => [
+                'url' => 'mailto:'.$contacto['correo'].'?subject='.rawurlencode('Agendar una consulta'),
+                'externo' => false,
+            ],
+            default => ['url' => '#contacto', 'externo' => false],
+        };
+    }
+
+    /**
      * Guarda los datos de contacto y registra `configuracion_clinica_actualizada`
      * con los nombres de los campos que cambiaron (nunca sus valores). Si nada
      * cambió, no audita.

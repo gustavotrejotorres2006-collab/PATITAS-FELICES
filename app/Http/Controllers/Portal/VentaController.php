@@ -11,6 +11,7 @@ use App\Models\Servicio;
 use App\Models\User;
 use App\Models\Venta;
 use App\Services\CajaService;
+use App\Services\DevolucionService;
 use App\Services\Dinero;
 use App\Services\VentaService;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,7 @@ class VentaController extends Controller
     public function __construct(
         private VentaService $ventaService,
         private CajaService $cajaService,
+        private DevolucionService $devolucionService,
     ) {}
 
     public function index(FiltrarVentasRequest $request): View
@@ -111,6 +113,7 @@ class VentaController extends Controller
 
         return view('portal.ventas.show', [
             'venta' => $this->ventaService->detalle($venta),
+            'admiteDevolucion' => $this->devolucionService->admiteDevolucion($venta),
         ]);
     }
 

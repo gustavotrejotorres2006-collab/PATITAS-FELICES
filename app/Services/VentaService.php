@@ -39,7 +39,7 @@ use InvalidArgumentException;
  * - Métodos de pago: efectivo, tarjeta y transferencia (los del arqueo).
  * - La Recepcionista solo ve sus ventas; el Administrador, todas.
  * - En v1 no hay cancelación de ventas: la única reversión es la devolución
- *   (funcionalidad 6), que generará un reembolso con su caja.
+ *   (`DevolucionService`), que genera reembolsos con su caja.
  *
  * Los importes se calculan en centavos enteros con `Dinero` y las cantidades
  * de producto en milésimas, igual que `InventarioService::consume()`.
@@ -49,12 +49,16 @@ class VentaService
     public const ESTADO_PAGADA = 'pagada';
 
     /**
-     * Estado de una venta totalmente devuelta (lo asignarán las devoluciones,
-     * funcionalidad 6). Es el único estado que libera la cita o la atención
-     * para cobrarla de nuevo; cualquier otro (`pagada`, una devolución
-     * parcial…) la mantiene cobrada.
+     * Estado de una venta totalmente devuelta (`DevolucionService`). Es el
+     * único estado que libera la cita o la atención para cobrarla de nuevo;
+     * cualquier otro (`pagada`, `devuelta_parcial`) la mantiene cobrada.
      */
     public const ESTADO_DEVUELTA = 'devuelta';
+
+    /**
+     * Estado de una venta con al menos una devolución que no la cubre toda.
+     */
+    public const ESTADO_DEVUELTA_PARCIAL = 'devuelta_parcial';
 
     /**
      * Estados de cita que se pueden cobrar: confirmada (cobro al llegar el
@@ -331,7 +335,7 @@ class VentaService
     /**
      * Carga el detalle de la venta: propietario, usuario, cita y atención,
      * líneas con su producto o servicio (aunque se hayan eliminado) y los
-     * lotes consumidos, y los pagos.
+     * lotes consumidos, los pagos y las devoluciones con sus reembolsos.
      */
     public function detalle(Venta $venta): Venta
     {
@@ -346,6 +350,11 @@ class VentaService
             'detalles.lotes' => fn (HasMany $query) => $query->orderBy('id'),
             'detalles.lotes.lote:id,numero_lote,fecha_caducidad',
             'pagos' => fn (HasMany $query) => $query->orderBy('id'),
+            'devoluciones' => fn (HasMany $query) => $query->orderBy('id'),
+            'devoluciones.usuario:id,name',
+            'devoluciones.autorizador:id,name',
+            'devoluciones.detalles' => fn (HasMany $query) => $query->orderBy('id'),
+            'devoluciones.reembolsos' => fn (HasMany $query) => $query->orderBy('id'),
         ]);
     }
 

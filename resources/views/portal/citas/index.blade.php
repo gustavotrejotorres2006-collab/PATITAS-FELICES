@@ -5,12 +5,6 @@
 @section('page-heading', 'Agenda de citas')
 @section('meta-description', 'Consulta, programa y administra las citas de la clínica veterinaria.')
 
-@section('breadcrumbs')
-    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <span aria-current="page" class="font-semibold text-primary">Agenda de citas</span>
-    </nav>
-@endsection
-
 @section('portal-header-actions')
     <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
@@ -64,7 +58,7 @@
             <form method="GET" action="{{ route('portal.citas.index') }}" class="flex flex-wrap items-end gap-3">
                 <div class="flex flex-col gap-2">
                     <label for="fecha" class="text-sm font-semibold text-primary">Filtrar por fecha</label>
-                    <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30">
+                    <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="campo min-h-11 px-3 text-sm">
                 </div>
                 <button type="submit" class="min-h-11 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Aplicar

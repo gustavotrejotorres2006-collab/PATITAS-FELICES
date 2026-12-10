@@ -59,6 +59,14 @@ class Venta extends Model
         return $this->belongsTo(Atencion::class, 'atencion_id');
     }
 
+    /**
+     * Devoluciones registradas sobre la venta.
+     */
+    public function devoluciones(): HasMany
+    {
+        return $this->hasMany(Devolucion::class, 'venta_id');
+    }
+
     public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class, 'venta_id');

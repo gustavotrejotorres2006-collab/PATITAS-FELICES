@@ -5,6 +5,12 @@
 @section('page-heading', 'Ventas')
 
 @section('portal-header-actions')
+    @if (auth()->user()->esAdministrador())
+        <a href="{{ route('portal.ventas.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
+            Reportes
+        </a>
+    @endif
     <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Registrar venta
@@ -14,7 +20,7 @@
 @section('content')
     @use('App\Services\Dinero')
     @php
-        $claseFiltro = 'min-h-12 w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseFiltro = 'campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3';
         $hayFiltros = $usuarioId !== null || $desde !== null || $hasta !== null;
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
@@ -79,7 +85,12 @@
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $venta->propietario ? trim($venta->propietario->nombre.' '.$venta->propietario->apellido) : 'Mostrador' }}</td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $venta->usuario?->name ?? '—' }}</td>
                                     <td class="px-5 py-3 text-right text-on-surface-variant">{{ $venta->detalles_count }}</td>
-                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $venta->total)) }}</td>
+                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">
+                                        {{ Dinero::formatear(Dinero::aCentavos((string) $venta->total)) }}
+                                        @if (in_array($venta->estado, ['devuelta', 'devuelta_parcial'], true))
+                                            <span class="mt-1 block text-xs font-semibold text-error">{{ $venta->estado === 'devuelta' ? 'Devuelta' : 'Devolución parcial' }}</span>
+                                        @endif
+                                    </td>
                                     <td class="px-5 py-3 text-right">
                                         <a href="{{ route('portal.ventas.show', $venta) }}" class="inline-flex min-h-10 items-center rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la venta {{ $venta->folio }}">Ver</a>
                                     </td>

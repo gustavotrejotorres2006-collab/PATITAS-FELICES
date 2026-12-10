@@ -5,12 +5,6 @@
 @section('page-heading', 'Control de inventario')
 @section('meta-description', 'Administra productos, compras, salidas y existencias de la clínica.')
 
-@section('breadcrumbs')
-    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
-        <span aria-current="page" class="font-semibold text-primary">Inventario</span>
-    </nav>
-@endsection
-
 @section('portal-header-actions')
     <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
@@ -120,15 +114,15 @@
                 <input type="hidden" name="formulario" value="producto">
                 <div class="flex flex-col gap-2">
                     <label for="codigo" class="text-sm font-semibold text-primary">Código</label>
-                    <input id="codigo" name="codigo" value="{{ old('codigo') }}" required maxlength="100" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="codigo" name="codigo" value="{{ old('codigo') }}" required maxlength="100" class="campo min-h-11 px-3">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="nombre" class="text-sm font-semibold text-primary">Nombre</label>
-                    <input id="nombre" name="nombre" value="{{ old('formulario') === 'producto' ? old('nombre') : '' }}" required maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="nombre" name="nombre" value="{{ old('formulario') === 'producto' ? old('nombre') : '' }}" required maxlength="255" class="campo min-h-11 px-3">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
-                    <select id="categoria_id" name="categoria_id" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <select id="categoria_id" name="categoria_id" class="campo min-h-11 w-full min-w-0 px-3">
                         <option value="">Sin categoría</option>
                         @foreach ($categorias as $categoria)
                             <option value="{{ $categoria->id }}" @selected(old('categoria_id') == $categoria->id)>{{ $categoria->nombre }}</option>
@@ -137,27 +131,27 @@
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="unidad_base" class="text-sm font-semibold text-primary">Unidad base</label>
-                    <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', 'pieza') }}" required maxlength="50" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', 'pieza') }}" required maxlength="50" class="campo min-h-11 px-3">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="costo_referencia" class="text-sm font-semibold text-primary">Costo de referencia</label>
-                    <input id="costo_referencia" name="costo_referencia" type="number" min="0" step="0.01" value="{{ old('costo_referencia', '0.00') }}" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="costo_referencia" name="costo_referencia" type="number" min="0" step="0.01" value="{{ old('costo_referencia', '0.00') }}" required class="campo min-h-11 px-3">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="precio_venta" class="text-sm font-semibold text-primary">Precio de venta</label>
-                    <input id="precio_venta" name="precio_venta" type="number" min="0" step="0.01" value="{{ old('precio_venta', '0.00') }}" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="precio_venta" name="precio_venta" type="number" min="0" step="0.01" value="{{ old('precio_venta', '0.00') }}" required class="campo min-h-11 px-3">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="stock_minimo" class="text-sm font-semibold text-primary">Stock mínimo</label>
-                    <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', '0') }}" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', '0') }}" required class="campo min-h-11 px-3">
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="stock_optimo" class="text-sm font-semibold text-primary">Capacidad óptima</label>
-                    <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo') }}" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo') }}" class="campo min-h-11 px-3">
                 </div>
                 <div class="flex flex-col gap-2 sm:col-span-2">
                     <label for="vacuna_id" class="text-sm font-semibold text-primary">Vincular al catálogo clínico de vacunas (opcional)</label>
-                    <select id="vacuna_id" name="vacuna_id" class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 text-on-surface">
+                    <select id="vacuna_id" name="vacuna_id" class="campo min-h-11 w-full min-w-0 px-3">
                         <option value="">No es una vacuna clínica</option>
                         @foreach ($vacunas as $vacuna)
                             <option value="{{ $vacuna->id }}" @selected(old('vacuna_id') == $vacuna->id)>{{ $vacuna->nombre }}</option>
@@ -191,15 +185,15 @@
                     <input type="hidden" name="formulario" value="proveedor">
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
                         Nombre
-                        <input name="nombre" value="{{ old('formulario') === 'proveedor' ? old('nombre') : '' }}" required maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <input name="nombre" value="{{ old('formulario') === 'proveedor' ? old('nombre') : '' }}" required maxlength="255" class="campo min-h-11 px-3 font-normal">
                     </label>
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
                         Teléfono
-                        <input name="telefono" value="{{ old('telefono') }}" maxlength="50" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <input name="telefono" value="{{ old('telefono') }}" maxlength="50" class="campo min-h-11 px-3 font-normal">
                     </label>
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
                         Correo
-                        <input name="email" type="email" value="{{ old('email') }}" maxlength="255" class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <input name="email" type="email" value="{{ old('email') }}" maxlength="255" class="campo min-h-11 px-3 font-normal">
                     </label>
                     <button type="submit" class="min-h-11 rounded-lg border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low sm:col-span-2">Guardar proveedor</button>
                 </form>
@@ -227,7 +221,7 @@
                     @csrf
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
                         Producto
-                        <select name="producto_id" required class="min-h-11 w-full min-w-0 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <select name="producto_id" required class="campo min-h-11 w-full min-w-0 px-3 font-normal">
                             <option value="">Selecciona un producto</option>
                             @foreach ($productosSeleccionables as $producto)
                                 <option value="{{ $producto->id }}">{{ $producto->codigo }} · {{ $producto->nombre }}</option>
@@ -236,11 +230,11 @@
                     </label>
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
                         Cantidad
-                        <input name="cantidad" type="number" min="0.001" step="0.001" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <input name="cantidad" type="number" min="0.001" step="0.001" required class="campo min-h-11 px-3 font-normal">
                     </label>
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary">
                         Motivo
-                        <input name="motivo" maxlength="500" required class="min-h-11 rounded-lg border border-outline-variant bg-surface px-3 font-normal text-on-surface">
+                        <input name="motivo" maxlength="500" required class="campo min-h-11 px-3 font-normal">
                     </label>
                     <button type="submit" class="min-h-11 rounded-lg border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low sm:col-span-2">Registrar salida</button>
                 </form>

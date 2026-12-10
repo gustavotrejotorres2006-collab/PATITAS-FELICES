@@ -18,7 +18,8 @@ use Illuminate\Validation\Rules\Password;
  *   admite además el rol actual del personal (por ejemplo, un Veterinario
  *   sin profesional).
  * - `password` es obligatoria en el alta y opcional en la edición; sigue
- *   `Password::defaults()` y debe confirmarse.
+ *   `Password::defaults()` y debe confirmarse. Para cambiarla en una
+ *   edición, el actor confirma su propia contraseña (`password_actual`).
  * - En una cuenta vinculada a un profesional, `name`, `email` y `rol` están
  *   prohibidos: se administran desde la ficha del profesional.
  * - `role_id` y `estado` nunca se aceptan por asignación masiva.
@@ -61,16 +62,22 @@ class UsuarioRequest extends FormRequest
             ? ['required', 'string', 'confirmed', Password::defaults()]
             : ['nullable', 'string', 'confirmed', Password::defaults()];
 
+        $passwordActual = $usuario === null
+            ? []
+            : ['password_actual' => ['nullable', 'required_with:password', 'string', 'current_password']];
+
         if ($this->vinculadoAProfesional()) {
             return [
                 'name' => ['prohibited'],
                 'email' => ['prohibited'],
                 'rol' => ['prohibited'],
                 'password' => $password,
+                ...$passwordActual,
             ];
         }
 
         return [
+            ...$passwordActual,
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -101,6 +108,8 @@ class UsuarioRequest extends FormRequest
             'password.confirmed' => 'Las contraseñas no coinciden.',
             'password.min' => 'La contraseña debe tener al menos 12 caracteres.',
             'password.max' => 'La contraseña admite como máximo 72 caracteres.',
+            'password_actual.required_with' => 'Escribe tu contraseña para cambiar la de esta cuenta.',
+            'password_actual.current_password' => 'Tu contraseña no es correcta.',
             'name.prohibited' => 'El nombre de una cuenta vinculada a un profesional se edita desde la ficha del profesional.',
             'email.prohibited' => 'El correo de una cuenta vinculada a un profesional se edita desde la ficha del profesional.',
             'rol.prohibited' => 'El rol de una cuenta vinculada a un profesional no se puede cambiar.',

@@ -20,7 +20,7 @@
     $cuentaEncontrada = $cuentaEncontrada ?? null;
     $vinculacionActiva = $vinculacionActiva ?? null;
     $nombreCompleto = trim($propietario->nombre.' '.$propietario->apellido);
-    $claseCampo = 'min-h-12 rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+    $claseCampo = 'campo min-h-12 px-4 py-3';
     $claseBotonPrimario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70';
     $metodos = [
         VinculacionPropietario::METODO_CORREO_COINCIDENTE => 'Correo coincidente',
@@ -139,8 +139,8 @@
                     <p class="text-sm text-on-surface-variant">La ficha volverá a quedar sin cuenta. Ningún registro clínico ni administrativo se elimina.</p>
                     <div class="flex flex-col gap-2">
                         <label for="motivo_reversion" class="text-sm font-semibold text-primary">Motivo de la reversión <span aria-hidden="true">*</span></label>
-                        <p id="motivo-reversion-ayuda" class="text-xs text-on-surface-variant">Explica por qué se deshace la vinculación (queda en el historial).</p>
-                        <textarea id="motivo_reversion" name="motivo_reversion" rows="3" required maxlength="1000" class="rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30" @error('motivo_reversion') aria-invalid="true" aria-describedby="motivo-reversion-ayuda motivo-reversion-error" @else aria-describedby="motivo-reversion-ayuda" @enderror>{{ old('motivo_reversion') }}</textarea>
+                        <p id="motivo-reversion-ayuda" class="text-sm text-on-surface-variant">Explica por qué se deshace la vinculación (queda en el historial).</p>
+                        <textarea id="motivo_reversion" name="motivo_reversion" rows="3" required maxlength="1000" class="campo px-4 py-3" @error('motivo_reversion') aria-invalid="true" aria-describedby="motivo-reversion-ayuda motivo-reversion-error" @else aria-describedby="motivo-reversion-ayuda" @enderror>{{ old('motivo_reversion') }}</textarea>
                         @error('motivo_reversion') <p id="motivo-reversion-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-col gap-2">
@@ -241,7 +241,7 @@
                         <div class="flex flex-col gap-2">
                             <label for="evidencia" class="text-sm font-semibold text-primary">Evidencia de la verificación <span aria-hidden="true">*</span></label>
                             <input id="evidencia" name="evidencia" value="{{ $enviado ? old('evidencia') : '' }}" maxlength="255" required autocomplete="off" placeholder="Ej.: INE terminación 1234" aria-describedby="evidencia-ayuda{{ $enviado && $errors->has('evidencia') ? ' evidencia-error' : '' }}" class="{{ $claseCampo }}" @if ($enviado && $errors->has('evidencia')) aria-invalid="true" @endif>
-                            <p id="evidencia-ayuda" class="text-xs text-on-surface-variant">Solo tipo de documento y últimos 4 dígitos, o una nota breve. No escribas el número completo.</p>
+                            <p id="evidencia-ayuda" class="text-sm text-on-surface-variant">Solo tipo de documento y últimos 4 dígitos, o una nota breve. No escribas el número completo.</p>
                             @if ($enviado && $errors->has('evidencia'))
                                 <p id="evidencia-error" class="text-sm text-error">{{ $errors->first('evidencia') }}</p>
                             @endif

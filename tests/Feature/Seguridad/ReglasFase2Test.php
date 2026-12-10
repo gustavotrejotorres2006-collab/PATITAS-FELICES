@@ -389,6 +389,7 @@ describe('contraseña de la cuenta del profesional (H-7)', function (): void {
                 'usuario_email' => $profesional->user->email,
                 'usuario_password' => 'NuevaClave2026',
                 'usuario_password_confirmation' => 'NuevaClave2026',
+                'password_actual' => 'password',
                 'horarios' => fase2HorarioVacio(),
             ])
             ->assertRedirect(route('portal.profesionales.show', $profesional))

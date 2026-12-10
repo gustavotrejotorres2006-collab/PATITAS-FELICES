@@ -5,11 +5,13 @@ use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\BloqueoAgendaController;
 use App\Http\Controllers\Portal\CajaController;
+use App\Http\Controllers\Portal\CatalogoVacunaController;
 use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\CompraController;
 use App\Http\Controllers\Portal\ConfiguracionClinicaController;
 use App\Http\Controllers\Portal\DashboardController;
+use App\Http\Controllers\Portal\DevolucionController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\Portal\ProductoController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
 use App\Http\Controllers\Portal\ProveedorController;
+use App\Http\Controllers\Portal\ReporteVentasController;
 use App\Http\Controllers\Portal\ServicioController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VentaController;
@@ -63,6 +66,9 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::post('inventario/consumos', [InventarioController::class, 'storeConsumption'])->name('inventario.consumos.store');
         Route::get('inventario/reportes', [InventarioController::class, 'report'])->name('inventario.reportes');
 
+        Route::get('ventas/reportes', [ReporteVentasController::class, 'index'])->name('ventas.reportes');
+        Route::get('ventas/reportes/exportar', [ReporteVentasController::class, 'exportar'])->name('ventas.reportes.exportar');
+
         Route::resource('propietarios', PropietarioController::class)->only(['edit', 'update']);
         Route::get('propietarios/{propietario}/vinculacion', [VinculacionPropietarioController::class, 'create'])
             ->middleware('throttle:vinculacion-consulta')
@@ -88,6 +94,10 @@ Route::middleware(['auth', 'role:Administrador'])
             ->parameters(['categorias-servicio' => 'categoria']);
         Route::resource('servicios', ServicioController::class)
             ->except(['show', 'destroy']);
+        Route::get('vacunas', [CatalogoVacunaController::class, 'index'])->name('vacunas.index');
+        Route::patch('vacunas/{vacuna}', [CatalogoVacunaController::class, 'update'])
+            ->whereNumber('vacuna')
+            ->name('vacunas.update');
         Route::resource('usuarios', UsuarioController::class)
             ->except(['show', 'destroy'])
             ->parameters(['usuarios' => 'usuario']);
@@ -147,6 +157,9 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
                 ->whereNumber('caja')
                 ->name('caja.cerrar');
             Route::post('ventas', [VentaController::class, 'store'])->name('ventas.store');
+            Route::post('ventas/{venta}/devoluciones', [DevolucionController::class, 'store'])
+                ->whereNumber('venta')
+                ->name('ventas.devoluciones.store');
         });
         Route::get('cajas', [CajaController::class, 'historial'])->name('cajas.index');
         Route::get('cajas/{caja}', [CajaController::class, 'show'])
@@ -158,6 +171,9 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         Route::get('ventas/{venta}', [VentaController::class, 'show'])
             ->whereNumber('venta')
             ->name('ventas.show');
+        Route::get('ventas/{venta}/devoluciones/create', [DevolucionController::class, 'create'])
+            ->whereNumber('venta')
+            ->name('ventas.devoluciones.create');
         Route::get('ventas/propietarios/{propietario}/referencias', [VentaController::class, 'referencias'])
             ->middleware('throttle:agenda-clientes')
             ->whereNumber('propietario')

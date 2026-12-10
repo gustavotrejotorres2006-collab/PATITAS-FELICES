@@ -10,7 +10,7 @@ class Devolucion extends Model
 {
     protected $table = 'devoluciones';
 
-    protected $fillable = ['folio', 'venta_id', 'usuario_id', 'fecha', 'motivo', 'total', 'estado'];
+    protected $fillable = ['folio', 'venta_id', 'usuario_id', 'fecha', 'motivo', 'total', 'estado', 'autorizado_por'];
 
     protected $casts = [
         'fecha' => 'datetime',
@@ -25,5 +25,26 @@ class Devolucion extends Model
     public function detalles(): HasMany
     {
         return $this->hasMany(DevolucionDetalle::class, 'devolucion_id');
+    }
+
+    /**
+     * Usuario que registró la devolución.
+     */
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'usuario_id');
+    }
+
+    /**
+     * Administrador que autorizó la devolución.
+     */
+    public function autorizador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'autorizado_por');
+    }
+
+    public function reembolsos(): HasMany
+    {
+        return $this->hasMany(Reembolso::class, 'devolucion_id');
     }
 }

@@ -15,7 +15,7 @@
 
 @section('content')
     @php
-        $claseCampo = 'min-h-12 w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant aria-invalid:border-error';
+        $claseCampo = 'campo min-h-12 w-full px-4 py-3';
         $claseLeyenda = 'flex items-center gap-3 text-base font-bold text-primary';
         $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';
         $claseBotonSecundario = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
@@ -74,7 +74,7 @@
                     </dd>
                 </div>
             </dl>
-            <p class="text-xs leading-5 text-on-surface-variant">Al reprogramar se recalculan la duración y los precios con el catálogo vigente; las citas fuera del horario regular de 8:00 a 20:00 incluyen un recargo del 30%.</p>
+            <p class="text-sm leading-5 text-on-surface-variant">Al reprogramar se recalculan la duración y los precios con el catálogo vigente; las citas fuera del horario regular de 8:00 a 20:00 incluyen un recargo del 30%.</p>
             @if ($cita->estado === 'confirmada')
                 <p class="rounded-lg bg-secondary-container/40 px-4 py-3 text-sm font-semibold text-on-secondary-container">La cita está confirmada: al reprogramarla volverá a quedar pendiente y deberás confirmarla de nuevo con el cliente.</p>
             @endif
@@ -127,7 +127,7 @@
                                     Consultar horarios
                                 </button>
                             </div>
-                            <p id="ayuda-horarios" class="text-xs leading-5 text-on-surface-variant">Elige profesional y día; luego selecciona un horario para rellenar la fecha y hora de inicio. El horario actual de esta cita no cuenta como ocupado.</p>
+                            <p id="ayuda-horarios" class="text-sm leading-5 text-on-surface-variant">Elige profesional y día; luego selecciona un horario para rellenar la fecha y hora de inicio. El horario actual de esta cita no cuenta como ocupado.</p>
                         </div>
                         <p id="estado-horarios" aria-live="polite" class="text-sm text-on-surface-variant empty:hidden"></p>
                         <div id="horarios-disponibles" role="group" aria-label="Horarios disponibles" class="flex flex-wrap gap-2 empty:hidden"></div>
@@ -145,7 +145,7 @@
                     <div class="flex flex-col gap-2">
                         <label for="motivo_reprogramacion" class="text-sm font-semibold text-primary">Motivo de la reprogramación</label>
                         <textarea id="motivo_reprogramacion" name="motivo_reprogramacion" rows="3" maxlength="500" aria-describedby="ayuda-motivo @error('motivo_reprogramacion') motivo_reprogramacion-error @enderror" @error('motivo_reprogramacion') aria-invalid="true" @enderror class="{{ $claseCampo }}">{{ old('motivo_reprogramacion') }}</textarea>
-                        <p id="ayuda-motivo" class="text-xs leading-5 text-on-surface-variant">Opcional. Queda registrado en la auditoría (máximo 500 caracteres).</p>
+                        <p id="ayuda-motivo" class="text-sm leading-5 text-on-surface-variant">Opcional. Queda registrado en la auditoría (máximo 500 caracteres).</p>
                         @error('motivo_reprogramacion') <p id="motivo_reprogramacion-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                 </fieldset>

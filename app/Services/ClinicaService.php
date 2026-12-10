@@ -26,6 +26,12 @@ use Illuminate\Validation\ValidationException;
 class ClinicaService
 {
     /**
+     * Máximo de registros que devuelven los listados auxiliares sin
+     * paginación, para que no carguen tablas completas en memoria.
+     */
+    public const LIMITE_LISTADO = 500;
+
+    /**
      * Rechazo de una cita ya atendida o ajena al profesional. También se usa
      * cuando el índice único `atenciones.cita_id` detecta una segunda atención
      * de la misma cita escrita sin el candado de la cita.
@@ -78,7 +84,7 @@ class ClinicaService
      */
     public function listAtencionesOpen(): Collection
     {
-        return Atencion::query()->where('estado', 'abierta')->get();
+        return Atencion::query()->where('estado', 'abierta')->orderByDesc('fecha_atencion')->limit(self::LIMITE_LISTADO)->get();
     }
 
     /**

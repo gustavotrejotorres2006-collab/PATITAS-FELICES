@@ -1,8 +1,8 @@
 {{--
     Pestañas del tablero hospitalario como enlaces GET (`?pestana=`), sin
     JavaScript. Recibe `$pestanas` (clave => [etiqueta completa, etiqueta corta])
-    y `$pestanaActiva`. En móvil las tres pestañas ocupan una rejilla de tres
-    columnas con la etiqueta corta, para que quepan sin desplazamiento.
+    y `$pestanaActiva`. En móvil las tres pestañas se reparten el ancho según su contenido y usan
+    la etiqueta corta, para que quepan completas sin desplazamiento.
 --}}
 @php
     $totalesPorPestana = [
@@ -11,10 +11,10 @@
     ];
 @endphp
 <nav aria-label="Secciones del tablero hospitalario" class="mb-6">
-    <ul class="grid grid-cols-3 gap-1 rounded-lg border border-outline-variant bg-surface p-1 sm:inline-flex sm:items-center">
+    <ul class="flex gap-1 rounded-lg border border-outline-variant bg-surface p-1 sm:inline-flex sm:items-center">
         @foreach ($pestanas as $clavePestana => [$etiquetaPestana, $etiquetaCortaPestana])
             @php($esActiva = $pestanaActiva === $clavePestana)
-            <li class="min-w-0">
+            <li class="min-w-0 flex-auto sm:flex-none">
                 <a href="{{ route('portal.hospitalizaciones.index', ['pestana' => $clavePestana]) }}"
                     @if ($esActiva) aria-current="page" @endif
                     @class([

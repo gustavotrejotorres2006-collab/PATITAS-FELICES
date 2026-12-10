@@ -13,6 +13,10 @@
 @endsection
 
 @section('portal-header-actions')
+    <a href="{{ route('portal.vacunas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">vaccines</span>
+        Vacunas
+    </a>
     <a href="{{ route('portal.servicios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Nuevo servicio
@@ -22,7 +26,7 @@
 @section('content')
     @php
         $hayFiltros = $search !== '' || $categoriaId !== null || $estado !== 'todos';
-        $claseFiltro = 'min-h-12 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30';
+        $claseFiltro = 'campo min-h-12 bg-surface-container-lowest px-4 py-3';
     @endphp
     <section class="flex flex-col gap-5">
         <x-alerta-exito />
