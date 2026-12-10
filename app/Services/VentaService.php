@@ -43,6 +43,9 @@ use LogicException;
  * - Sin descuentos, sin crédito y sin pago parcial: la suma de los pagos debe
  *   ser exactamente el total. El cambio solo se muestra en pantalla.
  * - Métodos de pago: efectivo, tarjeta, transferencia y anticipo de la cita.
+ * - Si la cita cobrada tiene un anticipo pagado y aún sin aplicar, la venta
+ *   debe incluir el método `anticipo`, y su total no puede ser menor que el
+ *   anticipo (se piden más servicios o productos).
  * - La venta de mostrador descuenta las reservas activas de pedidos al
  *   calcular las existencias disponibles.
  * - La Recepcionista solo ve sus ventas; el Administrador, todas.
@@ -198,8 +201,9 @@ class VentaService
      *    servicios: los de la cita se cobran a su precio guardado, una sola
      *    vez y con cantidad 1; los demás, al precio del catálogo y activos.
      * 4. Calcula precios y total en centavos solo con datos de la base.
-     * 5. Sustituye el monto del método anticipo por el monto pagado y disponible
-     *    de la cita, y exige que los pagos sumen exactamente el total.
+     * 5. Exige aplicar el anticipo pagado y disponible de la cita, sustituye el
+     *    monto del método anticipo por el persistido, rechaza un total menor
+     *    que el anticipo y exige que los pagos sumen exactamente el total.
      * 6. Crea la venta y sus líneas; cada producto se descuenta con
      *    `InventarioService::consume()` (FEFO) y sus lotes quedan en
      *    `venta_detalle_lotes`.
@@ -265,6 +269,15 @@ class VentaService
             }
 
             $total = array_sum(array_column($lineas, 'total'));
+
+            if ($anticipo !== null && $total < Dinero::aCentavos((string) $anticipo->getRawOriginal('monto'))) {
+                throw ValidationException::withMessages([
+                    'pagos' => 'El total de la venta ('.Dinero::formatear($total).') es menor que el anticipo pagado de la cita ('
+                        .Dinero::formatear(Dinero::aCentavos((string) $anticipo->getRawOriginal('monto')))
+                        .'). Agrega los servicios o productos cobrados para cubrir el anticipo.',
+                ]);
+            }
+
             $pagosCentavos = array_map(fn (array $pago): int => Dinero::aCentavos((string) $pago['monto']), $pagos);
             $sumaPagos = array_sum($pagosCentavos);
 
@@ -699,8 +712,11 @@ class VentaService
     }
 
     /**
-     * Bloquea el anticipo pagado y disponible de la cita y sustituye cualquier
-     * monto recibido del formulario por el importe persistido.
+     * Bloquea el anticipo de la cita y sustituye cualquier monto recibido del
+     * formulario por el importe persistido.
+     *
+     * Si la cita tiene un anticipo pagado y disponible, exige que los pagos
+     * incluyan el método `anticipo`: la cita no se cobra sin aplicarlo.
      *
      * @param  list<array{metodo: string, monto: string}>  $pagos
      *
@@ -710,7 +726,7 @@ class VentaService
     {
         $posicion = array_search(self::METODO_ANTICIPO, array_column($pagos, 'metodo'), true);
 
-        if ($posicion === false) {
+        if ($posicion === false && $cita === null) {
             return null;
         }
 
@@ -724,6 +740,18 @@ class VentaService
             ->where('cita_id', $cita->id)
             ->lockForUpdate()
             ->first();
+
+        if ($posicion === false) {
+            if ($anticipo !== null && $anticipo->estado === 'pagado' && $anticipo->venta_aplicada_id === null) {
+                throw ValidationException::withMessages([
+                    'pagos' => 'La cita tiene un anticipo pagado de '
+                        .Dinero::formatear(Dinero::aCentavos((string) $anticipo->getRawOriginal('monto')))
+                        .'. Agrega el método «Anticipo de cita» a los pagos para aplicarlo.',
+                ]);
+            }
+
+            return null;
+        }
 
         if ($anticipo === null || $anticipo->estado !== 'pagado' || $anticipo->venta_aplicada_id !== null) {
             throw ValidationException::withMessages([

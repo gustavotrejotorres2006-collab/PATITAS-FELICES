@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\AnticipoCita;
 use App\Models\Caja;
 use App\Models\Devolucion;
 use App\Models\DevolucionDetalle;
@@ -17,7 +16,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use LogicException;
 
 /**
  * Devoluciones de ventas y sus reembolsos (Etapa 6, funcionalidad 6).
@@ -32,6 +30,11 @@ use LogicException;
  * - El reembolso se paga con el mismo método del pago original. Si la venta
  *   se pagó con varios métodos, el reembolso se asigna a los pagos en orden
  *   de registro, sin superar lo que queda por reembolsar de cada uno.
+ * - El pago con método `anticipo` (anticipo de cita pagado en línea) no se
+ *   reembolsa desde mostrador: solo se reembolsa lo cobrado con métodos de
+ *   mostrador (efectivo, tarjeta y transferencia) y la devolución no
+ *   modifica `anticipo_citas`. Si lo solicitado excede lo reembolsable en
+ *   mostrador, la devolución se rechaza.
  * - Cada línea de producto se reingresa al inventario (a los mismos lotes
  *   que consumió la venta, del último al primero) o se registra como merma
  *   (no vuelve a las existencias). Los servicios solo reembolsan dinero.
@@ -118,7 +121,7 @@ class DevolucionService
      * Registra la devolución dentro de una transacción (`attempts: 3`).
      *
      * Orden de bloqueo: caja abierta de quien registra → venta → productos
-     * (id ascendente) → lotes → anticipo aplicado.
+     * (id ascendente) → lotes.
      * El bloqueo de la venta serializa dos devoluciones simultáneas de la
      * misma venta, de modo que nunca se devuelve más de lo vendido.
      *
@@ -249,7 +252,6 @@ class DevolucionService
 
             $completa = $this->lineas($bloqueada)->every(fn (array $linea): bool => $linea['disponible'] === 0);
             $bloqueada->update(['estado' => $completa ? VentaService::ESTADO_DEVUELTA : VentaService::ESTADO_DEVUELTA_PARCIAL]);
-            $this->actualizarAnticipoReembolsado($bloqueada, $user, $ip, $userAgent);
 
             $this->auditoriaService->registrar(
                 'venta_devuelta',
@@ -318,32 +320,55 @@ class DevolucionService
     }
 
     /**
-     * Reparte el reembolso entre los pagos de la venta, en orden de registro,
-     * sin superar lo pendiente de reembolsar de cada pago.
+     * Reparte el reembolso entre los pagos de mostrador de la venta, en orden
+     * de registro, sin superar lo pendiente de reembolsar de cada pago.
+     *
+     * El pago con método `anticipo` se excluye: el anticipo se pagó en línea
+     * y no se reembolsa desde la caja.
      *
      * @return list<array{pago_id: int, metodo: string, monto: int}>
      *
-     * @throws ValidationException Si lo pendiente de los pagos no cubre el reembolso.
+     * @throws ValidationException Si lo pendiente de los pagos de mostrador no cubre el reembolso.
      */
     private function asignarReembolso(Venta $venta, int $total): array
     {
         $pagos = Pago::query()->where('venta_id', $venta->id)->orderBy('id')->get(['id', 'metodo', 'monto']);
+        $pagoAnticipo = $pagos->firstWhere('metodo', VentaService::METODO_ANTICIPO);
+        $pagosMostrador = $pagos->where('metodo', '!=', VentaService::METODO_ANTICIPO)->values();
         $reembolsado = Reembolso::query()
-            ->whereIn('pago_id', $pagos->modelKeys())
+            ->whereIn('pago_id', $pagosMostrador->modelKeys())
             ->get(['pago_id', 'monto'])
             ->groupBy('pago_id')
             ->map(fn (Collection $reembolsos): int => $reembolsos->sum(fn (Reembolso $reembolso): int => Dinero::aCentavos((string) $reembolso->getRawOriginal('monto'))));
 
+        $disponibles = $pagosMostrador->mapWithKeys(fn (Pago $pago): array => [
+            $pago->id => max(0, Dinero::aCentavos((string) $pago->getRawOriginal('monto')) - (int) $reembolsado->get($pago->id, 0)),
+        ]);
+        $reembolsable = (int) $disponibles->sum();
+
+        if ($total > $reembolsable) {
+            if ($pagoAnticipo !== null) {
+                throw ValidationException::withMessages([
+                    'lineas' => 'Esta venta se pagó en parte con el anticipo de la cita ('
+                        .Dinero::formatear(Dinero::aCentavos((string) $pagoAnticipo->getRawOriginal('monto')))
+                        .'), que no se reembolsa en mostrador. Solo puedes reembolsar hasta '
+                        .Dinero::formatear($reembolsable).' y la devolución solicitada es de '
+                        .Dinero::formatear($total).'.',
+                ]);
+            }
+
+            throw ValidationException::withMessages(['lineas' => 'Los pagos de la venta no cubren el reembolso solicitado.']);
+        }
+
         $pendiente = $total;
         $asignaciones = [];
 
-        foreach ($pagos as $pago) {
+        foreach ($pagosMostrador as $pago) {
             if ($pendiente === 0) {
                 break;
             }
 
-            $disponible = Dinero::aCentavos((string) $pago->getRawOriginal('monto')) - (int) $reembolsado->get($pago->id, 0);
-            $monto = min($disponible, $pendiente);
+            $monto = min((int) $disponibles->get($pago->id), $pendiente);
 
             if ($monto > 0) {
                 $asignaciones[] = ['pago_id' => $pago->id, 'metodo' => $pago->metodo, 'monto' => $monto];
@@ -351,62 +376,7 @@ class DevolucionService
             }
         }
 
-        if ($pendiente > 0) {
-            throw ValidationException::withMessages(['lineas' => 'Los pagos de la venta no cubren el reembolso solicitado.']);
-        }
-
         return $asignaciones;
-    }
-
-    /**
-     * Libera el anticipo aplicado cuando sus pagos ya se reembolsaron por
-     * completo mediante la devolución de la venta.
-     */
-    private function actualizarAnticipoReembolsado(
-        Venta $venta,
-        User $user,
-        ?string $ip,
-        ?string $userAgent,
-    ): void {
-        $anticipo = AnticipoCita::query()
-            ->where('venta_aplicada_id', $venta->id)
-            ->lockForUpdate()
-            ->first();
-
-        if ($anticipo === null || $anticipo->estado !== 'aplicado') {
-            return;
-        }
-
-        $pago = Pago::query()
-            ->where('venta_id', $venta->id)
-            ->where('metodo', VentaService::METODO_ANTICIPO)
-            ->first();
-
-        if ($pago === null) {
-            throw new LogicException('La venta vinculada al anticipo no contiene su pago de anticipo.');
-        }
-
-        $montoReembolsado = Reembolso::query()
-            ->where('pago_id', $pago->id)
-            ->get(['monto'])
-            ->sum(fn (Reembolso $reembolso): int => Dinero::aCentavos((string) $reembolso->getRawOriginal('monto')));
-        $montoAnticipo = Dinero::aCentavos((string) $anticipo->getRawOriginal('monto'));
-
-        if ($montoReembolsado < $montoAnticipo) {
-            return;
-        }
-
-        $anticipo->update(['estado' => 'reembolsado']);
-        $this->auditoriaService->registrar(
-            'anticipo_reembolsado',
-            'anticipo_cita',
-            $anticipo->id,
-            ['estado' => 'aplicado'],
-            ['estado' => 'reembolsado', 'monto' => Dinero::deCentavos($montoAnticipo)],
-            $user->id,
-            $ip,
-            $userAgent,
-        );
     }
 
     /**
