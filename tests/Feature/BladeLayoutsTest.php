@@ -26,7 +26,7 @@ class BladeLayoutsTest extends TestCase
             ->assertSee('Servicios')
             ->assertSee('Portal del personal')
             ->assertSee('Saltar al contenido')
-            ->assertSee('plus-jakarta-sans-400-normal');
+            ->assertSee('nunito-sans-400-normal');
     }
 
     public function test_private_dashboard_renders_the_portal_layout(): void

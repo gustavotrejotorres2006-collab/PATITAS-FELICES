@@ -38,10 +38,10 @@
 @endsection
 
 @section('mobile-navigation')
-    <a href="#servicios" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Servicios</a>
-    <a href="#equipo" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Nuestro cuidado</a>
-    <a href="#contacto" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Contacto</a>
-    <a href="{{ route('login') }}" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Portal del personal</a>
+    <a href="#servicios" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Servicios</a>
+    <a href="#equipo" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Nuestro cuidado</a>
+    <a href="#contacto" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Contacto</a>
+    <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Portal del personal</a>
 @endsection
 
 @section('header-actions')
