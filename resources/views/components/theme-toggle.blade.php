@@ -6,9 +6,16 @@
     aria-checked="true"
     x-data="themeToggle"
     x-bind:aria-checked="isDark"
-    x-on:click="toggle"
+    x-on:pointerdown="press"
+    x-on:pointermove="move"
+    x-on:pointerup="release"
+    x-on:pointercancel="release"
+    x-on:click="clic"
 >
-    <span class="theme-toggle__particles" aria-hidden="true">
+    <span class="theme-toggle__particles theme-toggle__particles--claro" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </span>
+    <span class="theme-toggle__particles theme-toggle__particles--oscuro" aria-hidden="true">
         <span></span><span></span><span></span><span></span><span></span><span></span>
     </span>
     <span class="theme-toggle__thumb" aria-hidden="true">

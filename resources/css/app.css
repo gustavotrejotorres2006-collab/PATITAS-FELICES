@@ -73,67 +73,123 @@ html.theme-transitioning :where(body, header, footer, main, section, article, as
     transition: background-color 400ms ease, border-color 400ms ease, color 400ms ease;
 }
 
+/*
+ * --p es el avance del tema (0 = oscuro, 1 = claro). Al tocar, mantener o arrastrar el
+ * interruptor se controla desde JS; al soltar vuelve al valor del tema y transiciona con spring.
+ * --ex es el estiramiento del thumb mientras se mantiene presionado.
+ */
+@property --p {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+}
+
+@property --ex {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
 .theme-toggle {
+    --p: 1;
+    --c: clamp(0, var(--p), 1);
     position: relative;
     isolation: isolate;
     width: 84px;
     height: 44px;
-    border: 1px solid #e7ded0;
-    background: #fafaf9;
-    box-shadow: inset 0 2px 6px rgb(120 89 43 / 0.13), 0 4px 14px rgb(245 158 11 / 0.14);
+    border: 1px solid color-mix(in srgb, #e7ded0 calc(var(--c) * 100%), #3c4350);
+    background: color-mix(in srgb, #fafaf9 calc(var(--c) * 100%), #18181b);
+    box-shadow: inset 0 2px 7px color-mix(in srgb, rgb(120 89 43 / 0.13) calc(var(--c) * 100%), rgb(0 0 0 / 0.6));
     cursor: pointer;
-    transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
+    touch-action: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: --p 400ms cubic-bezier(0.34, 1.56, 0.64, 1), --ex 150ms ease-out;
+}
+
+html.dark .theme-toggle {
+    --p: 0;
+}
+
+.theme-toggle.is-pressed {
+    --ex: 10px;
+}
+
+.theme-toggle.is-dragging {
+    transition: --ex 150ms ease-out;
+}
+
+.theme-toggle::before,
+.theme-toggle::after {
+    position: absolute;
+    z-index: -1;
+    inset: -26px;
+    border-radius: 9999px;
+    content: '';
+    filter: blur(12px);
+    pointer-events: none;
 }
 
 .theme-toggle::before {
-    position: absolute;
-    z-index: -1;
-    inset: -18px;
-    border-radius: 9999px;
-    background: radial-gradient(ellipse, rgb(251 191 36 / 0.22), transparent 70%);
-    content: '';
-    pointer-events: none;
-    transition: background 400ms ease;
+    background: radial-gradient(ellipse, rgb(251 191 36 / 0.35), transparent 72%);
+    opacity: var(--c);
+}
+
+.theme-toggle::after {
+    background: radial-gradient(ellipse, rgb(56 189 248 / 0.22), transparent 72%);
+    opacity: calc(1 - var(--c));
 }
 
 .theme-toggle__thumb {
     position: absolute;
+    z-index: 20;
     top: 3px;
     left: 3px;
     display: grid;
-    width: 36px;
+    width: calc(36px + var(--ex));
     height: 36px;
     place-items: center;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 2px 7px rgb(85 66 40 / 0.24);
-    transform: translateX(40px);
-    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 400ms ease, box-shadow 400ms ease;
+    border-radius: 9999px;
+    background: color-mix(in srgb, #fff calc(var(--c) * 100%), #454c58);
+    box-shadow:
+        0 2px 7px color-mix(in srgb, rgb(85 66 40 / 0.24) calc(var(--c) * 100%), rgb(0 0 0 / 0.5)),
+        inset 0 1px color-mix(in srgb, transparent calc(var(--c) * 100%), rgb(255 255 255 / 0.18));
+    transform: translateX(calc(var(--p) * (40px - var(--ex))));
 }
 
 .theme-toggle__thumb svg {
     position: absolute;
     width: 21px;
     height: 21px;
-    transition: opacity 400ms ease, transform 400ms ease;
 }
 
 .theme-toggle__moon {
     color: #e5e7eb;
-    opacity: 0;
-    transform: scale(0.7);
+    opacity: calc(1 - var(--c));
+    transform: scale(calc(1 - var(--c) * 0.3));
 }
 
 .theme-toggle__sun {
     color: #f59e0b;
+    opacity: var(--c);
+    transform: scale(calc(0.7 + var(--c) * 0.3));
 }
 
 .theme-toggle__particles {
     position: absolute;
+    z-index: 10;
     inset: 0;
     overflow: hidden;
     border-radius: inherit;
     pointer-events: none;
+    opacity: 1;
+    transition: opacity 300ms ease 150ms;
+}
+
+.theme-toggle__particles--oscuro {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 150ms ease;
 }
 
 .theme-toggle__particles span {
@@ -142,7 +198,10 @@ html.theme-transitioning :where(body, header, footer, main, section, article, as
     height: 3px;
     background: #f59e0b;
     animation: theme-twinkle 3s ease-in-out infinite alternate;
-    transition: background-color 400ms ease, transform 400ms ease;
+}
+
+.theme-toggle__particles--oscuro span {
+    background: #b7c9e6;
 }
 
 .theme-toggle__particles span:nth-child(1) { left: 11px; top: 11px; opacity: 0.7; }
@@ -152,35 +211,14 @@ html.theme-transitioning :where(body, header, footer, main, section, article, as
 .theme-toggle__particles span:nth-child(5) { left: 25px; top: 31px; width: 4px; height: 4px; opacity: 0.35; animation-delay: -1.5s; }
 .theme-toggle__particles span:nth-child(6) { left: 8px; top: 20px; width: 2px; height: 2px; opacity: 0.4; animation-delay: -2.5s; }
 
-html.dark .theme-toggle {
-    border-color: #3c4350;
-    background: #18181b;
-    box-shadow: inset 0 2px 7px rgb(0 0 0 / 0.6), 0 4px 14px rgb(96 165 250 / 0.14);
-}
-
-html.dark .theme-toggle::before {
-    background: radial-gradient(ellipse, rgb(96 165 250 / 0.2), transparent 70%);
-}
-
-html.dark .theme-toggle__thumb {
-    background: #454c58;
-    box-shadow: 0 2px 7px rgb(0 0 0 / 0.5), inset 0 1px rgb(255 255 255 / 0.18);
-    transform: translateX(0);
-}
-
-html.dark .theme-toggle__moon {
-    opacity: 1;
-    transform: scale(1);
-}
-
-html.dark .theme-toggle__sun {
+html.dark .theme-toggle__particles--claro {
     opacity: 0;
-    transform: scale(0.7);
+    transition: opacity 150ms ease;
 }
 
-html.dark .theme-toggle__particles span {
-    background: #b7c9e6;
-    transform: translateX(40px);
+html.dark .theme-toggle__particles--oscuro {
+    opacity: 1;
+    transition: opacity 300ms ease 150ms;
 }
 
 @keyframes theme-twinkle {
@@ -263,7 +301,7 @@ html.dark .theme-toggle__particles span {
 
 @media (prefers-reduced-motion: reduce) {
     html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td),
-    .theme-toggle, .theme-toggle::before, .theme-toggle__thumb, .theme-toggle__thumb svg, .theme-toggle__particles span {
+    .theme-toggle, .theme-toggle::before, .theme-toggle::after, .theme-toggle__thumb, .theme-toggle__thumb svg, .theme-toggle__particles, .theme-toggle__particles span {
         transition: none;
         animation: none;
     }

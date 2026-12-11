@@ -20,7 +20,10 @@ Alpine.store('theme', {
 
     toggle() {
         this.apply(this.current === 'dark' ? 'light' : 'dark');
+        this.save();
+    },
 
+    save() {
         try {
             localStorage.setItem('theme', this.current);
         } catch (error) {
@@ -30,12 +33,86 @@ Alpine.store('theme', {
 });
 
 Alpine.data('themeToggle', () => ({
+    activo: false,
+    arrastrado: false,
+    inicioX: 0,
+    inicioP: 0,
+
     get isDark() {
         return Alpine.store('theme').current === 'dark';
     },
 
-    toggle() {
-        Alpine.store('theme').toggle();
+    // El teclado y los lectores de pantalla activan `click` sin puntero (detail 0).
+    clic(event) {
+        if (event.detail === 0) {
+            Alpine.store('theme').toggle();
+        }
+    },
+
+    press(event) {
+        if (event.button > 0) {
+            return;
+        }
+
+        this.activo = true;
+        this.arrastrado = false;
+        this.inicioX = event.clientX;
+        this.inicioP = this.isDark ? 0 : 1;
+        this.$el.classList.add('is-pressed');
+        this.$el.setPointerCapture(event.pointerId);
+    },
+
+    move(event) {
+        if (!this.activo) {
+            return;
+        }
+
+        const dx = event.clientX - this.inicioX;
+
+        if (!this.arrastrado && Math.abs(dx) < 6) {
+            return;
+        }
+
+        if (!this.arrastrado) {
+            this.arrastrado = true;
+            this.$el.classList.add('is-dragging');
+        }
+
+        const avance = Math.min(1, Math.max(0, this.inicioP + dx / 40));
+        this.$el.style.setProperty('--p', avance);
+
+        // El tema de la página cambia en vivo al cruzar la mitad del recorrido; se guarda al soltar.
+        const tema = avance > 0.5 ? 'light' : 'dark';
+
+        if (tema !== Alpine.store('theme').current) {
+            Alpine.store('theme').apply(tema);
+        }
+    },
+
+    release(event) {
+        if (!this.activo) {
+            return;
+        }
+
+        this.activo = false;
+
+        const el = this.$el;
+        const store = Alpine.store('theme');
+
+        el.classList.remove('is-pressed', 'is-dragging');
+        el.style.removeProperty('--p');
+
+        if (el.hasPointerCapture(event.pointerId)) {
+            el.releasePointerCapture(event.pointerId);
+        }
+
+        if (event.type === 'pointercancel') {
+            store.apply(this.inicioP === 1 ? 'light' : 'dark');
+        } else if (this.arrastrado) {
+            store.save();
+        } else {
+            store.toggle();
+        }
     },
 }));
 
