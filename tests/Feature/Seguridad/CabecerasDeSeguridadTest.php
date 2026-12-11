@@ -107,3 +107,9 @@ it('omits the Content-Security-Policy while the Vite dev server is running', fun
         unlink($archivoHot);
     }
 });
+
+it('allows form submissions to redirect to the Mercado Pago checkout', function () {
+    $politica = $this->get(route('login'))->headers->get('Content-Security-Policy');
+
+    expect($politica)->toContain("form-action 'self' https://*.mercadopago.com.mx https://*.mercadopago.com https://*.mercadolibre.com;");
+});
