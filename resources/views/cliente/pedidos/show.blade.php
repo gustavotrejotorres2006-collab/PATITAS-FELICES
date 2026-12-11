@@ -20,6 +20,10 @@
     @endphp
 
     <div class="flex flex-col gap-6">
+        @if (session('pago_retorno') && $pedido->pagoEnLinea?->estaAprobado())
+            <x-recibo-pago :pago="$pedido->pagoEnLinea" :concepto="'Pedido '.$pedido->folio" />
+        @endif
+
         <nav aria-label="Ruta de navegación" class="text-sm text-on-surface-variant">
             <a href="{{ route('cliente.pedidos.index') }}" class="font-semibold text-primary hover:underline">Mis pedidos</a>
             <span aria-hidden="true"> / </span>

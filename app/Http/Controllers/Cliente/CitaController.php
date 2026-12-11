@@ -194,14 +194,14 @@ class CitaController extends Controller
         if ($pagable instanceof Pedido) {
             $pedidoService->pedidoDelCliente($request->user(), (int) $pagable->getKey());
 
-            return redirect()->route('cliente.pedidos.show', $pagable->getKey());
+            return redirect()->route('cliente.pedidos.show', $pagable->getKey())->with('pago_retorno', true);
         }
 
         if (! $pagable instanceof AnticipoCita) {
             throw new LogicException('La referencia de pago no corresponde a un anticipo ni a un pedido.');
         }
 
-        return redirect()->route('cliente.citas.show', $pagable->cita_id);
+        return redirect()->route('cliente.citas.show', $pagable->cita_id)->with('pago_retorno', true);
     }
 
     /**

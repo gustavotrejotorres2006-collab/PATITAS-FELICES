@@ -58,4 +58,37 @@ class PagoEnLinea extends Model
     {
         return $this->morphTo();
     }
+
+    /**
+     * Indica si Mercado Pago ya aprobó el cobro (estado confirmado en el servidor).
+     */
+    public function estaAprobado(): bool
+    {
+        return $this->estado_mp === 'approved' && $this->aprobado_at !== null;
+    }
+
+    /**
+     * Datos del recibo mostrado al cliente tras un pago aprobado.
+     *
+     * @return array{monto: string, transaccion: string, fecha: string, metodo: string}
+     */
+    public function datosRecibo(): array
+    {
+        $tipo = $this->payload_resumen['payment_type_id'] ?? null;
+        $metodo = $this->payload_resumen['payment_method_id'] ?? null;
+
+        return [
+            'monto' => '$'.number_format($this->monto / 100, 2).' '.$this->moneda,
+            'transaccion' => (string) ($this->mp_payment_id ?? '—'),
+            'fecha' => $this->aprobado_at?->format('d/m/Y H:i') ?? '—',
+            'metodo' => match (true) {
+                $tipo === 'credit_card' => 'Tarjeta de crédito',
+                $tipo === 'debit_card' => 'Tarjeta de débito',
+                $tipo === 'account_money' || $metodo === 'account_money' => 'Dinero en cuenta de Mercado Pago',
+                $tipo === 'ticket' || $tipo === 'atm' => 'Pago en efectivo',
+                $tipo === 'bank_transfer' => 'Transferencia bancaria',
+                default => 'Mercado Pago',
+            },
+        ];
+    }
 }

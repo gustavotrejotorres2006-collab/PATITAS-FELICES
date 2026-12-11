@@ -115,6 +115,43 @@ it('no permite que una cuenta consulte el pedido de otra', function (): void {
         ->assertNotFound();
 });
 
+it('muestra el recibo animado solo al volver de Mercado Pago con el pago aprobado', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(5)->create(['publicado_tienda' => true]);
+    $pedido = app(PedidoService::class)->crear($cuenta, [$producto->id => '1.000']);
+    $pedido->pagoEnLinea->forceFill([
+        'mp_payment_id' => '98765',
+        'estado_mp' => 'approved',
+        'aprobado_at' => now(),
+        'payload_resumen' => ['payment_type_id' => 'credit_card'],
+    ])->save();
+
+    $this->actingAs($cuenta)
+        ->get(route('cliente.pedidos.show', $pedido))
+        ->assertOk()
+        ->assertDontSee('recibo-pago-titulo', false);
+
+    $this->actingAs($cuenta)
+        ->withSession(['pago_retorno' => true])
+        ->get(route('cliente.pedidos.show', $pedido))
+        ->assertOk()
+        ->assertSee('Pago exitoso')
+        ->assertSee('98765')
+        ->assertSee('Tarjeta de crédito');
+});
+
+it('no muestra el recibo si el pago no está aprobado aunque exista el aviso de retorno', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(5)->create(['publicado_tienda' => true]);
+    $pedido = app(PedidoService::class)->crear($cuenta, [$producto->id => '1.000']);
+
+    $this->actingAs($cuenta)
+        ->withSession(['pago_retorno' => true])
+        ->get(route('cliente.pedidos.show', $pedido))
+        ->assertOk()
+        ->assertDontSee('Pago exitoso');
+});
+
 it('libera las reservas vencidas una sola vez', function (): void {
     $pedido = PedidoFactory::new()->create([
         'reservado_hasta' => now()->subSecond(),
