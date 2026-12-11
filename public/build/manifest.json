@@ -36,7 +36,7 @@
     "src": "_nunito-sans-700-normal-CLVG92B9.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-UT8hbgfR.css",
+    "file": "assets/app-BAjtm58M.css",
     "name": "app",
     "names": [
       "app.css"
@@ -55,6 +55,12 @@
     "file": "assets/sitio-publico-DwQwOL0N.js",
     "name": "sitio-publico",
     "src": "resources/js/sitio-publico.js",
+    "isEntry": true
+  },
+  "resources/js/theme.js": {
+    "file": "assets/theme-Cxrbfcen.js",
+    "name": "theme",
+    "src": "resources/js/theme.js",
     "isEntry": true
   }
 }

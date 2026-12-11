@@ -3,6 +3,10 @@
 @section('title', 'Detalle de cita')
 
 @section('content')
+    @if (session('pago_retorno') && $anticipo?->pagoEnLinea?->estaAprobado())
+        <x-recibo-pago :pago="$anticipo->pagoEnLinea" concepto="Anticipo de la cita" />
+    @endif
+
     <div class="flex flex-col gap-2">
         <p class="text-sm font-bold uppercase tracking-widest text-secondary">Mi cuenta</p>
         <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Detalle de cita</h1>

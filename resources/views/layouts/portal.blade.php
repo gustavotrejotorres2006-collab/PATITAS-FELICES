@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,10 +7,11 @@
 
         <title>@yield('title', 'Portal') · Patitas Felices</title>
 
+        @include('layouts.partials.theme-head')
         @include('layouts.partials.material-symbols')
 
         @fonts
-        @vite('resources/css/app.css')
+        @vite(['resources/css/app.css', 'resources/js/theme.js'])
         @stack('head')
     </head>
     <body class="min-h-screen bg-surface font-sans text-on-surface antialiased">
@@ -60,6 +61,7 @@
                                 </h1>
                             </div>
                         </div>
+                        <x-theme-toggle />
                         @auth
                             <div class="shrink-0 md:hidden">
                                 @include('portal.partials.cuenta', ['compacta' => true])
