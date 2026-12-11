@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\AccesoGoogleService;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\AbstractUser as SocialiteUser;
+use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 use Throwable;
 
@@ -38,10 +41,48 @@ class GoogleController extends Controller
     {
         $this->exigirConfiguracion();
 
-        return Socialite::driver('google')
+        return $this->proveedorGoogle()
             ->scopes(['openid', 'email', 'profile'])
-            ->enablePKCE()
             ->redirect();
+    }
+
+    /**
+     * Proveedor de Google con PKCE activado. Debe usarse tanto al redirigir como
+     * al recibir la respuesta: si el callback no activa PKCE, Socialite no envía
+     * el `code_verifier` guardado en la sesión y Google rechaza el canje del
+     * código con `invalid_grant`.
+     */
+    private function proveedorGoogle(): Provider
+    {
+        /** @var GoogleProvider $proveedor En pruebas es un `FakeProvider` que reenvía las llamadas. */
+        $proveedor = Socialite::driver('google');
+
+        return $proveedor->enablePKCE();
+    }
+
+    /**
+     * Datos seguros para el registro de un fallo con Google: la clase de la
+     * excepción y, si Google respondió con un error HTTP, su estado y los campos
+     * `error` y `error_description` (nunca el código, el token ni el secreto).
+     *
+     * @return array{excepcion: class-string, estado?: int, error?: string, descripcion?: string}
+     */
+    private function contextoDelFallo(Throwable $excepcion): array
+    {
+        $contexto = ['excepcion' => $excepcion::class];
+
+        if ($excepcion instanceof RequestException && $excepcion->getResponse() !== null) {
+            $respuesta = $excepcion->getResponse();
+            $cuerpo = json_decode((string) $respuesta->getBody(), true);
+            $contexto['estado'] = $respuesta->getStatusCode();
+
+            if (is_array($cuerpo)) {
+                $contexto['error'] = mb_substr((string) ($cuerpo['error'] ?? ''), 0, 100);
+                $contexto['descripcion'] = mb_substr((string) ($cuerpo['error_description'] ?? ''), 0, 200);
+            }
+        }
+
+        return $contexto;
     }
 
     /**
@@ -56,9 +97,9 @@ class GoogleController extends Controller
         }
 
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = $this->proveedorGoogle()->user();
         } catch (Throwable $excepcion) {
-            Log::warning('Falló el inicio de sesión con Google.', ['excepcion' => $excepcion::class]);
+            Log::warning('Falló el inicio de sesión con Google.', $this->contextoDelFallo($excepcion));
 
             return $this->volverAlLogin(self::MENSAJE_ERROR_GOOGLE);
         }
