@@ -27,25 +27,25 @@
         </a>
 
         <div class="min-h-screen">
-            <aside x-data="sidebarPortal" class="portal-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col rounded-[28px] border border-white/10 bg-[#141416]/90 text-white shadow-2xl backdrop-blur-xl md:flex">
+            <aside x-data="sidebarPortal" class="portal-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col rounded-3xl border border-outline-variant/50 bg-surface-container-lowest text-on-surface shadow-lg md:flex">
                 <button
                     type="button"
                     x-ref="alternar"
                     x-on:click="alternar"
                     aria-expanded="true"
                     aria-label="Contraer menú lateral"
-                    class="portal-toggle absolute -right-3.5 top-6 z-10 grid size-7 place-items-center rounded-full border border-white/10 bg-[#1e1e22] text-zinc-300 shadow-lg transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
+                    class="portal-toggle absolute -right-3.5 top-6 z-10 grid size-7 place-items-center rounded-full border border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant shadow transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
                     <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
                 </button>
 
-                <a href="{{ route('home') }}" class="mx-3.5 mt-5 mb-3 flex h-12 shrink-0 items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/70">
-                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-white">
+                <a href="{{ route('home') }}" class="mx-3.5 mt-5 mb-3 flex h-12 shrink-0 items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary">
+                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-container text-on-primary">
                         <span class="material-symbols-outlined text-[26px]" aria-hidden="true">pets</span>
                     </span>
                     <span class="portal-sidebar__marca min-w-0 leading-tight">
                         <span class="block truncate text-base font-bold tracking-tight">Patitas Felices</span>
-                        <span class="block truncate text-xs font-medium text-zinc-400">Portal de gestión</span>
+                        <span class="block truncate text-xs font-medium text-on-surface-variant">Portal de gestión</span>
                     </span>
                 </a>
 
@@ -56,7 +56,7 @@
                     </div>
                 </nav>
 
-                <div class="flex shrink-0 flex-col gap-1 border-t border-white/10 px-3.5 py-3">
+                <div class="flex shrink-0 flex-col gap-1 border-t border-outline-variant/40 px-3.5 py-3">
                     @include('portal.partials.cuenta', ['compacta' => false, 'lateral' => true])
                 </div>
 

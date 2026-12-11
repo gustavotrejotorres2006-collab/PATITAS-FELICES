@@ -21,12 +21,12 @@
             data-etiqueta="{{ $usuario->name }} · {{ $nombreRol }}"
             x-on:mouseenter="mostrarEtiqueta"
             x-on:mouseleave="ocultarEtiqueta"
-            class="portal-item text-white"
+            class="portal-item"
         >
-            <span class="grid size-[22px] shrink-0 place-items-center rounded-full bg-white/15 text-xs font-bold" aria-hidden="true">{{ $inicial }}</span>
+            <span class="grid size-[22px] shrink-0 place-items-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container" aria-hidden="true">{{ $inicial }}</span>
             <span class="portal-item__texto min-w-0 flex-1 leading-tight">
                 <span class="block truncate text-sm font-semibold">{{ $usuario->name }}</span>
-                <span class="block truncate text-xs font-normal text-zinc-400">{{ $nombreRol }}</span>
+                <span class="block truncate text-xs font-normal text-on-surface-variant">{{ $nombreRol }}</span>
             </span>
         </div>
         @if (Route::has('logout'))
@@ -39,7 +39,7 @@
                     x-on:mouseleave="ocultarEtiqueta"
                     x-on:focus="mostrarEtiqueta"
                     x-on:blur="ocultarEtiqueta"
-                    class="portal-item hover:bg-white/10"
+                    class="portal-item hover:bg-error-container hover:text-on-error-container"
                 >
                     <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">logout</span>
                     <span class="portal-item__texto">Cerrar sesión</span>

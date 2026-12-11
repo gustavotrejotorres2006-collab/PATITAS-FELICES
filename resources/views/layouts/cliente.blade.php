@@ -182,7 +182,7 @@
             <a
                 href="{{ route('cliente.carrito.index') }}"
                 aria-label="Carrito{{ $totalCarrito > 0 ? ' ('.$totalCarrito.')' : '' }}"
-                class="nav-liquido-vidrio relative grid size-12 shrink-0 place-items-center rounded-full text-zinc-700 transition-transform duration-150 active:scale-95 dark:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                class="nav-liquido-vidrio relative grid size-12 shrink-0 place-items-center rounded-full text-primary transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
             >
                 <span class="material-symbols-outlined text-2xl" aria-hidden="true">shopping_cart</span>
                 @if ($totalCarrito > 0)
