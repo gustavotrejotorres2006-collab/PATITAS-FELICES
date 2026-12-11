@@ -16,12 +16,13 @@
     $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
     $cuentaCliente = auth()->user();
     $inicialCuenta = str($cuentaCliente?->name ?? '')->substr(0, 1)->upper();
+    $totalCarrito = is_array(session('carrito')) ? count(session('carrito')) : 0;
     $enlacesCliente = [
-        ['route' => 'cliente.inicio', 'label' => 'Inicio', 'icon' => 'space_dashboard', 'active' => request()->routeIs('cliente.inicio', 'cliente.alta.*')],
-        ['route' => 'cliente.mascotas.index', 'label' => 'Mis mascotas', 'icon' => 'pets', 'active' => request()->routeIs('cliente.mascotas.*')],
-        ['route' => 'cliente.citas.index', 'label' => 'Mis citas', 'icon' => 'calendar_month', 'active' => request()->routeIs('cliente.citas.*')],
-        ['route' => 'cliente.tienda.index', 'label' => 'Tienda', 'icon' => 'storefront', 'active' => request()->routeIs('cliente.tienda.*', 'cliente.carrito.*')],
-        ['route' => 'cliente.pedidos.index', 'label' => 'Mis pedidos', 'icon' => 'receipt_long', 'active' => request()->routeIs('cliente.pedidos.*')],
+        ['route' => 'cliente.inicio', 'label' => 'Inicio', 'corto' => 'Inicio', 'icon' => 'space_dashboard', 'active' => request()->routeIs('cliente.inicio', 'cliente.alta.*')],
+        ['route' => 'cliente.mascotas.index', 'label' => 'Mis mascotas', 'corto' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('cliente.mascotas.*')],
+        ['route' => 'cliente.citas.index', 'label' => 'Mis citas', 'corto' => 'Citas', 'icon' => 'calendar_month', 'active' => request()->routeIs('cliente.citas.*')],
+        ['route' => 'cliente.tienda.index', 'label' => 'Tienda', 'corto' => 'Tienda', 'icon' => 'storefront', 'active' => request()->routeIs('cliente.tienda.*', 'cliente.carrito.*')],
+        ['route' => 'cliente.pedidos.index', 'label' => 'Mis pedidos', 'corto' => 'Pedidos', 'icon' => 'receipt_long', 'active' => request()->routeIs('cliente.pedidos.*')],
     ];
 @endphp
 <!DOCTYPE html>
@@ -134,8 +135,8 @@
             </div>
         </header>
 
-        {{-- El espacio inferior en móvil reserva la altura de la barra de navegación fija. --}}
-        <main id="contenido" class="min-w-0 flex-1 px-4 pt-6 pb-36 sm:px-6 sm:pt-8 md:pb-12 lg:px-8 xl:px-10 xl:pt-10">
+        {{-- El espacio inferior en móvil reserva la altura de la barra flotante. --}}
+        <main id="contenido" class="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 md:pb-12 lg:px-8 xl:px-10 xl:pt-10">
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
                 @hasSection('alertas')
                     @yield('alertas')
@@ -148,7 +149,7 @@
             </div>
         </main>
 
-        <footer class="border-t border-outline-variant/50 bg-surface-container-lowest pb-36 md:pb-0">
+        <footer class="border-t border-outline-variant/50 bg-surface-container-lowest pb-28 md:pb-0">
             <div class="px-4 sm:px-6 lg:px-8 xl:px-10">
                 <div class="mx-auto flex max-w-7xl flex-col gap-6 py-8 text-sm text-on-surface-variant">
                     @include('layouts.partials.contacto-clinica')
@@ -159,28 +160,35 @@
                 </div>
             </div>
         </footer>
-        <nav aria-label="Secciones de mi cuenta (móvil)" class="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant/50 bg-surface-container-lowest/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-            <ul class="mx-auto grid max-w-xl grid-cols-5">
-                @foreach ($enlacesCliente as $enlace)
-                    <li>
-                        <a
-                            href="{{ route($enlace['route']) }}"
-                            @if ($enlace['active']) aria-current="page" @endif
-                            @class([
-                                'flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary',
-                                'text-primary' => $enlace['active'],
-                                'text-on-surface-variant' => ! $enlace['active'],
-                            ])
-                        >
-                            <span @class([
-                                'material-symbols-outlined grid h-7 w-14 place-items-center rounded-full text-xl',
-                                'bg-secondary-container text-on-secondary-container' => $enlace['active'],
-                            ]) aria-hidden="true">{{ $enlace['icon'] }}</span>
-                            {{ $enlace['label'] }}
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-        </nav>
+        <div x-data="navLiquido" class="fixed inset-x-0 bottom-6 z-50 flex items-center justify-center gap-3 px-4 pb-[env(safe-area-inset-bottom)] md:hidden">
+            <nav aria-label="Secciones de mi cuenta (móvil)" class="nav-liquido-vidrio min-w-0 rounded-full p-1.5">
+                <ul class="flex items-center gap-1">
+                    @foreach ($enlacesCliente as $enlace)
+                        <li>
+                            <a
+                                href="{{ route($enlace['route']) }}"
+                                @if ($enlace['active']) aria-current="page" @endif
+                                aria-label="{{ $enlace['label'] }}"
+                                x-on:click="ir"
+                                class="nav-liquido-tab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                            >
+                                <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $enlace['icon'] }}</span>
+                                <span class="nav-liquido-etiqueta" aria-hidden="true"><span>{{ $enlace['corto'] }}</span></span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </nav>
+            <a
+                href="{{ route('cliente.carrito.index') }}"
+                aria-label="Carrito{{ $totalCarrito > 0 ? ' ('.$totalCarrito.')' : '' }}"
+                class="nav-liquido-vidrio relative grid size-12 shrink-0 place-items-center rounded-full text-zinc-700 transition-transform duration-150 active:scale-95 dark:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+            >
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">shopping_cart</span>
+                @if ($totalCarrito > 0)
+                    <span class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-error px-1 text-[11px] leading-5 font-bold text-on-error" aria-hidden="true">{{ $totalCarrito }}</span>
+                @endif
+            </a>
+        </div>
     </body>
 </html>
