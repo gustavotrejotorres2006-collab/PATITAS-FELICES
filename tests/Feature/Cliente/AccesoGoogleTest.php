@@ -21,6 +21,11 @@ use App\Models\User;
 use App\Services\AccesoGoogleService;
 use Database\Factories\PropietarioFactory;
 use Database\Factories\UserFactory;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -28,6 +33,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
@@ -527,3 +533,73 @@ describe('límite de peticiones y middleware guest', function (): void {
         $this->assertAuthenticatedAs($cuenta);
     })->with(['auth.google.redirect', 'auth.google.callback']);
 });
+
+/*
+ * Regresión: el callback debe activar PKCE igual que la redirección. Sin
+ * `enablePKCE()` Socialite no envía el `code_verifier` de la sesión y Google
+ * rechaza el canje con `invalid_grant` (falló en producción el 2026-12-10).
+ * Se usa el proveedor real con un cliente HTTP simulado, sin `Socialite::fake`.
+ */
+it('envía el code_verifier de la sesión al canjear el código de Google', function (): void {
+    $historial = [];
+    $pila = HandlerStack::create(new MockHandler([
+        new Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'access_token' => 'token-de-prueba',
+            'expires_in' => 3600,
+            'token_type' => 'Bearer',
+        ])),
+        new Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'sub' => '109876543210987654321',
+            'name' => 'Lucía Ramírez',
+            'email' => 'lucia.ramirez@example.com',
+            'email_verified' => true,
+            'picture' => 'https://lh3.googleusercontent.com/a/foto',
+        ])),
+    ]));
+    $pila->push(Middleware::history($historial));
+    accesoGoogleProveedorReal($pila);
+
+    $this->withSession(['state' => 'estado-de-prueba', 'code_verifier' => 'verificador-de-prueba'])
+        ->get(route('auth.google.callback', ['state' => 'estado-de-prueba', 'code' => 'codigo-de-prueba']))
+        ->assertRedirect(route('cliente.inicio'));
+
+    parse_str((string) $historial[0]['request']->getBody(), $campos);
+    expect($campos['code_verifier'] ?? null)->toBe('verificador-de-prueba');
+    $this->assertAuthenticated();
+});
+
+it('registra el error que devuelve Google sin datos sensibles', function (): void {
+    Log::spy();
+    $pila = HandlerStack::create(new MockHandler([
+        new Response(400, ['Content-Type' => 'application/json'], json_encode([
+            'error' => 'invalid_grant',
+            'error_description' => 'Missing code verifier.',
+        ])),
+    ]));
+    accesoGoogleProveedorReal($pila);
+
+    $this->withSession(['state' => 'estado-de-prueba', 'code_verifier' => 'verificador-de-prueba'])
+        ->get(route('auth.google.callback', ['state' => 'estado-de-prueba', 'code' => 'codigo-de-prueba']))
+        ->assertRedirect(route('login'));
+
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $mensaje, array $contexto): bool => $contexto['estado'] === 400
+        && $contexto['error'] === 'invalid_grant'
+        && ! str_contains(json_encode($contexto), 'codigo-de-prueba'));
+    $this->assertGuest();
+});
+
+/**
+ * Registra el proveedor real de Google con un cliente HTTP simulado. Se
+ * construye de forma diferida para que tome la petición (y su sesión) del
+ * callback, como en producción.
+ */
+function accesoGoogleProveedorReal(HandlerStack $pila): void
+{
+    Socialite::forgetDrivers();
+    Socialite::extend('google', function () use ($pila): GoogleProvider {
+        $proveedor = Socialite::buildProvider(GoogleProvider::class, config('services.google'));
+        $proveedor->setHttpClient(new Client(['handler' => $pila]));
+
+        return $proveedor;
+    });
+}
