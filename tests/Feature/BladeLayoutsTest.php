@@ -78,6 +78,18 @@ class BladeLayoutsTest extends TestCase
         $this->assertSame(2, substr_count($html, 'action="'.route('logout').'"'));
     }
 
+    public function test_portal_sidebar_is_collapsible_and_the_client_floating_bar_is_not_in_the_portal(): void
+    {
+        $usuario = User::factory()->make(['name' => 'Marta Gómez']);
+
+        $this->actingAs($usuario)
+            ->view('portal.dashboard', $this->datosDelResumen())
+            ->assertSee('x-data="sidebarPortal"', false)
+            ->assertSee('portal-sidebar', false)
+            ->assertSee('data-etiqueta="Cerrar sesión"', false)
+            ->assertDontSee('nav-liquido-vidrio', false);
+    }
+
     /**
      * Variables mínimas que `DashboardController` entrega a la vista del resumen.
      *

@@ -36,6 +36,24 @@
 @endphp
 
 @foreach ($links as $link)
+    @if ($lateral ?? false)
+        <a
+            href="{{ route($link['route']) }}"
+            @if ($link['active']) aria-current="page" @endif
+            data-portal-item
+            data-etiqueta="{{ $link['label'] }}"
+            x-on:click="navegar"
+            x-on:mouseenter="mostrarEtiqueta"
+            x-on:mouseleave="ocultarEtiqueta"
+            x-on:focus="mostrarEtiqueta"
+            x-on:blur="ocultarEtiqueta"
+            class="portal-item"
+        >
+            <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">{{ $link['icon'] }}</span>
+            <span class="portal-item__texto">{{ $link['label'] }}</span>
+        </a>
+        @continue
+    @endif
     <a
         href="{{ route($link['route']) }}"
         @if ($link['active']) aria-current="page" @endif
