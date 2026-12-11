@@ -188,7 +188,8 @@ html.dark .theme-toggle {
 
 .theme-toggle__particles--oscuro {
     opacity: 0;
-    transform: translateX(40px);
+    inset: 0 0 0 40px;
+    border-radius: 0 9999px 9999px 0;
     transition: opacity 150ms ease;
 }
 
@@ -343,6 +344,12 @@ html.dark .theme-toggle__particles--oscuro {
 }
 
 @layer base {
+    /* El halo del selector de tema sobresale de la cabecera; se recorta para evitar scroll horizontal. */
+    html,
+    body {
+        overflow-x: clip;
+    }
+
     .material-symbols-outlined {
         font-size: 24px;
     }
@@ -457,16 +464,11 @@ html.lenis body {
 /* Barra flotante «Liquid Glass» del portal de clientes (móvil) */
 @layer components {
     .nav-liquido-vidrio {
-        border: 1px solid rgb(255 255 255 / 0.4);
-        background: rgb(255 255 255 / 0.75);
-        box-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
-        -webkit-backdrop-filter: blur(40px);
-        backdrop-filter: blur(40px);
-    }
-
-    html.dark .nav-liquido-vidrio {
-        border-color: rgb(255 255 255 / 0.15);
-        background: rgb(24 24 27 / 0.75);
+        border: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
+        background: color-mix(in srgb, var(--color-surface-container-lowest) 80%, transparent);
+        box-shadow: 0 8px 32px rgb(17 24 64 / 0.14);
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
     }
 
     .nav-liquido-tab {
@@ -477,42 +479,30 @@ html.lenis body {
         min-width: 2.5rem;
         padding-inline: 0.625rem;
         border-radius: 9999px;
-        color: var(--color-zinc-500);
+        color: var(--color-on-surface-variant);
         transition: all 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .nav-liquido-tab:hover { color: var(--color-zinc-900); }
-    html.dark .nav-liquido-tab:hover { color: var(--color-zinc-100); }
+    .nav-liquido-tab:hover { color: var(--color-primary); }
 
     .nav-liquido-tab[aria-current] {
         padding-right: 0.875rem;
-        background: #fff;
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-        color: var(--color-zinc-900);
-    }
-
-    html.dark .nav-liquido-tab[aria-current] {
-        background: var(--color-zinc-800);
-        color: #fff;
+        background: var(--color-primary-container);
+        color: var(--color-on-primary);
     }
 
     .nav-liquido-etiqueta {
-        display: grid;
-        grid-template-columns: 0fr;
-        font-size: 0.8125rem;
-        font-weight: 600;
-        transition: grid-template-columns 300ms cubic-bezier(0.34, 1.56, 0.64, 1), margin 300ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
-        opacity: 0;
-    }
-
-    .nav-liquido-etiqueta > span {
-        min-width: 0;
+        max-width: 0;
         overflow: hidden;
         white-space: nowrap;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        opacity: 0;
+        transition: max-width 300ms cubic-bezier(0.34, 1.56, 0.64, 1), margin 300ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
     }
 
     .nav-liquido-tab[aria-current] .nav-liquido-etiqueta {
-        grid-template-columns: 1fr;
+        max-width: 6rem;
         margin-left: 0.375rem;
         opacity: 1;
     }
@@ -546,17 +536,17 @@ html.lenis body {
         gap: 0.75rem;
         padding-inline: 13px;
         border-radius: 1rem;
-        color: var(--color-zinc-400);
+        color: var(--color-on-surface-variant);
         font-size: 0.875rem;
         font-weight: 600;
         transition: color 150ms ease;
     }
 
-    .portal-item:hover,
-    .portal-item[aria-current] { color: #fff; }
+    .portal-item:hover { color: var(--color-primary); }
+    .portal-item[aria-current] { color: var(--color-on-primary); }
 
     .portal-item:focus-visible {
-        outline: 2px solid rgb(255 255 255 / 0.7);
+        outline: 2px solid var(--color-secondary);
         outline-offset: -2px;
     }
 
@@ -577,9 +567,8 @@ html.lenis body {
         inset-inline: 0;
         top: 0;
         height: 3rem;
-        border: 1px solid rgb(255 255 255 / 0.1);
         border-radius: 1rem;
-        background: rgb(255 255 255 / 0.1);
+        background: var(--color-primary-container);
         opacity: 0;
         pointer-events: none;
         transition: transform 350ms cubic-bezier(0.34, 1.3, 0.64, 1);
@@ -595,11 +584,11 @@ html.lenis body {
         left: 100%;
         margin-left: 0.75rem;
         padding: 0.375rem 0.875rem;
-        border: 1px solid rgb(255 255 255 / 0.1);
+        border: 1px solid var(--color-outline-variant);
         border-radius: 9999px;
-        background: #1e1e22;
-        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
-        color: #fff;
+        background: var(--color-surface-container-lowest);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.15);
+        color: var(--color-on-surface);
         font-size: 0.875rem;
         white-space: nowrap;
         opacity: 0;
