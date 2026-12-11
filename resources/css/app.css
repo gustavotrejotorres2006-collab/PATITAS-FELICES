@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme {
@@ -37,6 +39,234 @@
     --radius-control: 0.5rem;
     --radius-card: 1rem;
     --radius-panel: 1.5rem;
+}
+
+html.dark {
+    color-scheme: dark;
+    --color-primary: #c3ccff;
+    --color-primary-container: #aab7ff;
+    --color-on-primary: #111a49;
+    --color-on-primary-container: #263368;
+    --color-secondary: #c4c0ff;
+    --color-on-secondary: #222052;
+    --color-secondary-container: #49477c;
+    --color-on-secondary-container: #e2dfff;
+    --color-tertiary: #d3cbff;
+    --color-tertiary-container: #504b7e;
+    --color-surface: #11131e;
+    --color-surface-container-lowest: #1a1c29;
+    --color-surface-container-low: #212434;
+    --color-surface-container: #292c3d;
+    --color-surface-container-high: #333649;
+    --color-surface-container-highest: #3e4154;
+    --color-on-surface: #e5e5f2;
+    --color-on-surface-variant: #c4c6d6;
+    --color-outline: #a5a6b8;
+    --color-outline-variant: #777989;
+    --color-error: #ffb4ab;
+    --color-error-container: #6b2026;
+    --color-on-error: #690005;
+    --color-on-error-container: #ffdad6;
+}
+
+html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td) {
+    transition: background-color 400ms ease, border-color 400ms ease, color 400ms ease;
+}
+
+.theme-toggle {
+    position: relative;
+    isolation: isolate;
+    width: 84px;
+    height: 44px;
+    border: 1px solid #e7ded0;
+    background: #fafaf9;
+    box-shadow: inset 0 2px 6px rgb(120 89 43 / 0.13), 0 4px 14px rgb(245 158 11 / 0.14);
+    cursor: pointer;
+    transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
+}
+
+.theme-toggle::before {
+    position: absolute;
+    z-index: -1;
+    inset: -18px;
+    border-radius: 9999px;
+    background: radial-gradient(ellipse, rgb(251 191 36 / 0.22), transparent 70%);
+    content: '';
+    pointer-events: none;
+    transition: background 400ms ease;
+}
+
+.theme-toggle__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 7px rgb(85 66 40 / 0.24);
+    transform: translateX(40px);
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 400ms ease, box-shadow 400ms ease;
+}
+
+.theme-toggle__thumb svg {
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.theme-toggle__moon {
+    color: #e5e7eb;
+    opacity: 0;
+    transform: scale(0.7);
+}
+
+.theme-toggle__sun {
+    color: #f59e0b;
+}
+
+.theme-toggle__particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.theme-toggle__particles span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #f59e0b;
+    animation: theme-twinkle 3s ease-in-out infinite alternate;
+    transition: background-color 400ms ease, transform 400ms ease;
+}
+
+.theme-toggle__particles span:nth-child(1) { left: 11px; top: 11px; opacity: 0.7; }
+.theme-toggle__particles span:nth-child(2) { left: 24px; top: 8px; width: 2px; height: 2px; opacity: 0.45; animation-delay: -1s; }
+.theme-toggle__particles span:nth-child(3) { left: 31px; top: 19px; opacity: 0.6; animation-delay: -2s; }
+.theme-toggle__particles span:nth-child(4) { left: 14px; top: 27px; width: 2px; height: 2px; opacity: 0.5; animation-delay: -0.5s; }
+.theme-toggle__particles span:nth-child(5) { left: 25px; top: 31px; width: 4px; height: 4px; opacity: 0.35; animation-delay: -1.5s; }
+.theme-toggle__particles span:nth-child(6) { left: 8px; top: 20px; width: 2px; height: 2px; opacity: 0.4; animation-delay: -2.5s; }
+
+html.dark .theme-toggle {
+    border-color: #3c4350;
+    background: #18181b;
+    box-shadow: inset 0 2px 7px rgb(0 0 0 / 0.6), 0 4px 14px rgb(96 165 250 / 0.14);
+}
+
+html.dark .theme-toggle::before {
+    background: radial-gradient(ellipse, rgb(96 165 250 / 0.2), transparent 70%);
+}
+
+html.dark .theme-toggle__thumb {
+    background: #454c58;
+    box-shadow: 0 2px 7px rgb(0 0 0 / 0.5), inset 0 1px rgb(255 255 255 / 0.18);
+    transform: translateX(0);
+}
+
+html.dark .theme-toggle__moon {
+    opacity: 1;
+    transform: scale(1);
+}
+
+html.dark .theme-toggle__sun {
+    opacity: 0;
+    transform: scale(0.7);
+}
+
+html.dark .theme-toggle__particles span {
+    background: #b7c9e6;
+    transform: translateX(40px);
+}
+
+@keyframes theme-twinkle {
+    to { opacity: 0.15; }
+}
+
+/* Recibo animado de pago: tarjeta → círculo → recibo */
+[x-cloak] { display: none !important; }
+
+.recibo-pago-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(0 0 0 / 0.6);
+}
+
+.recibo-pago {
+    --ancho: min(22.5rem, calc(100vw - 2rem));
+    position: relative;
+    overflow: hidden;
+    width: var(--ancho);
+    height: 10.5rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.5rem;
+    background: #121214;
+    transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1), height 500ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.recibo-pago[data-estado='circulo'] { width: 6rem; height: 6rem; border-radius: 9999px; overflow: visible; }
+.recibo-pago[data-estado='recibo'] { height: 29rem; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+
+.recibo-pago__capa {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+}
+
+.recibo-pago__capa--circulo { align-items: center; }
+.recibo-pago__capa--recibo { align-items: center; justify-content: flex-start; }
+.recibo-pago[data-estado='entrada'] .recibo-pago__capa--entrada,
+.recibo-pago[data-estado='circulo'] .recibo-pago__capa--circulo,
+.recibo-pago[data-estado='recibo'] .recibo-pago__capa--recibo { opacity: 1; pointer-events: auto; transition-delay: 150ms; }
+
+.recibo-pago__trazo {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+}
+.recibo-pago[data-estado='circulo'] .recibo-pago__trazo { animation: recibo-trazo 500ms 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+.recibo-pago__onda {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #22c55e;
+    border-radius: 9999px;
+    opacity: 0;
+}
+.recibo-pago[data-estado='circulo'] .recibo-pago__onda { animation: recibo-onda 1100ms 300ms ease-out infinite; }
+.recibo-pago[data-estado='circulo'] .recibo-pago__onda--tardia { animation-delay: 700ms; }
+
+@keyframes recibo-trazo { to { stroke-dashoffset: 0; } }
+@keyframes recibo-onda {
+    from { opacity: 0.6; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recibo-pago, .recibo-pago__capa { transition: none; }
+    .recibo-pago__trazo { stroke-dashoffset: 0; animation: none !important; }
+    .recibo-pago__onda { animation: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td),
+    .theme-toggle, .theme-toggle::before, .theme-toggle__thumb, .theme-toggle__thumb svg, .theme-toggle__particles span {
+        transition: none;
+        animation: none;
+    }
 }
 
 /*

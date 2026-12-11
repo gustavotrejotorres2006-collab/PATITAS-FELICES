@@ -39,6 +39,22 @@ class BladeLayoutsTest extends TestCase
             ->assertDontSee('action="'.route('logout').'"', false);
     }
 
+    public function test_main_layouts_initialize_the_theme_before_loading_assets_and_render_the_switch(): void
+    {
+        Vite::useHotFile(storage_path('framework/testing/hot-inexistente'));
+
+        foreach (['layouts.public', 'layouts.portal', 'layouts.cliente'] as $layout) {
+            $this->view($layout)
+                ->assertSeeInOrder([
+                    '<html lang="es" class="dark">',
+                    "localStorage.getItem('theme')",
+                    'rel="stylesheet"',
+                    'role="switch"',
+                    'aria-label="Modo oscuro"',
+                ], false);
+        }
+    }
+
     public function test_authenticated_portal_shows_the_account_and_logout_in_the_sidebar_and_on_mobile(): void
     {
         Vite::useHotFile(storage_path('framework/testing/hot-inexistente'));

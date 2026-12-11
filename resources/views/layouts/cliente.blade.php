@@ -10,8 +10,7 @@
       sección `alertas` para no repetirlos.
     - Pie con los datos de contacto de la clínica.
 
-    Secciones: `title`, `alertas` (opcional) y `content`. No usa scripts en
-    línea, así que no necesita el nonce de la CSP.
+    Secciones: `title`, `alertas` (opcional) y `content`.
 --}}
 @php
     $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
@@ -26,7 +25,7 @@
     ];
 @endphp
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -35,10 +34,11 @@
 
         <title>@yield('title', 'Mi cuenta') · {{ $nombreClinica }}</title>
 
+        @include('layouts.partials.theme-head')
         @include('layouts.partials.material-symbols')
 
         @fonts
-        @vite('resources/css/app.css')
+        @vite(['resources/css/app.css', 'resources/js/theme.js'])
         @stack('head')
     </head>
     <body class="flex min-h-screen flex-col bg-surface font-sans text-on-surface antialiased xl:pl-72">
@@ -112,6 +112,7 @@
                         @endforeach
                     </nav>
 
+                    <x-theme-toggle />
                     @auth
                         <div class="flex shrink-0 items-center gap-2">
                             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container" aria-hidden="true">
