@@ -67,6 +67,10 @@
                     <div class="flex flex-col gap-3 border-t border-outline-variant/40 pt-6 md:flex-row md:items-center md:justify-between">
                         <a href="{{ route('home') }}" class="rounded-md font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">{{ $nombreClinica }}</a>
                         <p>Atención veterinaria cercana para quienes llenan tu vida de alegría.</p>
+                        <nav aria-label="Información legal" class="flex flex-wrap gap-x-5 gap-y-2">
+                            <a href="{{ route('legal.privacidad') }}" class="rounded-md underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Aviso de privacidad</a>
+                            <a href="{{ route('legal.terminos') }}" class="rounded-md underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Términos y condiciones</a>
+                        </nav>
                         <p>&copy; {{ now()->year }} {{ $nombreClinica }}. Todos los derechos reservados.</p>
                     </div>
                 </div>

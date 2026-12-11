@@ -50,6 +50,9 @@ Route::get('/', function () {
     return view('public.home');
 })->name('home');
 
+Route::view('/aviso-de-privacidad', 'public.legal.privacidad')->name('legal.privacidad');
+Route::view('/terminos-y-condiciones', 'public.legal.terminos')->name('legal.terminos');
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
