@@ -1,6 +1,15 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Cliente\AltaController;
+use App\Http\Controllers\Cliente\CarritoController;
+use App\Http\Controllers\Cliente\CitaController as ClienteCitaController;
+use App\Http\Controllers\Cliente\InicioController;
+use App\Http\Controllers\Cliente\MascotaController as ClienteMascotaController;
+use App\Http\Controllers\Cliente\PedidoController as ClientePedidoController;
+use App\Http\Controllers\Cliente\TiendaController;
+use App\Http\Controllers\Cliente\VinculacionController as ClienteVinculacionController;
 use App\Http\Controllers\Portal\AgendaClienteController;
 use App\Http\Controllers\Portal\AtencionController;
 use App\Http\Controllers\Portal\BloqueoAgendaController;
@@ -10,22 +19,32 @@ use App\Http\Controllers\Portal\CategoriaServicioController;
 use App\Http\Controllers\Portal\CitaController;
 use App\Http\Controllers\Portal\CompraController;
 use App\Http\Controllers\Portal\ConfiguracionClinicaController;
+use App\Http\Controllers\Portal\CuentaClienteController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\DevolucionController;
 use App\Http\Controllers\Portal\EspecialidadController;
+use App\Http\Controllers\Portal\FusionMascotaController;
+use App\Http\Controllers\Portal\FusionPropietarioController;
 use App\Http\Controllers\Portal\HospitalizacionController;
 use App\Http\Controllers\Portal\InventarioController;
 use App\Http\Controllers\Portal\MascotaController;
+use App\Http\Controllers\Portal\PedidoController as PortalPedidoController;
 use App\Http\Controllers\Portal\ProductoController;
 use App\Http\Controllers\Portal\ProfesionalController;
 use App\Http\Controllers\Portal\PropietarioController;
 use App\Http\Controllers\Portal\ProveedorController;
 use App\Http\Controllers\Portal\ReporteVentasController;
 use App\Http\Controllers\Portal\ServicioController;
+use App\Http\Controllers\Portal\SolicitudVinculacionController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
+use App\Http\Controllers\WebhookMercadoPagoController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/webhooks/mercado-pago', WebhookMercadoPagoController::class)
+    ->middleware('throttle:mp-webhook')
+    ->name('webhooks.mercado-pago');
 
 Route::get('/', function () {
     return view('public.home');
@@ -36,11 +55,80 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:login')
         ->name('login.store');
+
+    Route::middleware('throttle:login-google')->group(function (): void {
+        Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google.redirect');
+        Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
+    });
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+/*
+ * Portal de propietarios (cuentas de cliente con rol Propietario).
+ */
+Route::middleware(['auth', 'role:Propietario'])
+    ->prefix('mi-cuenta')
+    ->name('cliente.')
+    ->group(function (): void {
+        Route::get('/', InicioController::class)->name('inicio');
+
+        Route::get('mascotas', [ClienteMascotaController::class, 'index'])->name('mascotas.index');
+        Route::get('mascotas/create', [ClienteMascotaController::class, 'create'])->name('mascotas.create');
+        Route::get('mascotas/{mascota}', [ClienteMascotaController::class, 'show'])
+            ->whereNumber('mascota')
+            ->name('mascotas.show');
+        Route::get('citas/create', [ClienteCitaController::class, 'create'])->name('citas.create');
+        Route::get('citas/horarios', [ClienteCitaController::class, 'horarios'])
+            ->middleware('throttle:agenda-horarios')
+            ->name('citas.horarios');
+        Route::get('citas', [ClienteCitaController::class, 'index'])->name('citas.index');
+        Route::get('citas/{cita}', [ClienteCitaController::class, 'show'])
+            ->whereNumber('cita')
+            ->name('citas.show');
+        Route::get('pagos/retorno', [ClienteCitaController::class, 'retorno'])
+            ->middleware('throttle:cliente-pago-retorno')
+            ->name('pagos.retorno');
+        Route::get('alta', [AltaController::class, 'create'])->name('alta.create');
+        Route::get('tienda', [TiendaController::class, 'index'])->name('tienda.index');
+        Route::get('tienda/{producto}', [TiendaController::class, 'show'])
+            ->whereNumber('producto')
+            ->name('tienda.show');
+        Route::get('carrito', [CarritoController::class, 'index'])->name('carrito.index');
+        Route::get('pedidos', [ClientePedidoController::class, 'index'])->name('pedidos.index');
+        Route::get('pedidos/{pedido}', [ClientePedidoController::class, 'show'])
+            ->whereNumber('pedido')
+            ->name('pedidos.show');
+
+        Route::middleware('throttle:cliente-pago')->group(function (): void {
+            Route::post('citas', [ClienteCitaController::class, 'store'])->name('citas.store');
+            Route::post('citas/{cita}/pago', [ClienteCitaController::class, 'pagar'])
+                ->whereNumber('cita')
+                ->name('citas.pago');
+            Route::patch('citas/{cita}/cancelar', [ClienteCitaController::class, 'cancelar'])
+                ->whereNumber('cita')
+                ->name('citas.cancelar');
+            Route::post('pedidos', [ClientePedidoController::class, 'store'])->name('pedidos.store');
+            Route::post('pedidos/{pedido}/pagar', [ClientePedidoController::class, 'pagar'])
+                ->whereNumber('pedido')
+                ->name('pedidos.pagar');
+        });
+
+        Route::middleware('throttle:cliente-escritura')->group(function (): void {
+            Route::post('carrito', [CarritoController::class, 'store'])->name('carrito.store');
+            Route::put('carrito/{producto}', [CarritoController::class, 'update'])
+                ->whereNumber('producto')
+                ->name('carrito.update');
+            Route::delete('carrito/{producto}', [CarritoController::class, 'destroy'])
+                ->whereNumber('producto')
+                ->name('carrito.destroy');
+            Route::post('mascotas', [ClienteMascotaController::class, 'store'])->name('mascotas.store');
+            Route::post('alta', [AltaController::class, 'store'])->name('alta.store');
+            Route::post('vinculacion', [ClienteVinculacionController::class, 'store'])->name('vinculacion.solicitar');
+        });
+    });
 
 Route::middleware(['auth', 'role:Administrador'])
     ->prefix('portal')
@@ -73,11 +161,23 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::get('propietarios/{propietario}/vinculacion', [VinculacionPropietarioController::class, 'create'])
             ->middleware('throttle:vinculacion-consulta')
             ->name('propietarios.vinculacion.create');
+        Route::get('vinculaciones/solicitudes', [SolicitudVinculacionController::class, 'index'])
+            ->middleware('throttle:vinculacion-consulta')
+            ->name('vinculaciones.solicitudes');
         Route::middleware('throttle:vinculacion-escritura')->group(function (): void {
             Route::post('propietarios/{propietario}/vinculaciones', [VinculacionPropietarioController::class, 'store'])
                 ->name('propietarios.vinculaciones.store');
             Route::post('vinculaciones/{vinculacion}/revertir', [VinculacionPropietarioController::class, 'revert'])
                 ->name('vinculaciones.revertir');
+            Route::post('vinculaciones/{vinculacion}/confirmar', [SolicitudVinculacionController::class, 'confirmar'])
+                ->whereNumber('vinculacion')
+                ->name('vinculaciones.confirmar');
+            Route::post('vinculaciones/{vinculacion}/rechazar', [SolicitudVinculacionController::class, 'rechazar'])
+                ->whereNumber('vinculacion')
+                ->name('vinculaciones.rechazar');
+            Route::patch('cuentas-cliente/{cuenta}/estado', [CuentaClienteController::class, 'cambiarEstado'])
+                ->whereNumber('cuenta')
+                ->name('cuentas-cliente.estado');
         });
         Route::resource('mascotas', MascotaController::class)->only(['edit', 'update']);
         Route::resource('profesionales', ProfesionalController::class)
@@ -112,6 +212,21 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
     ->prefix('portal')
     ->name('portal.')
     ->group(function (): void {
+        Route::get('pedidos', [PortalPedidoController::class, 'index'])->name('pedidos.index');
+        Route::get('pedidos/{pedido}', [PortalPedidoController::class, 'show'])
+            ->whereNumber('pedido')
+            ->name('pedidos.show');
+        Route::middleware('throttle:comercial-escritura')->group(function (): void {
+            Route::patch('pedidos/{pedido}/listo', [PortalPedidoController::class, 'marcarListo'])
+                ->whereNumber('pedido')
+                ->name('pedidos.listo');
+            Route::patch('pedidos/{pedido}/entregar', [PortalPedidoController::class, 'entregar'])
+                ->whereNumber('pedido')
+                ->name('pedidos.entregar');
+            Route::patch('pedidos/{pedido}/cancelar', [PortalPedidoController::class, 'cancelar'])
+                ->whereNumber('pedido')
+                ->name('pedidos.cancelar');
+        });
         Route::middleware('throttle:agenda-clientes')->group(function (): void {
             Route::get('citas/propietarios/buscar', [AgendaClienteController::class, 'buscarPropietarios'])
                 ->name('citas.propietarios.buscar');
@@ -126,6 +241,31 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         Route::resource('propietarios', PropietarioController::class)
             ->only(['index', 'create', 'store', 'show']);
         Route::resource('mascotas', MascotaController::class)->only(['index', 'show']);
+        Route::patch('mascotas/{mascota}/validar', [MascotaController::class, 'validar'])
+            ->whereNumber('mascota')
+            ->name('mascotas.validar');
+        Route::middleware('throttle:fusion-consulta')->group(function (): void {
+            Route::get('propietarios/{propietario}/fusion', [FusionPropietarioController::class, 'create'])
+                ->whereNumber('propietario')
+                ->name('propietarios.fusion.create');
+            Route::get('propietarios/{propietario}/fusion/{duplicado}', [FusionPropietarioController::class, 'preview'])
+                ->whereNumber(['propietario', 'duplicado'])
+                ->name('propietarios.fusion.preview');
+            Route::get('mascotas/{mascota}/fusion', [FusionMascotaController::class, 'create'])
+                ->whereNumber('mascota')
+                ->name('mascotas.fusion.create');
+            Route::get('mascotas/{mascota}/fusion/{duplicado}', [FusionMascotaController::class, 'preview'])
+                ->whereNumber(['mascota', 'duplicado'])
+                ->name('mascotas.fusion.preview');
+        });
+        Route::middleware('throttle:fusion-escritura')->group(function (): void {
+            Route::post('propietarios/{propietario}/fusion/{duplicado}', [FusionPropietarioController::class, 'store'])
+                ->whereNumber(['propietario', 'duplicado'])
+                ->name('propietarios.fusion.store');
+            Route::post('mascotas/{mascota}/fusion/{duplicado}', [FusionMascotaController::class, 'store'])
+                ->whereNumber(['mascota', 'duplicado'])
+                ->name('mascotas.fusion.store');
+        });
         Route::get('propietarios/{propietario}/mascotas/create', [MascotaController::class, 'create'])
             ->name('propietarios.mascotas.create');
         Route::post('propietarios/{propietario}/mascotas', [MascotaController::class, 'store'])
@@ -178,6 +318,16 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
             ->middleware('throttle:agenda-clientes')
             ->whereNumber('propietario')
             ->name('ventas.propietarios.referencias');
+    });
+
+Route::middleware(['auth', 'role:Administrador'])
+    ->prefix('portal')
+    ->name('portal.')
+    ->group(function (): void {
+        Route::patch('pedidos/{pedido}/reembolsar', [PortalPedidoController::class, 'reembolsar'])
+            ->middleware('throttle:comercial-escritura')
+            ->whereNumber('pedido')
+            ->name('pedidos.reembolsar');
     });
 
 Route::middleware(['auth', 'role:Veterinario'])

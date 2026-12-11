@@ -11,17 +11,20 @@
     $mascotas = ['route' => 'portal.mascotas.index', 'label' => 'Mascotas', 'icon' => 'pets', 'active' => request()->routeIs('portal.mascotas.*', 'portal.propietarios.mascotas.*')];
     $caja = ['route' => 'portal.caja.index', 'label' => 'Caja', 'icon' => 'summarize', 'active' => request()->routeIs('portal.caja.*', 'portal.cajas.*')];
     $ventas = ['route' => 'portal.ventas.index', 'label' => 'Ventas', 'icon' => 'bolt', 'active' => request()->routeIs('portal.ventas.*')];
+    $pedidos = ['route' => 'portal.pedidos.index', 'label' => 'Pedidos en línea', 'icon' => 'package_2', 'active' => request()->routeIs('portal.pedidos.*')];
     $links = match (true) {
-        $esRecepcionista => [$agenda, $propietarios, $mascotas, $ventas, $caja],
+        $esRecepcionista => [$agenda, $propietarios, $mascotas, $pedidos, $ventas, $caja],
         $esVeterinario => [$atencionClinica, $expedientes, $hospitalizaciones],
         $esAdministrador => [
             ['route' => 'portal.dashboard', 'label' => 'Resumen', 'icon' => 'space_dashboard', 'active' => request()->routeIs('portal.dashboard')],
             ['route' => 'portal.inventario.index', 'label' => 'Inventario', 'icon' => 'inventory_2', 'active' => request()->routeIs('portal.inventario.*')],
             $propietarios,
+            ['route' => 'portal.vinculaciones.solicitudes', 'label' => 'Solicitudes de vinculación', 'icon' => 'person_add', 'active' => request()->routeIs('portal.vinculaciones.*')],
             $mascotas,
             ['route' => 'portal.profesionales.index', 'label' => 'Profesionales', 'icon' => 'medical_services', 'active' => request()->routeIs('portal.profesionales.*', 'portal.especialidades.*', 'portal.bloqueos-agenda.*')],
             ['route' => 'portal.servicios.index', 'label' => 'Servicios', 'icon' => 'clinical_notes', 'active' => request()->routeIs('portal.servicios.*', 'portal.categorias-servicio.*', 'portal.vacunas.*')],
             $agenda,
+            $pedidos,
             $ventas,
             $caja,
             $hospitalizaciones,

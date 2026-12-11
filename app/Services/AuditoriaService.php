@@ -11,6 +11,15 @@ use Illuminate\Database\Eloquent\Model;
 class AuditoriaService
 {
     /**
+     * Columnas derivadas que el modelo calcula a partir de otros campos (por
+     * ejemplo, mediante un mutator) y que, por tanto, no representan una
+     * edición del usuario. Se excluyen de `campos` en `registrarEdicion()`.
+     *
+     * @var list<string>
+     */
+    public const array CAMPOS_DERIVADOS = ['telefono_normalizado'];
+
+    /**
      * Guarda un evento de auditoría.
      *
      * @param  array<string, mixed>|null  $anteriores  Datos previos al cambio.
@@ -41,7 +50,9 @@ class AuditoriaService
     /**
      * Registra la edición de un modelo recién guardado solo si cambió algún
      * campo. Guarda los nombres de los campos modificados (según
-     * `getChanges()`, sin `updated_at`), nunca sus valores.
+     * `getChanges()`, sin `updated_at` ni las columnas de
+     * `CAMPOS_DERIVADOS`), nunca sus valores. Si solo cambiaron columnas
+     * excluidas, no registra nada y devuelve `null`.
      *
      * `$resumenAnterior` y `$resumenNuevo` (opcionales) permiten añadir un
      * resumen sin texto libre ni datos personales del estado anterior y del
@@ -62,7 +73,7 @@ class AuditoriaService
     ): ?Auditoria {
         $campos = array_values(array_diff(
             array_map('strval', array_keys($modelo->getChanges())),
-            [$modelo->getUpdatedAtColumn()],
+            [$modelo->getUpdatedAtColumn(), ...self::CAMPOS_DERIVADOS],
         ));
 
         if ($campos === []) {

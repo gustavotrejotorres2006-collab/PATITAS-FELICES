@@ -22,6 +22,16 @@ class RoleService
     ];
 
     /**
+     * Nombre con el que se crea el rol de las cuentas de cliente.
+     */
+    private const NOMBRE_ROL_PROPIETARIO = 'Propietario';
+
+    /**
+     * Descripción con la que se crea el rol de las cuentas de cliente.
+     */
+    private const DESCRIPCION_ROL_PROPIETARIO = 'Cuenta de cliente del portal de propietarios.';
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function create(array $data): Role
@@ -55,6 +65,30 @@ class RoleService
         if (! $rol->activo) {
             throw ValidationException::withMessages([
                 'rol' => "El rol {$nombreCanonico} está desactivado; actívalo antes de asignarlo.",
+            ]);
+        }
+
+        return $rol;
+    }
+
+    /**
+     * Rol de las cuentas de cliente «Propietario» (sin distinguir mayúsculas),
+     * creándolo activo si aún no existe.
+     *
+     * @throws ValidationException si el rol existe pero está desactivado.
+     */
+    public function rolPropietario(): Role
+    {
+        $rol = Role::query()->whereRaw('LOWER(nombre) = ?', [User::ROL_PROPIETARIO])->orderBy('id')->first()
+            ?? Role::query()->create([
+                'nombre' => self::NOMBRE_ROL_PROPIETARIO,
+                'descripcion' => self::DESCRIPCION_ROL_PROPIETARIO,
+                'activo' => true,
+            ]);
+
+        if (! $rol->activo) {
+            throw ValidationException::withMessages([
+                'rol' => 'El rol '.self::NOMBRE_ROL_PROPIETARIO.' está desactivado; actívalo antes de asignarlo.',
             ]);
         }
 

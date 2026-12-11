@@ -109,7 +109,7 @@
         <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
             <h2 class="text-lg font-bold text-primary">Registrar producto</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Vincula las vacunas clínicas con su producto de inventario para descontar existencias al aplicarlas.</p>
-            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" enctype="multipart/form-data" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @csrf
                 <input type="hidden" name="formulario" value="producto">
                 <div class="flex flex-col gap-2">
@@ -172,6 +172,19 @@
                             {{ $label }}
                         </label>
                     @endforeach
+                </div>
+                <div class="flex flex-col gap-2 sm:col-span-2">
+                    <label for="descripcion_tienda" class="text-sm font-semibold text-primary">Descripción para la tienda</label>
+                    <textarea id="descripcion_tienda" name="descripcion_tienda" rows="3" maxlength="2000" class="campo min-h-24 px-3 py-2">{{ old('formulario') === 'producto' ? old('descripcion_tienda') : '' }}</textarea>
+                </div>
+                <label class="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface sm:col-span-2">
+                    <input type="hidden" name="publicado_tienda" value="0">
+                    <input type="checkbox" name="publicado_tienda" value="1" @checked(old('formulario') === 'producto' && old('publicado_tienda')) class="size-4 accent-primary">
+                    Publicar en la tienda en línea
+                </label>
+                <div class="flex flex-col gap-2 sm:col-span-2">
+                    <label for="foto" class="text-sm font-semibold text-primary">Fotografía del producto (JPEG, PNG o WebP; máximo 2 MB)</label>
+                    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="campo min-h-11 px-3 py-2">
                 </div>
                 <button type="submit" class="min-h-11 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary sm:col-span-2">Guardar producto</button>
             </form>

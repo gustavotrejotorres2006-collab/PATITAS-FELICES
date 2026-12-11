@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class InventarioController extends Controller
 {
@@ -64,6 +65,16 @@ class InventarioController extends Controller
         $data = $request->datosProducto();
         $vacunaId = $request->vacunaId();
         $data['estado'] = 'activo';
+
+        if ($request->hasFile('foto')) {
+            $fotoPath = $request->file('foto')->storePublicly('productos', 'public');
+
+            if (! is_string($fotoPath)) {
+                throw new RuntimeException('No se pudo guardar la fotografía del producto.');
+            }
+
+            $data['foto_path'] = $fotoPath;
+        }
 
         DB::transaction(function () use ($data, $vacunaId): void {
             $producto = Producto::query()->create($data);

@@ -25,6 +25,7 @@ class MascotaController extends Controller
         $search = trim($filters['buscar'] ?? '');
 
         $mascotas = Mascota::query()
+            ->sinFusionar()
             ->with([
                 'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
             ])
@@ -32,7 +33,7 @@ class MascotaController extends Controller
                 $patron = '%'.Propietario::escaparLike($search).'%';
 
                 $query->where(function (Builder $query) use ($patron): void {
-                    foreach (['codigo', 'nombre', 'especie', 'microchip'] as $columna) {
+                    foreach (['codigo', 'nombre', 'especie'] as $columna) {
                         $query->orWhereRaw("mascotas.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
                     }
 
@@ -58,27 +59,49 @@ class MascotaController extends Controller
      * Ficha de la mascota con su cartilla (vacunaciones y alergias activas,
      * `Mascota::cargarCartilla()`); no muestra atenciones ni notas clínicas.
      * El detalle clínico de la cartilla (reacción y observaciones de alergias,
-     * lote de vacunas) solo se muestra con `$verDetalleClinico`.
+     * lote de vacunas) solo se muestra con `$verDetalleClinico`. Una mascota
+     * ya fusionada redirige a la ficha de la conservada.
      */
-    public function show(Request $request, Mascota $mascota): View
+    public function show(Request $request, Mascota $mascota): View|RedirectResponse
     {
+        if ($mascota->estaFusionada()) {
+            $conservada = Mascota::withTrashed()->find($mascota->fusionado_en_id, ['id', 'codigo', 'nombre']);
+            $nombre = $conservada === null ? 'otra mascota' : "{$conservada->codigo} · {$conservada->nombre}";
+
+            return redirect()
+                ->route('portal.mascotas.show', $mascota->fusionado_en_id)
+                ->with('success', "Este registro se fusionó en {$nombre}.");
+        }
+
         $mascota->load([
             'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
+            'validador:id,name',
         ]);
         $mascota->cargarCartilla();
         $puedeEditar = $this->puedeEditar($request);
         $verDetalleClinico = $this->verDetalleClinico($request);
+        $puedeValidar = $this->puedeValidar($request);
 
-        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico'));
+        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico', 'puedeValidar'));
     }
 
+    /**
+     * Formulario de edición; 404 si la mascota ya fue fusionada.
+     */
     public function edit(Mascota $mascota): View
     {
+        abort_if($mascota->estaFusionada(), 404);
+
         return view('portal.mascotas.edit', compact('mascota'));
     }
 
+    /**
+     * Actualiza los datos de la mascota; 404 si ya fue fusionada.
+     */
     public function update(MascotaRequest $request, Mascota $mascota): RedirectResponse
     {
+        abort_if($mascota->estaFusionada(), 404);
+
         $this->mascotaService->update(
             $mascota,
             $request->datosMascota(),
@@ -90,6 +113,31 @@ class MascotaController extends Controller
         return redirect()
             ->route('portal.mascotas.show', $mascota)
             ->with('success', 'Los datos de la mascota se actualizaron correctamente.');
+    }
+
+    /**
+     * Marca como validada una mascota registrada por el cliente desde su
+     * portal (Administrador y Recepcionista); 404 si ya fue fusionada. Las
+     * mascotas registradas por la clínica no requieren validación.
+     */
+    public function validar(Request $request, Mascota $mascota): RedirectResponse
+    {
+        abort_if($mascota->estaFusionada(), 404);
+
+        $validada = $this->mascotaService->validar(
+            $mascota,
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.mascotas.show', $mascota)
+            ->with('success', match (true) {
+                $validada => 'La mascota quedó validada.',
+                $mascota->origen !== Mascota::ORIGEN_PORTAL => 'La mascota la registró la clínica; no requiere validación.',
+                default => 'La mascota ya estaba validada.',
+            });
     }
 
     public function create(Propietario $propietario): View
@@ -132,6 +180,19 @@ class MascotaController extends Controller
     private function puedeEditar(Request $request): bool
     {
         return $request->user()?->esAdministrador() ?? false;
+    }
+
+    /**
+     * Indica si el usuario autenticado puede validar mascotas registradas sin
+     * validar: Administrador y Recepcionista (los roles de la ruta
+     * `portal.mascotas.validar`).
+     */
+    private function puedeValidar(Request $request): bool
+    {
+        $usuario = $request->user();
+
+        return $usuario !== null
+            && ($usuario->esAdministrador() || strtolower($usuario->role?->nombre ?? '') === 'recepcionista');
     }
 
     /**

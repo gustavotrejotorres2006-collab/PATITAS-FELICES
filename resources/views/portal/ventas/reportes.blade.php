@@ -16,7 +16,7 @@
     @use('App\Services\Dinero')
     @php
         $claseFiltro = 'campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3';
-        $etiquetasMetodo = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia'];
+        $etiquetasMetodo = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia', 'anticipo' => 'Anticipo de cita', 'mercado_pago' => 'Mercado Pago'];
         $resumen = $reporte['resumen'];
         $filtros = ['desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()];
         $diasConMovimiento = collect($reporte['dias'])->filter(fn (array $dia): bool => $dia['ventas'] > 0 || $dia['reembolsado'] > 0);
@@ -89,7 +89,7 @@
             </section>
 
             <section aria-labelledby="usuarios-titulo" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
-                <h3 id="usuarios-titulo" class="font-bold text-primary">Por empleado</h3>
+                <h3 id="usuarios-titulo" class="font-bold text-primary">Por empleado y canal</h3>
                 @if ($reporte['usuarios'] === [])
                     <p class="mt-3 text-sm text-on-surface-variant">Sin ventas ni devoluciones en el rango.</p>
                 @else
@@ -97,7 +97,7 @@
                         <table class="w-full min-w-[30rem] border-collapse text-left text-sm">
                             <thead class="text-xs uppercase tracking-wide text-on-surface-variant">
                                 <tr>
-                                    <th scope="col" class="py-2 pr-4 font-semibold">Empleado</th>
+                                    <th scope="col" class="py-2 pr-4 font-semibold">Empleado / canal</th>
                                     <th scope="col" class="py-2 pr-4 text-right font-semibold">Ventas</th>
                                     <th scope="col" class="py-2 pr-4 text-right font-semibold">Vendido</th>
                                     <th scope="col" class="py-2 pr-4 text-right font-semibold">Reembolsó</th>
@@ -128,7 +128,7 @@
             @else
                 <p class="px-5 pt-1 text-sm text-on-surface-variant">Solo se muestran los días con movimientos; el CSV incluye todos.</p>
                 <div class="relative mt-3 overflow-x-auto">
-                    <table class="w-full min-w-[52rem] border-collapse text-left text-sm">
+                    <table class="w-full min-w-[60rem] border-collapse text-left text-sm">
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                             <tr>
                                 <th scope="col" class="px-5 py-3 font-semibold">Fecha</th>
@@ -136,6 +136,8 @@
                                 <th scope="col" class="px-5 py-3 text-right font-semibold">Efectivo</th>
                                 <th scope="col" class="px-5 py-3 text-right font-semibold">Tarjeta</th>
                                 <th scope="col" class="px-5 py-3 text-right font-semibold">Transferencia</th>
+                                <th scope="col" class="px-5 py-3 text-right font-semibold">Anticipo</th>
+                                <th scope="col" class="px-5 py-3 text-right font-semibold">Mercado Pago</th>
                                 <th scope="col" class="px-5 py-3 text-right font-semibold">Vendido</th>
                                 <th scope="col" class="px-5 py-3 text-right font-semibold">Reembolsado</th>
                                 <th scope="col" class="px-5 py-3 text-right font-semibold">Neto</th>
@@ -149,6 +151,8 @@
                                     <td class="px-5 py-3 text-right whitespace-nowrap">{{ Dinero::formatear($dia['efectivo']) }}</td>
                                     <td class="px-5 py-3 text-right whitespace-nowrap">{{ Dinero::formatear($dia['tarjeta']) }}</td>
                                     <td class="px-5 py-3 text-right whitespace-nowrap">{{ Dinero::formatear($dia['transferencia']) }}</td>
+                                    <td class="px-5 py-3 text-right whitespace-nowrap">{{ Dinero::formatear($dia['anticipo']) }}</td>
+                                    <td class="px-5 py-3 text-right whitespace-nowrap">{{ Dinero::formatear($dia['mercado_pago']) }}</td>
                                     <td class="px-5 py-3 text-right whitespace-nowrap">{{ Dinero::formatear($dia['vendido']) }}</td>
                                     <td class="px-5 py-3 text-right whitespace-nowrap text-error">{{ $dia['reembolsado'] > 0 ? Dinero::formatear(-$dia['reembolsado']) : '—' }}</td>
                                     <td class="px-5 py-3 text-right font-semibold whitespace-nowrap">{{ Dinero::formatear($dia['neto']) }}</td>

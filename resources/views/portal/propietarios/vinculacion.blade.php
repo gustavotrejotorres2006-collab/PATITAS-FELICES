@@ -25,6 +25,7 @@
     $metodos = [
         VinculacionPropietario::METODO_CORREO_COINCIDENTE => 'Correo coincidente',
         VinculacionPropietario::METODO_PRESENCIAL => 'Verificación presencial',
+        VinculacionPropietario::METODO_FUSION => 'Fusión de fichas',
     ];
     $estados = [
         VinculacionPropietario::ESTADO_ACTIVA => ['Activa', 'bg-secondary-container text-on-secondary-container'],

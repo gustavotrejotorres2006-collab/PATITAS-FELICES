@@ -73,7 +73,7 @@ class InventarioService
      * Si el producto ya tiene lotes (de cualquier estado) se rechaza cambiar
      * `unidad_base`, `maneja_lote` o `maneja_caducidad`.
      *
-     * @param  array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool}  $datos
+     * @param  array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool, publicado_tienda: bool, descripcion_tienda: ?string, foto_path?: ?string}  $datos
      *
      * @throws ValidationException
      */

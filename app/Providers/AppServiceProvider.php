@@ -3,7 +3,12 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Pagos\AnticipoCitaPagoProcessor;
+use App\Services\Pagos\MercadoPagoClient;
+use App\Services\Pagos\PagoEnLineaService;
+use App\Services\Pagos\PedidoPagoProcessor;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Foundation\DevCommands;
@@ -23,7 +28,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(AnticipoCitaPagoProcessor::class);
+        $this->app->singleton(PedidoPagoProcessor::class);
+        $this->app->tag([
+            AnticipoCitaPagoProcessor::class,
+            PedidoPagoProcessor::class,
+        ], 'pagos.en_linea.procesadores');
+
+        $this->app->bind(PagoEnLineaService::class, function (Application $app): PagoEnLineaService {
+            return new PagoEnLineaService(
+                $app->make(MercadoPagoClient::class),
+                $app->tagged('pagos.en_linea.procesadores'),
+            );
+        });
     }
 
     /**
@@ -67,12 +84,33 @@ class AppServiceProvider extends ServiceProvider
      *   cada consulta evalúa la agenda completa del día del profesional.
      * - `vinculacion-consulta`: pantalla de vinculación, 30/min.
      * - `vinculacion-escritura`: vincular y deshacer una vinculación, 10/min.
+     * - `fusion-consulta`: pantallas de fusión de propietarios y mascotas
+     *   (búsqueda de duplicados y vista previa), 30/min.
+     * - `fusion-escritura`: ejecutar una fusión (irreversible), 5/min.
      * - `comercial-escritura`: escrituras de caja (abrir, movimientos, cerrar) y
      *   registro de ventas, 30/min. Cupo holgado para un mostrador con mucha
      *   actividad, pero que frena el envío automatizado de formularios.
+     * - `login-google`: inicio de sesión con Google de los clientes (redirección
+     *   a Google y callback, `auth.google.*`), 10/min por IP: las rutas son de
+     *   invitado, por lo que no hay usuario con el que contar.
+     * - `cliente-escritura`: escrituras del portal de clientes (alta de la
+     *   ficha propia, alta de mascotas y solicitud de vinculación,
+     *   `cliente.*.store` y `cliente.vinculacion.solicitar`), 10/min.
+     * - `cliente-pago`: crear citas en línea, iniciar pagos y cancelar citas,
+     *   5/min por cuenta.
+     * - `cliente-pago-retorno`: regreso desde Checkout Pro
+     *   (`cliente.pagos.retorno`), 20/min por cuenta. Tiene cupo propio para
+     *   que el retorno legítimo (que puede recargarse o repetirse con cada
+     *   intento de pago) no agote el de `cliente-pago`, pero frena el sondeo
+     *   automatizado de referencias externas.
+     * - `mp-webhook`: notificaciones firmadas de Mercado Pago, 120/min por IP.
      */
     private function configurePortalRateLimiters(): void
     {
+        RateLimiter::for('login-google', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('login-google|'.$request->ip());
+        });
+
         RateLimiter::for('agenda-clientes', function (Request $request): Limit {
             return Limit::perMinute(60)->by('agenda-clientes|'.($request->user()?->id ?? $request->ip()));
         });
@@ -87,6 +125,30 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('vinculacion-escritura', function (Request $request): Limit {
             return Limit::perMinute(10)->by('vinculacion-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('fusion-consulta', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('fusion-consulta|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('fusion-escritura', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('fusion-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('cliente-escritura', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('cliente-escritura|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('cliente-pago', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('cliente-pago|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('cliente-pago-retorno', function (Request $request): Limit {
+            return Limit::perMinute(20)->by('cliente-pago-retorno|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('mp-webhook', function (Request $request): Limit {
+            return Limit::perMinute(120)->by('mp-webhook|'.$request->ip());
         });
 
         RateLimiter::for('comercial-escritura', function (Request $request): Limit {
@@ -113,9 +175,10 @@ class AppServiceProvider extends ServiceProvider
      * controlador.
      *
      * Hoy lo usan únicamente `portal.usuarios.edit`, `portal.usuarios.update`
-     * y `portal.usuarios.estado`. Una ruta futura que necesite resolver
-     * cualquier cuenta (incluidas las de Propietario) debe usar otro nombre de
-     * parámetro, por ejemplo `{cuenta}`, en lugar de `{usuario}`.
+     * y `portal.usuarios.estado`. Una ruta que necesite resolver cualquier
+     * cuenta (incluidas las de Propietario) debe usar otro nombre de
+     * parámetro: así lo hace `portal.cuentas-cliente.estado` con `{cuenta}`,
+     * cuyo servicio rechaza con 404 las cuentas que no son de Propietario.
      */
     private function configureRouteBindings(): void
     {

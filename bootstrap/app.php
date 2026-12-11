@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
          */
         $middleware->authenticateSessions();
         $middleware->redirectGuestsTo(fn (): string => route('login'));
+        $middleware->preventRequestForgery(except: ['webhooks/mercado-pago']);
 
         /*
          * Producción en hosting compartido detrás de la CDN de Hostinger: las

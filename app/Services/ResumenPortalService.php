@@ -14,10 +14,12 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * "Hoy" es el rango semiabierto [00:00 de hoy, 00:00 de mañana) en la zona
  * horaria de la aplicación, el mismo criterio con el que `CitaController`
- * filtra la agenda por `fecha`. Las citas canceladas no cuentan ni se listan.
- * Las marcadas como inasistencia (`no_asistio`) sí cuentan y se listan: son
- * parte de la agenda del día y la recepción necesita verlas; por eso aquí no
- * se usa `Cita::ocupaAgenda()`.
+ * filtra la agenda por `fecha`. Cuentan y se listan las citas que ocupan la
+ * agenda (`Cita::ocupaAgenda()`): no se incluyen las canceladas, las
+ * expiradas ni las retenciones de pago (`pendiente_pago`) ya vencidas, aunque
+ * todavía no las haya liberado `CitaService::liberarRetencionesVencidas()`.
+ * Las marcadas como inasistencia (`no_asistio`) sí cuentan y se listan, aunque
+ * ya no ocupen la agenda: son parte del día y la recepción necesita verlas.
  */
 class ResumenPortalService
 {
@@ -32,11 +34,11 @@ class ResumenPortalService
     }
 
     /**
-     * Número de citas no canceladas que inician hoy.
+     * Número de citas de hoy que ocupan la agenda o quedaron como inasistencia.
      */
     public function citasDeHoy(): int
     {
-        return $this->citasNoCanceladasDeHoy()->count();
+        return $this->citasVigentesDeHoy()->count();
     }
 
     /**
@@ -51,14 +53,15 @@ class ResumenPortalService
     }
 
     /**
-     * Primeras citas no canceladas de hoy en orden cronológico, con mascota,
-     * propietario y profesional precargados con las columnas que muestra la vista.
+     * Primeras citas de hoy (las mismas que cuenta `citasDeHoy()`) en orden
+     * cronológico, con mascota, propietario y profesional precargados con las
+     * columnas que muestra la vista.
      *
      * @return Collection<int, Cita>
      */
     public function agendaDeHoy(int $limite = 8): Collection
     {
-        return $this->citasNoCanceladasDeHoy()
+        return $this->citasVigentesDeHoy()
             ->select(['id', 'folio', 'mascota_id', 'propietario_id', 'profesional_id', 'inicio', 'fin', 'estado', 'urgente'])
             ->with([
                 'mascota:id,nombre',
@@ -73,17 +76,20 @@ class ResumenPortalService
     }
 
     /**
-     * Consulta base de las citas no canceladas que inician hoy.
+     * Consulta base de las citas que inician hoy y ocupan la agenda, más las
+     * marcadas como inasistencia.
      *
      * @return Builder<Cita>
      */
-    private function citasNoCanceladasDeHoy(): Builder
+    private function citasVigentesDeHoy(): Builder
     {
         $inicioDeHoy = CarbonImmutable::today();
 
         return Cita::query()
             ->where('inicio', '>=', $inicioDeHoy)
             ->where('inicio', '<', $inicioDeHoy->addDay())
-            ->where('estado', '!=', 'cancelada');
+            ->where(function (Builder $query): void {
+                $query->ocupaAgenda()->orWhere('citas.estado', 'no_asistio');
+            });
     }
 }

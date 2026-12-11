@@ -37,7 +37,7 @@ class StoreCitaRequest extends FormRequest
     /**
      * Campos de la mascota nueva aptos para asignación masiva (sin `esterilizado`).
      */
-    private const CAMPOS_MASCOTA = ['nombre', 'especie', 'raza', 'sexo', 'fecha_nacimiento', 'color', 'microchip', 'observaciones'];
+    private const CAMPOS_MASCOTA = ['nombre', 'especie', 'raza', 'sexo', 'fecha_nacimiento', 'color', 'observaciones'];
 
     /**
      * La autorización por rol la aplica `RoleMiddleware` en la ruta.

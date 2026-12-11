@@ -10,6 +10,7 @@ use App\Models\Mascota;
 use App\Models\Profesional;
 use App\Models\Propietario;
 use App\Models\Servicio;
+use App\Services\AnticipoCitaService;
 use App\Services\CitaService;
 use App\Services\MascotaService;
 use App\Services\PropietarioService;
@@ -39,8 +40,10 @@ class CitaController extends Controller
      *
      * Si llegan `fecha` y `periodo` a la vez, prevalece `fecha`.
      */
-    public function index(Request $request): View
+    public function index(Request $request, CitaService $citaService): View
     {
+        $citaService->liberarRetencionesVencidas();
+
         $filters = $request->validate([
             'fecha' => ['nullable', 'date_format:Y-m-d'],
             'periodo' => ['nullable', Rule::in(['anteriores', 'sin_resolver'])],
@@ -115,6 +118,7 @@ class CitaController extends Controller
         $propietarioSeleccionado = filter_var($propietarioId, FILTER_VALIDATE_INT) !== false
             ? Propietario::query()
                 ->activo()
+                ->sinFusionar()
                 ->whereKey((int) $propietarioId)
                 ->first(['id', 'codigo', 'nombre', 'apellido', 'telefono'])
             : null;
@@ -201,12 +205,11 @@ class CitaController extends Controller
     }
 
     /**
-     * Cancela una cita abierta (`CitaService::cancel()`, que registra
-     * `cita_cancelada`).
+     * Cancela una cita abierta y aplica la regla de reembolso del anticipo.
      */
-    public function cancel(Request $request, Cita $cita, CitaService $citaService): RedirectResponse
+    public function cancel(Request $request, Cita $cita, AnticipoCitaService $anticipoCitaService): RedirectResponse
     {
-        $citaService->cancel(
+        $anticipoCitaService->cancelarPorClinica(
             $cita,
             (int) $request->user()->getKey(),
             $request->ip(),
@@ -293,11 +296,11 @@ class CitaController extends Controller
     }
 
     /**
-     * Marca la cita como inasistencia (`CitaService::markNoShow()`).
+     * Marca la inasistencia y retiene el anticipo pagado como cargo.
      */
-    public function markNoShow(Request $request, Cita $cita, CitaService $citaService): RedirectResponse
+    public function markNoShow(Request $request, Cita $cita, AnticipoCitaService $anticipoCitaService): RedirectResponse
     {
-        $citaService->markNoShow(
+        $anticipoCitaService->marcarNoAsistio(
             $cita,
             (int) $request->user()->getKey(),
             $request->ip(),

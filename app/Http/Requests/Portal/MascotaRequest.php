@@ -21,17 +21,14 @@ class MascotaRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación de la petición actual. En la edición, el microchip
-     * de la propia mascota se excluye de la regla de unicidad.
+     * Reglas de validación de la petición actual.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        $mascota = $this->route('mascota');
-
         return [
-            ...self::reglas('', $mascota instanceof Mascota ? $mascota : null),
+            ...self::reglas(),
             'volver_a_cita' => ['nullable', 'boolean'],
         ];
     }
@@ -42,7 +39,7 @@ class MascotaRequest extends FormRequest
      *
      * @return array<string, array<mixed>>
      */
-    public static function reglas(string $prefijo = '', ?Mascota $ignorar = null): array
+    public static function reglas(string $prefijo = ''): array
     {
         return [
             "{$prefijo}nombre" => ['required', 'string', 'max:255'],
@@ -51,12 +48,6 @@ class MascotaRequest extends FormRequest
             "{$prefijo}sexo" => ['nullable', Rule::in(Mascota::SEXOS)],
             "{$prefijo}fecha_nacimiento" => ['nullable', 'date', 'before_or_equal:today'],
             "{$prefijo}color" => ['nullable', 'string', 'max:255'],
-            "{$prefijo}microchip" => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('mascotas', 'microchip')->ignore($ignorar),
-            ],
             "{$prefijo}esterilizado" => ['sometimes', 'boolean'],
             "{$prefijo}observaciones" => ['nullable', 'string', 'max:5000'],
         ];
@@ -75,7 +66,6 @@ class MascotaRequest extends FormRequest
             "{$prefijo}especie.in" => 'Selecciona una especie válida.',
             "{$prefijo}sexo.in" => 'Selecciona un sexo válido.',
             "{$prefijo}fecha_nacimiento.before_or_equal" => 'La fecha de nacimiento no puede ser futura.',
-            "{$prefijo}microchip.unique" => 'Ya existe una mascota registrada con ese microchip.',
         ];
     }
 
@@ -97,7 +87,7 @@ class MascotaRequest extends FormRequest
     {
         return [
             ...$this->safe()->only([
-                'nombre', 'especie', 'raza', 'sexo', 'fecha_nacimiento', 'color', 'microchip', 'observaciones',
+                'nombre', 'especie', 'raza', 'sexo', 'fecha_nacimiento', 'color', 'observaciones',
             ]),
             'esterilizado' => $this->boolean('esterilizado'),
         ];

@@ -27,12 +27,22 @@
                 Editar
             </a>
         @endif
+        @if ($puedeFusionar ?? false)
+            <a href="{{ route('portal.propietarios.fusion.create', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
+                Fusionar duplicado
+            </a>
+        @endif
     </div>
 @endsection
 
 @section('content')
     <section class="flex flex-col gap-6">
         <x-alerta-exito variante="suave" />
+
+        @if (($puedeFusionar ?? false) && ($posiblesDuplicados ?? collect())->isNotEmpty())
+            @include('portal.propietarios.partials.posibles-duplicados-ficha', ['propietario' => $propietario, 'posiblesDuplicados' => $posiblesDuplicados])
+        @endif
 
         <article class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
             <div>
@@ -65,6 +75,11 @@
                         <p class="break-all text-sm text-on-surface-variant">{{ $vinculacionActiva->cuenta?->email }}</p>
                         @if ($vinculacionActiva->vinculada_at)
                             <p class="mt-1 text-sm text-on-surface-variant">Vinculada desde el {{ $vinculacionActiva->vinculada_at->format('d/m/Y H:i') }}</p>
+                        @endif
+                        @if ($vinculacionActiva->cuenta && auth()->user()?->esAdministrador())
+                            <div class="mt-3">
+                                @include('portal.propietarios.partials.estado-cuenta-cliente', ['cuenta' => $vinculacionActiva->cuenta])
+                            </div>
                         @endif
                     @else
                         <p class="mt-1 text-sm text-on-surface-variant">Sin cuenta vinculada</p>
@@ -106,7 +121,9 @@
                             <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
                         </div>
                         <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
-                        <p class="text-sm text-on-surface-variant">{{ $mascota->microchip ? 'Microchip: '.$mascota->microchip : 'Sin microchip registrado' }}</p>
+                        @if ($mascota->estaPendienteDeValidar())
+                            <p class="inline-flex w-fit rounded-full border border-tertiary/40 bg-surface-container-high px-3 py-1 text-xs font-semibold text-on-surface">Pendiente de validar</p>
+                        @endif
                     </article>
                 @empty
                     <div class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-8 text-center sm:col-span-2 xl:col-span-3">

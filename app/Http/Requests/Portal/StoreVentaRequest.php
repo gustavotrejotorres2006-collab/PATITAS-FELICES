@@ -22,8 +22,9 @@ use Illuminate\Validation\Rule;
  *   no se puede exigir un entero por unidad). Líneas de servicio
  *   (`servicios[]`): servicio distinto y cantidad entera de 1 a 99.
  * - En total, entre 1 y `VentaService::MAX_LINEAS` líneas.
- * - Pagos (`pagos[]`, 1 a 3): método distinto entre efectivo, tarjeta y
- *   transferencia, y monto mayor que cero con hasta dos decimales.
+ * - Pagos (`pagos[]`, 1 a 4): método distinto entre efectivo, tarjeta,
+ *   transferencia y anticipo, y monto mayor que cero con hasta dos decimales.
+ *   El monto de anticipo se reemplaza con el importe persistido de la cita.
  * - Las filas sin producto, servicio o monto se descartan y se renumeran antes de
  *   validar, para que los errores `productos.N.*` coincidan con las filas.
  *
@@ -36,7 +37,7 @@ class StoreVentaRequest extends FormRequest
     /**
      * Máximo de pagos por venta (uno por método).
      */
-    public const MAX_PAGOS = 3;
+    public const MAX_PAGOS = 4;
 
     /**
      * La autorización por rol la aplica `RoleMiddleware` en la ruta.

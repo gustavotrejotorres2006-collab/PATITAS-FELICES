@@ -7,6 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Valida el alta (POST) y la edición (PUT/PATCH) de un producto de inventario.
@@ -74,6 +75,9 @@ class ProductoRequest extends FormRequest
             'uso_interno' => ['required', 'boolean'],
             'maneja_lote' => ['required', 'boolean'],
             'maneja_caducidad' => ['required', 'boolean'],
+            'publicado_tienda' => ['sometimes', 'boolean'],
+            'descripcion_tienda' => ['nullable', 'string', 'max:2000'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=2048,max_height=2048'],
         ];
 
         if ($producto === null) {
@@ -90,6 +94,31 @@ class ProductoRequest extends FormRequest
     }
 
     /**
+     * Impide publicar productos que no sean vendibles al público o no tengan
+     * descripción para la tienda.
+     *
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if (! $this->boolean('publicado_tienda')) {
+                    return;
+                }
+
+                if (! $this->boolean('venta_publico') || $this->boolean('uso_interno')) {
+                    $validator->errors()->add('publicado_tienda', 'Solo puedes publicar productos de venta al público y no destinados a uso interno.');
+                }
+
+                if (! filled($this->input('descripcion_tienda'))) {
+                    $validator->errors()->add('descripcion_tienda', 'Agrega una descripción antes de publicar el producto en la tienda.');
+                }
+            },
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     public function messages(): array
@@ -99,6 +128,10 @@ class ProductoRequest extends FormRequest
             'codigo_barras.unique' => 'Ya existe un producto con ese código de barras.',
             'categoria_id.exists' => 'La categoría seleccionada no existe o está inactiva.',
             'stock_optimo.required' => 'Indica la capacidad óptima para generar alertas del inventario de vacunas.',
+            'foto.image' => 'La fotografía debe ser una imagen válida.',
+            'foto.mimes' => 'La fotografía debe estar en formato JPEG, PNG o WebP.',
+            'foto.max' => 'La fotografía no puede superar los 2 MB.',
+            'foto.dimensions' => 'La fotografía no puede superar 2048 píxeles de ancho ni de alto.',
         ];
     }
 
@@ -122,6 +155,9 @@ class ProductoRequest extends FormRequest
             'uso_interno' => 'uso interno',
             'maneja_lote' => 'maneja lote',
             'maneja_caducidad' => 'maneja caducidad',
+            'publicado_tienda' => 'publicación en tienda',
+            'descripcion_tienda' => 'descripción para la tienda',
+            'foto' => 'fotografía del producto',
             'vacuna_id' => 'vacuna',
         ];
     }
@@ -129,7 +165,7 @@ class ProductoRequest extends FormRequest
     /**
      * Datos del producto aptos para asignación masiva (sin `vacuna_id` ni `estado`).
      *
-     * @return array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool}
+     * @return array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool, publicado_tienda: bool, descripcion_tienda: ?string}
      */
     public function datosProducto(): array
     {
@@ -152,6 +188,12 @@ class ProductoRequest extends FormRequest
             'uso_interno' => $this->boolean('uso_interno'),
             'maneja_lote' => $this->boolean('maneja_lote'),
             'maneja_caducidad' => $this->boolean('maneja_caducidad'),
+            'publicado_tienda' => array_key_exists('publicado_tienda', $datos)
+                ? $this->boolean('publicado_tienda')
+                : ($this->productoActual()?->publicado_tienda ?? false),
+            'descripcion_tienda' => array_key_exists('descripcion_tienda', $datos)
+                ? (filled($datos['descripcion_tienda']) ? (string) $datos['descripcion_tienda'] : null)
+                : $this->productoActual()?->descripcion_tienda,
         ];
     }
 

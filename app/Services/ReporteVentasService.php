@@ -28,7 +28,7 @@ class ReporteVentasService
     /**
      * Genera el reporte del rango indicado.
      *
-     * @return array{resumen: array{ventas: int, vendido: int, devoluciones: int, reembolsado: int, neto: int}, dias: list<array{fecha: CarbonImmutable, ventas: int, vendido: int, efectivo: int, tarjeta: int, transferencia: int, reembolsado: int, neto: int}>, metodos: list<array{metodo: string, cobrado: int, reembolsado: int, neto: int}>, usuarios: list<array{nombre: string, ventas: int, vendido: int, reembolsado: int, neto: int}>}
+     * @return array{resumen: array{ventas: int, vendido: int, devoluciones: int, reembolsado: int, neto: int}, dias: list<array{fecha: CarbonImmutable, ventas: int, vendido: int, efectivo: int, tarjeta: int, transferencia: int, anticipo: int, mercado_pago: int, reembolsado: int, neto: int}>, metodos: list<array{metodo: string, cobrado: int, reembolsado: int, neto: int}>, usuarios: list<array{nombre: string, ventas: int, vendido: int, reembolsado: int, neto: int}>}
      */
     public function generar(CarbonImmutable $desde, CarbonImmutable $hasta): array
     {
@@ -69,6 +69,8 @@ class ReporteVentasService
                 'efectivo' => $this->sumar($pagos->where('metodo', CajaService::METODO_EFECTIVO)),
                 'tarjeta' => $this->sumar($pagos->where('metodo', CajaService::METODO_TARJETA)),
                 'transferencia' => $this->sumar($pagos->where('metodo', CajaService::METODO_TRANSFERENCIA)),
+                'anticipo' => $this->sumar($pagos->where('metodo', VentaService::METODO_ANTICIPO)),
+                'mercado_pago' => $this->sumar($pagos->where('metodo', 'mercado_pago')),
                 'reembolsado' => $reembolsado,
                 'neto' => $vendido - $reembolsado,
             ];
@@ -133,7 +135,9 @@ class ReporteVentasService
                 $reembolsado = $this->entero($reembolsos->get($usuarioId)?->centavos);
 
                 return [
-                    'nombre' => $usuarioId === null || $usuarioId === '' ? 'Usuario eliminado' : (string) ($nombres->get((int) $usuarioId) ?? 'Usuario eliminado'),
+                    'nombre' => $usuarioId === null || $usuarioId === ''
+                        ? 'Tienda en línea'
+                        : (string) ($nombres->get((int) $usuarioId) ?? 'Usuario eliminado'),
                     'ventas' => (int) ($ventas->get($usuarioId)?->ventas ?? 0),
                     'vendido' => $vendido,
                     'reembolsado' => $reembolsado,

@@ -20,7 +20,7 @@
 
         <form method="GET" action="{{ route('portal.mascotas.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
             <label for="buscar" class="sr-only">Buscar mascotas</label>
-            <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, especie, microchip o propietario" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
+            <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, código, especie o propietario" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar
@@ -43,10 +43,6 @@
                         <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
                     </div>
                     <dl class="flex flex-col gap-2 border-t border-outline-variant/40 pt-3 text-sm">
-                        <div class="flex justify-between gap-3">
-                            <dt class="text-on-surface-variant">Microchip</dt>
-                            <dd class="break-all text-right font-medium text-on-surface">{{ $mascota->microchip ?: 'No registrado' }}</dd>
-                        </div>
                         <div class="flex flex-col gap-1">
                             <dt class="text-on-surface-variant">Propietarios</dt>
                             <dd class="flex flex-col gap-1 font-medium text-primary">
@@ -70,7 +66,7 @@
                     <div class="flex max-w-md flex-col items-center gap-3">
                         <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">pets</span>
                         <h3 class="font-bold text-primary">{{ $search !== '' ? 'No encontramos mascotas' : 'Aún no hay mascotas' }}</h3>
-                        <p class="text-sm leading-6 text-on-surface-variant">{{ $search !== '' ? 'Prueba con otro nombre, especie, microchip o propietario.' : 'Registra una mascota desde la ficha de su propietario.' }}</p>
+                        <p class="text-sm leading-6 text-on-surface-variant">{{ $search !== '' ? 'Prueba con otro nombre, código, especie o propietario.' : 'Registra una mascota desde la ficha de su propietario.' }}</p>
                         <a href="{{ route('portal.propietarios.index') }}" class="font-semibold text-primary hover:underline">Ir a propietarios</a>
                     </div>
                 </div>
