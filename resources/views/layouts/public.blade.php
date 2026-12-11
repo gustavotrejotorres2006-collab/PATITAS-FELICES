@@ -51,7 +51,7 @@
                     </div>
                 </div>
             </div>
-            <nav aria-label="Navegación móvil" class="flex gap-2 overflow-x-auto border-t border-outline-variant/40 px-4 py-2 [scrollbar-width:none] sm:px-6 md:hidden">
+            <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-outline-variant/40 px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 md:hidden">
                 @yield('mobile-navigation')
             </nav>
         </header>
@@ -71,7 +71,7 @@
                             <a href="{{ route('legal.privacidad') }}" class="rounded-md underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Aviso de privacidad</a>
                             <a href="{{ route('legal.terminos') }}" class="rounded-md underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Términos y condiciones</a>
                         </nav>
-                        <p>&copy; {{ now()->year }} {{ $nombreClinica }}. Todos los derechos reservados.</p>
+                        <p class="text-pretty">&copy; {{ now()->year }} {{ $nombreClinica }}. Todos los derechos reservados.</p>
                     </div>
                 </div>
             </div>
