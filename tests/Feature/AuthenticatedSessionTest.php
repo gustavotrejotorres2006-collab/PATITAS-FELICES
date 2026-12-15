@@ -21,6 +21,23 @@ class AuthenticatedSessionTest extends TestCase
             ->assertSee('Contraseña');
     }
 
+    /**
+     * La pantalla de acceso activa la View Transition entre documentos y decide su
+     * entrada con un script en línea que lleva el nonce de la CSP.
+     */
+    public function test_login_page_opts_into_view_transitions_with_a_nonced_script(): void
+    {
+        $respuesta = $this->get(route('login'))->assertOk();
+
+        preg_match("/'nonce-([A-Za-z0-9]+)'/", (string) $respuesta->headers->get('Content-Security-Policy'), $nonce);
+        preg_match('/<script\b([^>]*)>(?:(?!<\/script>).)*?acceso-previo/s', $respuesta->getContent(), $scriptDeAcceso);
+
+        $this->assertStringContainsString('@view-transition', $respuesta->getContent());
+        $this->assertStringContainsString('data-acceso-tarjeta', $respuesta->getContent());
+        $this->assertNotEmpty($scriptDeAcceso);
+        $this->assertStringContainsString('nonce="'.$nonce[1].'"', $scriptDeAcceso[1]);
+    }
+
     public function test_active_administrator_can_log_in_and_view_the_portal(): void
     {
         $administrator = $this->createAdministrator();

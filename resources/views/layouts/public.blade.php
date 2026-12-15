@@ -1,5 +1,45 @@
+{{--
+    Layout del sitio público (portada, páginas legales, errores y pantallas de acceso).
+
+    La navegación vive aquí, no en cada página:
+    - Escritorio (desde `lg`): enlaces a las secciones de la portada y el botón
+      «Iniciar sesión» (o «Ir a mi cuenta» / «Ir al portal» con sesión iniciada).
+    - Móvil: barra inferior flotante con las mismas secciones y el acceso.
+    Fuera de la portada, los enlaces a secciones apuntan a `/#seccion`.
+
+    Secciones: `title`, `meta-description`, `header-actions` (sustituye el botón
+    «Contáctanos»), `sin-acceso` (si existe, oculta el botón de acceso, por
+    ejemplo en el propio login) y `content`.
+--}}
 @php
     $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
+    $enPortada = request()->routeIs('home');
+    $prefijoSeccion = $enPortada ? '' : route('home');
+    $seccionesPublicas = [
+        ['href' => $prefijoSeccion.'#servicios', 'label' => 'Servicios', 'icon' => 'medical_services'],
+        ['href' => $prefijoSeccion.'#equipo', 'label' => 'Nuestro cuidado', 'corto' => 'Cuidado', 'icon' => 'favorite'],
+        ['href' => '#contacto', 'label' => 'Contacto', 'icon' => 'call'],
+    ];
+
+    /*
+     * Destino del acceso: sin sesión, el login; con sesión, el inicio de la cuenta
+     * según su rol. Las páginas de error se renderizan a veces sin el grupo `web`:
+     * si la consulta del rol falla se usa el resumen del portal.
+     */
+    $rutaAcceso = 'login';
+    $etiquetaAcceso = 'Iniciar sesión';
+    $iconoAcceso = 'login';
+    if (auth()->check()) {
+        try {
+            $rutaAcceso = auth()->user()->portalHomeRouteName();
+        } catch (\Throwable) {
+            $rutaAcceso = 'portal.dashboard';
+        }
+        $rutaAcceso = Route::has($rutaAcceso) ? $rutaAcceso : 'portal.dashboard';
+        $etiquetaAcceso = $rutaAcceso === 'cliente.inicio' ? 'Ir a mi cuenta' : 'Ir al portal';
+        $iconoAcceso = 'space_dashboard';
+    }
+    $mostrarAcceso = ! View::hasSection('sin-acceso');
 @endphp
 <!DOCTYPE html>
 <html lang="es" class="dark">
@@ -25,7 +65,7 @@
         <header class="border-b border-tarjeta-borde bg-lienzo">
             {{-- El padding va fuera de `max-w-7xl`, como en las secciones, para alinear los bordes. --}}
             <div class="px-4 sm:px-6 lg:px-8">
-                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
+                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
                     <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
                         <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
                             <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
@@ -36,35 +76,39 @@
                         </span>
                     </a>
 
-                    <nav aria-label="Navegación principal" class="hidden items-center gap-4 lg:flex xl:gap-7">
-                        @yield('public-navigation')
+                    <nav aria-label="Navegación principal" class="hidden items-center gap-1 lg:flex">
+                        @foreach ($seccionesPublicas as $seccion)
+                            <a href="{{ $seccion['href'] }}" class="inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{{ $seccion['label'] }}</a>
+                        @endforeach
                     </nav>
 
-                    <div class="flex shrink-0 items-center gap-3">
+                    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                         <x-theme-toggle />
+                        @if ($mostrarAcceso)
+                            <a href="{{ route($rutaAcceso) }}" class="hidden min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary lg:inline-flex">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $iconoAcceso }}</span>
+                                {{ $etiquetaAcceso }}
+                            </a>
+                        @endif
                         @yield('header-actions')
                         @hasSection('header-actions')
                         @else
                             <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
                                 <span>Contáctanos</span>
-                                <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
+                                <span class="hidden sm:inline-flex" aria-hidden="true"><span class="material-symbols-outlined text-lg">arrow_forward</span></span>
                             </a>
                         @endif
                     </div>
                 </div>
             </div>
-            @hasSection('mobile-navigation')
-                <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-tarjeta-borde px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 lg:hidden">
-                    @yield('mobile-navigation')
-                </nav>
-            @endif
         </header>
 
         <main id="contenido">
             @yield('content')
         </main>
 
-        <footer id="contacto" class="border-t border-tarjeta-borde bg-tarjeta">
+        {{-- En móvil el pie reserva la altura de la barra flotante. --}}
+        <footer id="contacto" class="border-t border-tarjeta-borde bg-tarjeta pb-28 lg:pb-0">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-col gap-8 py-8 text-sm text-on-surface-variant">
                     @include('layouts.partials.contacto-clinica')
@@ -80,5 +124,27 @@
                 </div>
             </div>
         </footer>
+
+        {{-- Barra inferior flotante del móvil: secciones de la portada y el acceso. --}}
+        <nav aria-label="Navegación móvil" class="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">
+            <ul class="nav-liquido-vidrio flex items-center gap-1 rounded-full p-1.5">
+                @foreach ($seccionesPublicas as $seccion)
+                    <li>
+                        <a href="{{ $seccion['href'] }}" class="nav-liquido-apilado focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                            <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $seccion['icon'] }}</span>
+                            <span>{{ $seccion['corto'] ?? $seccion['label'] }}</span>
+                        </a>
+                    </li>
+                @endforeach
+                @if ($mostrarAcceso)
+                    <li>
+                        <a href="{{ route($rutaAcceso) }}" class="nav-liquido-apilado nav-liquido-apilado--acceso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                            <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $iconoAcceso }}</span>
+                            <span>{{ $etiquetaAcceso }}</span>
+                        </a>
+                    </li>
+                @endif
+            </ul>
+        </nav>
     </body>
 </html>

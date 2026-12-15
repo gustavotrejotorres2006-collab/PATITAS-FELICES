@@ -5,13 +5,12 @@
 @use('Illuminate\Support\Facades\Storage')
 
 @section('title', 'Mi carrito')
+@section('page-heading', 'Mi carrito')
 
 @section('content')
     <div class="flex flex-col gap-6">
         <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div class="flex flex-col gap-2">
-                <p class="text-sm font-bold uppercase tracking-wider text-secondary">Tienda en línea</p>
-                <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Mi carrito</h1>
                 <p class="leading-7 text-on-surface-variant">Revisa cantidades y existencias antes de continuar al pago.</p>
             </div>
             <div class="flex flex-wrap gap-2">

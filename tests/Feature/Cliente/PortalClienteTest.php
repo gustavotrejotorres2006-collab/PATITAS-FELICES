@@ -740,3 +740,22 @@ describe('página 404 autenticado', function (): void {
             ->assertDontSee('Ir a mi cuenta');
     });
 });
+
+it('pinta en /mi-cuenta el preloader y el valor final del contador, con el script de movimiento bajo el nonce', function (): void {
+    [$cuenta, $ficha] = portalClienteCuentaConFicha();
+    portalClienteMascota($ficha);
+    portalClienteMascota($ficha);
+
+    $respuesta = $this->actingAs($cuenta)
+        ->get(route('cliente.inicio'))
+        ->assertOk()
+        ->assertSee('data-preloader-portal', false)
+        ->assertSee('x-cascada', false);
+
+    preg_match("/'nonce-([A-Za-z0-9]+)'/", $respuesta->headers->get('Content-Security-Policy'), $nonce);
+    preg_match('/<script\b([^>]*)>(?:(?!<\/script>).)*?portal-preloader/s', $respuesta->getContent(), $scriptDeMovimiento);
+
+    expect($respuesta->getContent())->toMatch('/<p\s[^>]*x-contador data-contador="2"[^>]*>\s*2\s*<\/p>/')
+        ->and($scriptDeMovimiento)->not->toBeEmpty()
+        ->and($scriptDeMovimiento[1])->toContain('nonce="'.$nonce[1].'"');
+});
