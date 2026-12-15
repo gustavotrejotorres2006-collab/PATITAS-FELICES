@@ -6,6 +6,7 @@ use App\Models\Auditoria;
 use App\Models\PagoEnLinea;
 use App\Services\AuditoriaService;
 use App\Services\Dinero;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -42,6 +43,17 @@ class PagoEnLineaService
     public const RESULTADO_PAGO_ID_DISTINTO = 'pago_id_distinto';
 
     /**
+     * Resultado de notificación de una orden distinta de la registrada.
+     */
+    public const RESULTADO_ORDEN_DISTINTA = 'orden_distinta';
+
+    /**
+     * Resultado de un aviso `payment` sobre un pago local cobrado por orden;
+     * ese cobro se aplica únicamente con el aviso `order`.
+     */
+    public const RESULTADO_PAGO_DE_ORDEN_IGNORADO = 'pago_de_orden_ignorado';
+
+    /**
      * Estados locales en los que el dinero ya se cobró (o se cobró y después
      * se reembolsó o contracargó): el identificador de Mercado Pago queda fijo
      * y otro intento de pago no puede sustituirlo.
@@ -73,7 +85,7 @@ class PagoEnLineaService
     ) {}
 
     /**
-     * Registra el pago local antes de solicitar una preferencia.
+     * Registra el pago local antes de solicitar la orden de Checkout Pro.
      *
      * El importe se recibe y se guarda en centavos. La referencia ULID y la
      * clave de idempotencia se conservan para que un reintento reutilice los
@@ -109,50 +121,59 @@ class PagoEnLineaService
     }
 
     /**
-     * Crea la preferencia Checkout Pro y guarda únicamente su identificador y
-     * las URL de redirección oficiales.
+     * Crea la orden de Checkout Pro (API de Orders) y guarda únicamente su
+     * identificador y la URL oficial de redirección.
      *
-     * @param  array<string, mixed>  $datosPreferencia
+     * El importe total y la referencia externa salen siempre del pago local;
+     * la suma de los conceptos debe coincidir con ese importe, como exige
+     * Mercado Pago. Un pago heredado que ya tiene preferencia (API de
+     * Preferences) conserva su enlace mientras siga vigente.
+     *
+     * @param  array<string, mixed>  $datosOrden
      */
-    public function crearPreferencia(PagoEnLinea $pago, array $datosPreferencia): PagoEnLinea
+    public function crearOrden(PagoEnLinea $pago, array $datosOrden): PagoEnLinea
     {
         $this->exigirServicioHabilitado();
         $pago = PagoEnLinea::query()->findOrFail($pago->getKey());
 
-        if ($pago->preference_id !== null) {
+        if ($pago->urlCheckout() !== null) {
             return $pago;
         }
 
-        $respuesta = $this->mercadoPago->crearPreferencia(
-            array_replace($datosPreferencia, ['external_reference' => $pago->external_reference]),
+        if ($pago->mp_order_id !== null) {
+            return $this->recuperarUrlCheckout($pago);
+        }
+
+        $this->exigirConceptosQueSumen($datosOrden, $pago->monto);
+
+        $respuesta = $this->mercadoPago->crearOrden(
+            array_replace($datosOrden, [
+                'type' => 'online',
+                'processing_mode' => 'manual',
+                'total_amount' => Dinero::deCentavos($pago->monto),
+                'external_reference' => $pago->external_reference,
+            ]),
             $pago->idempotency_key,
         );
 
-        $preferenceId = $respuesta['id'] ?? null;
-        $initPoint = $respuesta['init_point'] ?? null;
-        $sandboxInitPoint = $respuesta['sandbox_init_point'] ?? null;
+        $orderId = $respuesta['id'] ?? null;
+        $checkoutUrl = $respuesta['checkout_url'] ?? null;
 
-        if (! is_string($preferenceId) || $preferenceId === ''
-            || ! is_string($initPoint) || ! $this->esUrlCheckoutValida($initPoint)) {
-            throw new UnexpectedValueException('Mercado Pago devolvió una preferencia sin identificador o URL de Checkout válida.');
+        if (! is_string($orderId) || ! MercadoPagoClient::esIdentificadorOrdenValido($orderId)
+            || ! is_string($checkoutUrl) || ! $this->esUrlCheckoutValida($checkoutUrl)) {
+            throw new UnexpectedValueException('Mercado Pago devolvió una orden sin identificador o URL de Checkout válida.');
         }
 
-        $resumen = ['init_point' => $initPoint];
-
-        if (is_string($sandboxInitPoint) && $this->esUrlCheckoutValida($sandboxInitPoint)) {
-            $resumen['sandbox_init_point'] = $sandboxInitPoint;
-        }
-
-        return DB::transaction(function () use ($pago, $preferenceId, $resumen): PagoEnLinea {
+        return DB::transaction(function () use ($pago, $orderId, $checkoutUrl): PagoEnLinea {
             $bloqueado = PagoEnLinea::query()->whereKey($pago->getKey())->lockForUpdate()->firstOrFail();
 
-            if ($bloqueado->preference_id !== null && $bloqueado->preference_id !== $preferenceId) {
-                throw new LogicException('La clave de idempotencia devolvió una preferencia distinta para el mismo pago.');
+            if ($bloqueado->mp_order_id !== null && $bloqueado->mp_order_id !== $orderId) {
+                throw new LogicException('La clave de idempotencia devolvió una orden distinta para el mismo pago.');
             }
 
             $bloqueado->forceFill([
-                'preference_id' => $preferenceId,
-                'payload_resumen' => [...($bloqueado->payload_resumen ?? []), ...$resumen],
+                'mp_order_id' => $orderId,
+                'payload_resumen' => [...($bloqueado->payload_resumen ?? []), 'checkout_url' => $checkoutUrl],
             ])->save();
 
             return $bloqueado->fresh() ?? $bloqueado;
@@ -160,7 +181,152 @@ class PagoEnLineaService
     }
 
     /**
-     * Consulta Mercado Pago y aplica la transición idempotente del pago.
+     * Configuración común de Checkout Pro para la orden: las tres URL de
+     * retorno apuntan a la misma ruta (que consulta siempre a Mercado Pago),
+     * regreso automático solo en pagos aprobados y sin medios en
+     * efectivo (`ticket`, `atm`), que tardan días y no sirven para apartar
+     * un horario o una reserva de minutos.
+     *
+     * @return array<string, mixed>
+     */
+    public static function configuracionCheckout(string $urlRetorno): array
+    {
+        return [
+            'online' => [
+                'success_url' => $urlRetorno,
+                'pending_url' => $urlRetorno,
+                'failure_url' => $urlRetorno,
+                'auto_return' => 'approved',
+            ],
+            'payment_method' => [
+                'not_allowed_types' => ['ticket', 'atm'],
+            ],
+        ];
+    }
+
+    /**
+     * Vigencia de una orden como duración ISO 8601 en minutos (`PT29M`) desde
+     * el inicio indicado (por defecto, ahora) hasta el límite, redondeada hacia
+     * abajo para que la orden venza antes que la retención local; como mínimo
+     * un minuto.
+     *
+     * Se pasa la fecha de registro del pago local como inicio para que un
+     * reintento envíe exactamente el mismo cuerpo con la misma clave de
+     * idempotencia.
+     */
+    public static function vigenciaHasta(CarbonInterface $limite, ?CarbonInterface $desde = null): string
+    {
+        $minutos = intdiv(max(0, (int) ($desde ?? now())->diffInSeconds($limite, false)), 60);
+
+        return 'PT'.max(1, $minutos).'M';
+    }
+
+    /**
+     * Recupera la URL de Checkout de una orden ya registrada sin ella (por
+     * ejemplo, si la respuesta de creación se perdió y luego llegó su aviso).
+     */
+    private function recuperarUrlCheckout(PagoEnLinea $pago): PagoEnLinea
+    {
+        $orden = $this->mercadoPago->obtenerOrden((string) $pago->mp_order_id);
+        $checkoutUrl = $orden['checkout_url'] ?? null;
+
+        if ($orden === null || strcasecmp((string) ($orden['id'] ?? ''), (string) $pago->mp_order_id) !== 0
+            || ! is_string($checkoutUrl) || ! $this->esUrlCheckoutValida($checkoutUrl)) {
+            throw new UnexpectedValueException('No se pudo recuperar la URL de Checkout de la orden registrada.');
+        }
+
+        return DB::transaction(function () use ($pago, $checkoutUrl): PagoEnLinea {
+            $bloqueado = PagoEnLinea::query()->whereKey($pago->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($bloqueado->urlCheckout() === null) {
+                $bloqueado->forceFill([
+                    'payload_resumen' => [...($bloqueado->payload_resumen ?? []), 'checkout_url' => $checkoutUrl],
+                ])->save();
+            }
+
+            return $bloqueado->fresh() ?? $bloqueado;
+        }, attempts: 3);
+    }
+
+    /**
+     * Consulta una orden en Mercado Pago y aplica, pago por pago, la misma
+     * transición idempotente que los avisos heredados de tipo `payment`.
+     *
+     * @return string Resultado para registrar en la bitácora del webhook.
+     */
+    public function procesarNotificacionOrden(string $orderId, ?string $referenciaEsperada = null): string
+    {
+        $this->exigirServicioHabilitado();
+        $orden = $this->mercadoPago->obtenerOrden($orderId);
+
+        if ($orden === null) {
+            return self::RESULTADO_DESCONOCIDO;
+        }
+
+        $idConsultado = $orden['id'] ?? null;
+
+        if (! is_string($idConsultado) || strcasecmp($idConsultado, $orderId) !== 0) {
+            throw new UnexpectedValueException('El identificador de orden consultado no coincide con la respuesta de Mercado Pago.');
+        }
+
+        $externalReference = $orden['external_reference'] ?? null;
+        $currency = $orden['currency'] ?? null;
+        $estadoOrden = $orden['status'] ?? null;
+
+        if (! is_string($externalReference) || $externalReference === ''
+            || ! is_string($currency) || ! is_string($estadoOrden)) {
+            throw new UnexpectedValueException('Mercado Pago devolvió datos de orden incompletos.');
+        }
+
+        if ($referenciaEsperada !== null && ! hash_equals($referenciaEsperada, $externalReference)) {
+            return self::RESULTADO_DESCONOCIDO;
+        }
+
+        $vinculo = $this->vincularOrden($externalReference, $idConsultado);
+
+        if ($vinculo !== null) {
+            return $vinculo;
+        }
+
+        $pagos = $orden['transactions']['payments'] ?? [];
+
+        if (! is_array($pagos) || $pagos === []) {
+            return self::RESULTADO_SIN_CAMBIOS;
+        }
+
+        $detalles = [];
+
+        foreach ($pagos as $pagoOrden) {
+            if (! is_array($pagoOrden) || ! is_string($pagoOrden['id'] ?? null)
+                || preg_match('/^[A-Za-z0-9]{1,64}$/', $pagoOrden['id']) !== 1) {
+                throw new UnexpectedValueException('Mercado Pago devolvió un pago de orden sin identificador válido.');
+            }
+
+            $detalles[] = $this->detalleDePagoDeOrden($pagoOrden, $estadoOrden, $externalReference, $currency);
+        }
+
+        // Si la orden ya tiene un intento cobrado, los rechazados, cancelados o
+        // pendientes de la misma orden se descartan: aplicarlos primero
+        // liberaría el horario o la reserva antes de confirmar el cobro.
+        $conCobro = array_values(array_filter(
+            $detalles,
+            fn (array $detalle): bool => in_array($detalle['status'], self::ESTADOS_CON_COBRO, true),
+        ));
+
+        if ($conCobro !== []) {
+            $detalles = $conCobro;
+        }
+
+        $resultados = array_map(
+            fn (array $detalle): string => $this->aplicarDetalle((string) $detalle['id'], $detalle),
+            $detalles,
+        );
+
+        return in_array('procesado', $resultados, true) ? 'procesado' : end($resultados);
+    }
+
+    /**
+     * Consulta un pago heredado (API de Preferences) y aplica su transición.
      *
      * @return string Resultado para registrar en la bitácora del webhook.
      */
@@ -177,6 +343,21 @@ class PagoEnLineaService
             throw new UnexpectedValueException('El identificador de pago consultado no coincide con la respuesta de Mercado Pago.');
         }
 
+        return $this->aplicarDetalle($paymentId, $detalle, $referenciaEsperada, soloHeredado: true);
+    }
+
+    /**
+     * Aplica la transición idempotente de un pago con el formato de `/v1/payments`.
+     *
+     * Con `$soloHeredado` (avisos `payment`) se ignoran los pagos locales
+     * cobrados mediante una orden: Mercado Pago también puede notificar como
+     * `payment` el cobro de una orden con otro identificador, y aplicarlo
+     * generaría un falso cobro duplicado frente al aviso `order`.
+     *
+     * @param  array<string, mixed>  $detalle
+     */
+    private function aplicarDetalle(string $paymentId, array $detalle, ?string $referenciaEsperada = null, bool $soloHeredado = false): string
+    {
         $externalReference = $detalle['external_reference'] ?? null;
         $status = $detalle['status'] ?? null;
         $currency = $detalle['currency_id'] ?? null;
@@ -195,7 +376,7 @@ class PagoEnLineaService
 
         $montoCentavos = Dinero::aCentavos((string) $amount);
 
-        $resultado = DB::transaction(function () use ($paymentId, $externalReference, $status, $currency, $montoCentavos, $detalle): array {
+        $resultado = DB::transaction(function () use ($paymentId, $externalReference, $status, $currency, $montoCentavos, $detalle, $soloHeredado): array {
             $pago = PagoEnLinea::query()
                 ->where('external_reference', $externalReference)
                 ->lockForUpdate()
@@ -203,6 +384,10 @@ class PagoEnLineaService
 
             if ($pago === null) {
                 return ['resultado' => self::RESULTADO_DESCONOCIDO];
+            }
+
+            if ($soloHeredado && $pago->mp_order_id !== null) {
+                return ['resultado' => self::RESULTADO_PAGO_DE_ORDEN_IGNORADO];
             }
 
             if ($pago->monto !== $montoCentavos || $pago->moneda !== strtoupper($currency)) {
@@ -333,7 +518,119 @@ class PagoEnLineaService
             throw new LogicException('No se puede reembolsar un pago que todavía no tiene identificador de Mercado Pago.');
         }
 
-        return $this->mercadoPago->reembolsar($pago->mp_payment_id, $montoCentavos, $idempotencyKey);
+        return $this->mercadoPago->reembolsar($pago->mp_order_id, $pago->mp_payment_id, $montoCentavos, $idempotencyKey);
+    }
+
+    /**
+     * Asocia la orden consultada con el pago local de su referencia externa.
+     *
+     * @return string|null Resultado que detiene el proceso, o NULL para seguir.
+     */
+    private function vincularOrden(string $externalReference, string $orderId): ?string
+    {
+        return DB::transaction(function () use ($externalReference, $orderId): ?string {
+            $pago = PagoEnLinea::query()
+                ->where('external_reference', $externalReference)
+                ->lockForUpdate()
+                ->first();
+
+            if ($pago === null) {
+                return self::RESULTADO_DESCONOCIDO;
+            }
+
+            if ($pago->mp_order_id === null) {
+                $pago->forceFill(['mp_order_id' => $orderId])->save();
+
+                return null;
+            }
+
+            if ($pago->mp_order_id !== $orderId) {
+                Log::warning('Mercado Pago notificó una orden distinta de la registrada para el pago local.', [
+                    'pago_en_linea_id' => $pago->id,
+                ]);
+
+                return self::RESULTADO_ORDEN_DISTINTA;
+            }
+
+            return null;
+        }, attempts: 3);
+    }
+
+    /**
+     * Traduce un pago de `transactions.payments[]` al formato de `/v1/payments`
+     * que entiende {@see aplicarDetalle()}.
+     *
+     * Estados de Orders → estados heredados: `processed` → `approved`,
+     * `failed` → `rejected`, `canceled` → `cancelled`; `refunded` y
+     * `charged_back` se conservan; `created`, `processing` y `action_required`
+     * quedan como `pending`. Si la orden completa ya está reembolsada o en
+     * contracargo y el pago todavía figura como `processed`, prevalece la orden.
+     *
+     * @param  array<string, mixed>  $pagoOrden
+     * @return array<string, mixed>
+     */
+    private function detalleDePagoDeOrden(array $pagoOrden, string $estadoOrden, string $externalReference, string $currency): array
+    {
+        $estadoPago = $pagoOrden['status'] ?? null;
+
+        if (! is_string($estadoPago) || $estadoPago === '' || strlen($estadoPago) > 40) {
+            throw new UnexpectedValueException('Mercado Pago devolvió un pago de orden sin estado válido.');
+        }
+
+        if ($estadoPago === 'processed' && in_array($estadoOrden, ['refunded', 'charged_back'], true)) {
+            $estadoPago = $estadoOrden;
+        }
+
+        $metodo = is_array($pagoOrden['payment_method'] ?? null) ? $pagoOrden['payment_method'] : [];
+
+        return [
+            'id' => $pagoOrden['id'],
+            'status' => match ($estadoPago) {
+                'processed' => 'approved',
+                'failed' => 'rejected',
+                'canceled' => 'cancelled',
+                'created', 'processing', 'action_required' => 'pending',
+                default => $estadoPago,
+            },
+            'status_detail' => $pagoOrden['status_detail'] ?? null,
+            'external_reference' => $externalReference,
+            'currency_id' => $currency,
+            'transaction_amount' => $pagoOrden['amount'] ?? null,
+            'payment_method_id' => $metodo['id'] ?? null,
+            'payment_type_id' => $metodo['type'] ?? null,
+        ];
+    }
+
+    /**
+     * Exige conceptos válidos cuya suma (precio × cantidad) sea el importe del
+     * pago; Mercado Pago rechaza la orden si no coinciden.
+     *
+     * @param  array<string, mixed>  $datosOrden
+     */
+    private function exigirConceptosQueSumen(array $datosOrden, int $montoCentavos): void
+    {
+        $items = $datosOrden['items'] ?? null;
+
+        if (! is_array($items) || $items === []) {
+            throw new InvalidArgumentException('La orden debe incluir al menos un concepto.');
+        }
+
+        $suma = 0;
+
+        foreach ($items as $item) {
+            $cantidad = is_array($item) ? ($item['quantity'] ?? null) : null;
+            $precio = is_array($item) ? ($item['unit_price'] ?? null) : null;
+
+            if (! is_int($cantidad) || $cantidad < 1 || ! is_string($precio)) {
+                throw new InvalidArgumentException('Cada concepto de la orden necesita cantidad entera y precio en texto.');
+            }
+
+            $suma += Dinero::aCentavos($precio) * $cantidad;
+        }
+
+        if ($suma !== $montoCentavos) {
+            throw new LogicException('La suma de los conceptos no coincide con el importe del pago.');
+        }
     }
 
     private function exigirServicioHabilitado(): void
@@ -377,10 +674,17 @@ class PagoEnLineaService
         return array_intersect_key($detalle, array_flip($campos));
     }
 
+    /**
+     * Solo se redirige al cliente a HTTPS en un dominio de Mercado Pago
+     * (`mercadopago.com` o el de un país, p. ej. `mercadopago.com.mx`).
+     */
     private function esUrlCheckoutValida(string $url): bool
     {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
         return filter_var($url, FILTER_VALIDATE_URL) !== false
-            && strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https';
+            && strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https'
+            && preg_match('/(^|\.)mercadopago\.com(\.(mx|ar|br|co|cl|pe|uy))?$/', $host) === 1;
     }
 
     /**

@@ -23,6 +23,7 @@ class PagoEnLinea extends Model
         'pagable_type',
         'pagable_id',
         'preference_id',
+        'mp_order_id',
         'mp_payment_id',
         'external_reference',
         'estado_mp',
@@ -57,6 +58,17 @@ class PagoEnLinea extends Model
     public function pagable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * URL de Checkout Pro a la que se redirige al cliente: `checkout_url` de la
+     * API de Orders o, en pagos heredados, `init_point` de la preferencia.
+     */
+    public function urlCheckout(): ?string
+    {
+        $url = $this->payload_resumen['checkout_url'] ?? $this->payload_resumen['init_point'] ?? null;
+
+        return is_string($url) && $url !== '' ? $url : null;
     }
 
     /**

@@ -207,6 +207,7 @@ class AnticipoCitaPagoProcessor implements ProcesadorPagoEnLinea
 
             return [
                 'anticipo_id' => (int) $anticipo->getKey(),
+                'order_id' => $pago->mp_order_id,
                 'payment_id' => $pago->mp_payment_id,
                 'idempotency_key' => $anticipo->reembolso_idempotency_key,
             ];
@@ -217,6 +218,7 @@ class AnticipoCitaPagoProcessor implements ProcesadorPagoEnLinea
         }
 
         $respuesta = $this->mercadoPago->reembolsar(
+            $datos['order_id'],
             $datos['payment_id'],
             null,
             $datos['idempotency_key'],

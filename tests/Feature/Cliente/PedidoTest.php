@@ -26,9 +26,9 @@ beforeEach(function (): void {
         'mercadopago.webhook_secret' => 'test-webhook-secret',
     ]);
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-pedido-test',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-test',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDOTEST',
         ], 201),
     ]);
 });
@@ -73,13 +73,20 @@ it('registra el pago aprobado como venta en línea y consume el lote FEFO sin ca
 
 it('cancela y solicita reembolso si el pago se aprueba después de agotarse las existencias', function (): void {
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-pedido-test',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-test',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDOTEST',
         ], 201),
-        'api.mercadopago.com/v1/payments/12345/refunds' => Http::response([
-            'id' => 987,
-            'status' => 'approved',
+        'api.mercadopago.com/v1/orders/ORD01PEDIDOTEST/refund' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'status' => 'refunded',
+            'status_detail' => 'refunded',
+            'transactions' => ['refunds' => [[
+                'id' => 'REF01PEDIDOTEST',
+                'transaction_id' => '12345',
+                'amount' => '80.00',
+                'status' => 'processed',
+            ]]],
         ], 201),
     ]);
     $cuenta = UserFactory::new()->propietario()->create();
@@ -102,8 +109,9 @@ it('cancela y solicita reembolso si el pago se aprueba después de agotarse las 
     $this->assertDatabaseCount('ventas', 0);
     Http::assertSent(fn (Request $request): bool => str_ends_with(
         $request->url(),
-        '/v1/payments/12345/refunds',
-    ) && $request->hasHeader('X-Idempotency-Key', $pago->idempotency_key.'-sin-existencias'));
+        '/v1/orders/ORD01PEDIDOTEST/refund',
+    ) && $request->hasHeader('X-Idempotency-Key', $pago->idempotency_key.'-sin-existencias')
+        && $request->body() === '');
 });
 
 it('no permite que una cuenta consulte el pedido de otra', function (): void {
@@ -138,6 +146,61 @@ it('muestra el recibo animado solo al volver de Mercado Pago con el pago aprobad
         ->assertSee('Pago exitoso')
         ->assertSee('98765')
         ->assertSee('Tarjeta de crédito');
+});
+
+it('confirma el pedido al volver de Mercado Pago consultando la orden registrada, no la URL', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(5)->create([
+        'precio_venta' => '80.00',
+        'publicado_tienda' => true,
+    ]);
+    $pedido = app(PedidoService::class)->crear($cuenta, [$producto->id => '1']);
+    $pago = $pedido->pagoEnLinea;
+
+    Http::fake([
+        'api.mercadopago.com/v1/orders/ORD01PEDIDOTEST' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'status' => 'processed',
+            'currency' => 'MXN',
+            'external_reference' => $pago->external_reference,
+            'transactions' => ['payments' => [[
+                'id' => 'PAY01RETORNO',
+                'amount' => '80.00',
+                'status' => 'processed',
+                'status_detail' => 'accredited',
+                'payment_method' => ['id' => 'master', 'type' => 'debit_card'],
+            ]]],
+        ]),
+    ]);
+
+    $this->actingAs($cuenta)
+        ->get(route('cliente.pagos.retorno', [
+            'external_reference' => $pago->external_reference,
+            'order_id' => 'ORD01AJENA',
+            'status' => 'rejected',
+        ]))
+        ->assertRedirect(route('cliente.pedidos.show', $pedido));
+
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'ORD01AJENA'));
+
+    expect($pedido->fresh()->estado)->toBe(Pedido::ESTADO_PAGADO)
+        ->and($pago->fresh()->mp_payment_id)->toBe('PAY01RETORNO')
+        ->and($pago->fresh()->datosRecibo()['metodo'])->toBe('Tarjeta de débito');
+});
+
+it('rechaza un identificador de orden mal formado en el retorno', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(5)->create(['publicado_tienda' => true]);
+    $pedido = app(PedidoService::class)->crear($cuenta, [$producto->id => '1']);
+
+    $this->actingAs($cuenta)
+        ->get(route('cliente.pagos.retorno', [
+            'external_reference' => $pedido->pagoEnLinea->external_reference,
+            'order_id' => '../v1/payments/1',
+        ]))
+        ->assertSessionHasErrors('order_id');
+
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/v1/orders/'));
 });
 
 it('no muestra el recibo si el pago no está aprobado aunque exista el aviso de retorno', function (): void {
@@ -237,13 +300,20 @@ it('deniega a recepción reembolsar y evita cancelar un pedido pagado', function
 
 it('reembolsa un pedido desde administración y reingresa existencias a los lotes', function (): void {
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-pedido-reembolso',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-reembolso',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDOTEST',
         ], 201),
-        'api.mercadopago.com/v1/payments/12345/refunds' => Http::response([
-            'id' => 987,
-            'status' => 'approved',
+        'api.mercadopago.com/v1/orders/ORD01PEDIDOTEST/refund' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'status' => 'refunded',
+            'status_detail' => 'refunded',
+            'transactions' => ['refunds' => [[
+                'id' => 'REF01PEDIDOTEST',
+                'transaction_id' => '12345',
+                'amount' => '80.00',
+                'status' => 'processed',
+            ]]],
         ], 201),
     ]);
     $cuenta = UserFactory::new()->propietario()->create();
@@ -283,9 +353,9 @@ it('reembolsa un pedido desde administración y reingresa existencias a los lote
 
 it('procesa desde Mercado Pago el pedido asociado y aplica la venta una sola vez', function (): void {
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-pedido-webhook',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-webhook',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDOTEST',
         ], 201),
     ]);
     $cuenta = UserFactory::new()->propietario()->create();
@@ -294,27 +364,35 @@ it('procesa desde Mercado Pago el pedido asociado y aplica la venta una sola vez
     $pago = $pedido->pagoEnLinea;
 
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-pedido-webhook',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-webhook',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDOTEST',
         ], 201),
-        'api.mercadopago.com/v1/payments/12345' => Http::response([
-            'id' => '12345',
-            'status' => 'approved',
+        'api.mercadopago.com/v1/orders/ORD01PEDIDOTEST' => Http::response([
+            'id' => 'ORD01PEDIDOTEST',
+            'status' => 'processed',
             'status_detail' => 'accredited',
-            'payment_method_id' => 'visa',
-            'payment_type_id' => 'credit_card',
-            'currency_id' => 'MXN',
-            'transaction_amount' => 80.00,
+            'currency' => 'MXN',
+            'total_amount' => '80.00',
+            'total_paid_amount' => '80.00',
             'external_reference' => $pago->external_reference,
-            'date_approved' => now()->toIso8601String(),
+            'transactions' => ['payments' => [[
+                'id' => 'PAY01PEDIDOTEST',
+                'amount' => '80.00',
+                'paid_amount' => '80.00',
+                'status' => 'processed',
+                'status_detail' => 'accredited',
+                'payment_method' => ['id' => 'visa', 'type' => 'credit_card'],
+            ]]],
         ]),
     ]);
 
     $servicioPagos = app(PagoEnLineaService::class);
 
-    expect($servicioPagos->procesarNotificacion('12345', $pago->external_reference))->toBe('procesado')
-        ->and($servicioPagos->procesarNotificacion('12345', $pago->external_reference))->toBe(PagoEnLineaService::RESULTADO_SIN_CAMBIOS)
+    expect($servicioPagos->procesarNotificacionOrden('ORD01PEDIDOTEST', $pago->external_reference))->toBe('procesado')
+        ->and($servicioPagos->procesarNotificacionOrden('ORD01PEDIDOTEST', $pago->external_reference))->toBe(PagoEnLineaService::RESULTADO_SIN_CAMBIOS)
+        ->and($pago->fresh()->mp_payment_id)->toBe('PAY01PEDIDOTEST')
+        ->and($pago->fresh()->payload_resumen['payment_type_id'])->toBe('credit_card')
         ->and($pedido->fresh()->estado)->toBe(Pedido::ESTADO_PAGADO)
         ->and(Venta::query()->count())->toBe(1)
         ->and((float) $producto->lotes()->sole()->fresh()->cantidad_disponible)->toBe(1.0);

@@ -70,16 +70,17 @@ it('permite agregar un producto publicado al carrito y rechaza productos ocultos
         ->assertNotFound();
 });
 
-it('crea el pedido con precios de la base, reserva de 30 minutos y preferencia Checkout Pro', function (): void {
+it('crea el pedido con precios de la base, reserva de 30 minutos y orden de Checkout Pro', function (): void {
     config([
         'mercadopago.access_token' => 'test-access-token',
         'mercadopago.webhook_secret' => 'test-webhook-secret',
     ]);
     Http::preventStrayRequests();
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-pedido-123',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-123',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01PEDIDO123',
+            'status' => 'created',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDO123',
         ], 201),
     ]);
     $this->travelTo(now()->setDate(2026, 12, 10)->setTime(12, 0));
@@ -92,7 +93,7 @@ it('crea el pedido con precios de la base, reserva de 30 minutos y preferencia C
     $this->actingAs($cuenta)
         ->withSession(['carrito' => [$producto->id => '2.500']])
         ->post(route('cliente.pedidos.store'))
-        ->assertRedirect('https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido-123')
+        ->assertRedirect('https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDO123')
         ->assertSessionMissing('carrito');
 
     $pedido = Pedido::query()->with('detalles', 'pagoEnLinea')->sole();
@@ -106,15 +107,15 @@ it('crea el pedido con precios de la base, reserva de 30 minutos y preferencia C
         ->and($pedido->detalles->sole()->precio_unitario)->toBe('80.00')
         ->and($pedido->detalles->sole()->total)->toBe('200.00')
         ->and($pedido->pagoEnLinea->monto)->toBe(20000)
-        ->and($pedido->pagoEnLinea->preference_id)->toBe('preferencia-pedido-123');
+        ->and($pedido->pagoEnLinea->mp_order_id)->toBe('ORD01PEDIDO123');
 
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.mercadopago.com/checkout/preferences'
-        && $request->data()['items'][0]['unit_price'] === 200.0
-        && $request->data()['expires'] === true
-        && $request->data()['payment_methods']['excluded_payment_types'] === [
-            ['id' => 'ticket'],
-            ['id' => 'atm'],
-        ]);
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.mercadopago.com/v1/orders'
+        && $request->data()['total_amount'] === '200.00'
+        && $request->data()['items'][0]['unit_price'] === '200.00'
+        && $request->data()['items'][0]['quantity'] === 1
+        && $request->data()['payer'] === ['email' => $cuenta->email]
+        && $request->data()['expiration_time'] === 'PT30M'
+        && $request->data()['config']['payment_method']['not_allowed_types'] === ['ticket', 'atm']);
 });
 
 it('no crea pedidos si los pagos en línea están deshabilitados', function (): void {
@@ -142,9 +143,9 @@ it('impide consumir existencias ya reservadas por otro pedido', function (): voi
         'mercadopago.webhook_secret' => 'test-webhook-secret',
     ]);
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-pedido',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-pedido',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01PEDIDO',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01PEDIDO',
         ], 201),
     ]);
     $producto = ProductoFactory::new()->conStock(5)->create(['publicado_tienda' => true]);
