@@ -34,6 +34,32 @@ export function registrarNavegacion(Alpine) {
         },
     }));
 
+    // Panel «Menú» del personal en móvil: <dialog> modal con todas las secciones del sidebar.
+    Alpine.data('menuMovil', () => ({
+        abierto: false,
+
+        abrir() {
+            this.$refs.dialogo.showModal();
+            this.abierto = true;
+        },
+
+        cerrar() {
+            this.$refs.dialogo.close();
+        },
+
+        // Escape, el botón «Cerrar» o un clic fuera terminan aquí por el evento `close`.
+        alCerrar() {
+            this.abierto = false;
+        },
+
+        // Un clic en el fondo oscurecido llega al propio <dialog>, no a su contenido.
+        clicFuera(event) {
+            if (event.target === this.$refs.dialogo) {
+                this.cerrar();
+            }
+        },
+    }));
+
     // Menú lateral del portal administrativo: colapsable, con tooltips e indicador deslizante.
     Alpine.data('sidebarPortal', () => ({
         init() {

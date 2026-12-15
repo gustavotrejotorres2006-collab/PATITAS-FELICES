@@ -78,16 +78,21 @@ class BladeLayoutsTest extends TestCase
         $this->assertSame(2, substr_count($html, 'action="'.route('logout').'"'));
     }
 
-    public function test_portal_sidebar_is_collapsible_and_the_client_floating_bar_is_not_in_the_portal(): void
+    public function test_portal_sidebar_is_collapsible_and_mobile_has_the_staff_bar_with_the_menu_instead_of_the_cart(): void
     {
         $usuario = User::factory()->make(['name' => 'Marta Gómez']);
+        $usuario->setRelation('role', new Role(['nombre' => 'Administrador']));
 
         $this->actingAs($usuario)
             ->view('portal.dashboard', $this->datosDelResumen())
             ->assertSee('x-data="sidebarPortal"', false)
             ->assertSee('portal-sidebar', false)
             ->assertSee('data-etiqueta="Cerrar sesión"', false)
-            ->assertDontSee('nav-liquido-vidrio', false);
+            ->assertSee('x-data="menuMovil"', false)
+            ->assertSee('nav-liquido-vidrio', false)
+            ->assertSee('aria-controls="menu-movil"', false)
+            ->assertDontSee('Secciones del portal" class="flex gap-2 overflow-x-auto', false)
+            ->assertDontSee('href="'.route('cliente.carrito.index').'"', false);
     }
 
     /**

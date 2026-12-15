@@ -539,6 +539,45 @@ html.lenis body {
     }
 }
 
+/*
+ * Panel «Menú» del personal en móvil: <dialog> modal flotante sobre la barra
+ * inferior, con el mismo contenido del sidebar. Sin animación de entrada (la
+ * agrega Animaciones); mientras está abierto la página de fondo no se desplaza.
+ */
+@layer components {
+    .menu-movil {
+        position: fixed;
+        inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)) 0.75rem;
+        width: auto;
+        max-width: 32rem;
+        max-height: min(85dvh, 46rem);
+        margin: 0 auto;
+        padding: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--color-tarjeta-borde);
+        border-radius: 24px;
+        background: var(--color-tarjeta);
+        color: var(--color-on-surface);
+        box-shadow: 0 24px 48px -12px rgb(16 24 40 / 0.35);
+    }
+
+    .menu-movil[open] { display: flex; }
+
+    .menu-movil::backdrop {
+        background: rgb(8 10 12 / 0.5);
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+    }
+
+    html:has(.menu-movil[open]) { overflow: hidden; }
+
+    .menu-movil__boton--activo {
+        background: var(--color-primary-container);
+        color: var(--color-on-primary);
+    }
+}
+
 /* Menú lateral flotante del portal administrativo (escritorio) */
 @layer components {
     .portal-sidebar {
