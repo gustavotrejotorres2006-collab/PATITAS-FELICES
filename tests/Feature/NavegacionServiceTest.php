@@ -80,3 +80,37 @@ it('marca el botón «Menú» cuando la sección actual no está en la barra', f
     'Inventario, solo en el menú' => ['portal.inventario.index', true],
     'Agenda, en la barra' => ['portal.citas.index', false],
 ]);
+
+it('agrupa la navegación del personal por categorías según el rol', function (string $rol, array $grupos): void {
+    $servicio = new NavegacionService(Request::create('/'));
+    $navegacion = $servicio->navegacionPersonal(navegacionUsuario($rol));
+
+    $claves = array_column(array_filter($navegacion, fn (array $entrada): bool => $entrada['tipo'] === 'grupo'), 'clave');
+
+    expect(array_values($claves))->toBe($grupos)
+        ->and($servicio->aplanar($navegacion))->toBe($servicio->enlacesPersonal(navegacionUsuario($rol)));
+})->with([
+    'Administrador' => ['Administrador', ['agenda', 'pacientes', 'ventas', 'inventario', 'administracion']],
+    'Recepcionista' => ['Recepcionista', ['agenda', 'pacientes', 'ventas']],
+    'Veterinario, sin grupos' => ['Veterinario', []],
+]);
+
+it('marca solo la sección más concreta de la página actual y abre su grupo', function (string $ruta, string $activa, string $grupo): void {
+    $peticion = Request::create('/');
+    $peticion->setRouteResolver(fn () => Route::getRoutes()->getByName($ruta));
+    $servicio = new NavegacionService($peticion);
+    $navegacion = $servicio->navegacionPersonal(navegacionUsuario('Administrador'));
+
+    $activas = array_filter($servicio->aplanar($navegacion), fn (array $enlace): bool => $enlace['active']);
+    $gruposAbiertos = array_filter($navegacion, fn (array $entrada): bool => $entrada['tipo'] === 'grupo' && $entrada['active']);
+
+    expect(array_column($activas, 'route'))->toBe([$activa])
+        ->and(array_column($gruposAbiertos, 'clave'))->toBe([$grupo]);
+})->with([
+    'Agendar cita gana a Agenda' => ['portal.citas.create', 'portal.citas.create', 'agenda'],
+    'Agenda' => ['portal.citas.index', 'portal.citas.index', 'agenda'],
+    'Registrar entrada gana a Compras e Inventario' => ['portal.inventario.compras.create', 'portal.inventario.compras.create', 'inventario'],
+    'Compras gana a Inventario' => ['portal.inventario.compras.index', 'portal.inventario.compras.index', 'inventario'],
+    'Mascotas de un propietario' => ['portal.propietarios.mascotas.create', 'portal.mascotas.index', 'pacientes'],
+    'Cobrar una venta' => ['portal.ventas.create', 'portal.ventas.create', 'ventas'],
+]);

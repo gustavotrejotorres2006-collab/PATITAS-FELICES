@@ -9,12 +9,14 @@
       Escape, con el botón «Cerrar» o tocando fuera (`menuMovil` en
       resources/js/navegacion.js).
 
-    Parámetros: `enlaces` (lista completa del rol).
+    Parámetros: `navegacion` (NavegacionService::navegacionPersonal: enlaces sueltos
+    y grupos plegables; el grupo de la sección actual llega abierto).
 --}}
 @php
-    $navegacion = app(\App\Services\NavegacionService::class);
-    $principales = $navegacion->principales($enlaces);
-    $seccionEnMenu = $navegacion->seccionActivaEnMenu($enlaces);
+    $servicioNavegacion = app(\App\Services\NavegacionService::class);
+    $enlaces = $servicioNavegacion->aplanar($navegacion);
+    $principales = $servicioNavegacion->principales($enlaces);
+    $seccionEnMenu = $servicioNavegacion->seccionActivaEnMenu($enlaces);
     $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
 @endphp
 
@@ -65,7 +67,7 @@
 
         <nav aria-label="Secciones del portal" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
             <div class="flex flex-col gap-1">
-                @include('portal.partials.navigation', ['enlaces' => $enlaces, 'variante' => 'menu'])
+                @include('portal.partials.navigation', ['enlaces' => $navegacion, 'variante' => 'menu'])
             </div>
         </nav>
 

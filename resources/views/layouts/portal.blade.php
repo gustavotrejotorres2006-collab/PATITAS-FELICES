@@ -1,6 +1,6 @@
 @php
     $navegacion = app(\App\Services\NavegacionService::class);
-    $enlacesPersonal = $navegacion->enlacesPersonal(auth()->user());
+    $navegacionPersonal = $navegacion->navegacionPersonal(auth()->user());
 @endphp
 <!DOCTYPE html>
 <html lang="es" class="dark">
@@ -35,7 +35,7 @@
 
         <div data-oculto-por-preloader class="min-h-screen">
             <x-sidebar-flotante
-                :enlaces="$enlacesPersonal"
+                :enlaces="$navegacionPersonal"
                 :inicio="route('home')"
                 subtitulo="Portal de gestión"
                 etiqueta="Navegación del portal"
@@ -97,8 +97,8 @@
         </div>
 
         @auth
-            @if (count($enlacesPersonal) > 0)
-                @include('portal.partials.menu-movil', ['enlaces' => $enlacesPersonal])
+            @if (count($navegacionPersonal) > 0)
+                @include('portal.partials.menu-movil', ['navegacion' => $navegacionPersonal])
             @endif
         @endauth
 
