@@ -225,9 +225,12 @@ it('pinta los valores finales de los contadores y el preloader sin depender del 
         ->assertSee('x-cascada', false)
         ->assertSee('x-contador data-contador="2"', false);
 
-    // El script del <head> que decide el preloader lleva el nonce de la CSP.
+    // El script del <head> que decide el preloader lleva el nonce de la CSP (sin depender
+    // de la sangría ni de los saltos de línea del layout).
     preg_match("/'nonce-([A-Za-z0-9]+)'/", $respuesta->headers->get('Content-Security-Policy'), $nonce);
-    expect($respuesta->getContent())
-        ->toMatch('/<p\s[^>]*data-contador="2"[^>]*>2<\/p>/')
-        ->toContain('<script nonce="'.$nonce[1].'">'."\n".'            try {');
+    preg_match('/<script\b([^>]*)>(?:(?!<\/script>).)*?portal-preloader/s', $respuesta->getContent(), $scriptDelPreloader);
+
+    expect($respuesta->getContent())->toMatch('/<p\s[^>]*data-contador="2"[^>]*>\s*2\s*<\/p>/')
+        ->and($scriptDelPreloader)->not->toBeEmpty()
+        ->and($scriptDelPreloader[1])->toContain('nonce="'.$nonce[1].'"');
 });

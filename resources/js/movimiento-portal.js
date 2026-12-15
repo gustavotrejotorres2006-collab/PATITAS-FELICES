@@ -48,6 +48,11 @@ const revelarPagina = () => {
         return Promise.resolve();
     }
 
+    // Mientras el preloader tapa la página, su contenido no recibe foco ni clics.
+    const contenido = document.querySelectorAll('[data-oculto-por-preloader]');
+
+    contenido.forEach((elemento) => { elemento.inert = true; });
+
     // Los 800 ms se cuentan desde el inicio de la navegación, no desde que cargó este módulo.
     return esperar(Math.max(0, 800 - performance.now())).then(() => {
         const salida = preloader.animate([
@@ -55,10 +60,16 @@ const revelarPagina = () => {
             { clipPath: 'circle(0% at 100% 100%)', opacity: 0 },
         ], { duration: 700, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
 
-        salida.finished.then(() => {
+        // El contenido vuelve a recibir foco cuando el preloader ya no tapa nada.
+        const liberar = () => {
+            contenido.forEach((elemento) => { elemento.inert = false; });
             delete raiz.dataset.preloader;
+        };
+
+        salida.finished.then(() => {
+            liberar();
             salida.cancel();
-        }).catch(() => {});
+        }).catch(liberar);
 
         // La cascada arranca cuando ya se descubrió parte del contenido.
         return esperar(250);
@@ -163,14 +174,27 @@ const prepararContador = (el) => {
         maximumFractionDigits: formato.decimales,
         useGrouping: formato.agrupado,
     });
+    /*
+     * Los lectores de pantalla siempre leen el valor final: el número que cuenta va en un
+     * <span aria-hidden> y el valor del servidor en un <span class="sr-only">. Al terminar
+     * se devuelve el texto original como un solo nodo.
+     */
+    const animado = document.createElement('span');
+    const accesible = document.createElement('span');
+
+    animado.setAttribute('aria-hidden', 'true');
+    accesible.className = 'sr-only';
+    accesible.textContent = textoFinal;
+
     const pintar = (valor) => {
-        el.textContent = `${formato.prefijo}${numero.format(valor)}${formato.sufijo}`;
+        animado.textContent = `${formato.prefijo}${numero.format(valor)}${formato.sufijo}`;
     };
     const duracion = 900;
     let inicio = null;
 
     // Se pinta 0 de inmediato para que el valor final no se vea antes de empezar la cuenta.
     pintar(0);
+    el.replaceChildren(animado, accesible);
 
     const paso = (ahora) => {
         inicio ??= ahora;

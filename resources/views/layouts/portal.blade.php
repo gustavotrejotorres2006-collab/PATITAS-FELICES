@@ -50,7 +50,7 @@
         @stack('head')
     </head>
     <body class="min-h-screen bg-lienzo font-sans text-on-surface antialiased">
-        <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-container-lowest focus:px-4 focus:py-3 focus:text-primary focus:shadow-lg">
+        <a href="#contenido" data-oculto-por-preloader class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-container-lowest focus:px-4 focus:py-3 focus:text-primary focus:shadow-lg">
             Saltar al contenido
         </a>
 
@@ -65,7 +65,7 @@
             </div>
         </div>
 
-        <div class="min-h-screen">
+        <div data-oculto-por-preloader class="min-h-screen">
             <aside x-data="sidebarPortal" class="portal-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col rounded-[24px] border border-tarjeta-borde bg-tarjeta text-on-surface shadow-lg md:flex">
                 <button
                     type="button"
