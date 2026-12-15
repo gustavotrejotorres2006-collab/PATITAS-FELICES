@@ -24,7 +24,8 @@ class BladeLayoutsTest extends TestCase
             ->assertOk()
             ->assertSee('Cuidado veterinario')
             ->assertSee('Servicios')
-            ->assertSee('Portal del personal')
+            ->assertSee('Iniciar sesión')
+            ->assertDontSee('Portal del personal')
             ->assertSee('Saltar al contenido')
             ->assertSee('nunito-sans-400-normal');
     }

@@ -14,6 +14,11 @@
 --}}
 @extends('layouts.public')
 
+{{-- Con sesión, el botón «Ir a mi cuenta» / «Ir al portal» de esta página sustituye al acceso del layout. --}}
+@auth
+    @section('sin-acceso', '1')
+@endauth
+
 @section('header-actions')
     @auth
         @php
