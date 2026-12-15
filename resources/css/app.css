@@ -29,6 +29,12 @@
     --color-error-container: #ffdad6;
     --color-on-error: #ffffff;
     --color-on-error-container: #93000a;
+    --color-lienzo: #f4f5f7;
+    --color-tarjeta: #ffffff;
+    --color-tarjeta-borde: rgb(228 228 231 / 0.7);
+    --color-banner: #111315;
+    --color-esmeralda: #10b981;
+    --color-on-esmeralda: #04130d;
     --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --spacing-space-xs: 0.25rem;
@@ -67,6 +73,9 @@ html.dark {
     --color-error-container: #6b2026;
     --color-on-error: #690005;
     --color-on-error-container: #ffdad6;
+    --color-lienzo: #0d0f10;
+    --color-tarjeta: #16181b;
+    --color-tarjeta-borde: rgb(255 255 255 / 0.1);
 }
 
 html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td) {
@@ -603,6 +612,51 @@ html.lenis body {
     .portal-nav::-webkit-scrollbar { display: none; }
 }
 
+/*
+ * Estética Bento del panel administrativo: tarjetas de 24 px sobre el lienzo
+ * gris del área de trabajo. Los colores salen de los tokens `lienzo`,
+ * `tarjeta` y `tarjeta-borde`, que cambian con el tema claro/oscuro.
+ *
+ * La tarjeta interactiva solo anima `translate` y `box-shadow` (no
+ * `transition-all`): así no compite con las animaciones de entrada que se
+ * enganchan en `[data-bento-card]` y escriben `transform`/`opacity`.
+ */
+@layer components {
+    .tarjeta-bento {
+        border-radius: 24px;
+        border: 1px solid var(--color-tarjeta-borde);
+        background: var(--color-tarjeta);
+        box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.1);
+    }
+
+    html.dark .tarjeta-bento {
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    }
+
+    .tarjeta-bento-interactiva {
+        transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms ease;
+    }
+
+    @media (hover: hover) {
+        .tarjeta-bento-interactiva:hover {
+            translate: 0 -0.25rem;
+            border-color: color-mix(in srgb, var(--color-tarjeta-borde) 40%, var(--color-outline-variant));
+            box-shadow: 0 2px 4px rgb(16 24 40 / 0.05), 0 20px 40px -16px rgb(16 24 40 / 0.22);
+        }
+
+        html.dark .tarjeta-bento-interactiva:hover {
+            box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 20px 40px -16px rgb(0 0 0 / 0.8);
+        }
+    }
+
+    .tarjeta-bento-interactiva:focus-visible {
+        outline: 2px solid var(--color-secondary);
+        outline-offset: 3px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .nav-liquido-tab, .nav-liquido-etiqueta, .portal-sidebar, .portal-contenido, .portal-indicador, .portal-etiqueta, .portal-toggle svg { transition: none; }
+    .tarjeta-bento-interactiva { transition: box-shadow 150ms ease, border-color 150ms ease; }
+    .tarjeta-bento-interactiva:hover { translate: none; }
 }

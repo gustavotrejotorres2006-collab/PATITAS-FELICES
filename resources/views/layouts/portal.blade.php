@@ -21,20 +21,20 @@
         @vite(['resources/css/app.css', 'resources/js/theme.js'])
         @stack('head')
     </head>
-    <body class="min-h-screen bg-surface font-sans text-on-surface antialiased">
+    <body class="min-h-screen bg-lienzo font-sans text-on-surface antialiased">
         <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-container-lowest focus:px-4 focus:py-3 focus:text-primary focus:shadow-lg">
             Saltar al contenido
         </a>
 
         <div class="min-h-screen">
-            <aside x-data="sidebarPortal" class="portal-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col rounded-3xl border border-outline-variant/50 bg-surface-container-lowest text-on-surface shadow-lg md:flex">
+            <aside x-data="sidebarPortal" class="portal-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col rounded-[24px] border border-tarjeta-borde bg-tarjeta text-on-surface shadow-lg md:flex">
                 <button
                     type="button"
                     x-ref="alternar"
                     x-on:click="alternar"
                     aria-expanded="true"
                     aria-label="Contraer menú lateral"
-                    class="portal-toggle absolute -right-3.5 top-6 z-10 grid size-7 place-items-center rounded-full border border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant shadow transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    class="portal-toggle absolute -right-3.5 top-6 z-10 grid size-7 place-items-center rounded-full border border-tarjeta-borde bg-tarjeta text-on-surface-variant shadow transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
                     <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
                 </button>
@@ -64,7 +64,7 @@
             </aside>
 
             <div class="portal-contenido flex min-h-screen min-w-0 flex-col">
-                <header class="sticky top-0 z-20 border-b border-outline-variant/50 bg-surface-container-lowest/95 backdrop-blur">
+                <header class="sticky top-0 z-20 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
                     {{--
                         En móvil la cabecera se envuelve: primera fila con el título y la cuenta,
                         segunda fila con las acciones de la página. Desde `md` vuelve a una sola fila.
@@ -114,7 +114,7 @@
                     </div>
                 </main>
 
-                <footer class="border-t border-outline-variant/50 px-4 py-4 text-center text-xs text-on-surface-variant sm:px-6 lg:px-8">
+                <footer class="border-t border-tarjeta-borde px-4 py-4 text-center text-xs text-on-surface-variant sm:px-6 lg:px-8">
                     Portal privado · Patitas Felices
                 </footer>
             </div>
