@@ -10,7 +10,7 @@ const esClicNormal = (event) => event.button === 0
     && !event.shiftKey
     && !event.altKey;
 
-// Deja correr la animaciÃ³n del cambio de pestaÃ±a antes de cargar la pÃ¡gina destino.
+// Deja correr la animación del cambio de pestaña antes de cargar la página destino.
 const navegarTrasAnimacion = (destino) => {
     window.setTimeout(() => {
         window.location.href = destino;
@@ -18,7 +18,7 @@ const navegarTrasAnimacion = (destino) => {
 };
 
 export function registrarNavegacion(Alpine) {
-    // Barra flotante del portal de clientes: la pestaÃ±a pulsada se expande y la anterior se contrae.
+    // Barra flotante del portal de clientes: la pestaña pulsada se expande y la anterior se contrae.
     Alpine.data('navLiquido', () => ({
         ir(event) {
             const enlace = event.currentTarget;
@@ -34,7 +34,7 @@ export function registrarNavegacion(Alpine) {
         },
     }));
 
-    // MenÃº lateral del portal administrativo: colapsable, con tooltips e indicador deslizante.
+    // Menú lateral del portal administrativo: colapsable, con tooltips e indicador deslizante.
     Alpine.data('sidebarPortal', () => ({
         init() {
             this.sincronizarBoton();
@@ -53,7 +53,7 @@ export function registrarNavegacion(Alpine) {
             try {
                 localStorage.setItem('portal-sidebar', raiz.dataset.sidebar);
             } catch (error) {
-                console.warn('No se pudo guardar el estado del menÃº lateral.', error);
+                console.warn('No se pudo guardar el estado del menú lateral.', error);
             }
         },
 
@@ -61,7 +61,7 @@ export function registrarNavegacion(Alpine) {
             const boton = this.$refs.alternar;
 
             boton.setAttribute('aria-expanded', this.colapsado ? 'false' : 'true');
-            boton.setAttribute('aria-label', this.colapsado ? 'Expandir menÃº lateral' : 'Contraer menÃº lateral');
+            boton.setAttribute('aria-label', this.colapsado ? 'Expandir menú lateral' : 'Contraer menú lateral');
         },
 
         colocarIndicador(item, animar = true) {
@@ -76,7 +76,7 @@ export function registrarNavegacion(Alpine) {
             indicador.style.opacity = '1';
 
             if (!animar) {
-                // Fuerza el cÃ¡lculo de estilos para que la siguiente asignaciÃ³n sÃ­ se anime.
+                // Fuerza el cálculo de estilos para que la siguiente asignación sí se anime.
                 void indicador.offsetHeight;
                 indicador.classList.remove('sin-transicion');
             }
