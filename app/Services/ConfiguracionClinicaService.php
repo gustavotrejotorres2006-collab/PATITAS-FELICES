@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ConfiguracionClinica;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -59,31 +60,27 @@ class ConfiguracionClinicaService
     /**
      * Destino de los botones «Agendar» del sitio público.
      *
-     * Usa el primer medio de contacto disponible, en orden: WhatsApp (con un
-     * mensaje inicial), teléfono y correo. Si no hay ninguno, apunta a la
-     * sección de contacto del pie de la página.
+     * Las citas se agendan en línea desde `mi-cuenta`, nunca por WhatsApp:
+     * - Sin sesión: crear la cuenta de cliente (`registro`), que ofrece
+     *   Google, el registro con correo y el enlace para iniciar sesión.
+     * - Cuenta de cliente (Propietario): el formulario para agendar
+     *   (`cliente.citas.create`).
+     * - Personal de la clínica: su pantalla de inicio del portal.
      *
-     * @param  array{telefono: ?string, whatsapp: ?string, correo: ?string, direccion: ?string, horario: ?string, facebook_url: ?string, instagram_url: ?string}|null  $contacto
+     * `externo` se conserva para la vista: siempre es falso porque todos los
+     * destinos son del propio sitio.
+     *
      * @return array{url: string, externo: bool}
      */
-    public function destinoParaAgendar(?array $contacto = null): array
+    public function destinoParaAgendar(?User $usuario = null): array
     {
-        $contacto ??= $this->contacto();
-        $whatsapp = preg_replace('/\D+/', '', (string) $contacto['whatsapp']);
-        $telefono = preg_replace('/[^\d+]/', '', (string) $contacto['telefono']);
-
-        return match (true) {
-            filled($whatsapp) => [
-                'url' => 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Hola, me gustaría agendar una consulta para mi mascota.'),
-                'externo' => true,
-            ],
-            filled($telefono) => ['url' => 'tel:'.$telefono, 'externo' => false],
-            filled($contacto['correo']) => [
-                'url' => 'mailto:'.$contacto['correo'].'?subject='.rawurlencode('Agendar una consulta'),
-                'externo' => false,
-            ],
-            default => ['url' => '#contacto', 'externo' => false],
+        $ruta = match (true) {
+            $usuario === null => 'registro',
+            $usuario->esPropietario() => 'cliente.citas.create',
+            default => $usuario->portalHomeRouteName(),
         };
+
+        return ['url' => route($ruta), 'externo' => false];
     }
 
     /**

@@ -4,7 +4,7 @@
 @section('meta-description', 'Conoce '.(config('clinica.nombre') ?: 'Patitas Felices').': atención veterinaria cercana para el bienestar de tus mascotas.')
 
 @php
-    $destinoAgendar = app(\App\Services\ConfiguracionClinicaService::class)->destinoParaAgendar();
+    $destinoAgendar = app(\App\Services\ConfiguracionClinicaService::class)->destinoParaAgendar(auth()->user());
 @endphp
 
 @push('head')
