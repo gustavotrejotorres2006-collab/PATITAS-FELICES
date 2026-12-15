@@ -114,6 +114,22 @@ it('crea el catálogo aunque haya datos de ejemplo con los mismos nombres y lo c
     expect(Servicio::query()->where('nombre', 'Consulta general')->value('codigo'))->toBe('SRV-CON-001');
 });
 
+it('publica la fotografía con créditos de cada producto del catálogo del repositorio', function (): void {
+    app()->when(CatalogoInicialService::class)
+        ->needs('$directorioCatalogo')
+        ->give(database_path('data/catalogo-inicial'));
+    $creditos = File::get(database_path('data/catalogo-inicial/CREDITOS.md'));
+
+    $this->artisan('catalogo-inicial:cargar')
+        ->expectsOutputToContain(sprintf('productos (%d con fotografía).', count($this->catalogo['productos'])))
+        ->assertSuccessful();
+
+    foreach ($this->catalogo['productos'] as $producto) {
+        expect($creditos)->toContain('`'.$producto['foto'].'`');
+        Storage::disk('public')->assertExists('productos/catalogo/'.$producto['foto']);
+    }
+});
+
 it('exige --force y confirmación en producción', function (): void {
     app()->detectEnvironment(fn (): string => 'production');
 
