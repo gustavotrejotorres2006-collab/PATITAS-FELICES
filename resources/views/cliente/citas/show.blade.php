@@ -1,5 +1,7 @@
 @extends('layouts.cliente')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Detalle de cita')
 
 @section('content')
@@ -21,7 +23,7 @@
             <dl class="grid gap-2 text-sm sm:grid-cols-2">
                 <div class="flex flex-col gap-1">
                     <dt class="font-semibold text-on-surface-variant">Monto</dt>
-                    <dd class="font-bold text-on-surface">${{ number_format((float) $anticipo->monto, 2) }} MXN</dd>
+                    <dd class="font-bold text-on-surface">{{ FormatoNumero::moneda((float) $anticipo->monto) }} MXN</dd>
                 </div>
                 <div class="flex flex-col gap-1">
                     <dt class="font-semibold text-on-surface-variant">Estado</dt>

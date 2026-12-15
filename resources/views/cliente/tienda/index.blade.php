@@ -48,7 +48,7 @@
                                 @endif
                                 <h2 class="text-lg font-bold text-primary group-hover:underline">{{ $producto->nombre }}</h2>
                                 <p class="line-clamp-3 text-sm leading-6 text-on-surface-variant">{{ $producto->descripcion_tienda }}</p>
-                                <p class="mt-auto pt-2 text-lg font-bold text-on-surface">${{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
+                                <p class="mt-auto pt-2 text-lg font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
                             </div>
                         </a>
                         <div class="flex items-center justify-between gap-3 border-t border-outline-variant/40 px-4 py-3">

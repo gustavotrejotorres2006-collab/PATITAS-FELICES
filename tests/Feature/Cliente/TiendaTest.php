@@ -166,3 +166,28 @@ it('impide consumir existencias ya reservadas por otro pedido', function (): voi
     $this->assertDatabaseCount('pedidos', 1);
     expect((float) $producto->lotes()->sole()->cantidad_disponible)->toBe(5.0);
 });
+
+it('muestra cantidades sin ceros no significativos y precios con un solo signo de pesos', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(5)->create([
+        'nombre' => 'Croquetas premium',
+        'publicado_tienda' => true,
+        'precio_venta' => '150.00',
+    ]);
+
+    $this->actingAs($cuenta)
+        ->get(route('cliente.tienda.index'))
+        ->assertOk()
+        ->assertSee('$150.00 MXN', false)
+        ->assertDontSee('$$', false);
+
+    $this->actingAs($cuenta)
+        ->withSession(['carrito' => [$producto->id => '2.000']])
+        ->get(route('cliente.carrito.index'))
+        ->assertOk()
+        ->assertSee('value="2"', false)
+        ->assertSee('$300.00 MXN', false)
+        ->assertSee('Existencia disponible: 5', false)
+        ->assertDontSee('2.000', false)
+        ->assertDontSee('$$', false);
+});

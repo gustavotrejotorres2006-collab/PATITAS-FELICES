@@ -29,7 +29,7 @@
             <option value="">Selecciona {{ $esProducto ? 'un producto' : 'un servicio' }}</option>
             @foreach ($catalogo as $articulo)
                 @php($precio = Dinero::aCentavos((string) ($esProducto ? $articulo->precio_venta : $articulo->precio)))
-                <option value="{{ $articulo->id }}" data-precio="{{ $precio }}" @selected($seleccionado === (string) $articulo->id)>{{ $articulo->codigo }} · {{ $articulo->nombre }} · {{ Dinero::formatear($precio) }}@if ($esProducto) · existencia {{ number_format((float) ($articulo->existencia ?? 0), 3) }} {{ $articulo->unidad_base }}@endif</option>
+                <option value="{{ $articulo->id }}" data-precio="{{ $precio }}" @selected($seleccionado === (string) $articulo->id)>{{ $articulo->codigo }} · {{ $articulo->nombre }} · {{ Dinero::formatear($precio) }}@if ($esProducto) · existencia {{ \App\Services\FormatoNumero::cantidad((float) ($articulo->existencia ?? 0)) }} {{ $articulo->unidad_base }}@endif</option>
             @endforeach
         </select>
     </x-campo>

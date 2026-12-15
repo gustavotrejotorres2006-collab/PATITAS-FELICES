@@ -1,6 +1,7 @@
 @extends('layouts.cliente')
 
 @use('App\Services\Dinero')
+@use('App\Services\FormatoNumero')
 @use('Illuminate\Support\Facades\Storage')
 
 @section('title', 'Mi carrito')
@@ -42,13 +43,13 @@
                                     <div class="min-w-0">
                                         @if ($linea['producto'])
                                             <a href="{{ route('cliente.tienda.show', $linea['producto']) }}" class="font-bold text-primary hover:underline">{{ $linea['producto']->nombre }}</a>
-                                            <p class="text-sm text-on-surface-variant">${{ Dinero::formatear(Dinero::aCentavos((string) $linea['producto']->precio_venta)) }} MXN por {{ $linea['producto']->unidad_base }}</p>
+                                            <p class="text-sm text-on-surface-variant">{{ Dinero::formatear(Dinero::aCentavos((string) $linea['producto']->precio_venta)) }} MXN por {{ $linea['producto']->unidad_base }}</p>
                                         @else
                                             <p class="font-bold text-error">Producto ya no disponible</p>
                                             <p class="text-sm text-on-surface-variant">Quítalo del carrito para continuar.</p>
                                         @endif
                                     </div>
-                                    <p class="font-bold text-on-surface">${{ $linea['total'] }} MXN</p>
+                                    <p class="font-bold text-on-surface">{{ FormatoNumero::moneda($linea['total']) }} MXN</p>
                                 </div>
 
                                 @if ($linea['producto'])
@@ -58,12 +59,12 @@
                                             @method('PUT')
                                             <div class="flex flex-col gap-1">
                                                 <label for="cantidad-{{ $linea['producto_id'] }}" class="text-xs font-semibold text-on-surface-variant">Cantidad ({{ $linea['producto']->unidad_base }})</label>
-                                                <input id="cantidad-{{ $linea['producto_id'] }}" name="cantidad" type="number" min="0.001" max="9999.999" step="0.001" value="{{ $linea['cantidad'] }}" required class="campo min-h-10 w-32 px-3 py-2 text-sm">
+                                                <input id="cantidad-{{ $linea['producto_id'] }}" name="cantidad" type="number" min="0.001" max="9999.999" step="0.001" value="{{ FormatoNumero::cantidadParaCampo($linea['cantidad']) }}" required class="campo min-h-10 w-32 px-3 py-2 text-sm">
                                             </div>
                                             <button type="submit" class="min-h-10 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Actualizar</button>
                                         </form>
                                         <span class="text-xs {{ $linea['disponible'] ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
-                                            {{ $linea['disponible'] ? 'Existencia disponible: '.number_format($linea['existencia'] / 1000, 3) : 'Existencias insuficientes' }}
+                                            {{ $linea['disponible'] ? 'Existencia disponible: '.FormatoNumero::cantidad($linea['existencia'] / 1000) : 'Existencias insuficientes' }}
                                         </span>
                                     </div>
                                 @endif
@@ -82,7 +83,7 @@
                     <h2 class="text-lg font-bold text-primary">Resumen</h2>
                     <div class="flex items-center justify-between border-t border-outline-variant/40 pt-4">
                         <span class="font-semibold text-on-surface-variant">Total</span>
-                        <span class="text-xl font-bold text-on-surface">${{ $total }} MXN</span>
+                        <span class="text-xl font-bold text-on-surface">{{ FormatoNumero::moneda($total) }} MXN</span>
                     </div>
                     @if (! $pagosDisponibles)
                         <p class="rounded-lg bg-surface-container-low p-3 text-sm leading-6 text-on-surface-variant">Pagos en línea no disponibles. Inténtalo más tarde.</p>

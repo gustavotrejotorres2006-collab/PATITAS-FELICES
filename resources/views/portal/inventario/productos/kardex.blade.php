@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Kardex de producto')
 @section('portal-section', 'Administración')
 @section('page-heading', 'Kardex de producto')
@@ -30,15 +32,15 @@
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Existencia actual</dt>
-                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($existenciaActual, 3) }} {{ $unidad }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ FormatoNumero::cantidad($existenciaActual) }} {{ $unidad }}</dd>
             </div>
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Existencia vigente (sin caducados)</dt>
-                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($existenciaVigente, 3) }} {{ $unidad }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ FormatoNumero::cantidad($existenciaVigente) }} {{ $unidad }}</dd>
             </div>
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Saldo inicial del periodo</dt>
-                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($saldoInicial, 3) }} {{ $unidad }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ FormatoNumero::cantidad($saldoInicial) }} {{ $unidad }}</dd>
             </div>
         </dl>
 
@@ -84,7 +86,7 @@
                                     <td class="px-5 py-3">
                                         <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $esEntrada ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant' }}">{{ $esEntrada ? 'Entrada' : 'Salida' }}</span>
                                     </td>
-                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ $esEntrada ? '+' : '−' }}{{ number_format((float) $movimiento->cantidad, 3) }}</td>
+                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ $esEntrada ? '+' : '−' }}{{ FormatoNumero::cantidad((float) $movimiento->cantidad) }}</td>
                                     <td class="px-5 py-3 text-on-surface-variant">{{ $movimiento->lote?->numero_lote ?? '—' }}</td>
                                     <td class="max-w-xs px-5 py-3 break-words text-on-surface-variant">{{ $movimiento->motivo ?? '—' }}</td>
                                     <td class="px-5 py-3 text-on-surface-variant">{{ $movimiento->usuario?->name ?? 'Sistema' }}</td>

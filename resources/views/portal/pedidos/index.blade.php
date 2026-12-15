@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Pedidos en línea')
 
 @section('content')
@@ -51,7 +53,7 @@
                                         <span class="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">{{ $estadoPedido }}</span>
                                     </td>
                                     <td class="px-4 py-3">{{ $pedido->detalles_count }}</td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-right font-semibold">${{ number_format((float) $pedido->total, 2) }} MXN</td>
+                                    <td class="whitespace-nowrap px-4 py-3 text-right font-semibold">{{ FormatoNumero::moneda((float) $pedido->total) }} MXN</td>
                                     <td class="px-4 py-3 text-right">
                                         <a href="{{ route('portal.pedidos.show', $pedido) }}" class="inline-flex min-h-10 items-center rounded-full px-3 py-2 font-semibold text-primary hover:bg-surface-container">Ver pedido</a>
                                     </td>
