@@ -169,16 +169,29 @@ describe('alta de la cuenta', function (): void {
         expect(User::query()->where('email', 'laura@example.com')->exists())->toBeFalse();
     });
 
-    it('limita los registros por IP', function (): void {
-        foreach (range(1, 5) as $intento) {
-            $this->post(route('registro.store'), registroClienteDatos(['email' => "cliente{$intento}@example.com"]));
+    it('limita los registros a 3 por minuto y 10 por hora por IP', function (): void {
+        $registrar = function (int $numero) {
+            $respuesta = $this->post(route('registro.store'), registroClienteDatos(['email' => "cliente{$numero}@example.com"]));
             auth()->logout();
+
+            return $respuesta;
+        };
+
+        foreach (range(1, 3) as $numero) {
+            $registrar($numero)->assertRedirect(route('verification.notice'));
         }
 
-        $this->post(route('registro.store'), registroClienteDatos(['email' => 'cliente6@example.com']))
-            ->assertTooManyRequests();
+        $registrar(4)->assertTooManyRequests();
 
-        expect(User::query()->where('email', 'cliente6@example.com')->exists())->toBeFalse();
+        foreach (range(5, 11) as $numero) {
+            $this->travel(61)->seconds();
+            $registrar($numero)->assertRedirect(route('verification.notice'));
+        }
+
+        $this->travel(61)->seconds();
+        $registrar(12)->assertTooManyRequests();
+
+        expect(User::query()->where('email', 'like', 'cliente%@example.com')->count())->toBe(10);
     });
 });
 
@@ -249,6 +262,35 @@ describe('verificación del correo', function (): void {
             ->assertSessionHas('status');
 
         Notification::assertSentTo($cuenta, VerifyEmail::class);
+    });
+
+    it('limita el reenvío a 1 por minuto y 5 por hora por cuenta', function (): void {
+        $cuenta = UserFactory::new()->propietario()->unverified()->create();
+        $reenviar = fn () => $this->actingAs($cuenta)->from(route('verification.notice'))->post(route('verification.send'));
+
+        $reenviar()->assertRedirect(route('verification.notice'));
+        $reenviar()->assertTooManyRequests();
+
+        foreach (range(2, 5) as $intento) {
+            $this->travel(61)->seconds();
+            $reenviar()->assertRedirect(route('verification.notice'));
+        }
+
+        $this->travel(61)->seconds();
+        $reenviar()->assertTooManyRequests();
+
+        Notification::assertSentToTimes($cuenta, VerifyEmail::class, 5);
+    });
+
+    it('limita el reenvío a 20 por hora desde una misma IP aunque cambie la cuenta', function (): void {
+        $cuentas = UserFactory::new()->propietario()->unverified()->count(21)->create();
+
+        foreach ($cuentas->take(20) as $cuenta) {
+            $this->actingAs($cuenta)->post(route('verification.send'))->assertRedirect();
+        }
+
+        $this->actingAs($cuentas->last())->post(route('verification.send'))->assertTooManyRequests();
+        Notification::assertNotSentTo($cuentas->last(), VerifyEmail::class);
     });
 
     it('no reenvía el enlace si el correo no está configurado', function (): void {

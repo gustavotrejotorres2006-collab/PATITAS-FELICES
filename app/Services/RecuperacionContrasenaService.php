@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
+use function Illuminate\Support\defer;
+
 /**
  * Recuperación de contraseña por correo de las cuentas de cliente (rol «Propietario»).
  *
@@ -35,6 +37,17 @@ class RecuperacionContrasenaService
     public const MENSAJE_ENLACE_INVALIDO = 'El enlace para restablecer la contraseña no es válido o ya venció. Solicita uno nuevo.';
 
     public function __construct(private AuditoriaService $auditoriaService) {}
+
+    /**
+     * Programa el envío del enlace para después de enviar la respuesta HTTP
+     * (`defer()`, sin colas): la búsqueda de la cuenta y el envío SMTP no
+     * alteran el tiempo de respuesta, así que no se puede averiguar por tiempo
+     * si el correo tiene cuenta.
+     */
+    public function solicitarEnlace(string $correo): void
+    {
+        defer(fn () => $this->enviarEnlace($correo), 'enviar-enlace-restablecimiento');
+    }
 
     /**
      * Envía el enlace de restablecimiento si el correo es de una cuenta de

@@ -16,6 +16,7 @@ use App\Services\RecuperacionContrasenaService;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Vite;
@@ -82,6 +83,61 @@ describe('solicitud del enlace', function (): void {
             return $enlace === route('password.reset', ['token' => $token])
                 && ! str_contains(urldecode($enlace), $cuenta->email);
         });
+    });
+
+    it('envía el enlace después de la respuesta, no durante la petición', function (): void {
+        $cuenta = UserFactory::new()->propietario()->create(['email' => 'cliente@example.com']);
+        $diferidas = app(DeferredCallbackCollection::class);
+
+        app(RecuperacionContrasenaService::class)->solicitarEnlace('cliente@example.com');
+
+        expect($diferidas)->toHaveCount(1);
+        Notification::assertNothingSent();
+
+        $diferidas->invoke();
+
+        Notification::assertSentTo($cuenta, ResetPassword::class);
+    });
+
+    it('limita las solicitudes por correo a 3 por minuto, 5 por hora y 10 por día', function (): void {
+        UserFactory::new()->propietario()->create(['email' => 'cliente@example.com']);
+        $intento = 0;
+        $solicitar = function () use (&$intento) {
+            $intento++;
+
+            return $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$intento}"])
+                ->post(route('password.email'), ['email' => 'cliente@example.com']);
+        };
+
+        $solicitar()->assertRedirect();
+        $solicitar()->assertRedirect();
+        $solicitar()->assertRedirect();
+        $solicitar()->assertTooManyRequests();
+
+        $this->travel(61)->seconds();
+        $solicitar()->assertRedirect();
+        $solicitar()->assertRedirect();
+        $this->travel(61)->seconds();
+        $solicitar()->assertTooManyRequests();
+
+        $this->travel(61)->minutes();
+        $solicitar()->assertRedirect();
+        $solicitar()->assertRedirect();
+        $solicitar()->assertRedirect();
+        $this->travel(61)->seconds();
+        $solicitar()->assertRedirect();
+        $solicitar()->assertRedirect();
+
+        $this->travel(61)->minutes();
+        $solicitar()->assertTooManyRequests();
+    });
+
+    it('limita las solicitudes por IP aunque cambie el correo', function (): void {
+        foreach (range(1, 10) as $intento) {
+            $this->post(route('password.email'), ['email' => "persona{$intento}@example.com"])->assertRedirect();
+        }
+
+        $this->post(route('password.email'), ['email' => 'persona11@example.com'])->assertTooManyRequests();
     });
 
     it('no envía enlaces si el correo no está configurado', function (): void {

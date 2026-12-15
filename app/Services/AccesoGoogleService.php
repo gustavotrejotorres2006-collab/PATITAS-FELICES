@@ -18,12 +18,12 @@ use Laravel\Socialite\AbstractUser as SocialiteUser;
  * - Solo se aceptan correos que Google marca como verificados.
  * - Una cuenta del personal nunca inicia sesión con Google, aunque el correo coincida.
  * - Una cuenta de Propietario existente sin `google_id` se asocia a la cuenta
- *   de Google solo si está activa, con rol activo, con el correo verificado y
- *   Google es autoridad del correo (ver `googleEsAutoridadDelCorreo()`); si
- *   no, la asocia la clínica. Exigir el correo verificado evita la toma
- *   anticipada de cuentas: quien registra con correo y contraseña una
- *   dirección ajena no queda dueño de la cuenta cuando el titular real entre
- *   con Google.
+ *   de Google solo si está activa, con rol activo y Google es autoridad del
+ *   correo (ver `googleEsAutoridadDelCorreo()`); si no, la asocia la clínica.
+ *   Si el correo de esa cuenta no estaba verificado, Google la reclama: como
+ *   Google demuestra la propiedad del buzón, se marca el correo como
+ *   verificado y se invalidan la contraseña y el `remember_token` que eligió
+ *   quien la registró. Así, registrar antes un correo ajeno no da la cuenta.
  * - Si no hay cuenta, se crea una de Propietario con contraseña inutilizable.
  * - Nunca se vincula la cuenta con una ficha de `propietarios`: eso lo hace un
  *   Administrador mediante `VinculacionPropietarioService`.
@@ -52,11 +52,6 @@ class AccesoGoogleService
      * Rechazo cuando la cuenta de cliente ya está asociada a otra cuenta de Google.
      */
     public const MENSAJE_OTRA_CUENTA_GOOGLE = 'Tu cuenta de cliente ya está asociada a otra cuenta de Google.';
-
-    /**
-     * Rechazo cuando ya existe una cuenta de cliente con ese correo sin verificar.
-     */
-    public const MENSAJE_CUENTA_SIN_VERIFICAR = 'Ya existe una cuenta con este correo pendiente de verificación. Ábrela con el enlace que te enviamos por correo o recupera tu contraseña; después podrás entrar con Google.';
 
     /**
      * Longitud máxima de `users.avatar_url`.
@@ -213,10 +208,13 @@ class AccesoGoogleService
 
     /**
      * Asocia la cuenta de Google a una cuenta de Propietario existente sin
-     * `google_id` y con el correo ya verificado (por ejemplo, registrada con
-     * correo y contraseña). Una cuenta sin verificar se rechaza con
-     * `MENSAJE_CUENTA_SIN_VERIFICAR`: su contraseña la eligió alguien que no
-     * ha demostrado controlar el buzón.
+     * `google_id` (por ejemplo, registrada con correo y contraseña).
+     *
+     * Si el correo no estaba verificado, la cuenta se reclama: su contraseña
+     * la eligió alguien que no demostró controlar el buzón, así que se
+     * reemplaza por una aleatoria (el titular puede restablecerla por correo)
+     * y se rota el `remember_token`. Al cambiar el hash de la contraseña,
+     * `AuthenticateSession` cierra las sesiones abiertas con la anterior.
      *
      * Solo se asocia si Google es autoridad del correo: de lo contrario,
      * alguien podría crear una cuenta de Google con un correo ajeno (Google la
@@ -247,18 +245,24 @@ class AccesoGoogleService
             $this->rechazar(self::MENSAJE_OTRA_CUENTA_GOOGLE);
         }
 
-        if ($cuenta->email_verified_at === null) {
-            $this->rechazar(self::MENSAJE_CUENTA_SIN_VERIFICAR);
-        }
-
         if (! $this->googleEsAutoridadDelCorreo($googleUser, $correo)) {
             $this->rechazar(self::MENSAJE_GENERICO);
         }
+
+        $reclamada = $cuenta->email_verified_at === null;
 
         $cuenta->forceFill(['google_id' => $googleId]);
 
         if ($avatar !== null) {
             $cuenta->forceFill(['avatar_url' => $avatar]);
+        }
+
+        if ($reclamada) {
+            $cuenta->forceFill([
+                'email_verified_at' => now(),
+                'password' => Str::random(64),
+                'remember_token' => Str::random(60),
+            ]);
         }
 
         $cuenta->save();
@@ -268,7 +272,9 @@ class AccesoGoogleService
             'usuario',
             $cuenta->id,
             ['google_asociado' => false],
-            ['google_asociado' => true],
+            $reclamada
+                ? ['google_asociado' => true, 'correo_verificado' => true, 'contrasena_invalidada' => true]
+                : ['google_asociado' => true],
             $cuenta->id,
             $ip,
             $userAgent,

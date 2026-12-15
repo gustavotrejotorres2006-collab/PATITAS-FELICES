@@ -376,23 +376,71 @@ describe('cuenta de Propietario existente sin google_id', function (): void {
         'cuenta guardada con mayúsculas' => ['Cliente.Mayus@Gmail.com', 'cliente.mayus@gmail.com', []],
     ]);
 
-    it('no asocia una cuenta con el correo sin verificar aunque Google sea autoridad del correo', function (): void {
+    it('reclama la cuenta con el correo sin verificar: verifica, invalida la contraseña anterior y rota remember_token', function (): void {
+        $this->freezeSecond();
         $cuenta = UserFactory::new()->propietario()->unverified()->create([
             'email' => 'victima@gmail.com',
             'password' => 'ContrasenaDelIntruso1',
+            'remember_token' => 'token-del-intruso',
         ]);
         accesoGoogleFingir(['id' => '100000000000000000009', 'email' => 'victima@gmail.com'], ['email_verified' => true]);
 
         $this->get(route('auth.google.callback'))
-            ->assertRedirect(route('login'))
-            ->assertSessionHasErrors(['email' => AccesoGoogleService::MENSAJE_CUENTA_SIN_VERIFICAR]);
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('cliente.inicio'));
 
+        $this->assertAuthenticatedAs($cuenta);
+        $cuenta->refresh();
+        expect($cuenta)
+            ->google_id->toBe('100000000000000000009')
+            ->remember_token->not->toBe('token-del-intruso')
+            ->and($cuenta->email_verified_at?->equalTo(now()))->toBeTrue()
+            ->and(Hash::check('ContrasenaDelIntruso1', $cuenta->password))->toBeFalse()
+            ->and(User::query()->count())->toBe(1);
+
+        expect(Auditoria::query()->where('accion', 'cuenta_google_asociada')->sole()->datos_nuevos)
+            ->toBe(['google_asociado' => true, 'correo_verificado' => true, 'contrasena_invalidada' => true]);
+
+        auth()->logout();
+        $this->post(route('login.store'), ['email' => 'victima@gmail.com', 'password' => 'ContrasenaDelIntruso1'])
+            ->assertSessionHasErrors('email');
         $this->assertGuest();
-        expect($cuenta->refresh())
-            ->google_id->toBeNull()
-            ->email_verified_at->toBeNull()
-            ->and(User::query()->count())->toBe(1)
-            ->and(Auditoria::query()->where('accion', 'cuenta_google_asociada')->exists())->toBeFalse();
+    });
+
+    it('cierra la sesión que el intruso abrió con la contraseña anterior', function (): void {
+        $cuenta = UserFactory::new()->propietario()->unverified()->create([
+            'email' => 'victima@gmail.com',
+            'password' => 'ContrasenaDelIntruso1',
+        ]);
+
+        $this->post(route('login.store'), ['email' => 'victima@gmail.com', 'password' => 'ContrasenaDelIntruso1']);
+        $this->get(route('verification.notice'))->assertOk();
+        $sesionDelIntruso = session()->all();
+
+        app(AccesoGoogleService::class)->resolverCuenta(
+            accesoGoogleUsuario(['id' => '100000000000000000009', 'email' => 'victima@gmail.com']),
+        );
+
+        auth()->forgetGuards();
+        $this->withSession($sesionDelIntruso)
+            ->get(route('verification.notice'))
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
+    });
+
+    it('conserva la contraseña de una cuenta ya verificada al asociar Google', function (): void {
+        $cuenta = UserFactory::new()->propietario()->create([
+            'email' => 'cliente@gmail.com',
+            'password' => 'ContrasenaPropia2026',
+            'remember_token' => 'token-propio',
+        ]);
+        accesoGoogleFingir(['id' => '100000000000000000010', 'email' => 'cliente@gmail.com'], ['email_verified' => true]);
+
+        $this->get(route('auth.google.callback'))->assertRedirect(route('cliente.inicio'));
+
+        $cuenta->refresh();
+        expect(Hash::check('ContrasenaPropia2026', $cuenta->password))->toBeTrue()
+            ->and($cuenta->remember_token)->toBe('token-propio');
     });
 
     it('no asocia la cuenta si Google no es autoridad del correo', function (array $raw): void {

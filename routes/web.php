@@ -95,7 +95,7 @@ Route::middleware('auth')->prefix('correo/verificar')->group(function (): void {
         ->middleware(['signed', 'throttle:verificacion-correo'])
         ->name('verification.verify');
     Route::post('/reenviar', [VerificacionCorreoController::class, 'reenviar'])
-        ->middleware('throttle:verificacion-correo')
+        ->middleware('throttle:reenvio-verificacion')
         ->name('verification.send');
 });
 

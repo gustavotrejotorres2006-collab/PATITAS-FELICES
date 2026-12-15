@@ -28,7 +28,8 @@ class RecuperarContrasenaController extends Controller
     }
 
     /**
-     * Responde siempre con el mismo mensaje, exista o no la cuenta.
+     * Responde siempre con el mismo mensaje, exista o no la cuenta; el envío
+     * ocurre después de la respuesta.
      */
     public function store(RecuperarContrasenaRequest $request): RedirectResponse
     {
@@ -36,7 +37,7 @@ class RecuperarContrasenaController extends Controller
             return back()->withInput()->withErrors(['email' => CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE]);
         }
 
-        $this->recuperacionContrasenaService->enviarEnlace($request->validated('email'));
+        $this->recuperacionContrasenaService->solicitarEnlace($request->validated('email'));
 
         return back()->with('status', RecuperacionContrasenaService::MENSAJE_ENLACE_SOLICITADO);
     }

@@ -74,31 +74,40 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Limitadores del registro y la recuperación de cuentas de cliente, que
-     * envían correos y, por tanto, deben frenar el abuso del buzón SMTP:
+     * Limitadores del registro y la recuperación de cuentas de cliente. Cada
+     * petición que envía un correo consume la cuota diaria del buzón SMTP de
+     * Hostinger, así que se frena el bombardeo de correos a terceros:
      *
-     * - `registro`: crear una cuenta con correo, 5/min y 20/h por IP.
-     * - `recuperar-contrasena`: solicitar el enlace, 3/min por correo e IP y
-     *   10/min por IP (el broker añade 60 s entre enlaces de una misma cuenta).
+     * - `registro`: crear una cuenta con correo, 3/min, 10/h y 30/día por IP.
+     * - `recuperar-contrasena`: solicitar el enlace, por correo 3/min, 5/h y
+     *   10/día, y por IP 10/min, 30/h y 100/día (el broker además exige 60 s
+     *   entre enlaces de una misma cuenta).
      * - `restablecer-contrasena`: enviar la contraseña nueva con el token,
      *   5/min por IP.
-     * - `verificacion-correo`: abrir el enlace o pedir otro, 6/min por cuenta.
+     * - `verificacion-correo`: abrir el enlace firmado, 6/min por cuenta.
+     * - `reenvio-verificacion`: reenviar el enlace, 1/min y 5/h por cuenta y
+     *   20/h por IP.
      */
     private function configureCuentaClienteRateLimiters(): void
     {
         RateLimiter::for('registro', function (Request $request): array {
             return [
-                Limit::perMinute(5)->by('registro|'.$request->ip()),
-                Limit::perHour(20)->by('registro-hora|'.$request->ip()),
+                Limit::perMinute(3)->by('registro|'.$request->ip()),
+                Limit::perHour(10)->by('registro-hora|'.$request->ip()),
+                Limit::perDay(30)->by('registro-dia|'.$request->ip()),
             ];
         });
 
         RateLimiter::for('recuperar-contrasena', function (Request $request): array {
-            $email = $request->string('email')->lower()->trim()->toString();
+            $correo = Str::transliterate($request->string('email')->lower()->trim()->toString());
 
             return [
-                Limit::perMinute(3)->by('recuperar-contrasena|'.Str::transliterate($email.'|'.$request->ip())),
+                Limit::perMinute(3)->by('recuperar-contrasena|'.$correo),
+                Limit::perHour(5)->by('recuperar-contrasena-hora|'.$correo),
+                Limit::perDay(10)->by('recuperar-contrasena-dia|'.$correo),
                 Limit::perMinute(10)->by('recuperar-contrasena-ip|'.$request->ip()),
+                Limit::perHour(30)->by('recuperar-contrasena-ip-hora|'.$request->ip()),
+                Limit::perDay(100)->by('recuperar-contrasena-ip-dia|'.$request->ip()),
             ];
         });
 
@@ -108,6 +117,16 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('verificacion-correo', function (Request $request): Limit {
             return Limit::perMinute(6)->by('verificacion-correo|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('reenvio-verificacion', function (Request $request): array {
+            $cuenta = (string) ($request->user()?->id ?? $request->ip());
+
+            return [
+                Limit::perMinute(1)->by('reenvio-verificacion|'.$cuenta),
+                Limit::perHour(5)->by('reenvio-verificacion-hora|'.$cuenta),
+                Limit::perHour(20)->by('reenvio-verificacion-ip|'.$request->ip()),
+            ];
         });
     }
 
