@@ -94,12 +94,11 @@
                         data-animar="foto"
                         src="{{ asset('images/hero/perro-consulta-800.webp') }}"
                         srcset="{{ asset('images/hero/perro-consulta-800.webp') }} 800w, {{ asset('images/hero/perro-consulta-1400.webp') }} 1400w"
-                        sizes="(min-width: 1024px) 40vw, 100vw"
+                        sizes="(min-width: 960px) 40vw, 100vw"
                         width="800"
                         height="1000"
                         alt="Chihuahua de pie sobre la mesa de consulta mientras una veterinaria lo sostiene con suavidad"
                         fetchpriority="high"
-                        decoding="async"
                         class="absolute inset-0 size-full object-cover object-[50%_35%]"
                     >
                     {{-- Rastro de huellas sobre la pared clara de la foto (decorativo). --}}
