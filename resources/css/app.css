@@ -660,3 +660,42 @@ html.lenis body {
     .tarjeta-bento-interactiva { transition: box-shadow 150ms ease, border-color 150ms ease; }
     .tarjeta-bento-interactiva:hover { translate: none; }
 }
+
+/*
+ * Movimiento del panel administrativo (resources/js/movimiento-portal.js). El <head> del
+ * layout marca `html[data-movimiento]`, `[data-preloader]` y `[data-entrada]` antes de pintar.
+ * Cada estado oculto tiene una animación de respaldo que muestra el contenido si el
+ * JavaScript no llega a ejecutarse, para que nada quede invisible.
+ */
+.preloader-portal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    place-items: center;
+    background: #0d0f10;
+}
+
+html[data-preloader] .preloader-portal {
+    display: grid;
+    animation: movimiento-respaldo-salida 0s 3s forwards;
+}
+
+html[data-movimiento] [data-bento-card]:not([data-revelado]) {
+    opacity: 0;
+    animation: movimiento-respaldo-entrada 0s 3s forwards;
+}
+
+html[data-entrada] #contenido {
+    opacity: 0;
+    animation: movimiento-respaldo-entrada 0s 1.5s forwards;
+}
+
+@keyframes movimiento-respaldo-salida { to { visibility: hidden; } }
+@keyframes movimiento-respaldo-entrada { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-preloader] .preloader-portal { display: none; }
+    html[data-movimiento] [data-bento-card]:not([data-revelado]),
+    html[data-entrada] #contenido { opacity: 1; animation: none; }
+}

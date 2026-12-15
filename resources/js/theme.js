@@ -1,7 +1,9 @@
 import Alpine from '@alpinejs/csp';
 import { registrarNavegacion } from './navegacion';
+import { registrarMovimientoPortal } from './movimiento-portal';
 
 registrarNavegacion(Alpine);
+registrarMovimientoPortal(Alpine);
 
 const root = document.documentElement;
 let transitionTimeout;

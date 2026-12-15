@@ -69,7 +69,7 @@
         </div>
     </section>
 
-    <section aria-label="Indicadores del portal" class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <section x-data x-cascada aria-label="Indicadores del portal" class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @foreach ($indicadores as $metric)
             <a
                 href="{{ $metric['href'] }}"
@@ -89,7 +89,7 @@
                 <div class="flex flex-col gap-1">
                     <p class="text-sm font-semibold text-on-surface-variant">{{ $metric['label'] }}</p>
                     <p
-                        data-contador="{{ $metric['value'] }}"
+                        x-contador data-contador="{{ $metric['value'] }}"
                         @class([
                             'font-bold tracking-tight text-primary tabular-nums',
                             'text-5xl' => $metric['destacado'],
@@ -118,7 +118,7 @@
             <div class="flex flex-col gap-1">
                 <p class="text-sm font-semibold text-on-surface-variant">Alertas de inventario</p>
                 <p
-                    data-contador="{{ $alertasDeInventario }}"
+                    x-contador data-contador="{{ $alertasDeInventario }}"
                     @class([
                         'text-3xl font-bold tracking-tight tabular-nums',
                         'text-error' => $hayAlertas,

@@ -214,3 +214,20 @@ it('ya no muestra textos de plantilla ni el indicador vacío en el resumen ni en
             ->assertDontSee('—');
     }
 });
+
+it('pinta los valores finales de los contadores y el preloader sin depender del JavaScript', function (): void {
+    MascotaFactory::new()->count(2)->create();
+
+    $respuesta = $this->actingAs(UserFactory::new()->administrador()->create())
+        ->get(route('portal.dashboard'))
+        ->assertOk()
+        ->assertSee('data-preloader-portal', false)
+        ->assertSee('x-cascada', false)
+        ->assertSee('x-contador data-contador="2"', false);
+
+    // El script del <head> que decide el preloader lleva el nonce de la CSP.
+    preg_match("/'nonce-([A-Za-z0-9]+)'/", $respuesta->headers->get('Content-Security-Policy'), $nonce);
+    expect($respuesta->getContent())
+        ->toMatch('/<p\s[^>]*data-contador="2"[^>]*>2<\/p>/')
+        ->toContain('<script nonce="'.$nonce[1].'">'."\n".'            try {');
+});

@@ -1,3 +1,5 @@
+import { anunciarNavegacionPortal } from './movimiento-portal';
+
 const raiz = document.documentElement;
 const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -91,6 +93,7 @@ export function registrarNavegacion(Alpine) {
             this.$el.querySelectorAll('[data-portal-item][aria-current]').forEach((actual) => actual.removeAttribute('aria-current'));
             enlace.setAttribute('aria-current', 'page');
             this.colocarIndicador(enlace);
+            anunciarNavegacionPortal();
             navegarTrasAnimacion(enlace.href);
         },
 
