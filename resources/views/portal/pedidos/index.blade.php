@@ -45,7 +45,7 @@
                                 @endphp
                                 <tr class="hover:bg-surface-container-low/70">
                                     <td class="whitespace-nowrap px-4 py-3">
-                                        <span class="block font-bold text-primary">{{ $pedido->folio }}</span>
+                                        <x-codigo :valor="$pedido->folio" class="w-44 font-bold text-primary" />
                                         <span class="text-xs text-on-surface-variant">{{ $pedido->created_at->format('d/m/Y H:i') }}</span>
                                     </td>
                                     <td class="px-4 py-3">{{ $pedido->usuario?->name ?? 'Cuenta no disponible' }}</td>

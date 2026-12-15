@@ -44,7 +44,7 @@
             <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Folio</dt>
-                    <dd class="font-semibold text-on-surface">{{ $cirugia->folio }}</dd>
+                    <dd class="min-w-0 font-semibold text-on-surface"><x-codigo :valor="$cirugia->folio" /></dd>
                 </div>
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Mascota</dt>

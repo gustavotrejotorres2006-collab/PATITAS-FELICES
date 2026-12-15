@@ -28,7 +28,7 @@
                 <div class="flex min-w-0 flex-col gap-1">
                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                         <span class="break-words">{{ $nombreDuplicado }}</span>
-                        <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $duplicado->codigo }}</span>
+                        <x-codigo :valor="$duplicado->codigo" chip />
                         @if ($duplicado->estado !== 'activo')
                             <span class="rounded-full bg-surface-container-high px-3 py-1 text-xs font-semibold text-on-surface-variant">Inactivo</span>
                         @endif

@@ -29,13 +29,13 @@
         <nav aria-label="Ruta de navegación" class="text-sm text-on-surface-variant">
             <a href="{{ route('cliente.pedidos.index') }}" class="font-semibold text-primary hover:underline">Mis pedidos</a>
             <span aria-hidden="true"> / </span>
-            <span>{{ $pedido->folio }}</span>
+            <x-codigo :valor="$pedido->folio" />
         </nav>
 
         <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div class="flex flex-col gap-2">
                 <p class="text-sm font-bold uppercase tracking-wider text-secondary">Pedido</p>
-                <h1 class="text-3xl font-bold tracking-tight text-primary">{{ $pedido->folio }}</h1>
+                <h1 class="text-3xl font-bold tracking-tight break-all text-primary">{{ $pedido->folio }}</h1>
                 <p class="text-sm text-on-surface-variant">Creado el {{ $pedido->created_at->format('d/m/Y H:i') }}</p>
             </div>
             <span class="w-fit rounded-full bg-secondary-container px-4 py-2 text-sm font-bold text-on-secondary-container">{{ $estadoPedido }}</span>

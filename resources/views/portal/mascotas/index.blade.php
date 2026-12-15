@@ -33,14 +33,14 @@
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @forelse ($mascotas as $mascota)
                 <article class="tarjeta-bento flex flex-col gap-4 p-5">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h3 class="text-lg font-bold text-primary">
+                    <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                        <div class="min-w-0">
+                            <h3 class="break-words text-lg font-bold text-primary">
                                 <a href="{{ route('portal.mascotas.show', $mascota) }}" class="hover:underline">{{ $mascota->nombre }}</a>
                             </h3>
                             <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
                         </div>
-                        <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
+                        <x-codigo :valor="$mascota->codigo" chip />
                     </div>
                     <dl class="flex flex-col gap-2 border-t border-outline-variant/40 pt-3 text-sm">
                         <div class="flex flex-col gap-1">

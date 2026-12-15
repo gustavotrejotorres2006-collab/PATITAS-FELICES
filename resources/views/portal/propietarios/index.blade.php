@@ -47,9 +47,9 @@
 
             @forelse ($propietarios as $propietario)
                 <article class="grid gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] md:items-center md:gap-4">
-                    <div class="flex flex-col gap-1">
-                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="font-bold text-primary hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
-                        <span class="text-xs text-on-surface-variant">{{ $propietario->codigo }}</span>
+                    <div class="flex min-w-0 flex-col gap-1">
+                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="break-words font-bold text-primary hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
+                        <x-codigo :valor="$propietario->codigo" class="text-xs text-on-surface-variant" />
                     </div>
                     <div class="flex flex-col gap-1 text-sm text-on-surface-variant">
                         <span>{{ $propietario->telefono ?: 'Sin teléfono' }}</span>

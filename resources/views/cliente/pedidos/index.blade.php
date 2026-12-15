@@ -35,7 +35,7 @@
                     @endphp
                     <a href="{{ route('cliente.pedidos.show', $pedido) }}" class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm transition-colors hover:border-secondary/60 hover:bg-surface-container-low sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex flex-col gap-1">
-                            <span class="font-bold text-primary">{{ $pedido->folio }}</span>
+                            <x-codigo :valor="$pedido->folio" class="font-bold text-primary" />
                             <span class="text-sm text-on-surface-variant">{{ $pedido->created_at->format('d/m/Y H:i') }} · {{ $pedido->detalles_count }} {{ $pedido->detalles_count === 1 ? 'producto' : 'productos' }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-4 sm:justify-end">

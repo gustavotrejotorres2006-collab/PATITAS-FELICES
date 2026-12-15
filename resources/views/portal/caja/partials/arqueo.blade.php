@@ -39,7 +39,7 @@
         @php
             $diferencia = Dinero::aCentavos((string) $caja->diferencia);
         @endphp
-        <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <dl class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <div class="min-w-0 rounded-xl bg-surface-container-low p-3">
                 <dt class="text-xs text-on-surface-variant">Esperado al cierre</dt>
                 <dd class="mt-1 font-bold text-primary">{{ Dinero::formatear(Dinero::aCentavos((string) $caja->monto_esperado)) }}</dd>

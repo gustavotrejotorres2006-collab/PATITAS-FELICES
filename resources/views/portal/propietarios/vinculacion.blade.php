@@ -80,7 +80,7 @@
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de cliente</p>
-                <p class="mt-1 font-semibold text-primary">{{ $propietario->codigo }}</p>
+                <p class="mt-1 font-semibold text-primary"><x-codigo :valor="$propietario->codigo" /></p>
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Teléfono</p>

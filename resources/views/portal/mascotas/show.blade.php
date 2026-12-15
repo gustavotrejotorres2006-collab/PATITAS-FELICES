@@ -65,7 +65,7 @@
         <article class="tarjeta-bento grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de paciente</p>
-                <p class="mt-1 font-semibold text-primary">{{ $mascota->codigo }}</p>
+                <p class="mt-1 font-semibold text-primary"><x-codigo :valor="$mascota->codigo" /></p>
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Especie y raza</p>

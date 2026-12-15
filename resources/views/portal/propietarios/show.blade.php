@@ -47,7 +47,7 @@
         <article class="tarjeta-bento grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de cliente</p>
-                <p class="mt-1 font-semibold text-primary">{{ $propietario->codigo }}</p>
+                <p class="mt-1 font-semibold text-primary"><x-codigo :valor="$propietario->codigo" /></p>
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Teléfono</p>
@@ -114,11 +114,11 @@
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @forelse ($propietario->mascotas as $mascota)
                     <article class="tarjeta-bento flex flex-col gap-3 p-5">
-                        <div class="flex items-start justify-between gap-3">
-                            <h3 class="text-lg font-bold text-primary">
+                        <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                            <h3 class="min-w-0 break-words text-lg font-bold text-primary">
                                 <a href="{{ route('portal.mascotas.show', $mascota) }}" class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{{ $mascota->nombre }}</a>
                             </h3>
-                            <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
+                            <x-codigo :valor="$mascota->codigo" chip />
                         </div>
                         <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
                         @if ($mascota->estaPendienteDeValidar())

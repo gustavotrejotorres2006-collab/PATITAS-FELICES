@@ -30,7 +30,7 @@
             <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Se conservará</p>
             <p class="flex flex-wrap items-center gap-2 text-lg font-bold text-primary">
                 <span class="break-words">{{ $mascota->nombre }}</span>
-                <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $mascota->codigo }}</span>
+                <x-codigo :valor="$mascota->codigo" chip />
             </p>
             <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
             <p class="text-sm text-on-surface-variant">Elige la ficha duplicada. Solo aparecen las demás mascotas activas de sus propietarios; antes de fusionar verás una vista previa.</p>
@@ -55,7 +55,7 @@
                             <div class="flex min-w-0 flex-col gap-1">
                                 <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                                     <span class="break-words">{{ $candidata->nombre }}</span>
-                                    <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $candidata->codigo }}</span>
+                                    <x-codigo :valor="$candidata->codigo" chip />
                                     <span class="rounded-full bg-surface-container-high px-3 py-1 text-xs font-semibold capitalize text-on-surface-variant">{{ $candidata->especie }}</span>
                                 </p>
                                 @if ($datos !== '')
