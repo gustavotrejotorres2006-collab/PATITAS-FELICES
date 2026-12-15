@@ -11,19 +11,15 @@ use Illuminate\Validation\ValidationException;
 class AuthService
 {
     /**
-     * Mensaje para las cuentas de cliente (rol «Propietario»), que no inician
-     * sesión con contraseña sino con su cuenta de Google.
-     */
-    public const MENSAJE_CUENTA_CLIENTE = 'Las cuentas de cliente inician sesión con «Continuar con Google».';
-
-    /**
      * Autentica al usuario solo si su cuenta está activa y tiene un rol activo.
      *
      * Todo rechazo devuelve el mismo mensaje genérico para no revelar si la
      * cuenta existe, está inactiva o carece de rol (evita la enumeración de cuentas).
-     * La única excepción es la cuenta de cliente (rol «Propietario»): solo
-     * después de validar la contraseña se informa que no tiene acceso al
-     * portal, y nunca se inicia su sesión.
+     * Las cuentas de cliente (rol «Propietario») también inician sesión con
+     * contraseña: las registradas con correo la eligen al registrarse y las
+     * creadas con Google tienen una aleatoria hasta que la restablecen por
+     * correo. Si su correo no está verificado, el middleware `verified` de
+     * `mi-cuenta` las lleva a la pantalla de verificación.
      *
      * @param  array<string, mixed>  $credentials
      *
@@ -31,29 +27,14 @@ class AuthService
      */
     public function login(array $credentials): User
     {
-        $esCuentaCliente = false;
-
-        $authenticated = Auth::attemptWhen(
-            [
-                ...$credentials,
-                'estado' => 'activo',
-                fn (Builder $query) => $query->whereHas(
-                    'role',
-                    fn (Builder $role) => $role->where('activo', true),
-                ),
-            ],
-            function (User $user) use (&$esCuentaCliente): bool {
-                $esCuentaCliente = $user->esPropietario();
-
-                return ! $esCuentaCliente;
-            },
-        );
-
-        if ($esCuentaCliente) {
-            throw ValidationException::withMessages([
-                'email' => [self::MENSAJE_CUENTA_CLIENTE],
-            ]);
-        }
+        $authenticated = Auth::attempt([
+            ...$credentials,
+            'estado' => 'activo',
+            fn (Builder $query) => $query->whereHas(
+                'role',
+                fn (Builder $role) => $role->where('activo', true),
+            ),
+        ]);
 
         if (! $authenticated) {
             throw ValidationException::withMessages([

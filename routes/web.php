@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\RecuperarContrasenaController;
+use App\Http\Controllers\Auth\RegistroClienteController;
+use App\Http\Controllers\Auth\VerificacionCorreoController;
 use App\Http\Controllers\Cliente\AltaController;
 use App\Http\Controllers\Cliente\CarritoController;
 use App\Http\Controllers\Cliente\CitaController as ClienteCitaController;
@@ -63,6 +66,37 @@ Route::middleware('guest')->group(function (): void {
         Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google.redirect');
         Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
     });
+
+    /*
+     * Registro propio de clientes con correo y contraseña, y recuperación de
+     * la contraseña por correo (solo cuentas de Propietario).
+     */
+    Route::get('/registro', [RegistroClienteController::class, 'create'])->name('registro');
+    Route::post('/registro', [RegistroClienteController::class, 'store'])
+        ->middleware('throttle:registro')
+        ->name('registro.store');
+
+    Route::get('/recuperar-contrasena', [RecuperarContrasenaController::class, 'create'])->name('password.request');
+    Route::post('/recuperar-contrasena', [RecuperarContrasenaController::class, 'store'])
+        ->middleware('throttle:recuperar-contrasena')
+        ->name('password.email');
+    Route::get('/restablecer-contrasena/{token}', [RecuperarContrasenaController::class, 'edit'])->name('password.reset');
+    Route::post('/restablecer-contrasena', [RecuperarContrasenaController::class, 'update'])
+        ->middleware('throttle:restablecer-contrasena')
+        ->name('password.update');
+});
+
+/*
+ * Verificación del correo de las cuentas de cliente (`MustVerifyEmail`).
+ */
+Route::middleware('auth')->prefix('correo/verificar')->group(function (): void {
+    Route::get('/', [VerificacionCorreoController::class, 'aviso'])->name('verification.notice');
+    Route::get('/{id}/{hash}', [VerificacionCorreoController::class, 'verificar'])
+        ->middleware(['signed', 'throttle:verificacion-correo'])
+        ->name('verification.verify');
+    Route::post('/reenviar', [VerificacionCorreoController::class, 'reenviar'])
+        ->middleware('throttle:reenvio-verificacion')
+        ->name('verification.send');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
@@ -70,9 +104,10 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');
 
 /*
- * Portal de propietarios (cuentas de cliente con rol Propietario).
+ * Portal de propietarios (cuentas de cliente con rol Propietario). `verified`
+ * lleva a `verification.notice` a las cuentas con el correo sin verificar.
  */
-Route::middleware(['auth', 'role:Propietario'])
+Route::middleware(['auth', 'role:Propietario', 'verified'])
     ->prefix('mi-cuenta')
     ->name('cliente.')
     ->group(function (): void {

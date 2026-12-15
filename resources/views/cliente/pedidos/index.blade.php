@@ -1,5 +1,7 @@
 @extends('layouts.cliente')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Mis pedidos')
 
 @section('content')
@@ -39,7 +41,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-4 sm:justify-end">
                             <span class="rounded-full bg-secondary-container px-3 py-1 text-sm font-semibold text-on-secondary-container">{{ $estadoPedido }}</span>
-                            <span class="font-bold text-on-surface">${{ number_format((float) $pedido->total, 2) }} MXN</span>
+                            <span class="font-bold text-on-surface">{{ FormatoNumero::moneda((float) $pedido->total) }} MXN</span>
                         </div>
                     </a>
                 @endforeach

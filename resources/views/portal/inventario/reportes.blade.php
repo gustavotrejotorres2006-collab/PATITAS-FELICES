@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Reporte de inventario')
 @section('portal-section', 'Administración')
 @section('page-heading', 'Reporte oficial de inventario')
@@ -48,9 +50,9 @@
                             <td class="px-5 py-4 font-semibold text-on-surface">{{ $producto->nombre }}</td>
                             <td class="px-5 py-4 text-on-surface-variant">{{ $producto->codigo }}</td>
                             <td class="px-5 py-4 text-on-surface-variant">{{ $producto->vacuna?->nombre ?? $producto->categoria?->nombre ?? 'Sin categoría' }}</td>
-                            <td class="px-5 py-4 font-semibold text-on-surface">{{ number_format((float) ($producto->stock_actual ?? 0), 3) }} {{ $producto->unidad_base }}</td>
-                            <td class="px-5 py-4 text-on-surface-variant">{{ number_format((float) $producto->stock_minimo, 3) }}</td>
-                            <td class="px-5 py-4 text-on-surface-variant">{{ $producto->stock_optimo !== null ? number_format((float) $producto->stock_optimo, 3) : '—' }}</td>
+                            <td class="px-5 py-4 font-semibold text-on-surface">{{ FormatoNumero::cantidad((float) ($producto->stock_actual ?? 0)) }} {{ $producto->unidad_base }}</td>
+                            <td class="px-5 py-4 text-on-surface-variant">{{ FormatoNumero::cantidad((float) $producto->stock_minimo) }}</td>
+                            <td class="px-5 py-4 text-on-surface-variant">{{ $producto->stock_optimo !== null ? FormatoNumero::cantidad((float) $producto->stock_optimo) : '—' }}</td>
                         </tr>
                     @empty
                         <tr>

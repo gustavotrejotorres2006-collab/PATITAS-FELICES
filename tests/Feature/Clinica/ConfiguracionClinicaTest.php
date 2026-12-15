@@ -11,6 +11,7 @@
 
 use App\Models\Auditoria;
 use App\Models\ConfiguracionClinica;
+use App\Models\User;
 use App\Services\ConfiguracionClinicaService;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -117,23 +118,24 @@ it('usa los valores de config/clinica.php mientras no haya datos guardados', fun
         ->assertSee('mailto:respaldo@clinica.test', false);
 });
 
-it('dirige los botones de agendar al primer medio de contacto disponible', function (array $cambios, string $destino, bool $externo): void {
-    app(ConfiguracionClinicaService::class)->actualizar(configuracionClinicaDatos($cambios), UserFactory::new()->administrador()->create()->id, null, null);
+it('dirige los botones de agendar a la cuenta del cliente y nunca a WhatsApp', function (Closure $usuario, string $ruta): void {
+    app(ConfiguracionClinicaService::class)->actualizar(configuracionClinicaDatos(), UserFactory::new()->administrador()->create()->id, null, null);
+    $cuenta = $usuario();
+
+    if ($cuenta !== null) {
+        $this->actingAs($cuenta);
+    }
 
     $respuesta = $this->get(route('home'))->assertOk();
-
+    $destino = route($ruta);
     $enlace = fn (string $texto): string => '/href="'.preg_quote(e($destino), '/').'"[^>]*>\s*(?:<span[^>]*>\s*)?'.preg_quote($texto, '/').'/u';
 
     expect($respuesta->getContent())
         ->toMatch($enlace('Solicitar una cita'))
-        ->toMatch($enlace('<span class="sm:hidden">Agendar'));
-
-    if ($externo) {
-        $respuesta->assertSee('(se abre en una pestaña nueva)');
-    }
+        ->toMatch($enlace('<span class="sm:hidden">Agendar'))
+        ->not->toContain('wa.me/5215516349919?text=');
 })->with([
-    'WhatsApp con mensaje' => [[], 'https://wa.me/5215516349919?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20consulta%20para%20mi%20mascota.', true],
-    'teléfono sin WhatsApp' => [['whatsapp' => ''], 'tel:5215516349919', false],
-    'correo sin teléfonos' => [['whatsapp' => '', 'telefono' => ''], 'mailto:contacto@clinica.test?subject=Agendar%20una%20consulta', false],
-    'sección de contacto sin medios' => [['whatsapp' => '', 'telefono' => '', 'correo' => ''], '#contacto', false],
+    'sin sesión: crear cuenta' => [fn (): null => null, 'registro'],
+    'Propietario: agendar en mi-cuenta' => [fn (): User => UserFactory::new()->propietario()->create(), 'cliente.citas.create'],
+    'personal: inicio del portal' => [fn (): User => UserFactory::new()->recepcionista()->create(), 'portal.citas.index'],
 ]);

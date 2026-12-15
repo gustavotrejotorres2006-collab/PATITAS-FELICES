@@ -419,8 +419,8 @@ describe('listado y detalle', function (): void {
             ->assertSee($compra->folio)
             ->assertSee('Proveedor Detalle')
             ->assertSee('F-55')
-            ->assertSeeInOrder(['Vacuna múltiple', '4.000', '$25.0000', '$100.00', 'VM-01'])
-            ->assertSeeInOrder(['Gasas', '10.000', '$0.5000', '$5.00'])
+            ->assertSeeInOrder(['Vacuna múltiple', '4', '$25.00', '$100.00', 'VM-01'])
+            ->assertSeeInOrder(['Gasas', '10', '$0.50', '$5.00'])
             ->assertSee('$105.00');
     });
 

@@ -80,10 +80,10 @@
                     <input id="precio_venta" name="precio_venta" type="number" min="0" max="99999999.99" step="0.01" value="{{ old('precio_venta', $producto->precio_venta) }}" required class="{{ $claseCampo }}" @error('precio_venta') aria-invalid="true" aria-describedby="precio_venta-error" @enderror>
                 </x-campo>
                 <x-campo name="stock_minimo" label="Stock mínimo" requerido class="min-w-0">
-                    <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', $producto->stock_minimo) }}" required class="{{ $claseCampo }}" @error('stock_minimo') aria-invalid="true" aria-describedby="stock_minimo-error" @enderror>
+                    <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', \App\Services\FormatoNumero::cantidadParaCampo($producto->stock_minimo)) }}" required class="{{ $claseCampo }}" @error('stock_minimo') aria-invalid="true" aria-describedby="stock_minimo-error" @enderror>
                 </x-campo>
                 <x-campo name="stock_optimo" label="Capacidad óptima" :requerido="$producto->vacuna !== null" class="min-w-0" :ayuda="$producto->vacuna ? 'Obligatoria para las vacunas: activa la alerta al 15 %.' : null">
-                    <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo', $producto->stock_optimo) }}" @required($producto->vacuna !== null) class="{{ $claseCampo }}" @error('stock_optimo') aria-invalid="true" aria-describedby="stock_optimo-error" @enderror>
+                    <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo', \App\Services\FormatoNumero::cantidadParaCampo($producto->stock_optimo)) }}" @required($producto->vacuna !== null) class="{{ $claseCampo }}" @error('stock_optimo') aria-invalid="true" aria-describedby="stock_optimo-error" @enderror>
                 </x-campo>
             </div>
             <x-campo name="descripcion" label="Descripción">

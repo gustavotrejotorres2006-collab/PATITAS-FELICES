@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Detalle de compra')
 @section('portal-section', 'Administración')
 @section('page-heading', 'Detalle de compra')
@@ -37,7 +39,7 @@
             </div>
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Total</dt>
-                <dd class="mt-1 text-xl font-bold text-primary">${{ number_format((float) $compra->total, 2) }}</dd>
+                <dd class="mt-1 text-xl font-bold text-primary">{{ FormatoNumero::moneda((float) $compra->total) }}</dd>
             </div>
         </dl>
 
@@ -65,9 +67,9 @@
                                     <p class="font-semibold break-words text-on-surface">{{ $detalle->producto?->nombre ?? 'Producto eliminado' }}</p>
                                     <p class="mt-1 text-xs text-on-surface-variant">{{ $detalle->producto?->codigo }}</p>
                                 </td>
-                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ number_format((float) $detalle->cantidad, 3) }} {{ $detalle->producto?->unidad_base }}</td>
-                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface-variant">${{ number_format((float) $detalle->costo_unitario, 4) }}</td>
-                                <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">${{ number_format((float) $detalle->subtotal, 2) }}</td>
+                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ FormatoNumero::cantidad((float) $detalle->cantidad) }} {{ $detalle->producto?->unidad_base }}</td>
+                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface-variant">{{ FormatoNumero::moneda((float) $detalle->costo_unitario, 4) }}</td>
+                                <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ FormatoNumero::moneda((float) $detalle->subtotal) }}</td>
                                 <td class="px-5 py-3 break-words text-on-surface-variant">{{ $detalle->lote?->numero_lote ?? '—' }}</td>
                                 <td class="px-5 py-3 whitespace-nowrap text-on-surface-variant">{{ $detalle->lote?->fecha_caducidad?->format('d/m/Y') ?? '—' }}</td>
                             </tr>

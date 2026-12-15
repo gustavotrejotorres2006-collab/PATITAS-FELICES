@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Compras')
 @section('portal-section', 'Administración')
 @section('page-heading', 'Compras')
@@ -82,7 +84,7 @@
                                     <td class="px-5 py-3 font-semibold break-all text-on-surface">{{ $compra->folio }}</td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $compra->proveedor?->nombre ?? 'Sin proveedor' }}</td>
                                     <td class="px-5 py-3 text-right text-on-surface-variant">{{ $compra->detalles_count }}</td>
-                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">${{ number_format((float) $compra->total, 2) }}</td>
+                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ FormatoNumero::moneda((float) $compra->total) }}</td>
                                     <td class="px-5 py-3 text-right">
                                         <a href="{{ route('portal.inventario.compras.show', $compra) }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la compra {{ $compra->folio }}">Ver</a>
                                     </td>
