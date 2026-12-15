@@ -50,12 +50,12 @@
                                 <p class="mt-auto pt-2 text-lg font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
                             </div>
                         </a>
-                        <div class="flex items-center justify-between gap-3 border-t border-outline-variant/40 px-4 py-3">
-                            <span class="text-sm {{ $existencia > 0 ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-outline-variant/40 px-4 py-3">
+                            <span class="min-w-0 text-sm {{ $existencia > 0 ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
                                 {{ $existencia > 0 ? 'Disponible para recoger' : 'Agotado' }}
                             </span>
                             @if ($existencia > 0)
-                                <form method="POST" action="{{ route('cliente.carrito.store') }}">
+                                <form method="POST" action="{{ route('cliente.carrito.store') }}" class="shrink-0">
                                     @csrf
                                     <input type="hidden" name="producto_id" value="{{ $producto->id }}">
                                     <input type="hidden" name="cantidad" value="1">
