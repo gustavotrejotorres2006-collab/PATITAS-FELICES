@@ -13,7 +13,7 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.usuarios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.usuarios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
         Nuevo usuario
     </a>
@@ -49,12 +49,12 @@
                 <option value="activo" @selected($estado === 'activo')>Solo activos</option>
                 <option value="inactivo" @selected($estado === 'inactivo')>Solo inactivos</option>
             </select>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar
             </button>
             @if ($hayFiltros)
-                <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
             @endif
         </form>
 
@@ -68,7 +68,7 @@
                     </div>
                     @if (auth()->user()->puedeGestionarCuenta($usuario))
                     <div class="flex flex-wrap gap-2">
-                        <a href="{{ route('portal.usuarios.edit', $usuario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.usuarios.edit', $usuario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar
                         </a>

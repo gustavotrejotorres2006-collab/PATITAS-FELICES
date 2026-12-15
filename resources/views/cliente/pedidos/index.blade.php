@@ -10,7 +10,7 @@
                 <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Mis pedidos</h1>
                 <p class="leading-7 text-on-surface-variant">Consulta el estado de tus compras y cuándo puedes recogerlas.</p>
             </div>
-            <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">Ir a la tienda</a>
+            <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">Ir a la tienda</a>
         </header>
 
         @if ($pedidos->isEmpty())

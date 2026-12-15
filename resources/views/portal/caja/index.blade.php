@@ -5,7 +5,7 @@
 @section('page-heading', 'Mi caja')
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.cajas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+    <a href="{{ route('portal.cajas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
         Historial de cajas
     </a>
@@ -42,7 +42,7 @@
                     <h2 class="text-2xl font-bold text-primary">Turno abierto</h2>
                     <p class="mt-1 text-on-surface-variant">Abierto el {{ $caja->abierta_at?->format('d/m/Y \a \l\a\s H:i') }}.</p>
                 </div>
-                <a href="{{ route('portal.caja.cierre', $caja) }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Cerrar caja</a>
+                <a href="{{ route('portal.caja.cierre', $caja) }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Cerrar caja</a>
             </div>
             <div class="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
                 @include('portal.caja.partials.arqueo', ['caja' => $caja, 'arqueo' => $arqueo])

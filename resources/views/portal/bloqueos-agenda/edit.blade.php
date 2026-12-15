@@ -8,7 +8,7 @@
     $alcanceBloqueo = $bloqueo->profesional === null
         ? 'Toda la clínica'
         : $bloqueo->profesional->nombre.' '.$bloqueo->profesional->apellido;
-    $claseEnlace = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low';
+    $claseEnlace = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low';
 @endphp
 
 @section('breadcrumbs')
@@ -99,7 +99,7 @@
                 @method('PUT')
                 @include('portal.bloqueos-agenda.partials.form')
                 <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                    <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Volver al listado</a>
+                    <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Volver al listado</a>
                     <x-boton>Guardar cambios</x-boton>
                 </div>
             </form>

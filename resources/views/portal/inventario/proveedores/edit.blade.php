@@ -52,7 +52,7 @@
                 <textarea id="direccion" name="direccion" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3" @error('direccion') aria-invalid="true" aria-describedby="direccion-error" @enderror>{{ old('direccion', $proveedor->direccion) }}</textarea>
             </x-campo>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                 <x-boton>Guardar cambios</x-boton>
             </div>
         </form>

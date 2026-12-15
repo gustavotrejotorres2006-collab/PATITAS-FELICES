@@ -37,7 +37,7 @@
                 <input id="hasta" name="hasta" type="date" value="{{ $filtros['hasta'] }}" class="{{ $claseFiltro }}" @error('hasta') aria-invalid="true" aria-describedby="hasta-error" @enderror>
             </x-campo>
             <x-boton type="submit" class="min-h-12 justify-center">Consultar</x-boton>
-            <a href="{{ route('portal.ventas.reportes.exportar', $filtros) }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
+            <a href="{{ route('portal.ventas.reportes.exportar', $filtros) }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
                 Exportar CSV
             </a>
         </form>

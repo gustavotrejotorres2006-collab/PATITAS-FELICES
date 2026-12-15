@@ -21,12 +21,12 @@
         <form method="GET" action="{{ route('portal.mascotas.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
             <label for="buscar" class="sr-only">Buscar mascotas</label>
             <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, código, especie o propietario" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar
             </button>
             @if ($search !== '')
-                <a href="{{ route('portal.mascotas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary hover:bg-surface-container-low">Limpiar</a>
+                <a href="{{ route('portal.mascotas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary hover:bg-surface-container-low">Limpiar</a>
             @endif
         </form>
 
@@ -55,7 +55,7 @@
                         </div>
                     </dl>
                     @if ($puedeEditar ?? false)
-                        <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar ficha
                         </a>

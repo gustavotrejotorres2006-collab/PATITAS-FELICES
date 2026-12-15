@@ -93,7 +93,7 @@
                 min-height: 2.75rem;
                 margin-top: 0.5rem;
                 padding: 0.625rem 1.25rem;
-                border-radius: 0.5rem;
+                border-radius: 9999px;
                 background: var(--boton);
                 color: var(--texto-boton);
                 font-weight: 600;

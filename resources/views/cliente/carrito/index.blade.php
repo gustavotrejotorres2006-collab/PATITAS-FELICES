@@ -14,8 +14,8 @@
                 <p class="leading-7 text-on-surface-variant">Revisa cantidades y existencias antes de continuar al pago.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Seguir comprando</a>
-                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Mis pedidos</a>
+                <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Seguir comprando</a>
+                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Mis pedidos</a>
             </div>
         </header>
 
@@ -23,7 +23,7 @@
             <section class="tarjeta-bento flex flex-col items-center gap-3 p-8 text-center">
                 <span class="material-symbols-outlined text-5xl text-primary" aria-hidden="true">shopping_cart</span>
                 <h2 class="text-lg font-bold text-on-surface">Tu carrito está vacío</h2>
-                <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Explorar la tienda</a>
+                <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Explorar la tienda</a>
             </section>
         @else
             <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -58,9 +58,9 @@
                                             @method('PUT')
                                             <div class="flex flex-col gap-1">
                                                 <label for="cantidad-{{ $linea['producto_id'] }}" class="text-xs font-semibold text-on-surface-variant">Cantidad ({{ $linea['producto']->unidad_base }})</label>
-                                                <input id="cantidad-{{ $linea['producto_id'] }}" name="cantidad" type="number" min="0.001" max="9999.999" step="0.001" value="{{ $linea['cantidad'] }}" required class="min-h-10 w-32 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
+                                                <input id="cantidad-{{ $linea['producto_id'] }}" name="cantidad" type="number" min="0.001" max="9999.999" step="0.001" value="{{ $linea['cantidad'] }}" required class="campo min-h-10 w-32 px-3 py-2 text-sm">
                                             </div>
-                                            <button type="submit" class="min-h-10 rounded-lg border border-outline-variant px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Actualizar</button>
+                                            <button type="submit" class="min-h-10 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Actualizar</button>
                                         </form>
                                         <span class="text-xs {{ $linea['disponible'] ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
                                             {{ $linea['disponible'] ? 'Existencia disponible: '.number_format($linea['existencia'] / 1000, 3) : 'Existencias insuficientes' }}

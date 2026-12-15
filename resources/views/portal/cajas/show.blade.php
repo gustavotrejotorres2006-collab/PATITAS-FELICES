@@ -38,7 +38,7 @@
             @if ($abierta)
                 <div class="flex min-w-0 flex-col gap-5">
                     @include('portal.caja.partials.movimiento-form', ['caja' => $caja, 'puedeRetirar' => $puedeRetirar])
-                    <a href="{{ route('portal.caja.cierre', $caja) }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto sm:self-end">Cerrar caja</a>
+                    <a href="{{ route('portal.caja.cierre', $caja) }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto sm:self-end">Cerrar caja</a>
                 </div>
             @endif
         </div>

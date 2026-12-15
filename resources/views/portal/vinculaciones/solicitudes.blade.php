@@ -22,8 +22,8 @@
         VinculacionPropietario::METODO_FUSION => 'Fusión de fichas',
         VinculacionPropietario::METODO_ALTA_PORTAL => 'Alta desde el portal',
     ];
-    $claseBotonPrimario = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto';
-    $claseBotonPeligro = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-error/40 px-4 text-sm font-semibold text-error transition-colors hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-wait disabled:opacity-70 sm:w-auto';
+    $claseBotonPrimario = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto';
+    $claseBotonPeligro = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-error/40 px-4 text-sm font-semibold text-error transition-colors hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-wait disabled:opacity-70 sm:w-auto';
     $claseEtiqueta = 'text-xs font-bold uppercase tracking-wide text-on-surface-variant';
 @endphp
 

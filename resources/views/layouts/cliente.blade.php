@@ -64,7 +64,7 @@
                         href="{{ route($enlace['route']) }}"
                         @if ($enlace['active']) aria-current="page" @endif
                         @class([
-                            'flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
+                            'flex min-h-12 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
                             'bg-primary-container text-on-primary' => $enlace['active'],
                             'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' => ! $enlace['active'],
                         ])
@@ -76,7 +76,7 @@
             </nav>
 
             <div class="border-t border-outline-variant/40 p-4">
-                <a href="{{ route('home') }}" class="inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ route('home') }}" class="inline-flex min-h-11 w-full items-center gap-2 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">open_in_new</span>
                     Ir al sitio público
                 </a>
@@ -102,7 +102,7 @@
                                 href="{{ route($enlace['route']) }}"
                                 @if ($enlace['active']) aria-current="page" @endif
                                 @class([
-                                    'inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
+                                    'inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
                                     'bg-primary-container text-on-primary' => $enlace['active'],
                                     'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' => ! $enlace['active'],
                                 ])
@@ -123,7 +123,7 @@
                             <span class="sr-only lg:not-sr-only lg:block lg:max-w-40 lg:truncate lg:text-sm lg:font-semibold">{{ $cuentaCliente->name }}</span>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                                <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                     <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
                                     <span class="sm:hidden">Salir</span>
                                     <span class="hidden sm:inline">Cerrar sesión</span>

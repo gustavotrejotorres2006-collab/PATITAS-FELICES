@@ -45,7 +45,7 @@
                         @yield('header-actions')
                         @hasSection('header-actions')
                         @else
-                            <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
+                            <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
                                 <span>Contáctanos</span>
                                 <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
                             </a>

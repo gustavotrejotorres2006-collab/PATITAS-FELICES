@@ -46,7 +46,7 @@
 
 @section('header-actions')
     {{-- En móvil se acorta la etiqueta para que la cabecera no desborde. --}}
-    <a href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
+    <a href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
         <span class="sm:hidden">Agendar</span>
         <span class="hidden sm:inline">Agenda una consulta</span>
         <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
@@ -69,14 +69,14 @@
                     Un espacio pensado para cuidar la salud de tus mascotas con atención profesional, amable y clara.
                 </p>
                 <div data-animar="apoyo" class="flex flex-wrap gap-3">
-                    <a data-magnetico href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a data-magnetico href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span data-magnetico-contenido class="inline-flex items-center gap-2">
                             Solicitar una cita
                             <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
                         </span>
                         @if ($destinoAgendar['externo'])<span class="sr-only"> (se abre en una pestaña nueva)</span>@endif
                     </a>
-                    <a href="#servicios" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="#servicios" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Conocer los servicios
                     </a>
                 </div>
@@ -164,7 +164,7 @@
                 <h2 class="text-3xl font-bold tracking-tight">Atención profesional, trato amable.</h2>
                 <p class="leading-7 text-on-primary/80">Nuestro equipo veterinario atiende a cada paciente con dedicación y explica con claridad cada paso de su cuidado.</p>
             </div>
-            <a href="#contacto" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary lg:self-auto">
+            <a href="#contacto" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary lg:self-auto">
                 Contáctanos
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
             </a>

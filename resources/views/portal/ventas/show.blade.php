@@ -27,7 +27,7 @@
                 <p class="mt-1 text-on-surface-variant">Venta {{ $etiquetasEstado[$venta->estado] ?? $venta->estado }} el {{ $venta->fecha?->format('d/m/Y H:i') }}{{ $venta->canal === 'en_linea' ? ' en tienda en línea' : ($venta->usuario ? ' por '.$venta->usuario->name : '') }}{{ $venta->caja_id !== null ? ', en la caja #'.$venta->caja_id : '' }}.</p>
             </div>
             @if ($admiteDevolucion)
-                <a href="{{ route('portal.ventas.devoluciones.create', $venta) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
+                <a href="{{ route('portal.ventas.devoluciones.create', $venta) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
                     Registrar devolución
                 </a>
             @endif

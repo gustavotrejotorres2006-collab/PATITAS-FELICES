@@ -21,7 +21,7 @@
     $vinculacionActiva = $vinculacionActiva ?? null;
     $nombreCompleto = trim($propietario->nombre.' '.$propietario->apellido);
     $claseCampo = 'campo min-h-12 px-4 py-3';
-    $claseBotonPrimario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70';
+    $claseBotonPrimario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70';
     $metodos = [
         VinculacionPropietario::METODO_CORREO_COINCIDENTE => 'Correo coincidente',
         VinculacionPropietario::METODO_PRESENCIAL => 'Verificación presencial',
@@ -152,8 +152,8 @@
                         @error('confirmacion') <p id="confirmacion-revertir-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex flex-wrap justify-end gap-3">
-                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-error px-5 py-2 text-sm font-semibold text-on-error transition-colors hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
+                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="inline-flex min-h-11 items-center justify-center rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-error px-5 py-2 text-sm font-semibold text-on-error transition-colors hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
                             Deshacer vinculación
                         </button>
                     </div>
@@ -220,7 +220,7 @@
                         <input id="correo_cuenta" name="correo_cuenta" type="email" value="{{ $correoBuscado }}" maxlength="255" required autocomplete="off" class="{{ $claseCampo }}" @error('correo_cuenta') aria-invalid="true" aria-describedby="correo-cuenta-error" @enderror>
                         @error('correo_cuenta') <p id="correo-cuenta-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
-                    <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
                         Buscar cuenta
                     </button>

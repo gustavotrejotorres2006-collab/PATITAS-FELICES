@@ -39,9 +39,9 @@
                         <input type="hidden" name="producto_id" value="{{ $producto->id }}">
                         <div class="flex flex-col gap-1.5">
                             <label for="cantidad" class="text-sm font-semibold text-on-surface">Cantidad</label>
-                            <input id="cantidad" name="cantidad" type="number" min="0.001" max="{{ min(9999.999, $existencia / 1000) }}" step="0.001" value="{{ min(1, $existencia / 1000) }}" required class="min-h-11 w-32 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-on-surface">
+                            <input id="cantidad" name="cantidad" type="number" min="0.001" max="{{ min(9999.999, $existencia / 1000) }}" step="0.001" value="{{ min(1, $existencia / 1000) }}" required class="campo min-h-11 w-32 px-3 py-2">
                         </div>
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 font-semibold text-on-primary hover:bg-primary/90">
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 font-semibold text-on-primary hover:bg-primary/90">
                             <span class="material-symbols-outlined text-xl" aria-hidden="true">add_shopping_cart</span>
                             Agregar al carrito
                         </button>
@@ -49,7 +49,7 @@
                 @endif
 
                 <div class="flex flex-wrap gap-2 border-t border-outline-variant/40 pt-4">
-                    <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Ver carrito</a>
+                    <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Ver carrito</a>
                     <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold text-primary hover:underline">Mis pedidos</a>
                 </div>
             </div>

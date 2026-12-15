@@ -21,13 +21,13 @@
     @endphp
     <div class="flex flex-wrap items-center gap-2">
         @if ($puedeEditar ?? false)
-            <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+            <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                 Editar ficha
             </a>
         @endif
         @if ($puedeFusionarMascota)
-            <a href="{{ route('portal.mascotas.fusion.create', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <a href="{{ route('portal.mascotas.fusion.create', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">pets</span>
                 Fusionar con otra mascota
             </a>
@@ -49,7 +49,7 @@
                     <form method="POST" action="{{ route('portal.mascotas.validar', $mascota) }}" data-confirmacion="¿Marcar a {{ $mascota->nombre }} como validada? Confirma antes que sus datos coinciden con el paciente.">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+                        <button type="submit" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">pets</span>
                             Marcar como validada
                         </button>

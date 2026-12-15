@@ -16,19 +16,19 @@
 @section('portal-header-actions')
     <div class="flex flex-wrap items-center gap-2">
         @if ($propietario->estado === 'activo')
-            <a href="{{ route('portal.citas.create', ['propietario_id' => $propietario->id]) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <a href="{{ route('portal.citas.create', ['propietario_id' => $propietario->id]) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
                 Agendar cita
             </a>
         @endif
         @if ($puedeEditar ?? false)
-            <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+            <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                 Editar
             </a>
         @endif
         @if ($puedeFusionar ?? false)
-            <a href="{{ route('portal.propietarios.fusion.create', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <a href="{{ route('portal.propietarios.fusion.create', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
                 Fusionar duplicado
             </a>
@@ -85,7 +85,7 @@
                         <p class="mt-1 text-sm text-on-surface-variant">Sin cuenta vinculada</p>
                     @endif
                 </div>
-                <a href="{{ route('portal.propietarios.vinculacion.create', $propietario) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ route('portal.propietarios.vinculacion.create', $propietario) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $vinculacionActiva ? 'edit' : 'person_add' }}</span>
                     {{ $vinculacionActiva ? 'Gestionar vinculación' : 'Vincular con una cuenta' }}
                 </a>
@@ -99,7 +99,7 @@
                     <p class="mt-1 text-sm text-on-surface-variant">Mascotas vinculadas a este propietario.</p>
                 </div>
                 @if ($propietario->estado === 'activo')
-                    <a href="{{ route('portal.propietarios.mascotas.create', request()->boolean('volver_a_cita') ? [$propietario, 'volver_a_cita' => 1] : $propietario) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="{{ route('portal.propietarios.mascotas.create', request()->boolean('volver_a_cita') ? [$propietario, 'volver_a_cita' => 1] : $propietario) }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                         Registrar mascota
                     </a>

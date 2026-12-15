@@ -17,7 +17,7 @@
             <p class="max-w-2xl leading-7 text-on-surface-variant">Consulta sus datos, vacunas y desparasitaciones.</p>
         </div>
         @if ($fichas->isNotEmpty())
-            <a href="{{ route('cliente.mascotas.create') }}" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:w-auto">
+            <a href="{{ route('cliente.mascotas.create') }}" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:w-auto">
                 <span class="material-symbols-outlined" aria-hidden="true">add</span>
                 Agregar mascota
             </a>
@@ -41,7 +41,7 @@
                     <p class="leading-7 text-on-surface-variant">Agrega a tus mascotas para que la clínica tenga sus datos listos en tu próxima visita.</p>
                 @else
                     <p class="leading-7 text-on-surface-variant">Primero necesitamos vincular tu cuenta con tu ficha de la clínica. Desde el inicio puedes ver cómo hacerlo.</p>
-                    <a href="{{ route('cliente.inicio') }}" class="mx-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="{{ route('cliente.inicio') }}" class="mx-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Ir al inicio
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                     </a>

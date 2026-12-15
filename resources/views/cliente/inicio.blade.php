@@ -20,8 +20,8 @@
 
 @php
     $tieneFichas = $fichas->isNotEmpty();
-    $claseBotonPrimario = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
-    $claseBotonSecundario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+    $claseBotonPrimario = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+    $claseBotonSecundario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
 @endphp
 
 @section('content')
@@ -150,7 +150,7 @@
                 <div>
                     <h2 id="citas-titulo" class="text-xl font-bold text-primary">Próximas citas</h2>
                     <p class="mt-1 text-sm text-on-surface-variant">Agenda un nuevo horario para tu mascota desde el portal.</p>
-                    <a href="{{ route('cliente.citas.create') }}" class="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="{{ route('cliente.citas.create') }}" class="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-full px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
                         Agendar cita
                     </a>

@@ -62,8 +62,8 @@
                 ? 'shrink-0 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary'
                 : 'shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary')
             : ($link['active']
-                ? 'flex min-h-11 items-center gap-3 rounded-lg bg-primary-container px-3 text-sm font-semibold text-on-primary'
-                : 'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary') }}"
+                ? 'flex min-h-11 items-center gap-3 rounded-full bg-primary-container px-3 text-sm font-semibold text-on-primary'
+                : 'flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary') }}"
     >
         @unless ($mobile)
             <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $link['icon'] }}</span>

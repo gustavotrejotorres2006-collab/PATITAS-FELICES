@@ -17,7 +17,7 @@
     @endphp
 
     <div class="flex flex-col gap-6">
-        <a href="{{ route('portal.pedidos.index') }}" class="inline-flex min-h-10 w-fit items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+        <a href="{{ route('portal.pedidos.index') }}" class="inline-flex min-h-10 w-fit items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
             <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
             Pedidos en línea
         </a>
@@ -71,7 +71,7 @@
                     <form method="POST" action="{{ route('portal.pedidos.listo', $pedido) }}">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Marcar listo para recoger</button>
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Marcar listo para recoger</button>
                     </form>
                 @endif
 
@@ -79,7 +79,7 @@
                     <form method="POST" action="{{ route('portal.pedidos.entregar', $pedido) }}" data-confirmacion="¿Confirmas que el cliente recibió el pedido?">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Registrar entrega</button>
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Registrar entrega</button>
                     </form>
                 @endif
 
@@ -87,7 +87,7 @@
                     <form method="POST" action="{{ route('portal.pedidos.cancelar', $pedido) }}" data-confirmacion="¿Cancelar el pedido y liberar las existencias reservadas?">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-error/40 px-4 py-2 font-semibold text-error hover:bg-error-container">Cancelar pedido</button>
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full border border-error/40 px-4 py-2 font-semibold text-error hover:bg-error-container">Cancelar pedido</button>
                     </form>
                 @endif
 
@@ -95,7 +95,7 @@
                     <form method="POST" action="{{ route('portal.pedidos.reembolsar', $pedido) }}" data-confirmacion="¿Solicitar a Mercado Pago el reembolso completo y reingresar los productos al inventario?">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-error/40 px-4 py-2 font-semibold text-error hover:bg-error-container">Reembolsar pedido</button>
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full border border-error/40 px-4 py-2 font-semibold text-error hover:bg-error-container">Reembolsar pedido</button>
                     </form>
                 @endif
             </section>

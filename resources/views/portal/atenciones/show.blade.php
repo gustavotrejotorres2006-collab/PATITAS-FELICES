@@ -80,7 +80,7 @@
                 @else
                     <form method="POST" action="{{ route('portal.atenciones.cerrar', $atencion) }}" data-confirmacion="¿Cerrar la atención {{ $atencion->folio }}? El expediente ya no admitirá nuevos registros y no se podrá reabrir.">
                         @csrf
-                        <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
                             Cerrar atención
                         </button>

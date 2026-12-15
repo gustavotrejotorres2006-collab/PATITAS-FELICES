@@ -119,8 +119,8 @@
     </fieldset>
 
     <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <a href="{{ $urlCancelar }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-5 font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
-        <button type="submit" @disabled($hayBloqueos) class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-error px-5 font-semibold text-on-error hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-not-allowed disabled:bg-outline disabled:hover:bg-outline">
+        <a href="{{ $urlCancelar }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-5 font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
+        <button type="submit" @disabled($hayBloqueos) class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-error px-5 font-semibold text-on-error hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-not-allowed disabled:bg-outline disabled:hover:bg-outline">
             {{ $textoBoton }}
         </button>
     </div>

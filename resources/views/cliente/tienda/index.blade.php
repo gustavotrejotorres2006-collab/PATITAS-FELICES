@@ -14,11 +14,11 @@
                 <p class="max-w-2xl leading-7 text-on-surface-variant">Productos para el cuidado de tus mascotas, listos para recoger en recepción.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                     <span class="material-symbols-outlined text-xl" aria-hidden="true">shopping_cart</span>
                     Carrito
                 </a>
-                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                     Mis pedidos
                 </a>
             </div>
@@ -60,7 +60,7 @@
                                     @csrf
                                     <input type="hidden" name="producto_id" value="{{ $producto->id }}">
                                     <input type="hidden" name="cantidad" value="1">
-                                    <button type="submit" class="inline-flex min-h-10 items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">
+                                    <button type="submit" class="inline-flex min-h-10 items-center gap-1 rounded-full bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">
                                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
                                         Agregar
                                     </button>

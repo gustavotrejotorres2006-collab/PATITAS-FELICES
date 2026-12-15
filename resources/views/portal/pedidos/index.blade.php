@@ -53,7 +53,7 @@
                                     <td class="px-4 py-3">{{ $pedido->detalles_count }}</td>
                                     <td class="whitespace-nowrap px-4 py-3 text-right font-semibold">${{ number_format((float) $pedido->total, 2) }} MXN</td>
                                     <td class="px-4 py-3 text-right">
-                                        <a href="{{ route('portal.pedidos.show', $pedido) }}" class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 font-semibold text-primary hover:bg-surface-container">Ver pedido</a>
+                                        <a href="{{ route('portal.pedidos.show', $pedido) }}" class="inline-flex min-h-10 items-center rounded-full px-3 py-2 font-semibold text-primary hover:bg-surface-container">Ver pedido</a>
                                     </td>
                                 </tr>
                             @endforeach

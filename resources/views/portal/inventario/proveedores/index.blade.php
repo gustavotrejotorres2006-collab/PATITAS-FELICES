@@ -31,7 +31,7 @@
                         <span class="text-xs text-on-surface-variant">{{ $proveedor->compras_count }} compras · {{ $activo ? 'Activo' : 'Inactivo' }}</span>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <a href="{{ route('portal.inventario.proveedores.edit', $proveedor) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.inventario.proveedores.edit', $proveedor) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar
                         </a>

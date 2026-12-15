@@ -59,7 +59,7 @@
             @if (Route::has('logout'))
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
                         <span>Salir</span>
                     </button>
@@ -79,7 +79,7 @@
         @if (Route::has('logout'))
             <form method="POST" action="{{ route('logout') }}" class="mt-3">
                 @csrf
-                <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     <span class="material-symbols-outlined text-xl" aria-hidden="true">logout</span>
                     Cerrar sesión
                 </button>

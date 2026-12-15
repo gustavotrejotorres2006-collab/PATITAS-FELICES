@@ -135,7 +135,7 @@
                             'hidden sm:flex' => ! View::hasSection('portal-header-actions'),
                         ])>
                             @yield('portal-header-actions')
-                            <a href="{{ route('home') }}" class="hidden min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:inline-flex">
+                            <a href="{{ route('home') }}" class="hidden min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:inline-flex">
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">open_in_new</span>
                                 <span>Ver sitio público</span>
                             </a>

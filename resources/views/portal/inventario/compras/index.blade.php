@@ -13,7 +13,7 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Registrar compra
     </a>
@@ -50,12 +50,12 @@
                 <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
                 <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
             </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Filtrar
             </button>
             @if ($hayFiltros)
-                <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
             @endif
         </form>
 
@@ -84,7 +84,7 @@
                                     <td class="px-5 py-3 text-right text-on-surface-variant">{{ $compra->detalles_count }}</td>
                                     <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">${{ number_format((float) $compra->total, 2) }}</td>
                                     <td class="px-5 py-3 text-right">
-                                        <a href="{{ route('portal.inventario.compras.show', $compra) }}" class="inline-flex min-h-10 items-center rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la compra {{ $compra->folio }}">Ver</a>
+                                        <a href="{{ route('portal.inventario.compras.show', $compra) }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la compra {{ $compra->folio }}">Ver</a>
                                     </td>
                                 </tr>
                             @endforeach

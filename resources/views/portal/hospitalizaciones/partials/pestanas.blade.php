@@ -18,7 +18,7 @@
                 <a href="{{ route('portal.hospitalizaciones.index', ['pestana' => $clavePestana]) }}"
                     @if ($esActiva) aria-current="page" @endif
                     @class([
-                        'flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md px-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:gap-2 sm:px-4',
+                        'flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:gap-2 sm:px-4',
                         'bg-primary-container text-on-primary' => $esActiva,
                         'text-primary hover:bg-surface-container-low' => ! $esActiva,
                     ])>

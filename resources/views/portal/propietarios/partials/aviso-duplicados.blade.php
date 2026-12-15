@@ -37,7 +37,7 @@
                         <p class="text-xs font-semibold text-on-surface-variant">Coincide por: {{ $coincidencias }}</p>
                     @endif
                 </div>
-                <a href="{{ $usarEnCita ? route('portal.citas.create', ['propietario_id' => $duplicado['id']]) : route('portal.propietarios.show', $duplicado['id']) }}" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ $usarEnCita ? route('portal.citas.create', ['propietario_id' => $duplicado['id']]) : route('portal.propietarios.show', $duplicado['id']) }}" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                     Usar este propietario<span class="sr-only"> {{ $duplicado['nombre_completo'] }}</span>
                 </a>

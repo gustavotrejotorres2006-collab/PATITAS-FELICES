@@ -64,7 +64,7 @@
 
         @if ($pedido->estado === 'cancelado' && $pedido->cancelado_motivo === 'expirado')
             <p class="rounded-xl bg-error-container p-4 leading-6 text-on-error-container">La reserva venció antes de completar el pago. Regresa a la tienda para iniciar un nuevo pedido.</p>
-            <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 w-fit items-center rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Volver a la tienda</a>
+            <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 w-fit items-center rounded-full bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Volver a la tienda</a>
         @endif
 
         @if ($puedePagar)
@@ -72,11 +72,11 @@
                 <p class="text-sm leading-6 text-on-surface-variant">Completa tu pago antes del {{ $pedido->reservado_hasta->format('d/m/Y H:i') }} para conservar la reserva.</p>
                 <form method="POST" action="{{ route('cliente.pedidos.pagar', $pedido) }}">
                     @csrf
-                    <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-primary px-5 py-3 font-bold text-on-primary hover:bg-primary/90">Continuar al pago</button>
+                    <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 py-3 font-bold text-on-primary hover:bg-primary/90">Continuar al pago</button>
                 </form>
             </section>
         @endif
 
-        <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 w-fit items-center rounded-lg px-3 py-2 font-semibold text-primary hover:bg-surface-container-low">Volver a mis pedidos</a>
+        <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 w-fit items-center rounded-full px-3 py-2 font-semibold text-primary hover:bg-surface-container-low">Volver a mis pedidos</a>
     </div>
 @endsection

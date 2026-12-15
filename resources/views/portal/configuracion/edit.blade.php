@@ -61,8 +61,8 @@
                 @endforeach
             </div>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.dashboard') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
-                <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Guardar cambios</button>
+                <a href="{{ route('portal.dashboard') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <button type="submit" class="inline-flex min-h-11 items-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Guardar cambios</button>
             </div>
         </form>
     </section>

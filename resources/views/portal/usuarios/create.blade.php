@@ -24,7 +24,7 @@
             @csrf
             @include('portal.usuarios.partials.form')
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                 <x-boton>Registrar usuario</x-boton>
             </div>
         </form>

@@ -37,7 +37,7 @@
         @if ($caja === null)
             <div class="tarjeta-bento flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-on-surface-variant">Abre tu caja antes de registrar una venta: los cobros se registran en tu turno.</p>
-                <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Ir a mi caja</a>
+                <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Ir a mi caja</a>
             </div>
         @else
             <div>
@@ -137,7 +137,7 @@
                 </x-campo>
 
                 <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                    <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                    <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                     <x-boton>Registrar venta</x-boton>
                 </div>
             </form>

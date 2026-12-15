@@ -6,11 +6,11 @@
 @section('meta-description', 'Administra productos, compras, salidas y existencias de la clínica.')
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
         Proveedores
     </a>
-    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
         Reporte oficial
     </a>
@@ -86,11 +86,11 @@
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex justify-end gap-2">
-                                        <a href="{{ route('portal.inventario.productos.edit', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Editar {{ $producto->nombre }}">
+                                        <a href="{{ route('portal.inventario.productos.edit', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Editar {{ $producto->nombre }}">
                                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                                             Editar
                                         </a>
-                                        <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Kardex de {{ $producto->nombre }}">
+                                        <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Kardex de {{ $producto->nombre }}">
                                             <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
                                             Kardex
                                         </a>
@@ -216,11 +216,11 @@
                 <h2 class="text-lg font-bold text-primary">Recibir compra</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Registra compras de una o varias líneas: cada línea crea un lote y un movimiento auditable de entrada.</p>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+                    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                         Registrar compra
                     </a>
-                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
                         Ver compras
                     </a>

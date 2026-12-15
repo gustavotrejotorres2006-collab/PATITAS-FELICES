@@ -25,12 +25,12 @@
             $rutaInicioCuenta = Route::has($rutaInicioCuenta) ? $rutaInicioCuenta : 'portal.dashboard';
             $esCuentaCliente = $rutaInicioCuenta === 'cliente.inicio';
         @endphp
-        <a href="{{ route($rutaInicioCuenta) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        <a href="{{ route($rutaInicioCuenta) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
             <span>{{ $esCuentaCliente ? 'Ir a mi cuenta' : 'Ir al portal' }}</span>
             <span class="material-symbols-outlined text-lg" aria-hidden="true">space_dashboard</span>
         </a>
     @else
-        <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
             <span>Iniciar sesión</span>
             <span class="material-symbols-outlined text-lg" aria-hidden="true">login</span>
         </a>
@@ -47,7 +47,7 @@
             <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">@yield('titulo-error')</h1>
             <p class="max-w-md leading-7 text-on-surface-variant">@yield('mensaje-error')</p>
             <div class="flex flex-wrap justify-center gap-3">
-                <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-outline-variant px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center justify-center rounded-full border border-outline-variant px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Volver al inicio
                 </a>
             </div>
