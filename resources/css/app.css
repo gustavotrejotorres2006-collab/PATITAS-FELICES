@@ -15,22 +15,22 @@
     --color-on-secondary-container: #474685;
     --color-tertiary: #2a2557;
     --color-tertiary-container: #403c6f;
-    --color-surface: #fbf8ff;
+    --color-surface: #f4f5f7;
     --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f4f2ff;
-    --color-surface-container: #ececff;
-    --color-surface-container-high: #e5e6ff;
-    --color-surface-container-highest: #dee0ff;
+    --color-surface-container-low: #eef0f4;
+    --color-surface-container: #e6e9f0;
+    --color-surface-container-high: #dee2ea;
+    --color-surface-container-highest: #d5dae4;
     --color-on-surface: #111840;
     --color-on-surface-variant: #454651;
     --color-outline: #767683;
-    --color-outline-variant: #c6c5d3;
+    --color-outline-variant: #c9cdd5;
     --color-error: #ba1a1a;
     --color-error-container: #ffdad6;
     --color-on-error: #ffffff;
     --color-on-error-container: #93000a;
-    --color-lienzo: #f4f5f7;
-    --color-tarjeta: #ffffff;
+    --color-lienzo: var(--color-surface);
+    --color-tarjeta: var(--color-surface-container-lowest);
     --color-tarjeta-borde: rgb(228 228 231 / 0.7);
     --color-banner: #111315;
     --color-esmeralda: #10b981;
@@ -45,6 +45,12 @@
     --radius-control: 0.5rem;
     --radius-card: 1rem;
     --radius-panel: 1.5rem;
+    /*
+     * `lg` en 60rem (960 px) y no en 64rem: el modo «Sitio de escritorio» de
+     * los navegadores móviles ignora el viewport y maqueta a 980 px, y así esa
+     * vista recibe la distribución de escritorio.
+     */
+    --breakpoint-lg: 60rem;
 }
 
 html.dark {
@@ -59,23 +65,39 @@ html.dark {
     --color-on-secondary-container: #e2dfff;
     --color-tertiary: #d3cbff;
     --color-tertiary-container: #504b7e;
-    --color-surface: #11131e;
-    --color-surface-container-lowest: #1a1c29;
-    --color-surface-container-low: #212434;
-    --color-surface-container: #292c3d;
-    --color-surface-container-high: #333649;
-    --color-surface-container-highest: #3e4154;
+    --color-surface: #0d0f10;
+    --color-surface-container-lowest: #16181b;
+    --color-surface-container-low: #1c1f23;
+    --color-surface-container: #24272c;
+    --color-surface-container-high: #2c3035;
+    --color-surface-container-highest: #363a40;
     --color-on-surface: #e5e5f2;
     --color-on-surface-variant: #c4c6d6;
     --color-outline: #a5a6b8;
-    --color-outline-variant: #777989;
+    --color-outline-variant: #4b5058;
     --color-error: #ffb4ab;
     --color-error-container: #6b2026;
     --color-on-error: #690005;
     --color-on-error-container: #ffdad6;
-    --color-lienzo: #0d0f10;
-    --color-tarjeta: #16181b;
     --color-tarjeta-borde: rgb(255 255 255 / 0.1);
+}
+
+/*
+ * Superficies del navegador con la paleta del sitio: selección de texto,
+ * cursor de escritura, controles nativos (checkbox, radio, rango) y barra de
+ * desplazamiento. Cambian solas con el tema porque leen los tokens.
+ */
+@layer base {
+    html {
+        accent-color: var(--color-primary-container);
+        caret-color: var(--color-primary);
+        scrollbar-color: var(--color-outline-variant) transparent;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-secondary-container) 70%, transparent);
+        color: var(--color-on-surface);
+    }
 }
 
 html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td) {

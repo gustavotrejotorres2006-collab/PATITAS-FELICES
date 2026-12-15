@@ -25,7 +25,7 @@
         <header class="border-b border-outline-variant/50 bg-surface-container-lowest">
             {{-- El padding va fuera de `max-w-7xl`, como en las secciones, para alinear los bordes. --}}
             <div class="px-4 sm:px-6 lg:px-8">
-                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 py-4 sm:gap-6">
+                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
                     <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
                         <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
                             <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
@@ -36,7 +36,7 @@
                         </span>
                     </a>
 
-                    <nav aria-label="Navegación principal" class="hidden items-center gap-7 md:flex">
+                    <nav aria-label="Navegación principal" class="hidden items-center gap-4 lg:flex xl:gap-7">
                         @yield('public-navigation')
                     </nav>
 
@@ -53,7 +53,7 @@
                     </div>
                 </div>
             </div>
-            <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-outline-variant/40 px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 md:hidden">
+            <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-outline-variant/40 px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 lg:hidden">
                 @yield('mobile-navigation')
             </nav>
         </header>

@@ -108,7 +108,7 @@
                         En móvil la cabecera se envuelve: primera fila con el título y la cuenta,
                         segunda fila con las acciones de la página. Desde `md` vuelve a una sola fila.
                     --}}
-                    <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 md:flex-nowrap lg:px-8">
+                    <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 xl:flex-nowrap">
                         <div class="flex min-w-0 flex-1 items-center gap-3">
                             <a href="{{ route('home') }}" aria-label="Ir al sitio público" class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary md:hidden">
                                 <span class="material-symbols-outlined" aria-hidden="true">pets</span>
@@ -130,7 +130,7 @@
                             </div>
                         @endauth
                         <div @class([
-                            'w-full flex-wrap items-center gap-3 md:flex md:w-auto md:shrink-0 md:flex-nowrap',
+                            'w-full flex-wrap items-center gap-3 md:flex xl:w-auto xl:shrink-0 xl:flex-nowrap',
                             'flex' => View::hasSection('portal-header-actions'),
                             'hidden sm:flex' => ! View::hasSection('portal-header-actions'),
                         ])>
