@@ -4,7 +4,7 @@
 @section('meta-description', 'Conoce '.(config('clinica.nombre') ?: 'Patitas Felices').': atención veterinaria cercana para el bienestar de tus mascotas.')
 
 @php
-    $destinoAgendar = app(\App\Services\ConfiguracionClinicaService::class)->destinoParaAgendar();
+    $destinoAgendar = app(\App\Services\ConfiguracionClinicaService::class)->destinoParaAgendar(auth()->user());
 @endphp
 
 @push('head')
@@ -30,26 +30,12 @@
     @vite('resources/js/sitio-publico.js')
 @endpush
 
-@section('public-navigation')
-    <a href="#servicios" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Servicios</a>
-    <a href="#equipo" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Nuestro cuidado</a>
-    <a href="#contacto" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Contacto</a>
-    <a href="{{ route('login') }}" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Portal del personal</a>
-@endsection
-
-@section('mobile-navigation')
-    <a href="#servicios" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Servicios</a>
-    <a href="#equipo" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Nuestro cuidado</a>
-    <a href="#contacto" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Contacto</a>
-    <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-container px-2 py-2 text-center text-[0.8125rem] font-semibold text-primary sm:px-4 sm:text-sm">Portal del personal</a>
-@endsection
-
 @section('header-actions')
     {{-- En móvil se acorta la etiqueta para que la cabecera no desborde. --}}
     <a href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
         <span class="sm:hidden">Agendar</span>
         <span class="hidden sm:inline">Agenda una consulta</span>
-        <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
+        <span class="hidden sm:inline-flex" aria-hidden="true"><span class="material-symbols-outlined text-lg">arrow_forward</span></span>
         @if ($destinoAgendar['externo'])<span class="sr-only"> (se abre en una pestaña nueva)</span>@endif
     </a>
 @endsection

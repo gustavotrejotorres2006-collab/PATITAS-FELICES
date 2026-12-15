@@ -27,7 +27,7 @@
                     <p class="text-sm font-bold uppercase tracking-wide text-secondary">{{ $producto->categoria->nombre }}</p>
                 @endif
                 <h1 class="text-3xl font-bold tracking-tight text-primary">{{ $producto->nombre }}</h1>
-                <p class="text-2xl font-bold text-on-surface">${{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
+                <p class="text-2xl font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
                 <p class="whitespace-pre-line leading-7 text-on-surface-variant">{{ $producto->descripcion_tienda }}</p>
                 <p class="text-sm {{ $existencia > 0 ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
                     {{ $existencia > 0 ? 'Disponible para recoger en recepción.' : 'Por el momento no hay existencias disponibles.' }}

@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Pedido '.$pedido->folio)
 
 @section('content')
@@ -41,18 +43,18 @@
                     <div class="flex flex-col gap-2 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex flex-col gap-1">
                             <p class="font-semibold text-on-surface">{{ $detalle->producto?->nombre ?? 'Producto retirado del catálogo' }}</p>
-                            <p class="text-sm text-on-surface-variant">{{ number_format((float) $detalle->cantidad, 3) }} {{ $detalle->producto?->unidad_base }}</p>
+                            <p class="text-sm text-on-surface-variant">{{ FormatoNumero::cantidad((float) $detalle->cantidad) }} {{ $detalle->producto?->unidad_base }}</p>
                         </div>
                         <div class="flex items-center justify-between gap-4 sm:justify-end">
-                            <span class="text-sm text-on-surface-variant">${{ number_format((float) $detalle->precio_unitario, 2) }} c/u</span>
-                            <span class="font-bold text-on-surface">${{ number_format((float) $detalle->total, 2) }} MXN</span>
+                            <span class="text-sm text-on-surface-variant">{{ FormatoNumero::moneda((float) $detalle->precio_unitario) }} c/u</span>
+                            <span class="font-bold text-on-surface">{{ FormatoNumero::moneda((float) $detalle->total) }} MXN</span>
                         </div>
                     </div>
                 @endforeach
             </div>
             <div class="flex items-center justify-between border-t border-outline-variant/40 pt-4">
                 <span class="font-semibold text-on-surface-variant">Total pagado</span>
-                <span class="text-xl font-bold text-on-surface">${{ number_format((float) $pedido->total, 2) }} MXN</span>
+                <span class="text-xl font-bold text-on-surface">{{ FormatoNumero::moneda((float) $pedido->total) }} MXN</span>
             </div>
         </section>
 

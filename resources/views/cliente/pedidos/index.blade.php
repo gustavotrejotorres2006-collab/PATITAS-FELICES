@@ -1,13 +1,14 @@
 @extends('layouts.cliente')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Mis pedidos')
+@section('page-heading', 'Mis pedidos')
 
 @section('content')
     <div class="flex flex-col gap-6">
         <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div class="flex flex-col gap-2">
-                <p class="text-sm font-bold uppercase tracking-wider text-secondary">Tienda en línea</p>
-                <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Mis pedidos</h1>
                 <p class="leading-7 text-on-surface-variant">Consulta el estado de tus compras y cuándo puedes recogerlas.</p>
             </div>
             <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">Ir a la tienda</a>
@@ -39,7 +40,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-4 sm:justify-end">
                             <span class="rounded-full bg-secondary-container px-3 py-1 text-sm font-semibold text-on-secondary-container">{{ $estadoPedido }}</span>
-                            <span class="font-bold text-on-surface">${{ number_format((float) $pedido->total, 2) }} MXN</span>
+                            <span class="font-bold text-on-surface">{{ FormatoNumero::moneda((float) $pedido->total) }} MXN</span>
                         </div>
                     </a>
                 @endforeach

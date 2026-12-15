@@ -5,7 +5,9 @@
     "arrow_forward",
     "bolt",
     "calendar_month",
+    "call",
     "clinical_notes",
+    "close",
     "edit",
     "event_available",
     "event_busy",
@@ -20,6 +22,7 @@
     "logout",
     "medical_information",
     "medical_services",
+    "menu",
     "open_in_new",
     "package_2",
     "payments",
@@ -33,5 +36,7 @@
     "stethoscope",
     "storefront",
     "summarize",
-    "vaccines"
+    "vaccines",
+    "visibility",
+    "visibility_off"
 ]

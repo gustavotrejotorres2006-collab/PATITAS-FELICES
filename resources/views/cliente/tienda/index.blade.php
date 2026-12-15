@@ -4,13 +4,12 @@
 @use('Illuminate\Support\Facades\Storage')
 
 @section('title', 'Tienda en línea')
+@section('page-heading', 'Tienda en línea')
 
 @section('content')
     <div class="flex flex-col gap-6">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div class="flex flex-col gap-2">
-                <p class="text-sm font-bold uppercase tracking-wider text-secondary">Patitas Felices</p>
-                <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Tienda en línea</h1>
                 <p class="max-w-2xl leading-7 text-on-surface-variant">Productos para el cuidado de tus mascotas, listos para recoger en recepción.</p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -48,7 +47,7 @@
                                 @endif
                                 <h2 class="text-lg font-bold text-primary group-hover:underline">{{ $producto->nombre }}</h2>
                                 <p class="line-clamp-3 text-sm leading-6 text-on-surface-variant">{{ $producto->descripcion_tienda }}</p>
-                                <p class="mt-auto pt-2 text-lg font-bold text-on-surface">${{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
+                                <p class="mt-auto pt-2 text-lg font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
                             </div>
                         </a>
                         <div class="flex items-center justify-between gap-3 border-t border-outline-variant/40 px-4 py-3">

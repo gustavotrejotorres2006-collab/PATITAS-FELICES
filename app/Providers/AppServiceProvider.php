@@ -7,12 +7,15 @@ use App\Services\Pagos\AnticipoCitaPagoProcessor;
 use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
 use App\Services\Pagos\PedidoPagoProcessor;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDevCommands();
         $this->configurePasswordDefaults();
         $this->configureRouteBindings();
+        $this->configureCorreosDeCuenta();
 
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->string('email')->lower()->toString();
@@ -66,6 +70,90 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configurePortalRateLimiters();
+        $this->configureCuentaClienteRateLimiters();
+    }
+
+    /**
+     * Limitadores del registro y la recuperación de cuentas de cliente. Cada
+     * petición que envía un correo consume la cuota diaria del buzón SMTP de
+     * Hostinger, así que se frena el bombardeo de correos a terceros:
+     *
+     * - `registro`: crear una cuenta con correo, 3/min, 10/h y 30/día por IP.
+     * - `recuperar-contrasena`: solicitar el enlace, por correo 3/min, 5/h y
+     *   10/día, y por IP 10/min, 30/h y 100/día (el broker además exige 60 s
+     *   entre enlaces de una misma cuenta).
+     * - `restablecer-contrasena`: enviar la contraseña nueva con el token,
+     *   5/min por IP.
+     * - `verificacion-correo`: abrir el enlace firmado, 6/min por cuenta.
+     * - `reenvio-verificacion`: reenviar el enlace, 1/min y 5/h por cuenta y
+     *   20/h por IP.
+     */
+    private function configureCuentaClienteRateLimiters(): void
+    {
+        RateLimiter::for('registro', function (Request $request): array {
+            return [
+                Limit::perMinute(3)->by('registro|'.$request->ip()),
+                Limit::perHour(10)->by('registro-hora|'.$request->ip()),
+                Limit::perDay(30)->by('registro-dia|'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('recuperar-contrasena', function (Request $request): array {
+            $correo = Str::transliterate($request->string('email')->lower()->trim()->toString());
+
+            return [
+                Limit::perMinute(3)->by('recuperar-contrasena|'.$correo),
+                Limit::perHour(5)->by('recuperar-contrasena-hora|'.$correo),
+                Limit::perDay(10)->by('recuperar-contrasena-dia|'.$correo),
+                Limit::perMinute(10)->by('recuperar-contrasena-ip|'.$request->ip()),
+                Limit::perHour(30)->by('recuperar-contrasena-ip-hora|'.$request->ip()),
+                Limit::perDay(100)->by('recuperar-contrasena-ip-dia|'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('restablecer-contrasena', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('restablecer-contrasena|'.$request->ip());
+        });
+
+        RateLimiter::for('verificacion-correo', function (Request $request): Limit {
+            return Limit::perMinute(6)->by('verificacion-correo|'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('reenvio-verificacion', function (Request $request): array {
+            $cuenta = (string) ($request->user()?->id ?? $request->ip());
+
+            return [
+                Limit::perMinute(1)->by('reenvio-verificacion|'.$cuenta),
+                Limit::perHour(5)->by('reenvio-verificacion-hora|'.$cuenta),
+                Limit::perHour(20)->by('reenvio-verificacion-ip|'.$request->ip()),
+            ];
+        });
+    }
+
+    /**
+     * Correos de verificación de correo y de restablecimiento de contraseña
+     * en español. Los enlaces los arma Laravel: firmado y temporal para la
+     * verificación (`verification.verify`) y `password.reset` solo con el
+     * token: el correo no viaja en la URL (no queda en historiales, registros
+     * del servidor ni cabeceras `Referer`) y el cliente lo escribe en el formulario.
+     */
+    private function configureCorreosDeCuenta(): void
+    {
+        VerifyEmail::toMailUsing(fn (object $notifiable, string $url): MailMessage => (new MailMessage)
+            ->subject('Verifica tu correo en '.config('app.name'))
+            ->greeting('¡Hola!')
+            ->line('Gracias por crear tu cuenta. Para empezar a agendar citas y comprar en la tienda, confirma tu correo electrónico.')
+            ->action('Verificar mi correo', $url)
+            ->line('El enlace vence en '.config('auth.verification.expire', 60).' minutos. Si no creaste esta cuenta, ignora este mensaje.')
+            ->salutation('Saludos, '.config('app.name')));
+
+        ResetPassword::toMailUsing(fn (object $notifiable, string $token): MailMessage => (new MailMessage)
+            ->subject('Restablece tu contraseña de '.config('app.name'))
+            ->greeting('¡Hola!')
+            ->line('Recibimos una solicitud para restablecer la contraseña de tu cuenta.')
+            ->action('Restablecer contraseña', route('password.reset', ['token' => $token]))
+            ->line('El enlace vence en '.config('auth.passwords.'.config('auth.defaults.passwords').'.expire').' minutos. Si no lo solicitaste, ignora este mensaje: tu contraseña no cambiará.')
+            ->salutation('Saludos, '.config('app.name')));
     }
 
     /**

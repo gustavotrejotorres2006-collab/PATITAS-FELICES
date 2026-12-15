@@ -14,6 +14,7 @@
 @extends('layouts.cliente')
 
 @section('title', 'Agregar mascota')
+@section('page-heading', 'Agregar mascota')
 
 @php
     $variasFichas = $fichas->count() > 1;
@@ -37,7 +38,6 @@
 
     <section class="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <div class="flex flex-col gap-2">
-            <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Agregar mascota</h1>
             <p class="leading-7 text-on-surface-variant">Cuéntanos sobre tu mascota. El personal de la clínica confirmará sus datos en tu próxima visita.</p>
         </div>
 

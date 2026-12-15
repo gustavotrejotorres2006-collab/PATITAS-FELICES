@@ -20,6 +20,10 @@ use Laravel\Socialite\AbstractUser as SocialiteUser;
  * - Una cuenta de Propietario existente sin `google_id` se asocia a la cuenta
  *   de Google solo si está activa, con rol activo y Google es autoridad del
  *   correo (ver `googleEsAutoridadDelCorreo()`); si no, la asocia la clínica.
+ *   Si el correo de esa cuenta no estaba verificado, Google la reclama: como
+ *   Google demuestra la propiedad del buzón, se marca el correo como
+ *   verificado y se invalidan la contraseña y el `remember_token` que eligió
+ *   quien la registró. Así, registrar antes un correo ajeno no da la cuenta.
  * - Si no hay cuenta, se crea una de Propietario con contraseña inutilizable.
  * - Nunca se vincula la cuenta con una ficha de `propietarios`: eso lo hace un
  *   Administrador mediante `VinculacionPropietarioService`.
@@ -204,7 +208,13 @@ class AccesoGoogleService
 
     /**
      * Asocia la cuenta de Google a una cuenta de Propietario existente sin
-     * `google_id` (por ejemplo, creada por la clínica).
+     * `google_id` (por ejemplo, registrada con correo y contraseña).
+     *
+     * Si el correo no estaba verificado, la cuenta se reclama: su contraseña
+     * la eligió alguien que no demostró controlar el buzón, así que se
+     * reemplaza por una aleatoria (el titular puede restablecerla por correo)
+     * y se rota el `remember_token`. Al cambiar el hash de la contraseña,
+     * `AuthenticateSession` cierra las sesiones abiertas con la anterior.
      *
      * Solo se asocia si Google es autoridad del correo: de lo contrario,
      * alguien podría crear una cuenta de Google con un correo ajeno (Google la
@@ -239,14 +249,20 @@ class AccesoGoogleService
             $this->rechazar(self::MENSAJE_GENERICO);
         }
 
+        $reclamada = $cuenta->email_verified_at === null;
+
         $cuenta->forceFill(['google_id' => $googleId]);
 
         if ($avatar !== null) {
             $cuenta->forceFill(['avatar_url' => $avatar]);
         }
 
-        if ($cuenta->email_verified_at === null) {
-            $cuenta->forceFill(['email_verified_at' => now()]);
+        if ($reclamada) {
+            $cuenta->forceFill([
+                'email_verified_at' => now(),
+                'password' => Str::random(64),
+                'remember_token' => Str::random(60),
+            ]);
         }
 
         $cuenta->save();
@@ -256,7 +272,9 @@ class AccesoGoogleService
             'usuario',
             $cuenta->id,
             ['google_asociado' => false],
-            ['google_asociado' => true],
+            $reclamada
+                ? ['google_asociado' => true, 'correo_verificado' => true, 'contrasena_invalidada' => true]
+                : ['google_asociado' => true],
             $cuenta->id,
             $ip,
             $userAgent,

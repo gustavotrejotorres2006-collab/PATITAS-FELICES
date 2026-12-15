@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Detalle de venta')
 @section('portal-section', 'Ventas')
 @section('page-heading', 'Detalle de venta')
@@ -80,12 +82,12 @@
                                         default => $detalle->tipo,
                                     } }}</p>
                                 </td>
-                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ $detalle->tipo === 'producto' ? number_format((float) $detalle->cantidad, 3).' '.($detalle->producto?->unidad_base ?? '') : number_format((float) $detalle->cantidad, 0) }}</td>
+                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ $detalle->tipo === 'producto' ? FormatoNumero::cantidad((float) $detalle->cantidad).' '.($detalle->producto?->unidad_base ?? '') : FormatoNumero::cantidad($detalle->cantidad) }}</td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface-variant">{{ $importe($detalle->precio_unitario) }}</td>
                                 <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ $importe($detalle->total) }}</td>
                                 <td class="px-5 py-3 text-on-surface-variant">
                                     @forelse ($detalle->lotes as $consumo)
-                                        <p class="break-words">{{ $consumo->lote?->numero_lote ?? 'Lote #'.$consumo->lote_id }} · {{ number_format((float) $consumo->cantidad, 3) }}{{ $consumo->lote?->fecha_caducidad ? ' · cad. '.$consumo->lote->fecha_caducidad->format('d/m/Y') : '' }}</p>
+                                        <p class="break-words">{{ $consumo->lote?->numero_lote ?? 'Lote #'.$consumo->lote_id }} · {{ FormatoNumero::cantidad((float) $consumo->cantidad) }}{{ $consumo->lote?->fecha_caducidad ? ' · cad. '.$consumo->lote->fecha_caducidad->format('d/m/Y') : '' }}</p>
                                     @empty
                                         —
                                     @endforelse
@@ -134,7 +136,7 @@
                                     @endphp
                                     <li class="break-words">
                                         {{ $lineaVenta?->descripcion ?? 'Línea #'.$linea->venta_detalle_id }} ·
-                                        {{ $esProducto ? number_format((float) $linea->cantidad, 3) : number_format((float) $linea->cantidad, 0) }} ·
+                                        {{ $esProducto ? FormatoNumero::cantidad((float) $linea->cantidad) : FormatoNumero::cantidad($linea->cantidad) }} ·
                                         {{ $importe($linea->monto) }}
                                         @if ($esProducto)
                                             · {{ $linea->reingresa_inventario ? 'reingresado al inventario' : 'merma' }}

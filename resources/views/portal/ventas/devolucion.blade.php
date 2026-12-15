@@ -16,12 +16,13 @@
 
 @section('content')
     @use('App\Services\Dinero')
+    @use('App\Services\FormatoNumero')
     @use('App\Services\DevolucionService')
     @php
         $claseCampo = 'campo min-h-12 w-full min-w-0 px-4 py-3';
         $cantidad = fn (int $milesimas, bool $esProducto): string => $esProducto
-            ? rtrim(rtrim(number_format($milesimas / 1000, 3, '.', ''), '0'), '.')
-            : (string) intdiv($milesimas, 1000);
+            ? FormatoNumero::cantidad($milesimas / 1000)
+            : FormatoNumero::cantidad(intdiv($milesimas, 1000));
         $etiquetasMetodo = ['efectivo' => 'efectivo', 'tarjeta' => 'tarjeta', 'transferencia' => 'transferencia'];
         $metodos = $venta->pagos->pluck('metodo')->unique()->map(fn (string $metodo): string => $etiquetasMetodo[$metodo] ?? $metodo)->join(', ', ' y ');
         $pendientes = $lineas->filter(fn (array $linea): bool => $linea['disponible'] > 0);

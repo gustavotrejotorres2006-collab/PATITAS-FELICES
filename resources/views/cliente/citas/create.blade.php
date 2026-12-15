@@ -1,15 +1,16 @@
 @extends('layouts.cliente')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Agendar cita')
+@section('page-heading', 'Agendar cita')
 
 @section('content')
     <div class="flex flex-col gap-2">
-        <p class="text-sm font-bold uppercase tracking-widest text-secondary">Mi cuenta</p>
-        <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Agendar cita</h1>
         <p class="max-w-2xl leading-7 text-on-surface-variant">
             Elige tu mascota, los servicios, el profesional y una fecha para consultar los horarios disponibles.
             Para reservar se cobra un anticipo del {{ config('clinica.anticipo.porcentaje', 30) }} %, con un mínimo de
-            ${{ number_format((float) config('clinica.anticipo.minimo', '100.00'), 2) }} MXN.
+            {{ FormatoNumero::moneda((float) config('clinica.anticipo.minimo', '100.00')) }} MXN.
         </p>
     </div>
 

@@ -1,5 +1,7 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Control de inventario')
 @section('portal-section', 'Administración')
 @section('page-heading', 'Control de inventario')
@@ -71,8 +73,8 @@
                                     <p class="mt-1 text-xs text-on-surface-variant">{{ $producto->vacuna?->nombre ?? $producto->categoria?->nombre ?? 'Sin categoría' }}</p>
                                 </td>
                                 <td class="px-5 py-4 text-on-surface-variant">{{ $producto->codigo }}</td>
-                                <td class="px-5 py-4 font-semibold text-on-surface">{{ number_format($stockActual, 3) }} {{ $producto->unidad_base }}</td>
-                                <td class="px-5 py-4 text-on-surface-variant">{{ number_format((float) $producto->stock_minimo, 3) }} {{ $producto->unidad_base }}</td>
+                                <td class="px-5 py-4 font-semibold text-on-surface">{{ FormatoNumero::cantidad($stockActual) }} {{ $producto->unidad_base }}</td>
+                                <td class="px-5 py-4 text-on-surface-variant">{{ FormatoNumero::cantidad((float) $producto->stock_minimo) }} {{ $producto->unidad_base }}</td>
                                 <td class="px-5 py-4">
                                     @if ($producto->estado !== 'activo')
                                         <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">Inactivo</span>

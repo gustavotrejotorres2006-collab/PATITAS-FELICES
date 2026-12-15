@@ -1,6 +1,9 @@
 @extends('layouts.cliente')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Detalle de cita')
+@section('page-heading', 'Detalle de cita')
 
 @section('content')
     @if (session('pago_retorno') && $anticipo?->pagoEnLinea?->estaAprobado())
@@ -8,8 +11,6 @@
     @endif
 
     <div class="flex flex-col gap-2">
-        <p class="text-sm font-bold uppercase tracking-widest text-secondary">Mi cuenta</p>
-        <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Detalle de cita</h1>
         <p class="max-w-2xl leading-7 text-on-surface-variant">Consulta el estado y los datos de tu cita.</p>
     </div>
 
@@ -21,7 +22,7 @@
             <dl class="grid gap-2 text-sm sm:grid-cols-2">
                 <div class="flex flex-col gap-1">
                     <dt class="font-semibold text-on-surface-variant">Monto</dt>
-                    <dd class="font-bold text-on-surface">${{ number_format((float) $anticipo->monto, 2) }} MXN</dd>
+                    <dd class="font-bold text-on-surface">{{ FormatoNumero::moneda((float) $anticipo->monto) }} MXN</dd>
                 </div>
                 <div class="flex flex-col gap-1">
                     <dt class="font-semibold text-on-surface-variant">Estado</dt>

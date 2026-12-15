@@ -11,6 +11,7 @@
 @extends('layouts.cliente')
 
 @section('title', 'Registrar mi ficha')
+@section('page-heading', 'Registrar mi ficha')
 
 @php
     $claseCampo = 'campo min-h-12 px-4 py-3';
@@ -23,8 +24,6 @@
 @section('content')
     <section class="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <div class="flex flex-col gap-2">
-            <p class="text-sm font-bold uppercase tracking-widest text-secondary">Mi cuenta</p>
-            <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Registrar mi ficha</h1>
             <p class="leading-7 text-on-surface-variant">Con estos datos la clínica podrá contactarte y podrás agregar a tus mascotas.</p>
         </div>
 

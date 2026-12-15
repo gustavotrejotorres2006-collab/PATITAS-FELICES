@@ -359,19 +359,22 @@ html.dark .theme-toggle__particles--oscuro {
     src: url('../fonts/material-symbols-outlined.woff2') format('woff2');
 }
 
-.material-symbols-outlined {
-    font-family: 'Material Symbols Outlined';
-    font-weight: normal;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-feature-settings: 'liga';
-    -webkit-font-smoothing: antialiased;
+/* En la capa base para que utilidades como `hidden` o `sm:inline` puedan cambiar su display. */
+@layer base {
+    .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+    }
 }
 
 @layer base {
@@ -532,10 +535,77 @@ html.lenis body {
         transition: max-width 300ms cubic-bezier(0.22, 1, 0.36, 1), margin 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
     }
 
+    /* Variante del sitio público: icono con su etiqueta siempre visible debajo. */
+    .nav-liquido-apilado {
+        display: inline-flex;
+        min-width: 3.75rem;
+        min-height: 3rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: 9999px;
+        color: var(--color-on-surface-variant);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.1;
+        white-space: nowrap;
+        transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .nav-liquido-apilado:hover { color: var(--color-primary); }
+
+    .nav-liquido-apilado--acceso,
+    .nav-liquido-apilado--acceso:hover {
+        padding-inline: 0.875rem;
+        background: var(--color-primary-container);
+        color: var(--color-on-primary);
+    }
+
     .nav-liquido-tab[aria-current] .nav-liquido-etiqueta {
         max-width: 6rem;
         margin-left: 0.375rem;
         opacity: 1;
+    }
+}
+
+/*
+ * Panel «Menú» del personal en móvil: <dialog> modal flotante sobre la barra
+ * inferior, con el mismo contenido del sidebar. Sin animación de entrada (la
+ * agrega Animaciones); mientras está abierto la página de fondo no se desplaza.
+ */
+@layer components {
+    .menu-movil {
+        position: fixed;
+        inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)) 0.75rem;
+        width: auto;
+        max-width: 32rem;
+        max-height: min(85dvh, 46rem);
+        margin: 0 auto;
+        padding: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--color-tarjeta-borde);
+        border-radius: 24px;
+        background: var(--color-tarjeta);
+        color: var(--color-on-surface);
+        box-shadow: 0 24px 48px -12px rgb(16 24 40 / 0.35);
+    }
+
+    .menu-movil[open] { display: flex; }
+
+    .menu-movil::backdrop {
+        background: rgb(8 10 12 / 0.5);
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+    }
+
+    html:has(.menu-movil[open]) { overflow: hidden; }
+
+    .menu-movil__boton--activo {
+        background: var(--color-primary-container);
+        color: var(--color-on-primary);
     }
 }
 
@@ -729,4 +799,162 @@ html[data-entrada] #contenido {
     html[data-preloader] .preloader-portal { display: none; }
     html[data-movimiento] [data-bento-card]:not([data-revelado]),
     html[data-entrada] #contenido { opacity: 1; animation: none; }
+}
+
+/*
+ * Pantallas de acceso (components/pantalla-acceso). El script del componente marca
+ * html[data-acceso="entrada"] en la primera llegada (no con prefers-reduced-motion).
+ * Coreografía: la tarjeta sube y se asienta; el panel de marca se descubre de izquierda
+ * a derecha; luego entran los beneficios y, en paralelo, los bloques del formulario.
+ * Solo se anima opacity, transform/translate y clip-path.
+ */
+@keyframes acceso-subir {
+    from { opacity: 0; translate: 0 1rem; scale: 0.985; }
+}
+
+@keyframes acceso-descubrir {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes acceso-beneficio {
+    from { opacity: 0; translate: -0.75rem 0; }
+}
+
+@keyframes acceso-bloque {
+    from { opacity: 0; translate: 0 0.625rem; }
+}
+
+html[data-acceso='entrada'] [data-acceso-tarjeta] {
+    animation: acceso-subir 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* El panel de marca solo existe desde `lg`; fuera de ahí no se anima. */
+@media (min-width: 960px) {
+    html[data-acceso='entrada'] [data-acceso-panel] {
+        animation: acceso-descubrir 800ms 120ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+
+    html[data-acceso='entrada'] [data-acceso-beneficio] {
+        animation: acceso-beneficio 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    html[data-acceso='entrada'] [data-acceso-beneficio]:nth-child(1) { animation-delay: 520ms; }
+    html[data-acceso='entrada'] [data-acceso-beneficio]:nth-child(2) { animation-delay: 600ms; }
+    html[data-acceso='entrada'] [data-acceso-beneficio]:nth-child(3) { animation-delay: 680ms; }
+}
+
+html[data-acceso='entrada'] [data-acceso-formulario] > * {
+    animation: acceso-bloque 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(1) { animation-delay: 180ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(2) { animation-delay: 240ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(3) { animation-delay: 300ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(4) { animation-delay: 360ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(5) { animation-delay: 420ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(n + 6) { animation-delay: 480ms; }
+
+/*
+ * Cambio entre pantallas de acceso: View Transition entre documentos (el componente
+ * activa `@view-transition` solo en estas páginas). La tarjeta cambia de tamaño con la
+ * curva del sitio, el panel de marca no se mueve y el formulario sale hacia arriba
+ * mientras el nuevo sube con un desenfoque breve.
+ */
+[data-acceso-tarjeta] { view-transition-name: acceso-tarjeta; }
+[data-acceso-panel] { view-transition-name: acceso-panel; }
+[data-acceso-formulario] { view-transition-name: acceso-formulario; }
+
+::view-transition-group(acceso-tarjeta),
+::view-transition-group(acceso-panel),
+::view-transition-group(acceso-formulario) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 200ms;
+}
+
+@keyframes acceso-formulario-salir {
+    to { opacity: 0; translate: 0 -0.5rem; filter: blur(4px); }
+}
+
+@keyframes acceso-formulario-entrar {
+    from { opacity: 0; translate: 0 0.75rem; filter: blur(4px); }
+}
+
+::view-transition-old(acceso-formulario) {
+    animation: acceso-formulario-salir 180ms ease-in both;
+}
+
+::view-transition-new(acceso-formulario) {
+    animation: acceso-formulario-entrar 380ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * Panel «Menú» del personal en móvil (<dialog>): sube desde la barra inferior y el
+ * fondo se oscurece. Son transiciones CSS (no keyframes), así que un toque a mitad de
+ * camino invierte el movimiento desde donde va. `display` y `overlay` con
+ * allow-discrete mantienen el diálogo en la capa superior mientras sale; donde no hay
+ * soporte, abre y cierra sin animación. La salida es más corta que la entrada.
+ */
+.menu-movil {
+    opacity: 0;
+    translate: 0 1.5rem;
+    scale: 0.97;
+    transform-origin: 50% 100%;
+    transition:
+        opacity 160ms ease-in,
+        translate 220ms cubic-bezier(0.4, 0, 1, 1),
+        scale 220ms cubic-bezier(0.4, 0, 1, 1),
+        display 220ms allow-discrete,
+        overlay 220ms allow-discrete;
+}
+
+.menu-movil[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+        opacity 200ms ease-out,
+        translate 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        scale 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 380ms allow-discrete,
+        overlay 380ms allow-discrete;
+}
+
+@starting-style {
+    .menu-movil[open] {
+        opacity: 0;
+        translate: 0 1.5rem;
+        scale: 0.97;
+    }
+}
+
+.menu-movil::backdrop {
+    opacity: 0;
+    transition: opacity 220ms ease-in, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+.menu-movil[open]::backdrop {
+    opacity: 1;
+    transition: opacity 300ms ease-out, display 300ms allow-discrete, overlay 300ms allow-discrete;
+}
+
+@starting-style {
+    .menu-movil[open]::backdrop { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-acceso] [data-acceso-tarjeta],
+    html[data-acceso] [data-acceso-panel],
+    html[data-acceso] [data-acceso-beneficio],
+    html[data-acceso] [data-acceso-formulario] > * { animation: none; }
+
+    .menu-movil,
+    .menu-movil[open],
+    .menu-movil::backdrop,
+    .menu-movil[open]::backdrop { transition: none; }
 }
