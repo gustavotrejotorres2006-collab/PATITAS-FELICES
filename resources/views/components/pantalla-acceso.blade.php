@@ -3,9 +3,16 @@
 
     Una tarjeta Bento ancha en dos columnas desde `lg`: a la izquierda el panel de
     marca sobre el banner oscuro (solo en escritorio; en móvil la cabecera ya
-    muestra la marca), a la derecha el formulario. Sin animaciones de entrada: Animaciones puede
-    engancharse en `[data-acceso-panel]`, `[data-acceso-beneficio]` y
-    `[data-acceso-formulario]`.
+    muestra la marca), a la derecha el formulario.
+
+    Movimiento (estilos en resources/css/app.css, sección «Pantallas de acceso»):
+    - Primera llegada: la tarjeta sube, el panel de marca se descubre de izquierda a
+      derecha, los beneficios entran escalonados y el formulario aparece por bloques
+      (`html[data-acceso="entrada"]`).
+    - Entre pantallas de acceso (login ⇄ registro, o al volver con errores): View
+      Transition entre documentos; la tarjeta cambia de tamaño, el panel se queda
+      quieto y el formulario se cruza con un fundido. Sin repetir la entrada.
+    - Con prefers-reduced-motion no hay ni entrada ni transición.
 
     Props:
     - titulo: el <h1> de la pantalla.
@@ -29,8 +36,53 @@
     ];
 @endphp
 
+@once
+    @push('head')
+        <style nonce="{{ Vite::cspNonce() }}">
+            @media (prefers-reduced-motion: no-preference) {
+                @view-transition { navigation: auto; }
+            }
+        </style>
+        <script nonce="{{ Vite::cspNonce() }}">
+            (function () {
+                var raiz = document.documentElement;
+
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+
+                // Si se viene de otra pantalla de acceso hace un momento, la View Transition
+                // ya da continuidad: no se repite la entrada.
+                try {
+                    var previo = Number(sessionStorage.getItem('acceso-previo'));
+
+                    sessionStorage.removeItem('acceso-previo');
+                    raiz.dataset.acceso = previo && Date.now() - previo < 5000 ? 'continuo' : 'entrada';
+
+                    window.addEventListener('pagehide', function () {
+                        sessionStorage.setItem('acceso-previo', String(Date.now()));
+                    });
+
+                    // Solo hay transición hacia otra pantalla de acceso (la URL final, ya con
+                    // redirecciones): hacia el portal o /mi-cuenta se omite, porque esas
+                    // páginas no la activan y el navegador la abortaría con un error.
+                    window.addEventListener('pageswap', function (evento) {
+                        var destino = evento.activation && evento.activation.entry && evento.activation.entry.url;
+
+                        if (evento.viewTransition && (!destino || !/^\/(login|registro|recuperar|restablecer|verificar|forgot-password|reset-password|verify-email)(\/|$)/.test(new URL(destino).pathname))) {
+                            evento.viewTransition.skipTransition();
+                        }
+                    });
+                } catch (error) {
+                    raiz.dataset.acceso = 'entrada';
+                }
+            })();
+        </script>
+    @endpush
+@endonce
+
 <section class="px-4 pt-6 pb-10 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
-    <div class="tarjeta-bento mx-auto grid w-full max-w-md overflow-hidden lg:max-w-5xl lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+    <div data-acceso-tarjeta class="tarjeta-bento mx-auto grid w-full max-w-md overflow-hidden lg:max-w-5xl lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <div data-acceso-panel class="relative isolate hidden flex-col justify-between gap-8 overflow-hidden bg-banner px-10 py-10 text-white lg:flex">
             <div class="pointer-events-none absolute -right-20 -top-24 -z-10 size-72 rounded-full bg-esmeralda/20 blur-3xl" aria-hidden="true"></div>
             <div class="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-80 rounded-full bg-primary/25 blur-3xl" aria-hidden="true"></div>

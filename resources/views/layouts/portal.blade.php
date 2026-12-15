@@ -18,35 +18,8 @@
             } catch (error) {
                 document.documentElement.dataset.sidebar = 'expandido';
             }
-
-            {{--
-                Movimiento (resources/js/movimiento-portal.js). Se decide antes de pintar para
-                que el preloader, la cascada y la entrada del <main> no parpadeen. Con
-                prefers-reduced-motion no se marca nada y la página se muestra tal cual.
-            --}}
-            (function () {
-                var raiz = document.documentElement;
-
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    return;
-                }
-
-                raiz.dataset.movimiento = 'completo';
-
-                try {
-                    if (!sessionStorage.getItem('portal-preloader')) {
-                        sessionStorage.setItem('portal-preloader', '1');
-                        raiz.dataset.preloader = 'si';
-                    } else if (sessionStorage.getItem('portal-transicion')) {
-                        raiz.dataset.entrada = 'si';
-                    }
-
-                    sessionStorage.removeItem('portal-transicion');
-                } catch (error) {
-                    // Sin sessionStorage no hay preloader ni transición entre páginas.
-                }
-            })();
         </script>
+        @include('layouts.partials.movimiento-head')
         @include('layouts.partials.material-symbols')
 
         @fonts
@@ -58,16 +31,7 @@
             Saltar al contenido
         </a>
 
-        {{-- Preloader de la primera visita de la sesión; solo se ve con html[data-preloader]. --}}
-        <div data-preloader-portal class="preloader-portal" aria-hidden="true">
-            <div class="flex flex-col items-center gap-4 text-center">
-                <span class="flex items-center gap-3 text-white">
-                    <span class="material-symbols-outlined text-[44px]">pets</span>
-                    <span class="text-3xl font-bold tracking-tight">Patitas Felices</span>
-                </span>
-                <span class="text-sm font-medium tracking-wide text-white/55">Portal de gestión</span>
-            </div>
-        </div>
+        @include('layouts.partials.preloader', ['subtitulo' => 'Portal de gestión'])
 
         <div data-oculto-por-preloader class="min-h-screen">
             <x-sidebar-flotante

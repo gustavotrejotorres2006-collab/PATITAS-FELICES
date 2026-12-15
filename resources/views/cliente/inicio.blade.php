@@ -63,7 +63,7 @@
     </section>
 
     @if ($tieneFichas)
-        {{-- Grid Bento de accesos. Animaciones engancha la cascada en [data-bento-card] y los contadores en [data-contador]. --}}
+        {{-- Grid Bento de accesos: la cascada del layout anima [data-bento-card] y x-contador cuenta las mascotas. --}}
         <section aria-label="Resumen de mi cuenta" class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <a href="{{ route('cliente.mascotas.index') }}" data-bento-card class="tarjeta-bento tarjeta-bento-interactiva group col-span-2 flex min-h-44 min-w-0 flex-col justify-between gap-6 p-4 sm:p-6">
                 <div class="flex items-start justify-between gap-3">
@@ -74,7 +74,7 @@
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="text-sm font-semibold text-on-surface-variant">Mis mascotas</p>
-                    <p data-contador="{{ $mascotas->count() }}" class="text-5xl font-bold tracking-tight text-primary tabular-nums">{{ $mascotas->count() }}</p>
+                    <p x-contador data-contador="{{ $mascotas->count() }}" class="text-5xl font-bold tracking-tight text-primary tabular-nums">{{ $mascotas->count() }}</p>
                     <p class="text-xs text-on-surface-variant">{{ $mascotas->count() === 1 ? 'Mascota registrada en tu ficha' : 'Mascotas registradas en tu ficha' }}</p>
                 </div>
             </a>

@@ -43,6 +43,7 @@
                 document.documentElement.dataset.sidebar = 'expandido';
             }
         </script>
+        @include('layouts.partials.movimiento-head')
         @include('layouts.partials.material-symbols')
 
         @fonts
@@ -50,154 +51,162 @@
         @stack('head')
     </head>
     <body class="min-h-screen bg-lienzo font-sans text-on-surface antialiased">
-        <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-container-lowest focus:px-4 focus:py-3 focus:text-primary focus:shadow-lg">
+        <a href="#contenido" data-oculto-por-preloader class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-container-lowest focus:px-4 focus:py-3 focus:text-primary focus:shadow-lg">
             Saltar al contenido
         </a>
 
-        <x-sidebar-flotante
-            :enlaces="$enlacesCliente"
-            :inicio="route('cliente.inicio')"
-            subtitulo="Portal de clientes"
-            etiqueta="Secciones de mi cuenta"
-        >
-            <x-slot:pie>
-                <a
-                    href="{{ route('home') }}"
-                    data-etiqueta="Ir al sitio público"
-                    x-on:mouseenter="mostrarEtiqueta"
-                    x-on:mouseleave="ocultarEtiqueta"
-                    x-on:focus="mostrarEtiqueta"
-                    x-on:blur="ocultarEtiqueta"
-                    class="portal-item"
-                >
-                    <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">open_in_new</span>
-                    <span class="portal-item__texto">Ir al sitio público</span>
-                </a>
-                @auth
-                    <div
-                        data-etiqueta="{{ $cuentaCliente->name }}"
+        @include('layouts.partials.preloader', ['subtitulo' => 'Portal de clientes'])
+
+        {{-- Lo que tapa el preloader: queda inerte mientras se ve (movimiento-portal.js). --}}
+        <div data-oculto-por-preloader>
+            <x-sidebar-flotante
+                :enlaces="$enlacesCliente"
+                :inicio="route('cliente.inicio')"
+                subtitulo="Portal de clientes"
+                etiqueta="Secciones de mi cuenta"
+            >
+                <x-slot:pie>
+                    <a
+                        href="{{ route('home') }}"
+                        data-etiqueta="Ir al sitio público"
                         x-on:mouseenter="mostrarEtiqueta"
                         x-on:mouseleave="ocultarEtiqueta"
+                        x-on:focus="mostrarEtiqueta"
+                        x-on:blur="ocultarEtiqueta"
                         class="portal-item"
                     >
-                        <span class="grid size-[22px] shrink-0 place-items-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container" aria-hidden="true">{{ $inicialCuenta }}</span>
-                        <span class="portal-item__texto min-w-0 flex-1 leading-tight">
-                            <span class="block truncate text-sm font-semibold">{{ $cuentaCliente->name }}</span>
-                            <span class="block truncate text-xs font-normal text-on-surface-variant">Cuenta de cliente</span>
-                        </span>
-                    </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button
-                            type="submit"
-                            data-etiqueta="Cerrar sesión"
+                        <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">open_in_new</span>
+                        <span class="portal-item__texto">Ir al sitio público</span>
+                    </a>
+                    @auth
+                        <div
+                            data-etiqueta="{{ $cuentaCliente->name }}"
                             x-on:mouseenter="mostrarEtiqueta"
                             x-on:mouseleave="ocultarEtiqueta"
-                            x-on:focus="mostrarEtiqueta"
-                            x-on:blur="ocultarEtiqueta"
-                            class="portal-item hover:bg-error-container hover:text-on-error-container"
+                            class="portal-item"
                         >
-                            <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">logout</span>
-                            <span class="portal-item__texto">Cerrar sesión</span>
-                        </button>
-                    </form>
-                @endauth
-            </x-slot:pie>
-        </x-sidebar-flotante>
-
-        <div class="portal-contenido flex min-h-screen min-w-0 flex-col">
-            <header class="sticky top-0 z-30 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
-                <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 xl:flex-nowrap">
-                    <div class="flex min-w-0 flex-1 items-center gap-3">
-                        <a href="{{ route('cliente.inicio') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:hidden">
-                            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
-                                <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+                            <span class="grid size-[22px] shrink-0 place-items-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container" aria-hidden="true">{{ $inicialCuenta }}</span>
+                            <span class="portal-item__texto min-w-0 flex-1 leading-tight">
+                                <span class="block truncate text-sm font-semibold">{{ $cuentaCliente->name }}</span>
+                                <span class="block truncate text-xs font-normal text-on-surface-variant">Cuenta de cliente</span>
                             </span>
-                            <span class="min-w-0 leading-tight">
-                                <span class="block truncate text-base font-bold tracking-tight">{{ $nombreClinica }}</span>
-                                <span class="block truncate text-xs font-medium text-on-surface-variant">Mi cuenta</span>
-                            </span>
-                        </a>
-                        <div class="hidden min-w-0 md:block">
-                            @hasSection('page-heading')
-                                {{-- Copia visual del <h1> del contenido, que en escritorio queda solo para lectores de pantalla. --}}
-                                <p class="text-balance break-words text-xl leading-snug font-bold tracking-tight text-primary" aria-hidden="true">@yield('page-heading')</p>
-                            @elseif ($seccionActual)
-                                <a href="{{ route($seccionActual['route']) }}" class="inline-flex min-h-10 items-center gap-1.5 rounded-full pr-3 pl-1.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                    <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
-                                    {{ $seccionActual['label'] }}
-                                </a>
-                            @endif
                         </div>
-                    </div>
-                    <x-theme-toggle />
-                    @auth
-                        {{-- En escritorio la cuenta vive en el sidebar; en móvil queda en la cabecera. --}}
-                        <div class="flex shrink-0 items-center gap-2 md:hidden">
-                            {{-- La inicial se oculta en pantallas muy angostas para que el nombre de la clínica no se recorte. --}}
-                            <span class="hidden size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container sm:grid" aria-hidden="true">
-                                {{ $inicialCuenta }}
-                            </span>
-                            <span class="sr-only">{{ $cuentaCliente->name }}</span>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                    <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
-                                    <span>Salir</span>
-                                </button>
-                            </form>
-                        </div>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                data-etiqueta="Cerrar sesión"
+                                x-on:mouseenter="mostrarEtiqueta"
+                                x-on:mouseleave="ocultarEtiqueta"
+                                x-on:focus="mostrarEtiqueta"
+                                x-on:blur="ocultarEtiqueta"
+                                class="portal-item hover:bg-error-container hover:text-on-error-container"
+                            >
+                                <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">logout</span>
+                                <span class="portal-item__texto">Cerrar sesión</span>
+                            </button>
+                        </form>
                     @endauth
-                    @hasSection('header-actions')
-                        <div class="flex w-full flex-wrap items-center gap-3 md:w-auto md:shrink-0">
-                            @yield('header-actions')
+                </x-slot:pie>
+            </x-sidebar-flotante>
+
+            <div class="portal-contenido flex min-h-screen min-w-0 flex-col">
+                <header class="sticky top-0 z-30 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
+                    <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 xl:flex-nowrap">
+                        <div class="flex min-w-0 flex-1 items-center gap-3">
+                            <a href="{{ route('cliente.inicio') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:hidden">
+                                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
+                                    <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+                                </span>
+                                <span class="min-w-0 leading-tight">
+                                    <span class="block truncate text-base font-bold tracking-tight">{{ $nombreClinica }}</span>
+                                    <span class="block truncate text-xs font-medium text-on-surface-variant">Mi cuenta</span>
+                                </span>
+                            </a>
+                            <div class="hidden min-w-0 md:block">
+                                @hasSection('page-heading')
+                                    {{-- Copia visual del <h1> del contenido, que en escritorio queda solo para lectores de pantalla. --}}
+                                    <p class="text-balance break-words text-xl leading-snug font-bold tracking-tight text-primary" aria-hidden="true">@yield('page-heading')</p>
+                                @elseif ($seccionActual)
+                                    <a href="{{ route($seccionActual['route']) }}" class="inline-flex min-h-10 items-center gap-1.5 rounded-full pr-3 pl-1.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                                        <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+                                        {{ $seccionActual['label'] }}
+                                    </a>
+                                @endif
+                            </div>
                         </div>
-                    @endif
-                </div>
-            </header>
+                        <x-theme-toggle />
+                        @auth
+                            {{-- En escritorio la cuenta vive en el sidebar; en móvil queda en la cabecera. --}}
+                            <div class="flex shrink-0 items-center gap-2 md:hidden">
+                                {{-- La inicial se oculta en pantallas muy angostas para que el nombre de la clínica no se recorte. --}}
+                                <span class="hidden size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container sm:grid" aria-hidden="true">
+                                    {{ $inicialCuenta }}
+                                </span>
+                                <span class="sr-only">{{ $cuentaCliente->name }}</span>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+                                        <span>Salir</span>
+                                    </button>
+                                </form>
+                            </div>
+                        @endauth
+                        @hasSection('header-actions')
+                            <div class="flex w-full flex-wrap items-center gap-3 md:w-auto md:shrink-0">
+                                @yield('header-actions')
+                            </div>
+                        @endif
+                    </div>
+                </header>
 
-            {{-- El espacio inferior en móvil reserva la altura de la barra flotante. --}}
-            <main id="contenido" class="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 md:pb-12 lg:px-8">
-                <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
-                    @hasSection('page-heading')
-                        <h1 class="text-balance break-words text-3xl font-bold tracking-tight text-primary md:sr-only">@yield('page-heading')</h1>
-                    @endif
+                {{--
+                    El espacio inferior en móvil reserva la altura de la barra flotante. `x-cascada`
+                    hace entrar escalonadas las tarjetas [data-bento-card] de la vista (movimiento-portal.js).
+                --}}
+                <main id="contenido" x-data x-cascada class="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 md:pb-12 lg:px-8">
+                    <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+                        @hasSection('page-heading')
+                            <h1 class="text-balance break-words text-3xl font-bold tracking-tight text-primary md:sr-only">@yield('page-heading')</h1>
+                        @endif
 
-                    @hasSection('alertas')
-                        @yield('alertas')
-                    @else
-                        <x-alerta-exito variante="suave" />
-                        <x-alerta-errores />
-                    @endif
+                        @hasSection('alertas')
+                            @yield('alertas')
+                        @else
+                            <x-alerta-exito variante="suave" />
+                            <x-alerta-errores />
+                        @endif
 
-                    @yield('content')
-                </div>
-            </main>
+                        @yield('content')
+                    </div>
+                </main>
 
-            <footer class="border-t border-tarjeta-borde pb-28 md:pb-0">
-                <div class="px-4 sm:px-6 lg:px-8">
-                    <div class="mx-auto flex max-w-7xl flex-col gap-6 py-8 text-sm text-on-surface-variant">
-                        @include('layouts.partials.contacto-clinica')
-                        <div class="flex flex-col gap-2 border-t border-outline-variant/40 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                            <a href="{{ route('home') }}" class="rounded-md font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:hidden">Ir al sitio de {{ $nombreClinica }}</a>
-                            <p>&copy; {{ now()->year }} {{ $nombreClinica }}.</p>
+                <footer class="border-t border-tarjeta-borde pb-28 md:pb-0">
+                    <div class="px-4 sm:px-6 lg:px-8">
+                        <div class="mx-auto flex max-w-7xl flex-col gap-6 py-8 text-sm text-on-surface-variant">
+                            @include('layouts.partials.contacto-clinica')
+                            <div class="flex flex-col gap-2 border-t border-outline-variant/40 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                                <a href="{{ route('home') }}" class="rounded-md font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:hidden">Ir al sitio de {{ $nombreClinica }}</a>
+                                <p>&copy; {{ now()->year }} {{ $nombreClinica }}.</p>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </footer>
-        </div>
+                </footer>
+            </div>
 
-        <x-barra-flotante :enlaces="$enlacesCliente" etiqueta="Secciones de mi cuenta (móvil)">
-            <a
-                href="{{ route('cliente.carrito.index') }}"
-                aria-label="Carrito{{ $totalCarrito > 0 ? ' ('.$totalCarrito.')' : '' }}"
-                class="nav-liquido-vidrio relative grid size-12 shrink-0 place-items-center rounded-full text-primary transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
-            >
-                <span class="material-symbols-outlined text-2xl" aria-hidden="true">shopping_cart</span>
-                @if ($totalCarrito > 0)
-                    <span class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-error px-1 text-[11px] leading-5 font-bold text-on-error" aria-hidden="true">{{ $totalCarrito }}</span>
-                @endif
-            </a>
-        </x-barra-flotante>
+            <x-barra-flotante :enlaces="$enlacesCliente" etiqueta="Secciones de mi cuenta (móvil)">
+                <a
+                    href="{{ route('cliente.carrito.index') }}"
+                    aria-label="Carrito{{ $totalCarrito > 0 ? ' ('.$totalCarrito.')' : '' }}"
+                    class="nav-liquido-vidrio relative grid size-12 shrink-0 place-items-center rounded-full text-primary transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                >
+                    <span class="material-symbols-outlined text-2xl" aria-hidden="true">shopping_cart</span>
+                    @if ($totalCarrito > 0)
+                        <span class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-error px-1 text-[11px] leading-5 font-bold text-on-error" aria-hidden="true">{{ $totalCarrito }}</span>
+                    @endif
+                </a>
+            </x-barra-flotante>
+        </div>
     </body>
 </html>
