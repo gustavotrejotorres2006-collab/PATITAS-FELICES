@@ -72,7 +72,7 @@
             </div>
         @endif
 
-        <article aria-labelledby="ficha-titulo" class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
+        <article aria-labelledby="ficha-titulo" class="tarjeta-bento grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
             <h2 id="ficha-titulo" class="sr-only">Ficha del propietario</h2>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Propietario</p>
@@ -113,7 +113,7 @@
         </aside>
 
         @if ($vinculacionActiva)
-            <section aria-labelledby="vinculacion-actual-titulo" class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <section aria-labelledby="vinculacion-actual-titulo" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-6">
                 <div>
                     <h2 id="vinculacion-actual-titulo" class="text-xl font-bold text-primary">Vinculación actual</h2>
                     <p class="mt-1 text-sm text-on-surface-variant">Esta ficha ya está vinculada con una cuenta de cliente.</p>
@@ -160,7 +160,7 @@
                 </form>
             </section>
         @else
-            <section aria-labelledby="candidatos-titulo" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <section aria-labelledby="candidatos-titulo" class="tarjeta-bento flex flex-col gap-4 p-5 sm:p-6">
                 <div>
                     <h2 id="candidatos-titulo" class="text-xl font-bold text-primary">Cuentas con el mismo correo verificado</h2>
                     <p class="mt-1 text-sm text-on-surface-variant">Cuentas de cliente cuyo correo verificado coincide con el de la ficha.</p>
@@ -208,7 +208,7 @@
                 @endif
             </section>
 
-            <section aria-labelledby="presencial-titulo" class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <section aria-labelledby="presencial-titulo" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-6">
                 <div>
                     <h2 id="presencial-titulo" class="text-xl font-bold text-primary">Verificación presencial</h2>
                     <p class="mt-1 text-sm text-on-surface-variant">Comprueba la identidad del titular en mostrador y busca su cuenta de cliente por correo electrónico.</p>
@@ -269,7 +269,7 @@
             </section>
         @endif
 
-        <section aria-labelledby="historial-titulo" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <section aria-labelledby="historial-titulo" class="tarjeta-bento flex flex-col gap-4 p-5 sm:p-6">
             <h2 id="historial-titulo" class="text-xl font-bold text-primary">Historial de vinculaciones</h2>
 
             @if ($historial->isEmpty())

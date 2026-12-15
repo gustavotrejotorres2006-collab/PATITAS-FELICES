@@ -49,7 +49,7 @@
             </a>
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento overflow-hidden">
             @forelse ($profesionales as $profesional)
                 <article class="grid gap-4 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_auto] md:items-center">
                     <div class="flex flex-col gap-1">

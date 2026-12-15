@@ -48,7 +48,7 @@
     <section class="mx-auto flex max-w-4xl min-w-0 flex-col gap-6">
         <x-alerta-errores />
 
-        <article class="flex flex-col gap-2 rounded-2xl border border-secondary/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento flex flex-col gap-2 border-secondary/50 p-5 sm:p-6">
             <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Se conservará</p>
             <p class="flex flex-wrap items-center gap-2 text-lg font-bold text-primary">
                 <span class="break-words">{{ $nombreCompleto }}</span>
@@ -82,7 +82,7 @@
                             @php
                                 $nombreCandidato = trim($candidato->nombre.' '.$candidato->apellido);
                             @endphp
-                            <li class="flex min-w-0 flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <li class="tarjeta-bento flex min-w-0 flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="flex min-w-0 flex-col gap-1">
                                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                                         <span class="break-words">{{ $nombreCandidato }}</span>

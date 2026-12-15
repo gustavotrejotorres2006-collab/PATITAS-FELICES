@@ -14,14 +14,35 @@
         <style>
             :root {
                 color-scheme: light;
-                --superficie: #fbf8ff;
+                --superficie: #f4f5f7;
                 --tarjeta: #ffffff;
-                --borde: #c6c5d3;
+                --borde: rgb(228 228 231 / 0.7);
                 --primario: #112175;
                 --texto: #111840;
                 --texto-suave: #454651;
                 --secundario: #585798;
                 --boton: #2c3a8c;
+                --texto-boton: #ffffff;
+            }
+
+            /*
+             * Misma paleta neutra que el resto del sitio. Esta página no carga
+             * Vite (debe funcionar aunque falle todo), así que sigue el tema
+             * del sistema operativo en lugar del selector del sitio.
+             */
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    color-scheme: dark;
+                    --superficie: #0d0f10;
+                    --tarjeta: #16181b;
+                    --borde: rgb(255 255 255 / 0.1);
+                    --primario: #c3ccff;
+                    --texto: #e5e5f2;
+                    --texto-suave: #c4c6d6;
+                    --secundario: #c4c0ff;
+                    --boton: #aab7ff;
+                    --texto-boton: #111a49;
+                }
             }
 
             * { box-sizing: border-box; }
@@ -74,7 +95,7 @@
                 padding: 0.625rem 1.25rem;
                 border-radius: 0.5rem;
                 background: var(--boton);
-                color: #ffffff;
+                color: var(--texto-boton);
                 font-weight: 600;
                 text-decoration: none;
             }

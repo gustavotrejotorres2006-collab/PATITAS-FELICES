@@ -21,7 +21,7 @@
             <p class="mt-1 text-on-surface-variant">Los proveedores no se eliminan: desactívalos para dejar de recibirles compras sin perder su historial. Registra proveedores nuevos desde el <a href="{{ route('portal.inventario.index') }}" class="font-semibold text-primary">panel de inventario</a>.</p>
         </div>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @forelse ($proveedores as $proveedor)
                 @php($activo = $proveedor->estado === 'activo')
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">

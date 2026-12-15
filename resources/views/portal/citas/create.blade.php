@@ -78,7 +78,7 @@
             : null;
     @endphp
 
-    <div class="flex max-w-4xl flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+    <div class="tarjeta-bento flex max-w-4xl flex-col gap-6 p-5 sm:p-8">
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
                 <ul class="list-inside list-disc">

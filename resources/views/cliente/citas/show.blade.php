@@ -16,7 +16,7 @@
     @include('cliente.partials.cita', ['cita' => $cita, 'mostrarAnio' => true])
 
     @if ($anticipo !== null)
-        <section aria-labelledby="anticipo-titulo" class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+        <section aria-labelledby="anticipo-titulo" class="tarjeta-bento flex flex-col gap-3 p-4 sm:p-6">
             <h2 id="anticipo-titulo" class="text-lg font-bold text-primary">Anticipo de la cita</h2>
             <dl class="grid gap-2 text-sm sm:grid-cols-2">
                 <div class="flex flex-col gap-1">

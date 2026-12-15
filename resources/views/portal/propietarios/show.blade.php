@@ -44,7 +44,7 @@
             @include('portal.propietarios.partials.posibles-duplicados-ficha', ['propietario' => $propietario, 'posiblesDuplicados' => $posiblesDuplicados])
         @endif
 
-        <article class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
+        <article class="tarjeta-bento grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de cliente</p>
                 <p class="mt-1 font-semibold text-primary">{{ $propietario->codigo }}</p>
@@ -67,7 +67,7 @@
             @php
                 $vinculacionActiva = $vinculacionActiva ?? null;
             @endphp
-            <section aria-labelledby="cuenta-cliente-titulo" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <section aria-labelledby="cuenta-cliente-titulo" class="tarjeta-bento flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div>
                     <h2 id="cuenta-cliente-titulo" class="text-xl font-bold text-primary">Cuenta de cliente</h2>
                     @if ($vinculacionActiva)
@@ -113,7 +113,7 @@
 
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @forelse ($propietario->mascotas as $mascota)
-                    <article class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+                    <article class="tarjeta-bento flex flex-col gap-3 p-5">
                         <div class="flex items-start justify-between gap-3">
                             <h3 class="text-lg font-bold text-primary">
                                 <a href="{{ route('portal.mascotas.show', $mascota) }}" class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{{ $mascota->nombre }}</a>
@@ -126,7 +126,7 @@
                         @endif
                     </article>
                 @empty
-                    <div class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-8 text-center sm:col-span-2 xl:col-span-3">
+                    <div class="tarjeta-bento border-dashed px-5 py-8 text-center sm:col-span-2 xl:col-span-3">
                         <p class="font-semibold text-primary">Todavía no hay mascotas registradas para este propietario.</p>
                         @if ($propietario->estado === 'activo')
                             <p class="mt-1 text-sm text-on-surface-variant">Usa “Registrar mascota” para agregar la primera.</p>

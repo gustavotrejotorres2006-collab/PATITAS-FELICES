@@ -635,9 +635,12 @@ html.lenis body {
 }
 
 /*
- * Estética Bento del panel administrativo: tarjetas de 24 px sobre el lienzo
- * gris del área de trabajo. Los colores salen de los tokens `lienzo`,
+ * Estética Bento de todo el sitio: tarjetas de 24 px sobre el lienzo gris.
+ * Es el contenedor principal de cualquier vista (portal, /mi-cuenta, login,
+ * errores y sitio público). Los colores salen de los tokens `lienzo`,
  * `tarjeta` y `tarjeta-borde`, que cambian con el tema claro/oscuro.
+ * Una tarjeta dentro de otra se dibuja como bloque interno (sin sombra,
+ * radio de 16 px y fondo `surface-container-low`): nunca tarjeta sobre tarjeta.
  *
  * La tarjeta interactiva solo anima `translate` y `box-shadow` (no
  * `transition-all`): así no compite con las animaciones de entrada que se
@@ -653,6 +656,12 @@ html.lenis body {
 
     html.dark .tarjeta-bento {
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    }
+
+    .tarjeta-bento .tarjeta-bento {
+        border-radius: 1rem;
+        background: var(--color-surface-container-low);
+        box-shadow: none;
     }
 
     .tarjeta-bento-interactiva {

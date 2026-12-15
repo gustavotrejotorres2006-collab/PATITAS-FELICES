@@ -11,11 +11,11 @@
         </header>
 
         @if ($pedidos->isEmpty())
-            <section class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-6 text-center shadow-sm">
+            <section class="tarjeta-bento p-6 text-center">
                 <p class="font-semibold text-on-surface">No hay pedidos registrados.</p>
             </section>
         @else
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+            <div class="tarjeta-bento overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[42rem] text-left text-sm">
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">

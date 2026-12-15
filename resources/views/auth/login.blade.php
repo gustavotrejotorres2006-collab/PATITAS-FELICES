@@ -11,7 +11,7 @@
 
 @section('content')
     <section class="grid min-h-[65vh] place-items-center px-4 py-12 sm:px-6 lg:px-8">
-        <div class="w-full max-w-md rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-6 shadow-sm sm:p-8">
+        <div class="tarjeta-bento w-full max-w-md p-6 sm:p-8">
             <div class="mb-6 flex flex-col gap-2">
                 <p class="text-sm font-bold uppercase tracking-widest text-secondary">Portal privado</p>
                 <h1 class="text-3xl font-bold tracking-tight text-primary">Iniciar sesión</h1>

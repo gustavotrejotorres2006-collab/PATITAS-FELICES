@@ -39,7 +39,7 @@
             <span class="w-fit rounded-full bg-secondary-container px-4 py-2 text-sm font-bold text-on-secondary-container">{{ $estadoPedido }}</span>
         </header>
 
-        <section aria-labelledby="pedido-productos" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+        <section aria-labelledby="pedido-productos" class="tarjeta-bento flex flex-col gap-4 p-4 sm:p-6">
             <h2 id="pedido-productos" class="text-lg font-bold text-primary">Productos</h2>
             <div class="flex flex-col divide-y divide-outline-variant/40">
                 @foreach ($pedido->detalles as $detalle)
@@ -68,7 +68,7 @@
         @endif
 
         @if ($puedePagar)
-            <section class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+            <section class="tarjeta-bento flex flex-col gap-3 p-5">
                 <p class="text-sm leading-6 text-on-surface-variant">Completa tu pago antes del {{ $pedido->reservado_hasta->format('d/m/Y H:i') }} para conservar la reserva.</p>
                 <form method="POST" action="{{ route('cliente.pedidos.pagar', $pedido) }}">
                     @csrf

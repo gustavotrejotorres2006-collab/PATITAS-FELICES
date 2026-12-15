@@ -24,7 +24,7 @@
         </a>
     </section>
 
-    <section aria-label="Citas pendientes de atención" class="mt-6 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+    <section aria-label="Citas pendientes de atención" class="tarjeta-bento mt-6 overflow-hidden">
         @if ($citas->isEmpty())
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>

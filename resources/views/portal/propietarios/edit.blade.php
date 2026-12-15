@@ -21,7 +21,7 @@
             <h2 class="text-2xl font-bold text-primary">Editar datos del propietario</h2>
             <p class="mt-2 text-sm text-on-surface-variant">Código de cliente: {{ $propietario->codigo }}</p>
         </div>
-        <form method="POST" action="{{ route('portal.propietarios.update', $propietario) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('portal.propietarios.update', $propietario) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">
             @csrf
             @method('PUT')
             @include('portal.propietarios.partials.form')

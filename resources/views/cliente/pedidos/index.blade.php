@@ -14,7 +14,7 @@
         </header>
 
         @if ($pedidos->isEmpty())
-            <section class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-6 text-center shadow-sm">
+            <section class="tarjeta-bento p-6 text-center">
                 <p class="font-semibold text-on-surface">Todavía no tienes pedidos.</p>
                 <p class="mt-2 text-sm text-on-surface-variant">Cuando realices una compra, podrás consultar aquí su estado.</p>
             </section>

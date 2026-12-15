@@ -22,7 +22,7 @@
             Saltar al contenido
         </a>
 
-        <header class="border-b border-outline-variant/50 bg-surface-container-lowest">
+        <header class="border-b border-tarjeta-borde bg-lienzo">
             {{-- El padding va fuera de `max-w-7xl`, como en las secciones, para alinear los bordes. --}}
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
@@ -53,16 +53,18 @@
                     </div>
                 </div>
             </div>
-            <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-outline-variant/40 px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 lg:hidden">
-                @yield('mobile-navigation')
-            </nav>
+            @hasSection('mobile-navigation')
+                <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-tarjeta-borde px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 lg:hidden">
+                    @yield('mobile-navigation')
+                </nav>
+            @endif
         </header>
 
         <main id="contenido">
             @yield('content')
         </main>
 
-        <footer id="contacto" class="border-t border-outline-variant/50 bg-surface-container-lowest">
+        <footer id="contacto" class="border-t border-tarjeta-borde bg-tarjeta">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-col gap-8 py-8 text-sm text-on-surface-variant">
                     @include('layouts.partials.contacto-clinica')

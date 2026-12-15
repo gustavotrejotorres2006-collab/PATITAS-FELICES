@@ -25,7 +25,7 @@
         </header>
 
         @if ($productos->isEmpty())
-            <section class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-6 text-center shadow-sm">
+            <section class="tarjeta-bento p-6 text-center">
                 <p class="font-semibold text-on-surface">Aún no hay productos publicados.</p>
                 <p class="mt-2 text-sm text-on-surface-variant">Vuelve pronto para consultar el catálogo.</p>
             </section>
@@ -33,7 +33,7 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($productos as $producto)
                     @php($existencia = $existencias[$producto->id] ?? 0)
-                    <article class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+                    <article class="tarjeta-bento flex min-w-0 flex-col overflow-hidden">
                         <a href="{{ route('cliente.tienda.show', $producto) }}" class="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                             @if ($producto->foto_path)
                                 <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="" loading="lazy" class="aspect-[4/3] w-full bg-surface-container-low object-cover">

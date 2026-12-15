@@ -53,19 +53,19 @@
 
     @unless ($tieneFichas)
         @if ($correoSinVerificar)
-            <section role="status" class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
+            <section role="status" class="tarjeta-bento border-dashed p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Tu correo no está verificado; comunícate con la clínica.</h2>
                 <p class="mt-1 leading-7 text-on-surface-variant">Mientras tanto no podemos vincular tu cuenta con una ficha. Encontrarás nuestros datos al final de la página.</p>
             </section>
         @elseif ($solicitudRechazadaReciente)
-            <section role="status" class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
+            <section role="status" class="tarjeta-bento border-dashed p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Tu solicitud anterior fue rechazada</h2>
                 <p class="mt-1 leading-7 text-on-surface-variant">Comunícate con la clínica para vincular tu ficha. Encontrarás nuestros datos al final de la página.</p>
             </section>
         @endif
 
         @if ($hayFichaSugerida)
-            <section aria-labelledby="sugerida-titulo" class="flex flex-col gap-5 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+            <section aria-labelledby="sugerida-titulo" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-8">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                     <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
                         <span class="material-symbols-outlined text-2xl" aria-hidden="true">group</span>
@@ -88,7 +88,7 @@
         @endif
 
         @if ($puedeRegistrarFicha)
-            <section aria-labelledby="alta-titulo" class="flex flex-col gap-5 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+            <section aria-labelledby="alta-titulo" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-8">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                     <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary-container/60 text-on-secondary-container">
                         <span class="material-symbols-outlined text-2xl" aria-hidden="true">person_add</span>
@@ -112,7 +112,7 @@
         @endif
 
         @if (! $solicitudPendiente && ! $hayFichaSugerida && ! $puedeRegistrarFicha && ! $correoSinVerificar && ! $solicitudRechazadaReciente)
-            <section class="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
+            <section class="tarjeta-bento border-dashed p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Aún no vemos una ficha vinculada a tu cuenta</h2>
                 <p class="mt-1 leading-7 text-on-surface-variant">Comunícate con la clínica o pide ayuda en tu próxima visita para vincular tu cuenta. Encontrarás nuestros datos al final de la página.</p>
             </section>
@@ -172,7 +172,7 @@
             <h2 id="fichas-titulo" class="text-xl font-bold text-primary">{{ $fichas->count() > 1 ? 'Tus fichas en la clínica' : 'Tu ficha en la clínica' }}</h2>
             <div class="grid gap-3 sm:grid-cols-2">
                 @foreach ($fichas as $ficha)
-                    <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+                    <article class="tarjeta-bento min-w-0 p-5">
                         <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Ficha {{ $ficha->codigo }}</p>
                         <h3 class="mt-1 break-words font-bold text-primary">{{ trim($ficha->nombre.' '.$ficha->apellido) }}</h3>
                         <dl class="mt-3 grid gap-2 text-sm">

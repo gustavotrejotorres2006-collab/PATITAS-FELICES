@@ -25,7 +25,7 @@
         </div>
     @endif
 
-    <section class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+    <section class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-7">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">{{ $atencion->folio }} · Cita {{ $atencion->cita?->folio ?? 'sin cita' }}</p>
@@ -100,7 +100,7 @@
     </section>
 
     <section class="mt-6 grid gap-6 xl:grid-cols-2">
-        <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Signos vitales</h2>
             @forelse ($atencion->signosVitales as $signos)
                 <dl class="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
@@ -128,7 +128,7 @@
             @endforelse
         </article>
 
-        <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Vacunas aplicadas</h2>
             @forelse ($atencion->vacunaciones as $vacunacion)
                 <div class="mt-3 flex items-start justify-between gap-3 rounded-xl bg-surface-container-low p-3">
@@ -151,7 +151,7 @@
             'verDetalleClinico' => true,
         ])
 
-        <article id="registrar-alergia" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article id="registrar-alergia" class="tarjeta-bento min-w-0 p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Registrar alergia</h2>
             @if ($atencion->estado === 'abierta')
                 <p class="mt-1 text-sm text-on-surface-variant">La alergia queda en la cartilla de {{ $atencion->mascota->nombre }} y se avisa en sus próximas atenciones.</p>
@@ -186,7 +186,7 @@
         </article>
     </section>
 
-    <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="tarjeta-bento mt-6 p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 class="text-lg font-bold text-primary">Notas clínicas</h2>
@@ -230,7 +230,7 @@
         @endif
     </section>
 
-    <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="tarjeta-bento mt-6 p-5 sm:p-6">
         <h2 class="text-lg font-bold text-primary">Historial clínico de {{ $atencion->mascota->nombre }}</h2>
         @if ($hayMasHistorial)
             <p class="mt-2 text-sm text-on-surface-variant">Se muestran las {{ $historial->count() }} atenciones anteriores más recientes; hay registros más antiguos que no se muestran.</p>

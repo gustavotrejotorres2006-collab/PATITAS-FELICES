@@ -20,7 +20,7 @@
             <h2 class="text-2xl font-bold text-primary">Editar categoría</h2>
             <p class="mt-1 text-on-surface-variant">Desactiva la categoría para dejar de asignarla a servicios sin borrar su historial.</p>
         </div>
-        <form method="POST" action="{{ route('portal.categorias-servicio.update', $categoria) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.categorias-servicio.update', $categoria) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-7">
             @csrf
             @method('PUT')
             @include('portal.categorias-servicio.partials.form')

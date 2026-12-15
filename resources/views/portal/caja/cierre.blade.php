@@ -26,7 +26,7 @@
 
         @include('portal.caja.partials.arqueo', ['caja' => $caja, 'arqueo' => $arqueo])
 
-        <form method="POST" action="{{ route('portal.caja.cerrar', $caja) }}" data-confirmacion="¿Cerrar la caja #{{ $caja->id }}? El efectivo esperado es {{ $esperado }}. Una caja cerrada no admite más movimientos." class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.caja.cerrar', $caja) }}" data-confirmacion="¿Cerrar la caja #{{ $caja->id }}? El efectivo esperado es {{ $esperado }}. Una caja cerrada no admite más movimientos." class="tarjeta-bento flex min-w-0 flex-col gap-5 p-5 sm:p-7">
             @csrf
             <x-campo name="monto_contado" label="Efectivo contado" requerido ayuda="Total de efectivo físico en la caja, con hasta dos decimales.">
                 <input id="monto_contado" name="monto_contado" type="number" inputmode="decimal" min="0" max="{{ \App\Services\CajaService::MONTO_MAXIMO }}" step="0.01" value="{{ old('monto_contado') }}" required class="{{ $claseCampo }}" aria-describedby="monto_contado-ayuda @error('monto_contado') monto_contado-error @enderror" @error('monto_contado') aria-invalid="true" @enderror>

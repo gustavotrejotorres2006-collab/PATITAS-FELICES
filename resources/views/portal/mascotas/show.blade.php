@@ -62,7 +62,7 @@
             </p>
         @endif
 
-        <article class="grid gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6">
+        <article class="tarjeta-bento grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de paciente</p>
                 <p class="mt-1 font-semibold text-primary">{{ $mascota->codigo }}</p>

@@ -13,7 +13,7 @@
             <span>{{ $producto->nombre }}</span>
         </nav>
 
-        <article class="grid overflow-hidden rounded-3xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm md:grid-cols-2">
+        <article class="tarjeta-bento grid overflow-hidden md:grid-cols-2">
             @if ($producto->foto_path)
                 <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="Fotografía de {{ $producto->nombre }}" class="max-h-[34rem] min-h-64 w-full bg-surface-container-low object-contain">
             @else

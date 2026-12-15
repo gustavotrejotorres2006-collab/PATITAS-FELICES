@@ -25,7 +25,7 @@
         @forelse ($proximasCitas as $cita)
             @include('cliente.partials.cita', ['cita' => $cita])
         @empty
-            <div class="flex items-start gap-3 rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-4 py-5">
+            <div class="tarjeta-bento flex items-start gap-3 border-dashed px-4 py-5">
                 <span class="material-symbols-outlined shrink-0 text-xl text-on-surface-variant" aria-hidden="true">event_busy</span>
                 <p class="text-sm leading-6 text-on-surface-variant">No tienes citas programadas.</p>
             </div>

@@ -23,7 +23,7 @@
                     ->map(fn (string $criterio): string => $etiquetasCoincidencia[$criterio] ?? $criterio)
                     ->implode(' y ');
             @endphp
-            <li class="flex flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 text-on-surface sm:flex-row sm:items-center sm:justify-between">
+            <li class="tarjeta-bento flex flex-col gap-3 px-4 py-3 text-on-surface sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex min-w-0 flex-col gap-1">
                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                         {{ $duplicado['nombre_completo'] }}

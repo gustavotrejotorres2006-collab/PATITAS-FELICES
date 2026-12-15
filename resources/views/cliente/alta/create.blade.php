@@ -28,7 +28,7 @@
             <p class="leading-7 text-on-surface-variant">Con estos datos la clínica podrá contactarte y podrás agregar a tus mascotas.</p>
         </div>
 
-        <form method="POST" action="{{ route('cliente.alta.store') }}" class="flex flex-col gap-5 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('cliente.alta.store') }}" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-8">
             @csrf
 
             <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low px-4 py-3">

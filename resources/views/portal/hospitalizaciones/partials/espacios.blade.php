@@ -18,7 +18,7 @@
     $espaciosPorTipo = $espacios->groupBy('tipo');
 @endphp
 
-<section aria-labelledby="clinical-spaces-heading" class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+<section aria-labelledby="clinical-spaces-heading" class="tarjeta-bento">
     <div class="border-b border-outline-variant/40 px-5 py-4 sm:px-6">
         <h2 id="clinical-spaces-heading" class="text-lg font-bold text-primary">Espacios clínicos</h2>
         <p class="mt-1 text-sm text-on-surface-variant">Los quirófanos y camas solo vuelven a estar disponibles después de registrar su desinfección.</p>

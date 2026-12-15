@@ -14,7 +14,7 @@
 @endsection
 
 @section('content')
-    <section class="mb-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="tarjeta-bento mb-6 p-5 sm:p-6">
         <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Cita {{ $cita->folio }}</p>
         <h2 class="mt-2 text-xl font-bold text-primary">{{ $cita->mascota->nombre }}</h2>
         <p class="mt-1 text-sm text-on-surface-variant">
@@ -26,7 +26,7 @@
         @include('portal.atenciones.partials.aviso-alergias', ['alergias' => $cita->mascota->alergiasActivas])
     </section>
 
-    <form method="POST" action="{{ route('portal.atenciones.store', $cita) }}" class="max-w-4xl rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+    <form method="POST" action="{{ route('portal.atenciones.store', $cita) }}" class="tarjeta-bento max-w-4xl p-5 sm:p-8">
         @csrf
 
         @if ($errors->any())

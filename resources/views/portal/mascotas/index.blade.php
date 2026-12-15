@@ -32,7 +32,7 @@
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @forelse ($mascotas as $mascota)
-                <article class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+                <article class="tarjeta-bento flex flex-col gap-4 p-5">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h3 class="text-lg font-bold text-primary">
@@ -62,7 +62,7 @@
                     @endif
                 </article>
             @empty
-                <div class="grid min-h-48 place-items-center rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-10 text-center sm:col-span-2 xl:col-span-3">
+                <div class="tarjeta-bento grid min-h-48 place-items-center border-dashed px-6 py-10 text-center sm:col-span-2 xl:col-span-3">
                     <div class="flex max-w-md flex-col items-center gap-3">
                         <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">pets</span>
                         <h3 class="font-bold text-primary">{{ $search !== '' ? 'No encontramos mascotas' : 'Aún no hay mascotas' }}</h3>

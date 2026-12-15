@@ -25,7 +25,7 @@
     <div class="mx-auto flex max-w-4xl flex-col gap-6">
         <x-alerta-exito />
 
-        <section aria-labelledby="titulo-afectaciones" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <section aria-labelledby="titulo-afectaciones" class="tarjeta-bento flex flex-col gap-4 p-5 sm:p-7">
             <div>
                 <h2 id="titulo-afectaciones" class="text-xl font-bold text-primary">Citas y cirugías afectadas</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Estaban agendadas antes del bloqueo y se cruzan con su horario. El bloqueo no las cancela: reprográmalas o cancélalas según corresponda.</p>
@@ -94,7 +94,7 @@
                 <h2 class="text-2xl font-bold text-primary">Editar bloqueo</h2>
                 <p class="mt-1 text-on-surface-variant">Al guardar se recalculan las citas y cirugías afectadas.</p>
             </div>
-            <form method="POST" action="{{ route('portal.bloqueos-agenda.update', $bloqueo) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+            <form method="POST" action="{{ route('portal.bloqueos-agenda.update', $bloqueo) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-7">
                 @csrf
                 @method('PUT')
                 @include('portal.bloqueos-agenda.partials.form')

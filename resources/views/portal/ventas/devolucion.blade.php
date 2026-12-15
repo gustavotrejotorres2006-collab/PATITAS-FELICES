@@ -38,19 +38,19 @@
         </div>
 
         @if (! $admite || $pendientes->isEmpty())
-            <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div class="tarjeta-bento flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-on-surface-variant">
                     {{ $pendientes->isEmpty() || $venta->estado === 'devuelta' ? 'Esta venta ya se devolvió por completo.' : 'El plazo para devolver esta venta ya venció.' }}
                 </p>
                 <a href="{{ route('portal.ventas.show', $venta) }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Volver a la venta</a>
             </div>
         @elseif ($caja === null)
-            <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div class="tarjeta-bento flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-on-surface-variant">Abre tu caja antes de registrar una devolución: el reembolso sale de tu turno.</p>
                 <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Ir a mi caja</a>
             </div>
         @else
-            <form method="POST" action="{{ route('portal.ventas.devoluciones.store', $venta) }}" data-confirmacion="¿Registrar la devolución y entregar el reembolso?" class="flex min-w-0 flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+            <form method="POST" action="{{ route('portal.ventas.devoluciones.store', $venta) }}" data-confirmacion="¿Registrar la devolución y entregar el reembolso?" class="tarjeta-bento flex min-w-0 flex-col gap-6 p-5 sm:p-7">
                 @csrf
 
                 <fieldset class="flex min-w-0 flex-col gap-4">

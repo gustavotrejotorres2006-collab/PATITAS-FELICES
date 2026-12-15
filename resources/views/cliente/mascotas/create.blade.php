@@ -41,7 +41,7 @@
             <p class="leading-7 text-on-surface-variant">Cuéntanos sobre tu mascota. El personal de la clínica confirmará sus datos en tu próxima visita.</p>
         </div>
 
-        <form method="POST" action="{{ route('cliente.mascotas.store') }}" class="flex flex-col gap-6 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('cliente.mascotas.store') }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">
             @csrf
 
             @if ($variasFichas)

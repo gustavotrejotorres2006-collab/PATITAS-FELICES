@@ -24,7 +24,7 @@
     $totalMovimientos = collect($grupos)->flatten(1)->sum('cantidad');
 @endphp
 
-<section aria-labelledby="fusion-conteos-titulo" class="flex min-w-0 flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+<section aria-labelledby="fusion-conteos-titulo" class="tarjeta-bento flex min-w-0 flex-col gap-4 p-5 sm:p-6">
     <div>
         <h2 id="fusion-conteos-titulo" class="text-xl font-bold text-primary">Qué se moverá al registro conservado</h2>
         <p class="mt-1 text-sm text-on-surface-variant">
@@ -85,7 +85,7 @@
     </section>
 @endif
 
-<form method="POST" action="{{ $accion }}" data-confirmacion="" aria-labelledby="fusion-confirmar-titulo" @if ($hayBloqueos) aria-describedby="fusion-bloqueos" @endif class="flex min-w-0 flex-col gap-5 rounded-2xl border border-error/40 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+<form method="POST" action="{{ $accion }}" data-confirmacion="" aria-labelledby="fusion-confirmar-titulo" @if ($hayBloqueos) aria-describedby="fusion-bloqueos" @endif class="tarjeta-bento flex min-w-0 flex-col gap-5 border-error/40 p-5 sm:p-6">
     @csrf
     <input type="hidden" name="huella" value="{{ $huella }}">
 

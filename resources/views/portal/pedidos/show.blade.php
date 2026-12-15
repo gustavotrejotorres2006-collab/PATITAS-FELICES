@@ -34,7 +34,7 @@
             <span class="w-fit rounded-full bg-secondary-container px-4 py-2 text-sm font-bold text-on-secondary-container">{{ $estadoPedido }}</span>
         </header>
 
-        <section aria-labelledby="pedido-productos" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+        <section aria-labelledby="pedido-productos" class="tarjeta-bento flex flex-col gap-4 p-4 sm:p-6">
             <h2 id="pedido-productos" class="text-lg font-bold text-primary">Productos del pedido</h2>
             <div class="flex flex-col divide-y divide-outline-variant/40">
                 @foreach ($pedido->detalles as $detalle)
@@ -66,7 +66,7 @@
         @endif
 
         @if (in_array($pedido->estado, ['pendiente_pago', 'pagado', 'listo_para_recoger'], true))
-            <section aria-label="Acciones del pedido" class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:p-5">
+            <section aria-label="Acciones del pedido" class="tarjeta-bento flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:p-5">
                 @if ($pedido->estado === 'pagado')
                     <form method="POST" action="{{ route('portal.pedidos.listo', $pedido) }}">
                         @csrf

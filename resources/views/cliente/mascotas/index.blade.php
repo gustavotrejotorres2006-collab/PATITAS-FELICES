@@ -31,7 +31,7 @@
             @endforeach
         </div>
     @else
-        <section class="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-10 text-center">
+        <section class="tarjeta-bento flex flex-col items-center gap-4 border-dashed px-5 py-10 text-center">
             <span class="grid size-14 place-items-center rounded-full bg-secondary-container/60 text-on-secondary-container">
                 <span class="material-symbols-outlined text-3xl" aria-hidden="true">pets</span>
             </span>

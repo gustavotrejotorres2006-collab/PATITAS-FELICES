@@ -145,7 +145,7 @@
                     ['icon' => 'vaccines', 'title' => 'Prevención y vacunas', 'description' => 'Seguimiento preventivo adaptado a cada etapa de vida.'],
                     ['icon' => 'health_metrics', 'title' => 'Bienestar integral', 'description' => 'Atención cercana y recomendaciones para su cuidado diario.'],
                 ] as $service)
-                    <article class="group flex flex-col gap-space-md rounded-card border border-outline-variant/50 bg-surface-container-lowest p-space-lg shadow-sm">
+                    <article class="tarjeta-bento group flex flex-col gap-space-md p-space-lg">
                         <span class="grid size-12 place-items-center rounded-xl bg-surface-container text-primary transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:-rotate-6 motion-reduce:transition-none">
                             <span class="material-symbols-outlined text-2xl" aria-hidden="true">{{ $service['icon'] }}</span>
                         </span>

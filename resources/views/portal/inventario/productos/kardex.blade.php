@@ -28,15 +28,15 @@
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Existencia actual</dt>
                 <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($existenciaActual, 3) }} {{ $unidad }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Existencia vigente (sin caducados)</dt>
                 <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($existenciaVigente, 3) }} {{ $unidad }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Saldo inicial del periodo</dt>
                 <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($saldoInicial, 3) }} {{ $unidad }}</dd>
             </div>
@@ -60,7 +60,7 @@
             @endif
         </form>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($movimientos->isEmpty())
                 <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay movimientos en el periodo seleccionado.' : 'Este producto aún no tiene movimientos.' }}</p>
             @else

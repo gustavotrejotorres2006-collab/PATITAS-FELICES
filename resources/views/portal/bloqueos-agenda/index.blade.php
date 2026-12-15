@@ -56,7 +56,7 @@
             @endif
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento overflow-hidden">
             @forelse ($bloqueos as $bloqueo)
                 @php
                     $alcanceBloqueo = $bloqueo->profesional === null

@@ -39,7 +39,7 @@
 
 @section('content')
     <section class="grid min-h-[60vh] place-items-center px-4 py-12 sm:px-6 lg:px-8">
-        <div class="flex w-full max-w-xl flex-col items-center gap-5 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-6 text-center shadow-sm sm:p-10">
+        <div class="tarjeta-bento flex w-full max-w-xl flex-col items-center gap-5 p-6 text-center sm:p-10">
             <span class="grid size-16 place-items-center rounded-full bg-surface-container text-primary">
                 @yield('icono')
             </span>

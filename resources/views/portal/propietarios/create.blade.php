@@ -29,7 +29,7 @@
             @include('portal.propietarios.partials.aviso-duplicados', ['posiblesDuplicados' => $posiblesDuplicados, 'usarEnCita' => $volverACita])
         @endif
 
-        <form method="POST" action="{{ route('portal.propietarios.store') }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('portal.propietarios.store') }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">
             @csrf
             @if ($volverACita)
                 <input type="hidden" name="volver_a_cita" value="1">

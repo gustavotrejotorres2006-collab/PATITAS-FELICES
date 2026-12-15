@@ -82,7 +82,7 @@
         </div>
     </div>
 
-    <section aria-labelledby="proximas-titulo" class="flex flex-col gap-4 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section aria-labelledby="proximas-titulo" class="tarjeta-bento flex flex-col gap-4 p-5 sm:p-6">
         <div>
             <h2 id="proximas-titulo" class="text-xl font-bold text-primary">Próximas fechas</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Refuerzos y desparasitaciones vencidos o de los próximos {{ Vacunacion::DIAS_AVISO_REFUERZO }} días.</p>
@@ -115,7 +115,7 @@
 
     <section aria-labelledby="datos-titulo" class="flex flex-col gap-4">
         <h2 id="datos-titulo" class="text-xl font-bold text-primary">Datos generales</h2>
-        <dl class="grid gap-4 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+        <dl class="tarjeta-bento grid gap-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
             <div>
                 <dt class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Especie y raza</dt>
                 <dd class="mt-1 break-words text-on-surface">{{ ucfirst((string) $mascota->especie) }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</dd>
@@ -145,7 +145,7 @@
             <ul class="flex flex-col gap-3">
                 @foreach ($vacunaciones as $vacunacion)
                     @php $estadoRefuerzo = $vacunacion->estadoRefuerzo(); @endphp
-                    <li class="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4">
+                    <li class="tarjeta-bento flex min-w-0 flex-wrap items-start justify-between gap-3 p-4">
                         <div class="flex min-w-0 flex-1 items-start gap-3">
                             <span class="material-symbols-outlined shrink-0 text-xl text-primary" aria-hidden="true">vaccines</span>
                             <div class="min-w-0">
@@ -171,7 +171,7 @@
             <ul class="flex flex-col gap-3">
                 @foreach ($desparasitaciones as $desparasitacion)
                     @php $estado = $estadoDesparasitacion($desparasitacion); @endphp
-                    <li class="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4">
+                    <li class="tarjeta-bento flex min-w-0 flex-wrap items-start justify-between gap-3 p-4">
                         <div class="flex min-w-0 flex-1 items-start gap-3">
                             <span class="material-symbols-outlined shrink-0 text-xl text-primary" aria-hidden="true">health_metrics</span>
                             <div class="min-w-0">

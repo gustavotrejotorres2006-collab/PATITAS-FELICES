@@ -20,7 +20,7 @@
         </div>
     @endunless
 
-    <form method="GET" action="{{ route('cliente.citas.create') }}" class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+    <form method="GET" action="{{ route('cliente.citas.create') }}" class="tarjeta-bento flex flex-col gap-5 p-4 sm:p-6">
         <div class="grid gap-5 sm:grid-cols-2">
             <div class="flex flex-col gap-2">
                 <label for="mascota_id" class="text-sm font-semibold text-on-surface">Mascota</label>
@@ -95,7 +95,7 @@
     </form>
 
     @if ($disponibilidad !== null)
-        <section aria-labelledby="horarios-titulo" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+        <section aria-labelledby="horarios-titulo" class="tarjeta-bento flex flex-col gap-4 p-4 sm:p-6">
             <div class="flex flex-col gap-1">
                 <h2 id="horarios-titulo" class="text-xl font-bold text-primary">Horarios disponibles</h2>
                 <p class="text-sm text-on-surface-variant">

@@ -35,7 +35,7 @@
         <x-alerta-errores />
 
         @if ($caja === null)
-            <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div class="tarjeta-bento flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-on-surface-variant">Abre tu caja antes de registrar una venta: los cobros se registran en tu turno.</p>
                 <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Ir a mi caja</a>
             </div>
@@ -45,7 +45,7 @@
                 <p class="mt-1 text-on-surface-variant">Los precios se toman del catálogo (o de la cita, si cobras una) al guardar. Los pagos deben sumar exactamente el total.</p>
             </div>
 
-            <form method="POST" action="{{ route('portal.ventas.store') }}" data-formulario-venta data-confirmacion="¿Registrar la venta y descontar las existencias?" class="flex min-w-0 flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+            <form method="POST" action="{{ route('portal.ventas.store') }}" data-formulario-venta data-confirmacion="¿Registrar la venta y descontar las existencias?" class="tarjeta-bento flex min-w-0 flex-col gap-6 p-5 sm:p-7">
                 @csrf
 
                 <fieldset class="flex min-w-0 flex-col gap-4">

@@ -24,7 +24,7 @@
             @php
                 $nombreDuplicado = trim($duplicado->nombre.' '.$duplicado->apellido);
             @endphp
-            <li class="flex min-w-0 flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+            <li class="tarjeta-bento flex min-w-0 flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex min-w-0 flex-col gap-1">
                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                         <span class="break-words">{{ $nombreDuplicado }}</span>

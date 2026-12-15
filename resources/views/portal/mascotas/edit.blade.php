@@ -22,7 +22,7 @@
             <p class="mt-2 text-sm text-on-surface-variant">Código de paciente: {{ $mascota->codigo }}</p>
         </div>
 
-        <form method="POST" action="{{ route('portal.mascotas.update', $mascota) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('portal.mascotas.update', $mascota) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">
             @csrf
             @method('PUT')
             @include('portal.mascotas.partials.form')

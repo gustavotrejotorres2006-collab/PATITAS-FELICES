@@ -9,7 +9,7 @@
     $claseCampo = 'campo min-h-12 w-full min-w-0 px-4 py-3';
     $erroresMovimiento = $errors->getBag('movimiento');
 @endphp
-<form method="POST" action="{{ route('portal.caja.movimientos.store', $caja) }}" class="flex min-w-0 flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+<form method="POST" action="{{ route('portal.caja.movimientos.store', $caja) }}" class="tarjeta-bento flex min-w-0 flex-col gap-4 p-5">
     @csrf
     <h3 class="font-bold text-primary">Registrar movimiento</h3>
     <x-alerta-errores bag="movimiento" :excepto="['tipo', 'monto', 'concepto']" />

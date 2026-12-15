@@ -26,7 +26,7 @@
             <p class="mt-2 leading-7 text-on-surface-variant">Propietario principal: <span class="font-semibold text-primary">{{ $propietario->nombre }} {{ $propietario->apellido }}</span>. El código de paciente se asignará automáticamente.</p>
         </div>
 
-        <form method="POST" action="{{ route('portal.propietarios.mascotas.store', $propietario) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('portal.propietarios.mascotas.store', $propietario) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">
             @csrf
             @if ($volverACita)
                 <input type="hidden" name="volver_a_cita" value="1">

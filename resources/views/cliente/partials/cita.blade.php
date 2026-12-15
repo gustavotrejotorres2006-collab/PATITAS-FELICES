@@ -30,7 +30,7 @@
     $servicios = $cita->servicios->pluck('nombre')->filter()->join(', ');
     $profesional = $cita->profesional ? trim($cita->profesional->nombre.' '.$cita->profesional->apellido) : null;
 @endphp
-<article class="flex min-w-0 flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:flex-row sm:items-start sm:gap-4">
+<article class="tarjeta-bento flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-start sm:gap-4">
     <div class="flex min-w-0 flex-1 items-start gap-3">
         <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-container text-primary">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>

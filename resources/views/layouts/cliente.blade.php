@@ -47,7 +47,7 @@
             Saltar al contenido
         </a>
 
-        <aside class="fixed inset-y-0 left-0 z-40 hidden h-screen w-72 flex-col border-r border-outline-variant/50 bg-surface-container-lowest lg:flex">
+        <aside class="fixed inset-y-0 left-0 z-40 hidden h-screen w-72 flex-col border-r border-tarjeta-borde bg-tarjeta lg:flex">
             <a href="{{ route('cliente.inicio') }}" class="flex items-center gap-3 border-b border-outline-variant/40 px-6 py-5 text-primary focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-secondary">
                 <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
                     <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
@@ -83,7 +83,7 @@
             </div>
         </aside>
 
-        <header class="sticky top-0 z-30 border-b border-outline-variant/50 bg-surface-container-lowest/95 backdrop-blur">
+        <header class="sticky top-0 z-30 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 py-3 sm:gap-6 lg:justify-end">
                     <a href="{{ route('cliente.inicio') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary lg:hidden">
@@ -149,7 +149,7 @@
             </div>
         </main>
 
-        <footer class="border-t border-outline-variant/50 bg-surface-container-lowest pb-28 md:pb-0">
+        <footer class="border-t border-tarjeta-borde bg-tarjeta pb-28 md:pb-0">
             <div class="px-4 sm:px-6 lg:px-8 xl:px-10">
                 <div class="mx-auto flex max-w-7xl flex-col gap-6 py-8 text-sm text-on-surface-variant">
                     @include('layouts.partials.contacto-clinica')
