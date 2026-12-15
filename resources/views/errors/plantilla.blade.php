@@ -30,13 +30,13 @@
             $rutaInicioCuenta = Route::has($rutaInicioCuenta) ? $rutaInicioCuenta : 'portal.dashboard';
             $esCuentaCliente = $rutaInicioCuenta === 'cliente.inicio';
         @endphp
-        <a href="{{ route($rutaInicioCuenta) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-            <span>{{ $esCuentaCliente ? 'Ir a mi cuenta' : 'Ir al portal' }}</span>
+        <a href="{{ route($rutaInicioCuenta) }}" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-primary-container px-3 sm:px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <span class="sr-only sm:not-sr-only">{{ $esCuentaCliente ? 'Ir a mi cuenta' : 'Ir al portal' }}</span>
             <span class="material-symbols-outlined text-lg" aria-hidden="true">space_dashboard</span>
         </a>
     @else
-        <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-            <span>Iniciar sesión</span>
+        <a href="{{ route('login') }}" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 sm:px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <span class="sr-only sm:not-sr-only">Iniciar sesión</span>
             <span class="material-symbols-outlined text-lg" aria-hidden="true">login</span>
         </a>
     @endauth
