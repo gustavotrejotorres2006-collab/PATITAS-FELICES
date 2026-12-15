@@ -28,7 +28,7 @@
             <p class="leading-7 text-on-surface-variant">Con estos datos la clínica podrá contactarte y podrás agregar a tus mascotas.</p>
         </div>
 
-        <form method="POST" action="{{ route('cliente.alta.store') }}" class="flex flex-col gap-5 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('cliente.alta.store') }}" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-8">
             @csrf
 
             <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low px-4 py-3">
@@ -102,8 +102,8 @@
             </div>
 
             <div class="flex flex-col-reverse gap-3 border-t border-outline-variant/40 pt-5 sm:flex-row sm:justify-end">
-                <a href="{{ route('cliente.inicio') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-2 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
-                <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ route('cliente.inicio') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-2 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
+                <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Registrar mi ficha
                 </button>
             </div>

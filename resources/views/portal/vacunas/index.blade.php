@@ -23,7 +23,7 @@
         @if ($vacunas->isEmpty())
             <p class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 text-on-surface-variant shadow-sm">Todavía no hay vacunas en el catálogo.</p>
         @else
-            <ul class="flex min-w-0 flex-col divide-y divide-outline-variant/40 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+            <ul class="tarjeta-bento flex min-w-0 flex-col divide-y divide-outline-variant/40">
                 @foreach ($vacunas as $vacuna)
                     @php
                         $bolsa = 'vacuna'.$vacuna->id;

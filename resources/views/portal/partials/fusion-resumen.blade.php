@@ -24,7 +24,7 @@
     $totalMovimientos = collect($grupos)->flatten(1)->sum('cantidad');
 @endphp
 
-<section aria-labelledby="fusion-conteos-titulo" class="flex min-w-0 flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+<section aria-labelledby="fusion-conteos-titulo" class="tarjeta-bento flex min-w-0 flex-col gap-4 p-5 sm:p-6">
     <div>
         <h2 id="fusion-conteos-titulo" class="text-xl font-bold text-primary">Qué se moverá al registro conservado</h2>
         <p class="mt-1 text-sm text-on-surface-variant">
@@ -85,7 +85,7 @@
     </section>
 @endif
 
-<form method="POST" action="{{ $accion }}" data-confirmacion="" aria-labelledby="fusion-confirmar-titulo" @if ($hayBloqueos) aria-describedby="fusion-bloqueos" @endif class="flex min-w-0 flex-col gap-5 rounded-2xl border border-error/40 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+<form method="POST" action="{{ $accion }}" data-confirmacion="" aria-labelledby="fusion-confirmar-titulo" @if ($hayBloqueos) aria-describedby="fusion-bloqueos" @endif class="tarjeta-bento flex min-w-0 flex-col gap-5 border-error/40 p-5 sm:p-6">
     @csrf
     <input type="hidden" name="huella" value="{{ $huella }}">
 
@@ -119,8 +119,8 @@
     </fieldset>
 
     <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <a href="{{ $urlCancelar }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-5 font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
-        <button type="submit" @disabled($hayBloqueos) class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-error px-5 font-semibold text-on-error hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-not-allowed disabled:bg-outline disabled:hover:bg-outline">
+        <a href="{{ $urlCancelar }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-5 font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
+        <button type="submit" @disabled($hayBloqueos) class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-error px-5 font-semibold text-on-error hover:bg-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-not-allowed disabled:bg-outline disabled:hover:bg-outline">
             {{ $textoBoton }}
         </button>
     </div>

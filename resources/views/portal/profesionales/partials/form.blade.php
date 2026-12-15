@@ -51,7 +51,7 @@
             $seleccionadas = array_map('strval', $seleccionadas);
         @endphp
         @forelse ($especialidades as $especialidad)
-            <label class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-on-surface hover:bg-surface-container-low">
+            <label class="flex min-h-11 items-center gap-3 rounded-full px-3 text-sm text-on-surface hover:bg-surface-container-low">
                 <input type="checkbox" name="especialidades[]" value="{{ $especialidad->id }}" @checked(in_array((string) $especialidad->id, $seleccionadas, true)) class="size-4 accent-primary">
                 <span>{{ $especialidad->nombre }}{{ $especialidad->activo ? '' : ' (inactiva)' }}</span>
             </label>

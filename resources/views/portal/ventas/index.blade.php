@@ -6,12 +6,12 @@
 
 @section('portal-header-actions')
     @if (auth()->user()->esAdministrador())
-        <a href="{{ route('portal.ventas.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+        <a href="{{ route('portal.ventas.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
             <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
             Reportes
         </a>
     @endif
-    <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Registrar venta
     </a>
@@ -51,16 +51,16 @@
                 <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
                 <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
             </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Filtrar
             </button>
             @if ($hayFiltros)
-                <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
             @endif
         </form>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($ventas->isEmpty())
                 <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay ventas con esos filtros.' : 'Aún no hay ventas registradas.' }}</p>
             @else
@@ -92,7 +92,7 @@
                                         @endif
                                     </td>
                                     <td class="px-5 py-3 text-right">
-                                        <a href="{{ route('portal.ventas.show', $venta) }}" class="inline-flex min-h-10 items-center rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la venta {{ $venta->folio }}">Ver</a>
+                                        <a href="{{ route('portal.ventas.show', $venta) }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la venta {{ $venta->folio }}">Ver</a>
                                     </td>
                                 </tr>
                             @endforeach

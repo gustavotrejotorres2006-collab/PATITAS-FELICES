@@ -15,7 +15,7 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.profesionales.edit', $profesional) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.profesionales.edit', $profesional) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
         Editar perfil y horario
     </a>
@@ -24,7 +24,7 @@
 @section('content')
     <section class="flex flex-col gap-6">
         <x-alerta-exito />
-        <article class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-start sm:justify-between sm:p-7">
+        <article class="tarjeta-bento flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-7">
             <div class="flex flex-col gap-2">
                 <h2 class="text-2xl font-bold text-primary">{{ $profesional->nombre }} {{ $profesional->apellido }}</h2>
                 <p class="text-on-surface-variant">{{ $profesional->cedula_profesional ?: 'Sin cédula registrada' }} · {{ $profesional->telefono ?: 'Sin teléfono' }}</p>
@@ -52,7 +52,7 @@
                 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($dias as $numeroDia => $nombreDia)
                         @php($horario = $profesional->horarios->firstWhere('dia_semana', $numeroDia))
-                        <article class="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest p-4">
+                        <article class="tarjeta-bento flex items-center justify-between gap-3 p-4">
                             <span class="font-semibold text-primary">{{ $nombreDia }}</span>
                             <span class="text-sm {{ $horario?->activo ? 'text-on-surface' : 'text-on-surface-variant' }}">
                                 {{ $horario?->activo ? substr($horario->hora_inicio, 0, 5).' – '.substr($horario->hora_fin, 0, 5) : 'Sin atención' }}

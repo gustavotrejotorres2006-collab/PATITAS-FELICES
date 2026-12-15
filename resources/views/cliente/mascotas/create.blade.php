@@ -41,7 +41,7 @@
             <p class="leading-7 text-on-surface-variant">Cuéntanos sobre tu mascota. El personal de la clínica confirmará sus datos en tu próxima visita.</p>
         </div>
 
-        <form method="POST" action="{{ route('cliente.mascotas.store') }}" class="flex flex-col gap-6 rounded-3xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+        <form method="POST" action="{{ route('cliente.mascotas.store') }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">
             @csrf
 
             @if ($variasFichas)
@@ -68,8 +68,8 @@
             @include('portal.mascotas.partials.form', ['especies' => $especies, 'mostrarObservaciones' => false])
 
             <div class="flex flex-col-reverse gap-3 border-t border-outline-variant/40 pt-5 sm:flex-row sm:justify-end">
-                <a href="{{ route('cliente.mascotas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-2 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
-                <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ route('cliente.mascotas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-2 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">Cancelar</a>
+                <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Guardar mascota
                 </button>
             </div>

@@ -11,7 +11,7 @@
     $hospitalizacionMonitoreadaConError = $erroresMonitoreo->any() ? (string) old('hospitalizacion_monitoreada') : '';
 @endphp
 
-<section aria-labelledby="admission-heading" class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+<section aria-labelledby="admission-heading" class="tarjeta-bento p-5 sm:p-6">
     <h2 id="admission-heading" class="text-lg font-bold text-primary">Ingresar a hospitalización</h2>
     <p class="mt-1 text-sm leading-6 text-on-surface-variant">Solo se muestran atenciones con recomendación médica, nota previa y espacio disponible.</p>
     <x-alerta-errores bag="ingreso" :excepto="['atencion_id', 'espacio_id']" class="mt-4" />
@@ -42,7 +42,7 @@
     </form>
 </section>
 
-<section aria-labelledby="active-hospitalizations-heading" class="mt-8 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+<section aria-labelledby="active-hospitalizations-heading" class="tarjeta-bento mt-8">
     <div class="border-b border-outline-variant/40 px-5 py-4 sm:px-6">
         <h2 id="active-hospitalizations-heading" class="text-lg font-bold text-primary">Pacientes hospitalizados</h2>
         <p class="mt-1 text-sm text-on-surface-variant">Cada monitoreo debe registrarse en intervalos de cuatro horas y agregar una nota al expediente.</p>

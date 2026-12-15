@@ -24,7 +24,7 @@
             @php
                 $nombreDuplicado = trim($duplicado->nombre.' '.$duplicado->apellido);
             @endphp
-            <li class="flex min-w-0 flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+            <li class="tarjeta-bento flex min-w-0 flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex min-w-0 flex-col gap-1">
                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                         <span class="break-words">{{ $nombreDuplicado }}</span>
@@ -36,10 +36,10 @@
                     <p class="text-sm text-on-surface-variant">{{ $duplicado->telefono ?: 'Sin teléfono' }} · <span class="break-all">{{ $duplicado->email ?: 'Sin correo' }}</span></p>
                 </div>
                 <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
-                    <a href="{{ route('portal.propietarios.show', $duplicado) }}" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="{{ route('portal.propietarios.show', $duplicado) }}" class="inline-flex min-h-10 items-center justify-center rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Ver ficha<span class="sr-only"> de {{ $nombreDuplicado }}</span>
                     </a>
-                    <a href="{{ route('portal.propietarios.fusion.preview', [$propietario, $duplicado]) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="{{ route('portal.propietarios.fusion.preview', [$propietario, $duplicado]) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary-container px-3 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Revisar fusión<span class="sr-only"> con {{ $nombreDuplicado }}</span>
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                     </a>

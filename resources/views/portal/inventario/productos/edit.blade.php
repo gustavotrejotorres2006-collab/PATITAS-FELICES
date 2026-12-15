@@ -45,7 +45,7 @@
                 'mensajeActivar' => "¿Activar el producto {$producto->nombre}? Volverá a estar disponible para compras y salidas.",
             ])
         </div>
-        <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" enctype="multipart/form-data" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" enctype="multipart/form-data" class="tarjeta-bento flex min-w-0 flex-col gap-5 p-5 sm:p-7">
             @csrf
             @method('PUT')
             <div class="grid gap-5 sm:grid-cols-2">
@@ -123,7 +123,7 @@
                 @endif
             </fieldset>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.inventario.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <a href="{{ route('portal.inventario.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                 <x-boton>Guardar cambios</x-boton>
             </div>
         </form>

@@ -28,7 +28,7 @@
         $nombreCompleto = fn ($persona): string => $persona ? trim($persona->nombre.' '.$persona->apellido) : 'Sin asignar';
     @endphp
 
-    <div class="flex max-w-4xl flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+    <div class="tarjeta-bento flex max-w-4xl flex-col gap-6 p-5 sm:p-8">
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
                 <ul class="list-inside list-disc">
@@ -139,7 +139,7 @@
             </fieldset>
 
             <div class="flex flex-wrap gap-3">
-                <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
+                <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
                     <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
                     Reprogramar cirugía
                 </button>

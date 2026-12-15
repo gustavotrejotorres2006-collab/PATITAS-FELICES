@@ -13,11 +13,11 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.vacunas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+    <a href="{{ route('portal.vacunas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">vaccines</span>
         Vacunas
     </a>
-    <a href="{{ route('portal.servicios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.servicios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Nuevo servicio
     </a>
@@ -50,16 +50,16 @@
                 <option value="activos" @selected($estado === 'activos')>Solo activos</option>
                 <option value="inactivos" @selected($estado === 'inactivos')>Solo inactivos</option>
             </select>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar
             </button>
             @if ($hayFiltros)
-                <a href="{{ route('portal.servicios.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                <a href="{{ route('portal.servicios.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
             @endif
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento overflow-hidden">
             @forelse ($servicios as $servicio)
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex flex-col gap-1">
@@ -67,7 +67,7 @@
                         <p class="text-sm text-on-surface-variant">{{ $servicio->codigo }} · {{ $servicio->categoria?->nombre ?? 'Sin categoría' }}{{ $servicio->esQuirurgico() ? ' (quirúrgico)' : '' }}</p>
                         <span class="text-xs text-on-surface-variant">{{ $servicio->duracion_minutos }} min · ${{ number_format((float) $servicio->precio, 2) }} · Usado en {{ $servicio->detalles_cita_count }} citas · {{ $servicio->activo ? 'Activo' : 'Inactivo' }}</span>
                     </div>
-                    <a href="{{ route('portal.servicios.edit', $servicio) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                    <a href="{{ route('portal.servicios.edit', $servicio) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                         Editar
                     </a>

@@ -6,7 +6,7 @@
 @section('meta-description', 'Consulta, programa y administra las citas de la clínica veterinaria.')
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         <span>Nueva cita</span>
     </a>
@@ -45,7 +45,7 @@
                             <a href="{{ $urlPeriodo }}"
                                 @if ($periodoActivo === $opcionPeriodo) aria-current="page" @endif
                                 @class([
-                                    'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
+                                    'inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
                                     'bg-primary-container text-on-primary' => $periodoActivo === $opcionPeriodo,
                                     'text-primary hover:bg-surface-container-low' => $periodoActivo !== $opcionPeriodo,
                                 ])>
@@ -70,7 +70,7 @@
         </div>
     </section>
 
-    <section aria-label="Citas programadas" class="mt-6 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+    <section aria-label="Citas programadas" class="tarjeta-bento mt-6 overflow-hidden">
         @if ($citas->isEmpty())
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>

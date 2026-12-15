@@ -36,7 +36,7 @@
             <p class="mt-1 text-on-surface-variant">Aparecen en el pie del sitio público. Deja vacío un campo para no mostrarlo.</p>
         </div>
         <x-alerta-exito variante="compacta" />
-        <form method="POST" action="{{ route('portal.configuracion.update') }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.configuracion.update') }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-7">
             @csrf
             @method('PUT')
             <div class="grid gap-5 sm:grid-cols-2">
@@ -61,8 +61,8 @@
                 @endforeach
             </div>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.dashboard') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
-                <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Guardar cambios</button>
+                <a href="{{ route('portal.dashboard') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <button type="submit" class="inline-flex min-h-11 items-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Guardar cambios</button>
             </div>
         </form>
     </section>

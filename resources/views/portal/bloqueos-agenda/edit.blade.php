@@ -8,7 +8,7 @@
     $alcanceBloqueo = $bloqueo->profesional === null
         ? 'Toda la clínica'
         : $bloqueo->profesional->nombre.' '.$bloqueo->profesional->apellido;
-    $claseEnlace = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low';
+    $claseEnlace = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low';
 @endphp
 
 @section('breadcrumbs')
@@ -25,7 +25,7 @@
     <div class="mx-auto flex max-w-4xl flex-col gap-6">
         <x-alerta-exito />
 
-        <section aria-labelledby="titulo-afectaciones" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <section aria-labelledby="titulo-afectaciones" class="tarjeta-bento flex flex-col gap-4 p-5 sm:p-7">
             <div>
                 <h2 id="titulo-afectaciones" class="text-xl font-bold text-primary">Citas y cirugías afectadas</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Estaban agendadas antes del bloqueo y se cruzan con su horario. El bloqueo no las cancela: reprográmalas o cancélalas según corresponda.</p>
@@ -94,12 +94,12 @@
                 <h2 class="text-2xl font-bold text-primary">Editar bloqueo</h2>
                 <p class="mt-1 text-on-surface-variant">Al guardar se recalculan las citas y cirugías afectadas.</p>
             </div>
-            <form method="POST" action="{{ route('portal.bloqueos-agenda.update', $bloqueo) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+            <form method="POST" action="{{ route('portal.bloqueos-agenda.update', $bloqueo) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-7">
                 @csrf
                 @method('PUT')
                 @include('portal.bloqueos-agenda.partials.form')
                 <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                    <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Volver al listado</a>
+                    <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Volver al listado</a>
                     <x-boton>Guardar cambios</x-boton>
                 </div>
             </form>

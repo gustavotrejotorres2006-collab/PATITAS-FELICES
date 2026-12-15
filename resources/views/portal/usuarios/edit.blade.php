@@ -27,12 +27,12 @@
             </div>
             @include('portal.usuarios.partials.estado', ['usuario' => $usuario])
         </div>
-        <form method="POST" action="{{ route('portal.usuarios.update', $usuario) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.usuarios.update', $usuario) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-7">
             @csrf
             @method('PUT')
             @include('portal.usuarios.partials.form')
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                 <x-boton>Guardar cambios</x-boton>
             </div>
         </form>

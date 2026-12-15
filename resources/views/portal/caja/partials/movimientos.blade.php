@@ -1,7 +1,7 @@
 {{--
     Movimientos manuales de la caja (ya cargados con `CajaService::detalle()`).
 --}}
-<section aria-labelledby="movimientos-titulo-{{ $caja->id }}" class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+<section aria-labelledby="movimientos-titulo-{{ $caja->id }}" class="tarjeta-bento min-w-0 overflow-hidden">
     <h3 id="movimientos-titulo-{{ $caja->id }}" class="border-b border-outline-variant/40 px-5 py-4 font-bold text-primary">Movimientos manuales</h3>
     @if ($caja->movimientos->isEmpty())
         <p class="px-5 py-8 text-center text-sm text-on-surface-variant">Sin ingresos ni retiros registrados.</p>

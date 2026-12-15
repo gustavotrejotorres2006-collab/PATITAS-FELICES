@@ -15,7 +15,7 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.especialidades.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.especialidades.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         Nueva especialidad
     </a>
@@ -31,16 +31,16 @@
         <form method="GET" action="{{ route('portal.especialidades.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
             <label for="buscar-especialidad" class="sr-only">Buscar especialidades</label>
             <input id="buscar-especialidad" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre de especialidad" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar
             </button>
             @if ($search !== '')
-                <a href="{{ route('portal.especialidades.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                <a href="{{ route('portal.especialidades.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
             @endif
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento overflow-hidden">
             @forelse ($especialidades as $especialidad)
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex flex-col gap-1">
@@ -48,7 +48,7 @@
                         <p class="text-sm text-on-surface-variant">{{ $especialidad->descripcion ?: 'Sin descripción' }}</p>
                         <span class="text-xs text-on-surface-variant">{{ $especialidad->profesionales_count }} profesionales asociados · {{ $especialidad->activo ? 'Activa' : 'Inactiva' }}</span>
                     </div>
-                    <a href="{{ route('portal.especialidades.edit', $especialidad) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                    <a href="{{ route('portal.especialidades.edit', $especialidad) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                         Editar
                     </a>

@@ -14,18 +14,18 @@
                 <p class="max-w-2xl leading-7 text-on-surface-variant">Productos para el cuidado de tus mascotas, listos para recoger en recepción.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                     <span class="material-symbols-outlined text-xl" aria-hidden="true">shopping_cart</span>
                     Carrito
                 </a>
-                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                     Mis pedidos
                 </a>
             </div>
         </header>
 
         @if ($productos->isEmpty())
-            <section class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-6 text-center shadow-sm">
+            <section class="tarjeta-bento p-6 text-center">
                 <p class="font-semibold text-on-surface">Aún no hay productos publicados.</p>
                 <p class="mt-2 text-sm text-on-surface-variant">Vuelve pronto para consultar el catálogo.</p>
             </section>
@@ -33,7 +33,7 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($productos as $producto)
                     @php($existencia = $existencias[$producto->id] ?? 0)
-                    <article class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+                    <article class="tarjeta-bento flex min-w-0 flex-col overflow-hidden">
                         <a href="{{ route('cliente.tienda.show', $producto) }}" class="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                             @if ($producto->foto_path)
                                 <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="" loading="lazy" class="aspect-[4/3] w-full bg-surface-container-low object-cover">
@@ -60,7 +60,7 @@
                                     @csrf
                                     <input type="hidden" name="producto_id" value="{{ $producto->id }}">
                                     <input type="hidden" name="cantidad" value="1">
-                                    <button type="submit" class="inline-flex min-h-10 items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">
+                                    <button type="submit" class="inline-flex min-h-10 items-center gap-1 rounded-full bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">
                                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
                                         Agregar
                                     </button>

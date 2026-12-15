@@ -27,7 +27,7 @@
         mensajeSinHorarios = 'No hay horarios disponibles ese día para el profesional y los servicios elegidos.',
     }) => {
         const cabeceras = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-        const claseChipHorario = 'inline-flex min-h-11 min-w-20 items-center justify-center rounded-lg border border-outline-variant bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary aria-pressed:hover:bg-primary';
+        const claseChipHorario = 'inline-flex min-h-11 min-w-20 items-center justify-center rounded-full border border-outline-variant bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary aria-pressed:hover:bg-primary';
         let controladorHorarios = null;
         let fechaHorariosMostrados = '';
 

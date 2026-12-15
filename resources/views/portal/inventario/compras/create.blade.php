@@ -37,7 +37,7 @@
         @if ($productos->isEmpty())
             <p class="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-5 py-6 text-sm text-on-surface-variant">No hay productos activos. Registra o activa un producto en el <a href="{{ route('portal.inventario.index') }}" class="font-semibold text-primary">panel de inventario</a>.</p>
         @else
-            <form method="POST" action="{{ route('portal.inventario.compras.store') }}" data-confirmacion="¿Recibir la compra y actualizar las existencias?" class="flex min-w-0 flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+            <form method="POST" action="{{ route('portal.inventario.compras.store') }}" data-confirmacion="¿Recibir la compra y actualizar las existencias?" class="tarjeta-bento flex min-w-0 flex-col gap-6 p-5 sm:p-7">
                 @csrf
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
                     <x-campo name="proveedor_id" label="Proveedor" class="min-w-0">
@@ -79,7 +79,7 @@
                 </x-campo>
 
                 <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                     <x-boton>Recibir y actualizar existencias</x-boton>
                 </div>
             </form>

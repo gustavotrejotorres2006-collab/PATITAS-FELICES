@@ -15,22 +15,22 @@
     --color-on-secondary-container: #474685;
     --color-tertiary: #2a2557;
     --color-tertiary-container: #403c6f;
-    --color-surface: #fbf8ff;
+    --color-surface: #f4f5f7;
     --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f4f2ff;
-    --color-surface-container: #ececff;
-    --color-surface-container-high: #e5e6ff;
-    --color-surface-container-highest: #dee0ff;
+    --color-surface-container-low: #eef0f4;
+    --color-surface-container: #e6e9f0;
+    --color-surface-container-high: #dee2ea;
+    --color-surface-container-highest: #d5dae4;
     --color-on-surface: #111840;
     --color-on-surface-variant: #454651;
     --color-outline: #767683;
-    --color-outline-variant: #c6c5d3;
+    --color-outline-variant: #c9cdd5;
     --color-error: #ba1a1a;
     --color-error-container: #ffdad6;
     --color-on-error: #ffffff;
     --color-on-error-container: #93000a;
-    --color-lienzo: #f4f5f7;
-    --color-tarjeta: #ffffff;
+    --color-lienzo: var(--color-surface);
+    --color-tarjeta: var(--color-surface-container-lowest);
     --color-tarjeta-borde: rgb(228 228 231 / 0.7);
     --color-banner: #111315;
     --color-esmeralda: #10b981;
@@ -45,6 +45,12 @@
     --radius-control: 0.5rem;
     --radius-card: 1rem;
     --radius-panel: 1.5rem;
+    /*
+     * `lg` en 60rem (960 px) y no en 64rem: el modo «Sitio de escritorio» de
+     * los navegadores móviles ignora el viewport y maqueta a 980 px, y así esa
+     * vista recibe la distribución de escritorio.
+     */
+    --breakpoint-lg: 60rem;
 }
 
 html.dark {
@@ -59,23 +65,39 @@ html.dark {
     --color-on-secondary-container: #e2dfff;
     --color-tertiary: #d3cbff;
     --color-tertiary-container: #504b7e;
-    --color-surface: #11131e;
-    --color-surface-container-lowest: #1a1c29;
-    --color-surface-container-low: #212434;
-    --color-surface-container: #292c3d;
-    --color-surface-container-high: #333649;
-    --color-surface-container-highest: #3e4154;
+    --color-surface: #0d0f10;
+    --color-surface-container-lowest: #16181b;
+    --color-surface-container-low: #1c1f23;
+    --color-surface-container: #24272c;
+    --color-surface-container-high: #2c3035;
+    --color-surface-container-highest: #363a40;
     --color-on-surface: #e5e5f2;
     --color-on-surface-variant: #c4c6d6;
     --color-outline: #a5a6b8;
-    --color-outline-variant: #777989;
+    --color-outline-variant: #4b5058;
     --color-error: #ffb4ab;
     --color-error-container: #6b2026;
     --color-on-error: #690005;
     --color-on-error-container: #ffdad6;
-    --color-lienzo: #0d0f10;
-    --color-tarjeta: #16181b;
     --color-tarjeta-borde: rgb(255 255 255 / 0.1);
+}
+
+/*
+ * Superficies del navegador con la paleta del sitio: selección de texto,
+ * cursor de escritura, controles nativos (checkbox, radio, rango) y barra de
+ * desplazamiento. Cambian solas con el tema porque leen los tokens.
+ */
+@layer base {
+    html {
+        accent-color: var(--color-primary-container);
+        caret-color: var(--color-primary);
+        scrollbar-color: var(--color-outline-variant) transparent;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-secondary-container) 70%, transparent);
+        color: var(--color-on-surface);
+    }
 }
 
 html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td) {
@@ -113,7 +135,7 @@ html.theme-transitioning :where(body, header, footer, main, section, article, as
     touch-action: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: --p 400ms cubic-bezier(0.34, 1.56, 0.64, 1), --ex 150ms ease-out;
+    transition: --p 400ms cubic-bezier(0.22, 1, 0.36, 1), --ex 150ms ease-out;
 }
 
 html.dark .theme-toggle {
@@ -387,7 +409,7 @@ html.dark .theme-toggle__particles--oscuro {
      * indicando con utilidades en cada vista, que prevalecen sobre esta capa.
      */
     .campo {
-        @apply rounded-lg border border-outline bg-surface text-on-surface outline-none transition-colors focus:border-secondary focus:ring-2 focus:ring-secondary/30 aria-invalid:border-error disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant;
+        @apply rounded-xl border border-outline bg-surface-container-lowest text-on-surface outline-none transition-colors focus:border-secondary focus:ring-2 focus:ring-secondary/30 aria-invalid:border-error disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant;
     }
 
     /*
@@ -489,7 +511,7 @@ html.lenis body {
         padding-inline: 0.625rem;
         border-radius: 9999px;
         color: var(--color-on-surface-variant);
-        transition: all 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        transition: padding-right 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms cubic-bezier(0.22, 1, 0.36, 1), color 300ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .nav-liquido-tab:hover { color: var(--color-primary); }
@@ -507,7 +529,7 @@ html.lenis body {
         font-size: 0.8125rem;
         font-weight: 600;
         opacity: 0;
-        transition: max-width 300ms cubic-bezier(0.34, 1.56, 0.64, 1), margin 300ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+        transition: max-width 300ms cubic-bezier(0.22, 1, 0.36, 1), margin 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
     }
 
     .nav-liquido-tab[aria-current] .nav-liquido-etiqueta {
@@ -580,7 +602,7 @@ html.lenis body {
         background: var(--color-primary-container);
         opacity: 0;
         pointer-events: none;
-        transition: transform 350ms cubic-bezier(0.34, 1.3, 0.64, 1);
+        transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .portal-indicador.sin-transicion { transition: none; }
@@ -613,9 +635,12 @@ html.lenis body {
 }
 
 /*
- * Estética Bento del panel administrativo: tarjetas de 24 px sobre el lienzo
- * gris del área de trabajo. Los colores salen de los tokens `lienzo`,
+ * Estética Bento de todo el sitio: tarjetas de 24 px sobre el lienzo gris.
+ * Es el contenedor principal de cualquier vista (portal, /mi-cuenta, login,
+ * errores y sitio público). Los colores salen de los tokens `lienzo`,
  * `tarjeta` y `tarjeta-borde`, que cambian con el tema claro/oscuro.
+ * Una tarjeta dentro de otra se dibuja como bloque interno (sin sombra,
+ * radio de 16 px y fondo `surface-container-low`): nunca tarjeta sobre tarjeta.
  *
  * La tarjeta interactiva solo anima `translate` y `box-shadow` (no
  * `transition-all`): así no compite con las animaciones de entrada que se
@@ -631,6 +656,12 @@ html.lenis body {
 
     html.dark .tarjeta-bento {
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    }
+
+    .tarjeta-bento .tarjeta-bento {
+        border-radius: 1rem;
+        background: var(--color-surface-container-low);
+        box-shadow: none;
     }
 
     .tarjeta-bento-interactiva {

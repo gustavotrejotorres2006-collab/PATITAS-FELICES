@@ -21,18 +21,18 @@
         <form method="GET" action="{{ route('portal.mascotas.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
             <label for="buscar" class="sr-only">Buscar mascotas</label>
             <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, código, especie o propietario" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Buscar
             </button>
             @if ($search !== '')
-                <a href="{{ route('portal.mascotas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary hover:bg-surface-container-low">Limpiar</a>
+                <a href="{{ route('portal.mascotas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary hover:bg-surface-container-low">Limpiar</a>
             @endif
         </form>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @forelse ($mascotas as $mascota)
-                <article class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+                <article class="tarjeta-bento flex flex-col gap-4 p-5">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h3 class="text-lg font-bold text-primary">
@@ -55,14 +55,14 @@
                         </div>
                     </dl>
                     @if ($puedeEditar ?? false)
-                        <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar ficha
                         </a>
                     @endif
                 </article>
             @empty
-                <div class="grid min-h-48 place-items-center rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-10 text-center sm:col-span-2 xl:col-span-3">
+                <div class="tarjeta-bento grid min-h-48 place-items-center border-dashed px-6 py-10 text-center sm:col-span-2 xl:col-span-3">
                     <div class="flex max-w-md flex-col items-center gap-3">
                         <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">pets</span>
                         <h3 class="font-bold text-primary">{{ $search !== '' ? 'No encontramos mascotas' : 'Aún no hay mascotas' }}</h3>

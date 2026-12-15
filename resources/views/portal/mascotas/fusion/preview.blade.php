@@ -124,10 +124,10 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <p class="text-sm text-on-surface-variant">¿Debería conservarse la otra ficha?</p>
             <div class="flex flex-col gap-3 sm:flex-row">
-                <a href="{{ route('portal.mascotas.fusion.preview', [$duplicada, $conservada]) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-outline-variant px-4 py-2 text-center text-sm font-semibold wrap-anywhere text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ route('portal.mascotas.fusion.preview', [$duplicada, $conservada]) }}" class="inline-flex min-h-11 items-center justify-center rounded-full border border-outline-variant px-4 py-2 text-center text-sm font-semibold wrap-anywhere text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Intercambiar: conservar {{ $duplicada->codigo }}
                 </a>
-                <a href="{{ route('portal.mascotas.fusion.create', $conservada) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ route('portal.mascotas.fusion.create', $conservada) }}" class="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Elegir otra mascota
                 </a>
             </div>

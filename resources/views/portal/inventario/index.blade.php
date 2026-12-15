@@ -6,11 +6,11 @@
 @section('meta-description', 'Administra productos, compras, salidas y existencias de la clínica.')
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
         Proveedores
     </a>
-    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
         Reporte oficial
     </a>
@@ -38,7 +38,7 @@
         </section>
     @endif
 
-    <section aria-label="Existencias actuales" class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+    <section aria-label="Existencias actuales" class="tarjeta-bento overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40 px-5 py-4 sm:px-6">
             <div>
                 <h2 class="font-bold text-primary">Existencias actuales</h2>
@@ -86,11 +86,11 @@
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex justify-end gap-2">
-                                        <a href="{{ route('portal.inventario.productos.edit', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Editar {{ $producto->nombre }}">
+                                        <a href="{{ route('portal.inventario.productos.edit', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Editar {{ $producto->nombre }}">
                                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                                             Editar
                                         </a>
-                                        <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Kardex de {{ $producto->nombre }}">
+                                        <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Kardex de {{ $producto->nombre }}">
                                             <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
                                             Kardex
                                         </a>
@@ -106,7 +106,7 @@
     </section>
 
     <section class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Registrar producto</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Vincula las vacunas clínicas con su producto de inventario para descontar existencias al aplicarlas.</p>
             <form method="POST" action="{{ route('portal.inventario.productos.store') }}" enctype="multipart/form-data" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -191,7 +191,7 @@
         </article>
 
         <div class="flex min-w-0 flex-col gap-6">
-            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar proveedor</h2>
                 <form method="POST" action="{{ route('portal.inventario.proveedores.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
@@ -212,22 +212,22 @@
                 </form>
             </article>
 
-            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Recibir compra</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Registra compras de una o varias líneas: cada línea crea un lote y un movimiento auditable de entrada.</p>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+                    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                         Registrar compra
                     </a>
-                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
                         Ver compras
                     </a>
                 </div>
             </article>
 
-            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar consumo</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">El sistema asigna las unidades de los lotes con caducidad más próxima y no permite salidas superiores a las existencias.</p>
                 <form method="POST" action="{{ route('portal.inventario.consumos.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

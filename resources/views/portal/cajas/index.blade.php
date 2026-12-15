@@ -5,7 +5,7 @@
 @section('page-heading', 'Historial de cajas')
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
         Mi caja
     </a>
@@ -45,16 +45,16 @@
                 <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
                 <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
             </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Filtrar
             </button>
             @if ($hayFiltros)
-                <a href="{{ route('portal.cajas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                <a href="{{ route('portal.cajas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
             @endif
         </form>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($cajas->isEmpty())
                 <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay cajas con esos filtros.' : 'Aún no hay cajas registradas.' }}</p>
             @else
@@ -90,7 +90,7 @@
                                     <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ $caja->monto_esperado === null ? '—' : Dinero::formatear(Dinero::aCentavos((string) $caja->monto_esperado)) }}</td>
                                     <td class="px-5 py-3 text-right font-semibold whitespace-nowrap {{ $diferencia === null || $diferencia === 0 ? 'text-on-surface' : 'text-error' }}">{{ $diferencia === null ? '—' : ($diferencia > 0 ? '+' : '').Dinero::formatear($diferencia) }}</td>
                                     <td class="px-5 py-3 text-right">
-                                        <a href="{{ route('portal.cajas.show', $caja) }}" class="inline-flex min-h-10 items-center rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la caja #{{ $caja->id }}">Ver</a>
+                                        <a href="{{ route('portal.cajas.show', $caja) }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la caja #{{ $caja->id }}">Ver</a>
                                     </td>
                                 </tr>
                             @endforeach

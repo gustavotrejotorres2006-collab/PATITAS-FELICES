@@ -15,7 +15,7 @@
     $etiquetasEstadoQuirofano = ['disponible' => 'Disponible', 'ocupado' => 'Ocupado', 'limpieza' => 'En limpieza'];
 @endphp
 
-<section aria-labelledby="schedule-surgery-heading" class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+<section aria-labelledby="schedule-surgery-heading" class="tarjeta-bento p-5 sm:p-6">
     <h2 id="schedule-surgery-heading" class="text-lg font-bold text-primary">Programar cirugía</h2>
     <p class="mt-1 text-sm leading-6 text-on-surface-variant">
         Requiere atención y nota clínica previas, consentimiento físico firmado y disponibilidad del quirófano y ambos profesionales.
@@ -80,7 +80,7 @@
     </form>
 </section>
 
-<section aria-labelledby="scheduled-surgeries-heading" class="mt-8 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+<section aria-labelledby="scheduled-surgeries-heading" class="tarjeta-bento mt-8">
     <div class="border-b border-outline-variant/40 px-5 py-4 sm:px-6">
         <h2 id="scheduled-surgeries-heading" class="text-lg font-bold text-primary">Cirugías programadas</h2>
         <p class="mt-1 text-sm text-on-surface-variant">Al cerrar cada cirugía se descuentan los insumos por lote FIFO y el quirófano queda pendiente de desinfección.</p>
@@ -113,12 +113,12 @@
                     Cirujano: {{ $surgery->cirujano->nombre }} {{ $surgery->cirujano->apellido }} · Anestesiólogo: {{ $surgery->anestesiologo->nombre }} {{ $surgery->anestesiologo->apellido }}
                 </p>
                 <div class="mt-4 flex flex-wrap items-start gap-3">
-                    <a href="{{ route('portal.cirugias.reprogramar', $surgery) }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="{{ route('portal.cirugias.reprogramar', $surgery) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
                         Reprogramar<span class="sr-only"> la cirugía {{ $surgery->folio }}</span>
                     </a>
                     <details class="group w-full sm:w-auto sm:min-w-72" @if ($esCanceladaConError) open @endif>
-                        <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-error/40 px-4 py-2 text-sm font-semibold text-error hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                        <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-error/40 px-4 py-2 text-sm font-semibold text-error hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                             <span class="material-symbols-outlined text-xl" aria-hidden="true">event_busy</span>
                             Cancelar<span class="sr-only"> la cirugía {{ $surgery->folio }}</span>
                         </summary>

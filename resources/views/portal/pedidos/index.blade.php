@@ -11,11 +11,11 @@
         </header>
 
         @if ($pedidos->isEmpty())
-            <section class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-6 text-center shadow-sm">
+            <section class="tarjeta-bento p-6 text-center">
                 <p class="font-semibold text-on-surface">No hay pedidos registrados.</p>
             </section>
         @else
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+            <div class="tarjeta-bento overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[42rem] text-left text-sm">
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
@@ -53,7 +53,7 @@
                                     <td class="px-4 py-3">{{ $pedido->detalles_count }}</td>
                                     <td class="whitespace-nowrap px-4 py-3 text-right font-semibold">${{ number_format((float) $pedido->total, 2) }} MXN</td>
                                     <td class="px-4 py-3 text-right">
-                                        <a href="{{ route('portal.pedidos.show', $pedido) }}" class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 font-semibold text-primary hover:bg-surface-container">Ver pedido</a>
+                                        <a href="{{ route('portal.pedidos.show', $pedido) }}" class="inline-flex min-h-10 items-center rounded-full px-3 py-2 font-semibold text-primary hover:bg-surface-container">Ver pedido</a>
                                     </td>
                                 </tr>
                             @endforeach

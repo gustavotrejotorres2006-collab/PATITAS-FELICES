@@ -26,7 +26,7 @@
     <section class="mx-auto flex max-w-4xl min-w-0 flex-col gap-6">
         <x-alerta-errores />
 
-        <article class="flex flex-col gap-2 rounded-2xl border border-secondary/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento flex flex-col gap-2 border-secondary/50 p-5 sm:p-6">
             <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Se conservará</p>
             <p class="flex flex-wrap items-center gap-2 text-lg font-bold text-primary">
                 <span class="break-words">{{ $mascota->nombre }}</span>
@@ -51,7 +51,7 @@
                                 $candidata->fecha_nacimiento ? 'Nacimiento: '.$candidata->fecha_nacimiento->format('d/m/Y') : null,
                             ])->filter()->join(' · ');
                         @endphp
-                        <li class="flex min-w-0 flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <li class="tarjeta-bento flex min-w-0 flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex min-w-0 flex-col gap-1">
                                 <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                                     <span class="break-words">{{ $candidata->nombre }}</span>
@@ -65,7 +65,7 @@
                                     <p class="text-xs font-semibold text-on-surface-variant">Otra especie: no se podrá fusionar.</p>
                                 @endunless
                             </div>
-                            <a href="{{ route('portal.mascotas.fusion.preview', [$mascota, $candidata]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                            <a href="{{ route('portal.mascotas.fusion.preview', [$mascota, $candidata]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                 Revisar fusión<span class="sr-only"> con {{ $candidata->nombre }}</span>
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                             </a>

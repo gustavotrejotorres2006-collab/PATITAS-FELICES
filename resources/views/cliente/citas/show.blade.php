@@ -16,7 +16,7 @@
     @include('cliente.partials.cita', ['cita' => $cita, 'mostrarAnio' => true])
 
     @if ($anticipo !== null)
-        <section aria-labelledby="anticipo-titulo" class="flex flex-col gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+        <section aria-labelledby="anticipo-titulo" class="tarjeta-bento flex flex-col gap-3 p-4 sm:p-6">
             <h2 id="anticipo-titulo" class="text-lg font-bold text-primary">Anticipo de la cita</h2>
             <dl class="grid gap-2 text-sm sm:grid-cols-2">
                 <div class="flex flex-col gap-1">
@@ -37,7 +37,7 @@
                     @if ($pagosDisponibles)
                         <form method="POST" action="{{ route('cliente.citas.pago', $cita->id) }}">
                             @csrf
-                            <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                            <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                 <span class="material-symbols-outlined text-xl" aria-hidden="true">payments</span>
                                 Pagar anticipo
                             </button>
@@ -57,14 +57,14 @@
         <form method="POST" action="{{ route('cliente.citas.cancelar', $cita->id) }}" class="w-fit">
             @csrf
             @method('PATCH')
-            <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-lg border border-error/40 px-4 py-3 text-sm font-bold text-error transition-colors hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-full border border-error/40 px-4 py-3 text-sm font-bold text-error transition-colors hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 <span class="material-symbols-outlined text-xl" aria-hidden="true">event_busy</span>
                 {{ $cita->estado === 'cancelada' ? 'Consultar reembolso' : 'Cancelar cita' }}
             </button>
         </form>
     @endif
 
-    <a href="{{ route('cliente.citas.index') }}" class="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('cliente.citas.index') }}" class="inline-flex min-h-11 w-fit items-center gap-2 rounded-full px-3 text-sm font-semibold text-primary hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         Volver a mis citas
     </a>
 @endsection

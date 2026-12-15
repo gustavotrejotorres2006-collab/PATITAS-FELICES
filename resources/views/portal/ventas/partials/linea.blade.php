@@ -36,5 +36,5 @@
     <x-campo :name="$campoError('cantidad')" :id="$campoId('cantidad')" :idError="$campoId('cantidad').'-error'" label="Cantidad" class="min-w-0">
         <input id="{{ $campoId('cantidad') }}" name="{{ $campoNombre('cantidad') }}" type="number" inputmode="decimal" min="{{ $esProducto ? '0.001' : '1' }}" max="{{ $esProducto ? \App\Services\VentaService::CANTIDAD_MAXIMA : '99' }}" step="{{ $esProducto ? '0.001' : '1' }}" value="{{ $linea['cantidad'] ?? '1' }}" data-cantidad class="{{ $clase }}" @error($campoError('cantidad')) aria-invalid="true" aria-describedby="{{ $campoId('cantidad') }}-error" @enderror>
     </x-campo>
-    <button type="button" data-quitar-linea hidden class="inline-flex min-h-11 items-center justify-center rounded-lg border border-error/40 px-3 text-sm font-semibold text-error hover:bg-error/10">Quitar</button>
+    <button type="button" data-quitar-linea hidden class="inline-flex min-h-11 items-center justify-center rounded-full border border-error/40 px-3 text-sm font-semibold text-error hover:bg-error/10">Quitar</button>
 </fieldset>

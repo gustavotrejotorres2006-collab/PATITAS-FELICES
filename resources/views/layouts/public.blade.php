@@ -22,10 +22,10 @@
             Saltar al contenido
         </a>
 
-        <header class="border-b border-outline-variant/50 bg-surface-container-lowest">
+        <header class="border-b border-tarjeta-borde bg-lienzo">
             {{-- El padding va fuera de `max-w-7xl`, como en las secciones, para alinear los bordes. --}}
             <div class="px-4 sm:px-6 lg:px-8">
-                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 py-4 sm:gap-6">
+                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
                     <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
                         <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
                             <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
@@ -36,7 +36,7 @@
                         </span>
                     </a>
 
-                    <nav aria-label="Navegación principal" class="hidden items-center gap-7 md:flex">
+                    <nav aria-label="Navegación principal" class="hidden items-center gap-4 lg:flex xl:gap-7">
                         @yield('public-navigation')
                     </nav>
 
@@ -45,7 +45,7 @@
                         @yield('header-actions')
                         @hasSection('header-actions')
                         @else
-                            <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
+                            <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
                                 <span>Contáctanos</span>
                                 <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
                             </a>
@@ -53,16 +53,18 @@
                     </div>
                 </div>
             </div>
-            <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-outline-variant/40 px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 md:hidden">
-                @yield('mobile-navigation')
-            </nav>
+            @hasSection('mobile-navigation')
+                <nav aria-label="Navegación móvil" class="grid grid-cols-2 gap-2 border-t border-tarjeta-borde px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:px-6 lg:hidden">
+                    @yield('mobile-navigation')
+                </nav>
+            @endif
         </header>
 
         <main id="contenido">
             @yield('content')
         </main>
 
-        <footer id="contacto" class="border-t border-outline-variant/50 bg-surface-container-lowest">
+        <footer id="contacto" class="border-t border-tarjeta-borde bg-tarjeta">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-col gap-8 py-8 text-sm text-on-surface-variant">
                     @include('layouts.partials.contacto-clinica')

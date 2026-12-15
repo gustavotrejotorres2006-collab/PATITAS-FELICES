@@ -39,6 +39,6 @@
         <input id="{{ $campoId('fecha_caducidad') }}" name="{{ $campoNombre('fecha_caducidad') }}" type="date" min="{{ now()->toDateString() }}" value="{{ $linea['fecha_caducidad'] ?? '' }}" class="{{ $clase }}" @error($campoError('fecha_caducidad')) aria-invalid="true" aria-describedby="{{ $campoId('fecha_caducidad') }}-error" @enderror>
     </x-campo>
     <div class="flex justify-end sm:col-span-2 lg:col-span-6">
-        <button type="button" data-quitar-linea hidden class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-error/40 px-3 text-sm font-semibold text-error hover:bg-error/10">Quitar línea</button>
+        <button type="button" data-quitar-linea hidden class="inline-flex min-h-10 items-center gap-2 rounded-full border border-error/40 px-3 text-sm font-semibold text-error hover:bg-error/10">Quitar línea</button>
     </div>
 </fieldset>

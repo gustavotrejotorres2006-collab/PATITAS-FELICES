@@ -27,26 +27,26 @@
                 <p class="mt-1 text-on-surface-variant">Venta {{ $etiquetasEstado[$venta->estado] ?? $venta->estado }} el {{ $venta->fecha?->format('d/m/Y H:i') }}{{ $venta->canal === 'en_linea' ? ' en tienda en línea' : ($venta->usuario ? ' por '.$venta->usuario->name : '') }}{{ $venta->caja_id !== null ? ', en la caja #'.$venta->caja_id : '' }}.</p>
             </div>
             @if ($admiteDevolucion)
-                <a href="{{ route('portal.ventas.devoluciones.create', $venta) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
+                <a href="{{ route('portal.ventas.devoluciones.create', $venta) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 font-semibold text-primary hover:bg-surface-container-low">
                     Registrar devolución
                 </a>
             @endif
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Cliente</dt>
                 <dd class="mt-1 font-bold break-words text-primary">{{ $venta->propietario ? $venta->propietario->codigo.' · '.trim($venta->propietario->nombre.' '.$venta->propietario->apellido) : 'Mostrador' }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Cita</dt>
                 <dd class="mt-1 font-bold break-all text-primary">{{ $venta->cita?->folio ?? '—' }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Atención</dt>
                 <dd class="mt-1 font-bold break-all text-primary">{{ $venta->atencion?->folio ?? '—' }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Total</dt>
                 <dd class="mt-1 text-xl font-bold text-primary">{{ $importe($venta->total) }}</dd>
             </div>
@@ -56,7 +56,7 @@
             <p class="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 text-sm break-words text-on-surface-variant">{{ $venta->observaciones }}</p>
         @endif
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[48rem] border-collapse text-left text-sm">
                     <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
@@ -97,7 +97,7 @@
             </div>
         </div>
 
-        <section aria-labelledby="pagos-titulo" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+        <section aria-labelledby="pagos-titulo" class="tarjeta-bento min-w-0 p-5">
             <h3 id="pagos-titulo" class="font-bold text-primary">Pagos</h3>
             <dl class="mt-3 flex flex-col divide-y divide-outline-variant/40 text-sm">
                 @foreach ($venta->pagos as $pago)
@@ -110,7 +110,7 @@
         </section>
 
         @if ($venta->devoluciones->isNotEmpty())
-            <section aria-labelledby="devoluciones-titulo" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+            <section aria-labelledby="devoluciones-titulo" class="tarjeta-bento min-w-0 p-5">
                 <h3 id="devoluciones-titulo" class="font-bold text-primary">Devoluciones</h3>
                 <ul class="mt-3 flex flex-col divide-y divide-outline-variant/40">
                     @php

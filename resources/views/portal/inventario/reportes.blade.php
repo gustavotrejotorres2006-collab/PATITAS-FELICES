@@ -14,7 +14,7 @@
 @endsection
 
 @section('content')
-    <section class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="tarjeta-bento mb-6 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
         <div>
             <h2 class="text-lg font-bold text-primary">Existencias al {{ now()->format('d/m/Y H:i') }}</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Reporte consultado y registrado en la bitácora administrativa.</p>
@@ -29,7 +29,7 @@
         </section>
     @endif
 
-    <section class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+    <section class="tarjeta-bento overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
                 <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">

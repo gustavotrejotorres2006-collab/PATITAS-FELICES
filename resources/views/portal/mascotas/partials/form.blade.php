@@ -74,7 +74,7 @@
             @error($campoClave('observaciones')) <p id="{{ $campoError('observaciones') }}" class="text-sm text-error">{{ $message }}</p> @enderror
         </div>
     @endif
-    <label for="{{ $campoId('esterilizado') }}" class="flex min-h-12 items-center gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm font-semibold text-primary sm:col-span-2">
+    <label for="{{ $campoId('esterilizado') }}" class="flex min-h-12 items-center gap-3 rounded-full bg-surface-container-low px-4 py-3 text-sm font-semibold text-primary sm:col-span-2">
         <input id="{{ $campoId('esterilizado') }}" name="{{ $campoNombre('esterilizado') }}" type="checkbox" value="1" @checked(old($campoClave('esterilizado'), $modeloMascota->esterilizado ?? false)) class="size-5 rounded border-outline text-primary focus:ring-secondary">
         Esterilizado/a
     </label>

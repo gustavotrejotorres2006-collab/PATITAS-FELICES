@@ -48,7 +48,7 @@
     <section class="mx-auto flex max-w-4xl min-w-0 flex-col gap-6">
         <x-alerta-errores />
 
-        <article class="flex flex-col gap-2 rounded-2xl border border-secondary/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento flex flex-col gap-2 border-secondary/50 p-5 sm:p-6">
             <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Se conservará</p>
             <p class="flex flex-wrap items-center gap-2 text-lg font-bold text-primary">
                 <span class="break-words">{{ $nombreCompleto }}</span>
@@ -62,7 +62,7 @@
             <x-campo name="buscar" label="Buscar otro propietario" ayuda="Por código, nombre, teléfono o correo." class="min-w-0 grow">
                 <input id="buscar" name="buscar" type="search" value="{{ $busqueda }}" maxlength="100" aria-describedby="buscar-ayuda @error('buscar') buscar-error @enderror" @error('buscar') aria-invalid="true" @enderror class="campo min-h-12 w-full min-w-0 px-4 py-3">
             </x-campo>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:mb-7">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-5 font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:mb-7">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
                 Buscar
             </button>
@@ -82,7 +82,7 @@
                             @php
                                 $nombreCandidato = trim($candidato->nombre.' '.$candidato->apellido);
                             @endphp
-                            <li class="flex min-w-0 flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <li class="tarjeta-bento flex min-w-0 flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="flex min-w-0 flex-col gap-1">
                                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                                         <span class="break-words">{{ $nombreCandidato }}</span>
@@ -93,7 +93,7 @@
                                     </p>
                                     <p class="text-sm text-on-surface-variant">{{ $candidato->telefono ?: 'Sin teléfono' }} · <span class="break-all">{{ $candidato->email ?: 'Sin correo' }}</span></p>
                                 </div>
-                                <a href="{{ route('portal.propietarios.fusion.preview', [$propietario, $candidato]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                                <a href="{{ route('portal.propietarios.fusion.preview', [$propietario, $candidato]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                     Revisar fusión<span class="sr-only"> con {{ $nombreCandidato }}</span>
                                     <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                                 </a>

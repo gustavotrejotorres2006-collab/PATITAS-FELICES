@@ -20,11 +20,11 @@
         </div>
     @endunless
 
-    <form method="GET" action="{{ route('cliente.citas.create') }}" class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+    <form method="GET" action="{{ route('cliente.citas.create') }}" class="tarjeta-bento flex flex-col gap-5 p-4 sm:p-6">
         <div class="grid gap-5 sm:grid-cols-2">
             <div class="flex flex-col gap-2">
                 <label for="mascota_id" class="text-sm font-semibold text-on-surface">Mascota</label>
-                <select id="mascota_id" name="mascota_id" required class="min-h-12 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <select id="mascota_id" name="mascota_id" required class="campo min-h-12 px-3">
                     <option value="">Selecciona tu mascota</option>
                     @foreach ($mascotas as $mascota)
                         <option value="{{ $mascota->id }}" @selected((string) $mascotaSeleccionada === (string) $mascota->id)>
@@ -39,7 +39,7 @@
 
             <div class="flex flex-col gap-2">
                 <label for="profesional_id" class="text-sm font-semibold text-on-surface">Profesional</label>
-                <select id="profesional_id" name="profesional_id" required class="min-h-12 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <select id="profesional_id" name="profesional_id" required class="campo min-h-12 px-3">
                     <option value="">Selecciona un profesional</option>
                     @foreach ($profesionales as $profesional)
                         <option value="{{ $profesional->id }}" @selected((string) $profesionalSeleccionado === (string) $profesional->id)>
@@ -82,20 +82,20 @@
 
         <div class="flex flex-col gap-2 sm:max-w-xs">
             <label for="fecha" class="text-sm font-semibold text-on-surface">Fecha</label>
-            <input id="fecha" type="date" name="fecha" min="{{ today()->toDateString() }}" value="{{ $fechaSeleccionada }}" required class="min-h-12 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <input id="fecha" type="date" name="fecha" min="{{ today()->toDateString() }}" value="{{ $fechaSeleccionada }}" required class="campo min-h-12 px-3">
             @error('fecha')
                 <p class="text-sm text-error">{{ $message }}</p>
             @enderror
         </div>
 
-        <button type="submit" class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        <button type="submit" class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
             Consultar horarios
         </button>
     </form>
 
     @if ($disponibilidad !== null)
-        <section aria-labelledby="horarios-titulo" class="flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm sm:p-6">
+        <section aria-labelledby="horarios-titulo" class="tarjeta-bento flex flex-col gap-4 p-4 sm:p-6">
             <div class="flex flex-col gap-1">
                 <h2 id="horarios-titulo" class="text-xl font-bold text-primary">Horarios disponibles</h2>
                 <p class="text-sm text-on-surface-variant">
@@ -117,7 +117,7 @@
 
                     <div class="flex flex-col gap-2 sm:max-w-xs">
                         <label for="inicio" class="text-sm font-semibold text-on-surface">Hora de inicio</label>
-                        <select id="inicio" name="inicio" required class="min-h-12 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <select id="inicio" name="inicio" required class="campo min-h-12 px-3">
                             <option value="">Selecciona un horario</option>
                             @foreach ($disponibilidad['horarios'] as $hora)
                                 <option value="{{ $disponibilidad['fecha'] }}T{{ $hora }}" @selected(old('inicio') === $disponibilidad['fecha'].'T'.$hora)>
@@ -130,7 +130,7 @@
                         @enderror
                     </div>
 
-                    <button type="submit" @disabled(! $pagosDisponibles) class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50">
+                    <button type="submit" @disabled(! $pagosDisponibles) class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">payments</span>
                         Continuar al pago
                     </button>

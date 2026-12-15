@@ -22,8 +22,8 @@
         VinculacionPropietario::METODO_FUSION => 'Fusión de fichas',
         VinculacionPropietario::METODO_ALTA_PORTAL => 'Alta desde el portal',
     ];
-    $claseBotonPrimario = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto';
-    $claseBotonPeligro = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-error/40 px-4 text-sm font-semibold text-error transition-colors hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-wait disabled:opacity-70 sm:w-auto';
+    $claseBotonPrimario = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto';
+    $claseBotonPeligro = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-error/40 px-4 text-sm font-semibold text-error transition-colors hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-wait disabled:opacity-70 sm:w-auto';
     $claseEtiqueta = 'text-xs font-bold uppercase tracking-wide text-on-surface-variant';
 @endphp
 
@@ -73,7 +73,7 @@
                 ]));
                 $idMotivo = 'motivo-'.$solicitud->id;
             @endphp
-            <article aria-labelledby="solicitud-{{ $solicitud->id }}" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article aria-labelledby="solicitud-{{ $solicitud->id }}" class="tarjeta-bento flex min-w-0 flex-col gap-5 p-5 sm:p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="min-w-0">
                         <h2 id="solicitud-{{ $solicitud->id }}" class="break-words text-lg font-bold text-primary">
@@ -177,7 +177,7 @@
                 </div>
             </article>
         @empty
-            <div class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-10 text-center">
+            <div class="tarjeta-bento flex flex-col items-center gap-3 border-dashed px-5 py-10 text-center">
                 <span class="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
                     <span class="material-symbols-outlined" aria-hidden="true">group</span>
                 </span>

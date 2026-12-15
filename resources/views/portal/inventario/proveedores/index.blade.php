@@ -21,7 +21,7 @@
             <p class="mt-1 text-on-surface-variant">Los proveedores no se eliminan: desactívalos para dejar de recibirles compras sin perder su historial. Registra proveedores nuevos desde el <a href="{{ route('portal.inventario.index') }}" class="font-semibold text-primary">panel de inventario</a>.</p>
         </div>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @forelse ($proveedores as $proveedor)
                 @php($activo = $proveedor->estado === 'activo')
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
@@ -31,7 +31,7 @@
                         <span class="text-xs text-on-surface-variant">{{ $proveedor->compras_count }} compras · {{ $activo ? 'Activo' : 'Inactivo' }}</span>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <a href="{{ route('portal.inventario.proveedores.edit', $proveedor) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.inventario.proveedores.edit', $proveedor) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar
                         </a>
