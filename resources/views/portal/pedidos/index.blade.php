@@ -7,7 +7,6 @@
 @section('content')
     <div class="flex flex-col gap-6">
         <header class="flex flex-col gap-2">
-            <p class="text-sm font-bold uppercase tracking-wider text-secondary">Tienda en línea</p>
             <h1 class="text-3xl font-bold tracking-tight text-primary">Pedidos en línea</h1>
             <p class="max-w-3xl leading-7 text-on-surface-variant">Revisa pagos, prepara los pedidos y registra su entrega en recepción.</p>
         </header>

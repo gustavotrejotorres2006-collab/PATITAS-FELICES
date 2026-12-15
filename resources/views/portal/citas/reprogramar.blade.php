@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Reprogramar cita')
-@section('portal-section', 'Atención médica')
 @section('page-heading', 'Reprogramar una cita')
 @section('meta-description', 'Cambia la fecha, la hora o el profesional de una cita de la agenda veterinaria.')
 

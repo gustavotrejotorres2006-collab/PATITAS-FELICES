@@ -32,7 +32,6 @@
 @endphp
 
 @section('title', 'Fusionar propietario duplicado')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Fusionar propietario duplicado')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">

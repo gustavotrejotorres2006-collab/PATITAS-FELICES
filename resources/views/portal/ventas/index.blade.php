@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Ventas')
-@section('portal-section', 'Ventas')
 @section('page-heading', 'Ventas')
 
 @section('portal-header-actions')
@@ -13,7 +12,7 @@
     @endif
     <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-        Registrar venta
+        Cobrar una venta
     </a>
 @endsection
 

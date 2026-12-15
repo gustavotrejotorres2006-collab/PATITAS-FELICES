@@ -119,7 +119,6 @@
     <section id="servicios" class="bg-surface-container-low px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div class="mx-auto max-w-7xl">
             <div data-animar="seccion" class="mb-8 flex flex-col gap-3">
-                <p class="text-sm font-bold uppercase tracking-widest text-secondary">Nuestros servicios</p>
                 <h2 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Atención para una vida más saludable</h2>
                 <p class="max-w-2xl leading-7 text-on-surface-variant">Acompañamos la salud de tu mascota en cada etapa, desde la prevención hasta la atención de sus necesidades.</p>
             </div>
@@ -145,7 +144,6 @@
     <section id="equipo" class="px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div data-animar="banda" class="mx-auto flex max-w-7xl flex-col gap-5 rounded-3xl bg-primary-container px-6 py-10 text-on-primary sm:px-10 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex max-w-2xl flex-col gap-3">
-                <p class="text-sm font-bold uppercase tracking-widest text-on-primary-container">Nuestro compromiso</p>
                 <h2 class="text-3xl font-bold tracking-tight">Atención profesional, trato amable.</h2>
                 <p class="leading-7 text-on-primary/80">Nuestro equipo veterinario atiende a cada paciente con dedicación y explica con claridad cada paso de su cuidado.</p>
             </div>

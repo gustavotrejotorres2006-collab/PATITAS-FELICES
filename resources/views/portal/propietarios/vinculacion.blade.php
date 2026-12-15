@@ -43,7 +43,6 @@
 @endphp
 
 @section('title', 'Vincular con una cuenta de cliente')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Vincular con una cuenta de cliente')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">

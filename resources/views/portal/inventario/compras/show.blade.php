@@ -3,7 +3,6 @@
 @use('App\Services\FormatoNumero')
 
 @section('title', 'Detalle de compra')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Detalle de compra')
 
 @section('breadcrumbs')

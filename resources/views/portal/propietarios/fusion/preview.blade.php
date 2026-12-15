@@ -54,7 +54,6 @@
 @endphp
 
 @section('title', 'Vista previa de la fusión')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Vista previa de la fusión')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">

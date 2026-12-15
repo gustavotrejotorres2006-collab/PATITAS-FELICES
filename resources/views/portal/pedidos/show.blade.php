@@ -26,8 +26,7 @@
 
         <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div class="flex flex-col gap-2">
-                <p class="text-sm font-bold uppercase tracking-wider text-secondary">Pedido</p>
-                <h1 class="text-3xl font-bold tracking-tight break-all text-primary">{{ $pedido->folio }}</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-primary">Pedido <span class="break-all">{{ $pedido->folio }}</span></h1>
                 <p class="text-sm text-on-surface-variant">
                     Creado {{ $pedido->created_at->format('d/m/Y H:i') }}
                     · Cliente: {{ $pedido->usuario?->name ?? 'Cuenta no disponible' }}

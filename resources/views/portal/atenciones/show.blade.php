@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Expediente clínico')
-@section('portal-section', 'Módulo médico')
 @section('page-heading', 'Expediente clínico')
 @section('meta-description', 'Consulta el expediente médico, las notas y el historial de la mascota.')
 
@@ -28,7 +27,7 @@
     <section class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-7">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant"><x-codigo :valor="$atencion->folio" /> · Cita @if ($atencion->cita)<x-codigo :valor="$atencion->cita->folio" />@else sin cita @endif</p>
+                <p class="text-sm text-on-surface-variant"><x-codigo :valor="$atencion->folio" /> · Cita @if ($atencion->cita)<x-codigo :valor="$atencion->cita->folio" />@else sin cita @endif</p>
                 <h2 class="mt-2 text-2xl font-bold text-primary">{{ $atencion->mascota->nombre }}</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">
                     {{ ucfirst($atencion->mascota->especie) }} · {{ $atencion->propietario?->nombre ?? 'Sin propietario' }} · {{ $atencion->fecha_atencion->format('d/m/Y H:i') }}

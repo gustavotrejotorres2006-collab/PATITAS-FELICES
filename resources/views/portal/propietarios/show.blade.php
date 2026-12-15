@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', $propietario->nombre.' '.$propietario->apellido)
-@section('portal-section', 'Directorio')
 @section('page-heading', $propietario->nombre.' '.$propietario->apellido)
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">

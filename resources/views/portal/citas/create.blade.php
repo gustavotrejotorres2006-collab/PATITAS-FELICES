@@ -1,8 +1,7 @@
 @extends('layouts.portal')
 
 @section('title', 'Nueva cita')
-@section('portal-section', 'Atención médica')
-@section('page-heading', 'Programar una cita')
+@section('page-heading', 'Agendar una cita')
 @section('meta-description', 'Registra una cita en la agenda veterinaria.')
 
 @section('breadcrumbs')

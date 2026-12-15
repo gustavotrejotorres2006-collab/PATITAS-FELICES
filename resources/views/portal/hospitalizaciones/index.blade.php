@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Quirófano y hospitalización')
-@section('portal-section', 'Atención clínica')
 @section('page-heading', 'Quirófano y hospitalización')
 @section('meta-description', 'Programa cirugías, administra hospitalizaciones y controla monitoreos clínicos.')
 

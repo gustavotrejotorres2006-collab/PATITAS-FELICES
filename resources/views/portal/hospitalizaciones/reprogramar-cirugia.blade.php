@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Reprogramar cirugía')
-@section('portal-section', 'Atención clínica')
 @section('page-heading', 'Reprogramar una cirugía')
 @section('meta-description', 'Cambia el horario, el quirófano o los profesionales de una cirugía programada.')
 

@@ -58,9 +58,6 @@
                                 <span class="material-symbols-outlined" aria-hidden="true">pets</span>
                             </a>
                             <div class="min-w-0">
-                                <p class="hidden truncate text-xs font-semibold uppercase tracking-wider text-on-surface-variant md:block">
-                                    @yield('portal-section', 'Área privada')
-                                </p>
                                 {{-- El título largo se parte en líneas (sin recortarse) en pantallas angostas. --}}
                                 <h1 class="text-balance break-words text-lg leading-snug font-bold tracking-tight text-primary sm:text-xl">
                                     @yield('page-heading', 'Resumen del portal')

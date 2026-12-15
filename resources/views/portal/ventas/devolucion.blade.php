@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Registrar devolución')
-@section('portal-section', 'Ventas')
 @section('page-heading', 'Registrar devolución')
 
 @section('breadcrumbs')

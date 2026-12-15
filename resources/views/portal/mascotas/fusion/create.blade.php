@@ -10,7 +10,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Fusionar mascota duplicada')
-@section('portal-section', 'Pacientes')
 @section('page-heading', 'Fusionar mascota duplicada')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">

@@ -3,7 +3,6 @@
 @use('App\Services\FormatoNumero')
 
 @section('title', 'Reporte de inventario')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Reporte oficial de inventario')
 @section('meta-description', 'Existencias y alertas de inventario emitidas para revisión administrativa.')
 
