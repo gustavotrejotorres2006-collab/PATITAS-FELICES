@@ -291,17 +291,19 @@ describe('inicio del portal', function (): void {
             ->assertDontSee(route('cliente.vinculacion.solicitar'), false);
     });
 
-    it('no sugiere ficha a la cuenta con el correo sin verificar y le pide comunicarse con la clínica', function (): void {
+    it('lleva a la verificación de correo a la cuenta sin verificar y no le sugiere la ficha', function (): void {
         $cuenta = UserFactory::new()->propietario()->unverified()->create(['email' => 'sinverificar@example.com']);
         PropietarioFactory::new()->create(['email' => 'sinverificar@example.com', 'nombre' => 'Rogelio']);
 
         $this->actingAs($cuenta)
             ->get(route('cliente.inicio'))
+            ->assertRedirect(route('verification.notice'));
+
+        $this->actingAs($cuenta)
+            ->get(route('verification.notice'))
             ->assertOk()
-            ->assertViewHas('hayFichaSugerida', false)
-            ->assertSee('Tu correo no está verificado; comunícate con la clínica.')
-            ->assertDontSee('Rogelio')
-            ->assertDontSee(route('cliente.vinculacion.solicitar'), false);
+            ->assertSee('Verifica tu correo')
+            ->assertDontSee('Rogelio');
     });
 });
 
@@ -364,6 +366,21 @@ describe('alta de la ficha propia', function (): void {
             ->and(VinculacionPropietario::query()->count())->toBe(1);
     });
 
+    it('lleva a la verificación de correo a la cuenta sin verificar que intenta registrar su ficha', function (): void {
+        $cuenta = UserFactory::new()->propietario()->unverified()->create();
+
+        $this->actingAs($cuenta)
+            ->get(route('cliente.alta.create'))
+            ->assertRedirect(route('verification.notice'));
+
+        $this->actingAs($cuenta)
+            ->post(route('cliente.alta.store'), ['nombre' => 'Intento', 'telefono' => '5511223344'])
+            ->assertRedirect(route('verification.notice'));
+
+        expect(Propietario::query()->where('nombre', 'Intento')->exists())->toBeFalse()
+            ->and(VinculacionPropietario::query()->exists())->toBeFalse();
+    });
+
     it('bloquea el alta si la cuenta no puede registrar su ficha', function (Closure $preparar, string $mensaje): void {
         $cuenta = $preparar();
         $fichasAntes = Propietario::query()->count();
@@ -386,10 +403,6 @@ describe('alta de la ficha propia', function (): void {
 
             return UserFactory::new()->propietario()->create(['email' => 'clinica@example.com']);
         }, AltaPropietarioPortalService::MENSAJE_FICHA_EXISTENTE],
-        'correo de la cuenta sin verificar' => [
-            fn (): User => UserFactory::new()->propietario()->unverified()->create(),
-            AltaPropietarioPortalService::MENSAJE_CORREO_NO_VERIFICADO,
-        ],
         'solicitud de vinculación pendiente' => [function (): User {
             $cuenta = UserFactory::new()->propietario()->create();
             VinculacionPropietarioFactory::new()->create(['user_id' => $cuenta->id, 'solicitada_por' => $cuenta->id]);

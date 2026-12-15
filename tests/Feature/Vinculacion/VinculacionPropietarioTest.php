@@ -17,7 +17,6 @@ use App\Models\Propietario;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\VinculacionPropietario;
-use App\Services\AuthService;
 use App\Services\VinculacionPropietarioService;
 use Database\Factories\MascotaFactory;
 use Database\Factories\PropietarioFactory;
@@ -569,14 +568,14 @@ describe('asignación masiva de la cuenta', function (): void {
 });
 
 describe('inicio de sesión de cuentas cliente', function (): void {
-    it('informa que la cuenta de cliente no tiene acceso tras validar la contraseña', function (): void {
+    it('inicia la sesión de la cuenta de cliente con contraseña y la lleva a mi-cuenta', function (): void {
         $cuenta = vinculacionCuentaCliente();
 
         $this->post(route('login.store'), ['email' => $cuenta->email, 'password' => 'password'])
-            ->assertSessionHasErrors(['email' => AuthService::MENSAJE_CUENTA_CLIENTE]);
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('cliente.inicio'));
 
-        expect(AuthService::MENSAJE_CUENTA_CLIENTE)->toBe('Las cuentas de cliente inician sesión con «Continuar con Google».');
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($cuenta);
     });
 
     it('devuelve el mensaje genérico sin revelar que es una cuenta de cliente', function (Closure $crearCuenta, string $contrasena): void {

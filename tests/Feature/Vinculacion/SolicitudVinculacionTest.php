@@ -142,8 +142,7 @@ describe('el cliente solicita la vinculación', function (): void {
 
         $this->actingAs($cuenta)
             ->post(route('cliente.vinculacion.solicitar'))
-            ->assertRedirect(route('cliente.inicio'))
-            ->assertSessionHasErrors(['vinculacion' => VinculacionController::MENSAJE_CORREO_SIN_VERIFICAR]);
+            ->assertRedirect(route('verification.notice'));
 
         expect(VinculacionPropietario::query()->exists())->toBeFalse()
             ->and($ficha->fresh()->user_id)->toBeNull();

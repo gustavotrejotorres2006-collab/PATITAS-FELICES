@@ -18,8 +18,12 @@ use Laravel\Socialite\AbstractUser as SocialiteUser;
  * - Solo se aceptan correos que Google marca como verificados.
  * - Una cuenta del personal nunca inicia sesión con Google, aunque el correo coincida.
  * - Una cuenta de Propietario existente sin `google_id` se asocia a la cuenta
- *   de Google solo si está activa, con rol activo y Google es autoridad del
- *   correo (ver `googleEsAutoridadDelCorreo()`); si no, la asocia la clínica.
+ *   de Google solo si está activa, con rol activo, con el correo verificado y
+ *   Google es autoridad del correo (ver `googleEsAutoridadDelCorreo()`); si
+ *   no, la asocia la clínica. Exigir el correo verificado evita la toma
+ *   anticipada de cuentas: quien registra con correo y contraseña una
+ *   dirección ajena no queda dueño de la cuenta cuando el titular real entre
+ *   con Google.
  * - Si no hay cuenta, se crea una de Propietario con contraseña inutilizable.
  * - Nunca se vincula la cuenta con una ficha de `propietarios`: eso lo hace un
  *   Administrador mediante `VinculacionPropietarioService`.
@@ -48,6 +52,11 @@ class AccesoGoogleService
      * Rechazo cuando la cuenta de cliente ya está asociada a otra cuenta de Google.
      */
     public const MENSAJE_OTRA_CUENTA_GOOGLE = 'Tu cuenta de cliente ya está asociada a otra cuenta de Google.';
+
+    /**
+     * Rechazo cuando ya existe una cuenta de cliente con ese correo sin verificar.
+     */
+    public const MENSAJE_CUENTA_SIN_VERIFICAR = 'Ya existe una cuenta con este correo pendiente de verificación. Ábrela con el enlace que te enviamos por correo o recupera tu contraseña; después podrás entrar con Google.';
 
     /**
      * Longitud máxima de `users.avatar_url`.
@@ -204,7 +213,10 @@ class AccesoGoogleService
 
     /**
      * Asocia la cuenta de Google a una cuenta de Propietario existente sin
-     * `google_id` (por ejemplo, creada por la clínica).
+     * `google_id` y con el correo ya verificado (por ejemplo, registrada con
+     * correo y contraseña). Una cuenta sin verificar se rechaza con
+     * `MENSAJE_CUENTA_SIN_VERIFICAR`: su contraseña la eligió alguien que no
+     * ha demostrado controlar el buzón.
      *
      * Solo se asocia si Google es autoridad del correo: de lo contrario,
      * alguien podría crear una cuenta de Google con un correo ajeno (Google la
@@ -235,6 +247,10 @@ class AccesoGoogleService
             $this->rechazar(self::MENSAJE_OTRA_CUENTA_GOOGLE);
         }
 
+        if ($cuenta->email_verified_at === null) {
+            $this->rechazar(self::MENSAJE_CUENTA_SIN_VERIFICAR);
+        }
+
         if (! $this->googleEsAutoridadDelCorreo($googleUser, $correo)) {
             $this->rechazar(self::MENSAJE_GENERICO);
         }
@@ -243,10 +259,6 @@ class AccesoGoogleService
 
         if ($avatar !== null) {
             $cuenta->forceFill(['avatar_url' => $avatar]);
-        }
-
-        if ($cuenta->email_verified_at === null) {
-            $cuenta->forceFill(['email_verified_at' => now()]);
         }
 
         $cuenta->save();

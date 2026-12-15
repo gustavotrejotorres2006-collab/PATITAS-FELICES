@@ -346,9 +346,10 @@ describe('correo del personal', function (): void {
 });
 
 describe('cuenta de Propietario existente sin google_id', function (): void {
-    it('asocia la cuenta de Google si Google es autoridad del correo, verifica, audita e inicia sesión', function (string $correo, string $correoGoogle, array $raw): void {
+    it('asocia la cuenta de Google si el correo está verificado y Google es autoridad del correo, audita e inicia sesión', function (string $correo, string $correoGoogle, array $raw): void {
         $this->freezeSecond();
-        $cuenta = UserFactory::new()->propietario()->unverified()->create(['email' => $correo]);
+        $verificadoEn = now()->subDay();
+        $cuenta = UserFactory::new()->propietario()->create(['email' => $correo, 'email_verified_at' => $verificadoEn]);
         accesoGoogleFingir(['id' => '100000000000000000001', 'email' => $correoGoogle], ['email_verified' => true, ...$raw]);
 
         $this->get(route('auth.google.callback'))
@@ -359,7 +360,7 @@ describe('cuenta de Propietario existente sin google_id', function (): void {
         expect($cuenta->refresh())
             ->google_id->toBe('100000000000000000001')
             ->avatar_url->toBe('https://lh3.googleusercontent.com/a/foto-nueva')
-            ->and($cuenta->email_verified_at?->equalTo(now()))->toBeTrue()
+            ->and($cuenta->email_verified_at?->equalTo($verificadoEn))->toBeTrue()
             ->and(User::query()->count())->toBe(1);
 
         expect(Auditoria::query()->where('accion', 'cuenta_google_asociada')->sole())
@@ -374,6 +375,25 @@ describe('cuenta de Propietario existente sin google_id', function (): void {
         'hd con otras mayúsculas' => ['cliente@empresa.mx', 'Cliente@Empresa.MX', ['hd' => 'EMPRESA.mx']],
         'cuenta guardada con mayúsculas' => ['Cliente.Mayus@Gmail.com', 'cliente.mayus@gmail.com', []],
     ]);
+
+    it('no asocia una cuenta con el correo sin verificar aunque Google sea autoridad del correo', function (): void {
+        $cuenta = UserFactory::new()->propietario()->unverified()->create([
+            'email' => 'victima@gmail.com',
+            'password' => 'ContrasenaDelIntruso1',
+        ]);
+        accesoGoogleFingir(['id' => '100000000000000000009', 'email' => 'victima@gmail.com'], ['email_verified' => true]);
+
+        $this->get(route('auth.google.callback'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => AccesoGoogleService::MENSAJE_CUENTA_SIN_VERIFICAR]);
+
+        $this->assertGuest();
+        expect($cuenta->refresh())
+            ->google_id->toBeNull()
+            ->email_verified_at->toBeNull()
+            ->and(User::query()->count())->toBe(1)
+            ->and(Auditoria::query()->where('accion', 'cuenta_google_asociada')->exists())->toBeFalse();
+    });
 
     it('no asocia la cuenta si Google no es autoridad del correo', function (array $raw): void {
         $cuenta = UserFactory::new()->propietario()->create(['email' => 'cliente@empresa.mx']);
