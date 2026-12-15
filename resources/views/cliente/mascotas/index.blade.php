@@ -8,12 +8,11 @@
 @extends('layouts.cliente')
 
 @section('title', 'Mis mascotas')
+@section('page-heading', 'Mis mascotas')
 
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-2">
-            <p class="text-sm font-bold uppercase tracking-widest text-secondary">Mi cuenta</p>
-            <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Mis mascotas</h1>
             <p class="max-w-2xl leading-7 text-on-surface-variant">Consulta sus datos, vacunas y desparasitaciones.</p>
         </div>
         @if ($fichas->isNotEmpty())

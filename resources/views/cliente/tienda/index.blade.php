@@ -4,13 +4,12 @@
 @use('Illuminate\Support\Facades\Storage')
 
 @section('title', 'Tienda en línea')
+@section('page-heading', 'Tienda en línea')
 
 @section('content')
     <div class="flex flex-col gap-6">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div class="flex flex-col gap-2">
-                <p class="text-sm font-bold uppercase tracking-wider text-secondary">Patitas Felices</p>
-                <h1 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Tienda en línea</h1>
                 <p class="max-w-2xl leading-7 text-on-surface-variant">Productos para el cuidado de tus mascotas, listos para recoger en recepción.</p>
             </div>
             <div class="flex flex-wrap gap-2">
