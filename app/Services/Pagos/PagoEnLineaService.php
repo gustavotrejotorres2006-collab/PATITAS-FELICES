@@ -386,7 +386,12 @@ class PagoEnLineaService
                 return ['resultado' => self::RESULTADO_DESCONOCIDO];
             }
 
-            if ($soloHeredado && $pago->mp_order_id !== null) {
+            // Solo los pagos con preferencia (API de Preferences) se cobran
+            // fuera de una orden. Un pago del flujo de Orders sin
+            // `mp_order_id` (respuesta de creación perdida) espera el aviso
+            // `order` o el retorno, para no fijar un identificador numérico
+            // que después no sirva para reembolsar por la orden.
+            if ($soloHeredado && ($pago->mp_order_id !== null || $pago->preference_id === null)) {
                 return ['resultado' => self::RESULTADO_PAGO_DE_ORDEN_IGNORADO];
             }
 

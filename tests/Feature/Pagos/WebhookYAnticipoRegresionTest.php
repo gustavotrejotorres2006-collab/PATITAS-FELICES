@@ -36,7 +36,7 @@ function firmaWebhookRegresion(string $dataId, string $requestId, string $ts): s
 function anticipoPagadoRegresion(array $atributos = []): array
 {
     $anticipo = AnticipoCitaFactory::new()->create(['estado' => 'pagado', ...$atributos]);
-    $pago = PagoEnLineaFactory::new()->create([
+    $pago = PagoEnLineaFactory::new()->heredadoDePreferences()->create([
         'pagable_type' => $anticipo->getMorphClass(),
         'pagable_id' => $anticipo->id,
         'monto' => 10000,

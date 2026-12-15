@@ -297,6 +297,42 @@ it('ignora el aviso payment de un cobro hecho por orden y no lo audita como dupl
     $this->assertDatabaseMissing('auditoria', ['accion' => PagoEnLineaService::AUDITORIA_PAGO_DUPLICADO]);
 });
 
+it('no fija el identificador de un aviso payment en un pago de orden sin vincular y lo aplica con el aviso order', function (): void {
+    habilitarMercadoPagoParaPruebas();
+    $pago = app(PagoEnLineaService::class)->registrarPago(PropietarioFactory::new()->create(), 12500);
+    $pago->forceFill(['pagable_type' => 'App\\Models\\Pedido'])->save();
+    $procesador = registrarProcesadorPagoDePrueba();
+
+    Http::fake([
+        'api.mercadopago.com/v1/payments/12345' => Http::response(detallePagoMercadoPago($pago)),
+        'api.mercadopago.com/v1/orders/ORD01ABC/refund' => Http::response([
+            'id' => 'ORD01ABC',
+            'status' => 'refunded',
+            'transactions' => ['refunds' => [['id' => 'REF01', 'status' => 'processed']]],
+        ], 201),
+        'api.mercadopago.com/v1/orders/ORD01ABC' => Http::response(ordenMercadoPago($pago, [
+            pagoDeOrdenMercadoPago('PAY01ABC', 'processed'),
+        ])),
+    ]);
+    $servicio = app(PagoEnLineaService::class);
+
+    expect($servicio->procesarNotificacion('12345'))->toBe(PagoEnLineaService::RESULTADO_PAGO_DE_ORDEN_IGNORADO)
+        ->and($pago->fresh()->mp_payment_id)->toBeNull()
+        ->and($servicio->procesarNotificacionOrden('ORD01ABC'))->toBe('procesado');
+
+    $pagoActualizado = $pago->fresh();
+
+    expect($pagoActualizado->mp_order_id)->toBe('ORD01ABC')
+        ->and($pagoActualizado->mp_payment_id)->toBe('PAY01ABC')
+        ->and($pagoActualizado->estado_mp)->toBe('approved')
+        ->and($procesador->aprobaciones)->toBe(1)
+        ->and($servicio->reembolsar($pagoActualizado, 2550, 'clave-parcial')['transactions']['refunds'][0]['id'])->toBe('REF01');
+
+    Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://api.mercadopago.com/v1/orders/ORD01ABC/refund'
+        && $request->data() === ['transactions' => [['id' => 'PAY01ABC', 'amount' => '25.50']]]);
+    $this->assertDatabaseMissing('auditoria', ['accion' => PagoEnLineaService::AUDITORIA_PAGO_DUPLICADO]);
+});
+
 it('recupera la URL de Checkout de una orden vinculada por un aviso antes de guardarla', function (): void {
     habilitarMercadoPagoParaPruebas();
     $pago = app(PagoEnLineaService::class)->registrarPago(PropietarioFactory::new()->create(), 12500);
@@ -448,7 +484,7 @@ it('rechaza firmas inválidas o vencidas con 401 sin consultar ni guardar el eve
 
 it('confirma el estado consultando Mercado Pago y procesa una aprobación una sola vez', function (): void {
     habilitarMercadoPagoParaPruebas();
-    $pago = PagoEnLinea::factory()->create(['monto' => 12500]);
+    $pago = PagoEnLinea::factory()->heredadoDePreferences()->create(['monto' => 12500]);
     $procesador = registrarProcesadorPagoDePrueba();
     $aprobado = detallePagoMercadoPago($pago);
     $pendienteObsoleto = detallePagoMercadoPago($pago, 'pending');
@@ -530,7 +566,7 @@ it('registra y confirma con 200 un identificador de pago desconocido', function 
 
 it('no modifica ni procesa pagos cuyo importe o moneda no coinciden', function (string $datoDistinto): void {
     habilitarMercadoPagoParaPruebas();
-    $pago = PagoEnLinea::factory()->create(['monto' => 12500, 'moneda' => 'MXN']);
+    $pago = PagoEnLinea::factory()->heredadoDePreferences()->create(['monto' => 12500, 'moneda' => 'MXN']);
     $procesador = registrarProcesadorPagoDePrueba();
     $detalle = detallePagoMercadoPago($pago, monto: $datoDistinto === 'monto' ? 126.00 : 125.00);
 
@@ -567,7 +603,7 @@ it('no modifica ni procesa pagos cuyo importe o moneda no coinciden', function (
 
 it('envía reembolsos parciales heredados de Preferences con monto decimal e idempotencia', function (): void {
     habilitarMercadoPagoParaPruebas();
-    $pago = PagoEnLinea::factory()->create(['mp_payment_id' => '12345']);
+    $pago = PagoEnLinea::factory()->heredadoDePreferences()->create(['mp_payment_id' => '12345']);
     Http::fake([
         'api.mercadopago.com/v1/payments/12345/refunds' => Http::response(['id' => 'reembolso-123', 'status' => 'approved']),
     ]);

@@ -278,6 +278,8 @@ it('confirma la cita al validar el pago aprobado en el webhook', function (): vo
     $anticipo = $cita->anticipo()->firstOrFail();
     $pago = $anticipo->pagoEnLinea()->firstOrFail();
     $paymentId = '123456789';
+    // Pago heredado de Preferences: el único que recibe avisos `payment`.
+    $pago->forceFill(['preference_id' => 'preferencia-heredada-'.$pago->id])->save();
 
     Http::fake([
         "api.mercadopago.com/v1/payments/{$paymentId}" => Http::response([
@@ -313,6 +315,8 @@ it('reembolsa un pago aprobado tarde cuando otro cliente ya ocupa el horario', f
     $segundoEscenario['servicio'] = $primerEscenario['servicio'];
     $citaExpirada = citaOnlineAgendar($primerEscenario);
     $pago = $citaExpirada->anticipo()->firstOrFail()->pagoEnLinea()->firstOrFail();
+    // Pago heredado de Preferences: el único que recibe avisos `payment`.
+    $pago->forceFill(['preference_id' => 'preferencia-heredada-'.$pago->id])->save();
 
     $this->travelTo(CarbonImmutable::parse('2026-12-07 07:31:00'));
     app(CitaService::class)->liberarRetencionesVencidas();

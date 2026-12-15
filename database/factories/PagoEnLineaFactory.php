@@ -28,4 +28,22 @@ class PagoEnLineaFactory extends Factory
             'idempotency_key' => (string) Str::uuid(),
         ];
     }
+
+    /**
+     * Pago heredado de la API de Preferences: tiene preferencia y su enlace
+     * `init_point`, y recibe avisos `payment`.
+     */
+    public function heredadoDePreferences(): static
+    {
+        return $this->state(function (): array {
+            $preferenceId = 'preferencia-'.Str::lower((string) Str::ulid());
+
+            return [
+                'preference_id' => $preferenceId,
+                'payload_resumen' => [
+                    'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id='.$preferenceId,
+                ],
+            ];
+        });
+    }
 }
