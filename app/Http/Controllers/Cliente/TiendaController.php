@@ -19,6 +19,7 @@ class TiendaController extends Controller
         return view('cliente.tienda.index', [
             ...$request->contextoVista(),
             ...$tiendaService->catalogo($request->filtros()),
+            ...$tiendaService->opcionesFiltros(),
         ]);
     }
 

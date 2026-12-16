@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\CategoriaProducto;
+use App\Models\Especie;
+use App\Models\Marca;
 use App\Models\Pedido;
 use App\Models\PedidoDetalle;
 use App\Models\Producto;
@@ -41,20 +43,56 @@ it('busca sin acentos y nunca muestra productos ocultos aunque coincidan', funct
         ->and(nombresTienda($this, ['buscar' => 'croquetas']))->toBe(['Croquetas Salmón']);
 });
 
-it('filtra por categoría y da conteos por categoría sin aplicar el filtro de categoría', function (): void {
-    publicado(['nombre' => 'Croqueta', 'categoria_id' => $this->alimento->id]);
-    publicado(['nombre' => 'Lata', 'categoria_id' => $this->alimento->id]);
+it('filtra por categoría raíz (con sus subcategorías) o subcategoría y da el árbol con conteos', function (): void {
+    $seco = CategoriaProducto::query()->create(['nombre' => 'Alimento seco', 'parent_id' => $this->alimento->id, 'activo' => true]);
+    $humedo = CategoriaProducto::query()->create(['nombre' => 'Alimento húmedo', 'parent_id' => $this->alimento->id, 'activo' => true]);
+    publicado(['nombre' => 'Croqueta', 'categoria_id' => $seco->id]);
+    publicado(['nombre' => 'Lata', 'categoria_id' => $humedo->id]);
     publicado(['nombre' => 'Pelota', 'categoria_id' => $this->juguetes->id]);
-    ProductoFactory::new()->create(['nombre' => 'Oculto', 'categoria_id' => $this->juguetes->id, 'publicado_tienda' => false]);
+    ProductoFactory::new()->create(['nombre' => 'Oculto', 'categoria_id' => $seco->id, 'publicado_tienda' => false]);
 
-    $respuesta = $this->actingAs($this->cuenta)->get(route('cliente.tienda.index', ['categoria_id' => $this->juguetes->id]));
+    expect(nombresTienda($this, ['categoria' => $this->alimento->slug]))->toBe(['Croqueta', 'Lata'])
+        ->and(nombresTienda($this, ['categoria' => $seco->slug]))->toBe(['Croqueta']);
+
+    $respuesta = $this->actingAs($this->cuenta)->get(route('cliente.tienda.index', ['categoria' => $this->juguetes->slug]));
+    $arbol = $respuesta->viewData('categorias')->keyBy('slug');
 
     expect(collect($respuesta->viewData('productos')->items())->pluck('nombre')->all())->toBe(['Pelota'])
-        ->and($respuesta->viewData('conteoCategorias')->all())->toBe([
-            ['id' => $this->alimento->id, 'nombre' => 'Alimento', 'total' => 2],
-            ['id' => $this->juguetes->id, 'nombre' => 'Juguetes', 'total' => 1],
+        ->and($arbol[$this->alimento->slug]->total)->toBe(2)
+        ->and($arbol[$this->alimento->slug]->subcategorias->pluck('total', 'slug')->all())->toEqualCanonicalizing([$seco->slug => 1, $humedo->slug => 1])
+        ->and($arbol[$this->juguetes->slug]->total)->toBe(1)
+        ->and(collect($respuesta->viewData('conteoCategorias'))->pluck('total', 'slug')->all())->toEqualCanonicalizing([
+            $this->alimento->slug => 2, $seco->slug => 1, $humedo->slug => 1, $this->juguetes->slug => 1,
         ])
-        ->and(collect($respuesta->viewData('chips'))->firstWhere('campo', 'categoria_id')['valor'])->toBe('Juguetes');
+        ->and(collect($respuesta->viewData('chips'))->firstWhere('campo', 'categoria')['valor'])->toBe('Juguetes');
+
+    $this->actingAs($this->cuenta)->get(route('cliente.tienda.index', ['categoria' => 'no-existe']))->assertSessionHasErrors('categoria');
+});
+
+it('filtra por especie, marca, etapa y tamaño; etapa y tamaño incluyen «todas»', function (): void {
+    $perro = Especie::query()->create(['clave' => 'perro', 'nombre' => 'Perro', 'orden' => 1, 'activo' => true]);
+    $gato = Especie::query()->create(['clave' => 'gato', 'nombre' => 'Gato', 'orden' => 2, 'activo' => true]);
+    $marca = Marca::query()->create(['nombre' => 'Huellitas Pro', 'activo' => true]);
+
+    publicado(['nombre' => 'Croqueta cachorro', 'marca_id' => $marca->id, 'etapa_vida' => 'cachorro', 'tamano_mascota' => 'grande'])->especies()->attach($perro);
+    publicado(['nombre' => 'Arena', 'etapa_vida' => 'todas', 'tamano_mascota' => 'todas'])->especies()->attach($gato);
+    publicado(['nombre' => 'Plato', 'etapa_vida' => 'adulto', 'tamano_mascota' => 'mini'])->especies()->attach([$perro->id, $gato->id]);
+
+    expect(nombresTienda($this, ['especie' => 'perro']))->toBe(['Croqueta cachorro', 'Plato'])
+        ->and(nombresTienda($this, ['marca' => $marca->slug]))->toBe(['Croqueta cachorro'])
+        ->and(nombresTienda($this, ['etapa' => 'cachorro']))->toBe(['Arena', 'Croqueta cachorro'])
+        ->and(nombresTienda($this, ['tamano' => 'mini']))->toBe(['Arena', 'Plato'])
+        ->and(nombresTienda($this, ['especie' => 'gato', 'etapa' => 'adulto']))->toBe(['Arena', 'Plato']);
+
+    $respuesta = $this->actingAs($this->cuenta)->get(route('cliente.tienda.index', ['especie' => 'perro', 'marca' => $marca->slug]));
+
+    expect($respuesta->viewData('especies'))->toBe(['perro' => 'Perro', 'gato' => 'Gato'])
+        ->and($respuesta->viewData('marcas'))->toBe([$marca->slug => 'Huellitas Pro'])
+        ->and($respuesta->viewData('etapas'))->toHaveKey('senior')
+        ->and(collect($respuesta->viewData('chips'))->pluck('valor', 'campo')->all())->toMatchArray(['especie' => 'Perro', 'marca' => 'Huellitas Pro'])
+        ->and($respuesta->viewData('productos')->first()->relationLoaded('marca'))->toBeTrue();
+
+    $this->actingAs($this->cuenta)->get(route('cliente.tienda.index', ['etapa' => 'anciano']))->assertSessionHasErrors('etapa');
 });
 
 it('filtra por rango de precio y ordena por precio y novedad', function (): void {

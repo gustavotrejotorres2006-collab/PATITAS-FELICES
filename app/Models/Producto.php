@@ -27,6 +27,27 @@ class Producto extends Model
      */
     public const TAMANOS_MASCOTA = ['mini', 'chica', 'mediana', 'grande', 'todas'];
 
+    /**
+     * Etiquetas para mostrar de cada etapa de vida (valor => etiqueta).
+     */
+    public const ETIQUETAS_ETAPAS_VIDA = [
+        'cachorro' => 'Cachorro',
+        'adulto' => 'Adulto',
+        'senior' => 'Senior',
+        'todas' => 'Todas las etapas',
+    ];
+
+    /**
+     * Etiquetas para mostrar de cada tamaño de mascota (valor => etiqueta).
+     */
+    public const ETIQUETAS_TAMANOS_MASCOTA = [
+        'mini' => 'Mini',
+        'chica' => 'Chica',
+        'mediana' => 'Mediana',
+        'grande' => 'Grande',
+        'todas' => 'Todos los tamaños',
+    ];
+
     protected $table = 'productos';
 
     protected $fillable = ['categoria_id', 'marca_id', 'contenido', 'etapa_vida', 'tamano_mascota', 'codigo', 'codigo_barras', 'nombre', 'descripcion', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'venta_publico', 'uso_interno', 'maneja_lote', 'maneja_caducidad', 'estado', 'publicado_tienda', 'descripcion_tienda', 'foto_path'];
