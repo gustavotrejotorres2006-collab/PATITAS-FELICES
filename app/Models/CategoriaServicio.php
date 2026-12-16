@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -10,11 +13,34 @@ class CategoriaServicio extends Model
 {
     protected $table = 'categorias_servicio';
 
-    protected $fillable = ['nombre', 'activo'];
+    protected $fillable = ['parent_id', 'nombre', 'orden', 'activo'];
 
     protected $casts = [
+        'orden' => 'integer',
         'activo' => 'boolean',
     ];
+
+    /**
+     * Grupo al que pertenece la categoría (null si es un grupo raíz).
+     */
+    public function padre(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function subcategorias(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('orden')->orderBy('nombre');
+    }
+
+    /**
+     * Solo categorías raíz (grupos).
+     */
+    #[Scope]
+    protected function raices(Builder $query): void
+    {
+        $query->whereNull('parent_id');
+    }
 
     public function servicios(): HasMany
     {
