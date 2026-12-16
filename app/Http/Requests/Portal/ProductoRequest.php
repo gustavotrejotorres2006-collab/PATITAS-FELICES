@@ -33,6 +33,18 @@ class ProductoRequest extends FormRequest
     }
 
     /**
+     * El selector de categoría envía la raíz (`categoria_raiz_id`) y la
+     * subcategoría (`categoria_id`). Si solo se eligió la raíz, se usa como
+     * categoría del producto; la validación de `categoria_id` se aplica igual.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (blank($this->input('categoria_id')) && filled($this->input('categoria_raiz_id'))) {
+            $this->merge(['categoria_id' => $this->input('categoria_raiz_id')]);
+        }
+    }
+
+    /**
      * Reglas de validación de la petición actual.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -46,6 +58,7 @@ class ProductoRequest extends FormRequest
             : $producto->vacuna()->exists();
 
         $reglas = [
+            'categoria_raiz_id' => ['nullable', 'integer'],
             'categoria_id' => [
                 'nullable',
                 'integer',

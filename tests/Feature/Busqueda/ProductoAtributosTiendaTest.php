@@ -5,6 +5,7 @@
  * mascota y especies de destino, en el alta y en la edición.
  */
 
+use App\Models\CategoriaProducto;
 use App\Models\Especie;
 use App\Models\Marca;
 use App\Models\Producto;
@@ -138,4 +139,29 @@ it('el formulario de edición recibe el árbol de categorías, marcas, especies 
         ->and($respuesta->viewData('especiesSeleccionadas'))->toBe([$this->gato->id])
         ->and($respuesta->viewData('etapasVida'))->toHaveKey('cachorro')
         ->and($respuesta->viewData('categoriasJerarquia'))->toBeInstanceOf(Collection::class);
+});
+
+it('con solo la categoría raíz elegida guarda la raíz; la subcategoría elegida tiene prioridad', function (): void {
+    $alimento = CategoriaProducto::query()->create(['nombre' => 'Alimento', 'activo' => true]);
+    $seco = CategoriaProducto::query()->create(['nombre' => 'Seco', 'parent_id' => $alimento->id, 'activo' => true]);
+    $juguetes = CategoriaProducto::query()->create(['nombre' => 'Juguetes', 'activo' => true]);
+
+    $this->actingAs($this->admin)
+        ->post(route('portal.inventario.productos.store'), datosProductoTienda(['nombre' => 'Solo raíz', 'categoria_raiz_id' => $alimento->id, 'categoria_id' => '']))
+        ->assertSessionHasNoErrors();
+    $this->post(route('portal.inventario.productos.store'), datosProductoTienda(['nombre' => 'Con sub', 'categoria_raiz_id' => $alimento->id, 'categoria_id' => $seco->id]))
+        ->assertSessionHasNoErrors();
+
+    $producto = Producto::query()->where('nombre', 'Con sub')->firstOrFail();
+
+    expect(Producto::query()->where('nombre', 'Solo raíz')->value('categoria_id'))->toBe($alimento->id)
+        ->and($producto->categoria_id)->toBe($seco->id);
+
+    $this->put(route('portal.inventario.productos.update', $producto), datosEdicionTienda($producto, ['categoria_raiz_id' => $juguetes->id, 'categoria_id' => '']))
+        ->assertSessionHasNoErrors();
+
+    expect($producto->fresh()->categoria_id)->toBe($juguetes->id);
+
+    $this->put(route('portal.inventario.productos.update', $producto), datosEdicionTienda($producto, ['categoria_raiz_id' => 9999, 'categoria_id' => '']))
+        ->assertSessionHasErrors('categoria_id');
 });

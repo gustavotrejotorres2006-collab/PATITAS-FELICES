@@ -1,5 +1,7 @@
 {{--
     Categoría y subcategoría dependientes de un producto (`selectorDependiente`).
+    Se envían `categoria_raiz_id` y `categoria_id`; si la subcategoría queda en
+    «Solo la categoría», `ProductoRequest` guarda la raíz como categoría.
 
     Props:
     - categorias: categorías raíz con `subcategorias`.
@@ -20,8 +22,8 @@
 <div x-data="selectorDependiente" {{ $attributes->class('grid min-w-0 gap-4 sm:grid-cols-2') }}>
     <div class="flex min-w-0 flex-col gap-2">
         <label for="categoria_raiz" class="text-sm font-semibold text-primary">Categoría</label>
-        <select id="categoria_raiz" x-ref="padre" x-on:change="cambiarPadre" class="{{ $clase }}">
-            <option value="">Todas</option>
+        <select id="categoria_raiz" name="categoria_raiz_id" x-ref="padre" x-on:change="cambiarPadre" class="{{ $clase }}">
+            <option value="">Sin categoría</option>
             @foreach ($categorias as $categoria)
                 <option value="{{ $categoria->id }}" @selected($raiz?->id === $categoria->id)>{{ $categoria->nombre }}</option>
             @endforeach
@@ -30,7 +32,7 @@
     <div class="flex min-w-0 flex-col gap-2">
         <label for="categoria_id" class="text-sm font-semibold text-primary">Subcategoría</label>
         <select id="categoria_id" name="categoria_id" x-ref="hijo" class="{{ $clase }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
-            <option value="">Sin categoría</option>
+            <option value="">Solo la categoría</option>
             @foreach ($categorias as $categoria)
                 <optgroup label="{{ $categoria->nombre }}">
                     @if ($categoria->subcategorias->isEmpty())
