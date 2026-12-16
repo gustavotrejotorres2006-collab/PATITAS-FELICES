@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\BusquedaTexto;
 use App\Services\Pagos\AnticipoCitaPagoProcessor;
 use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
@@ -12,10 +13,12 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +26,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Pdo\Sqlite;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -57,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePasswordDefaults();
         $this->configureRouteBindings();
         $this->configureCorreosDeCuenta();
+        $this->configureBusquedaSqlite();
 
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->string('email')->lower()->toString();
@@ -137,6 +142,27 @@ class AppServiceProvider extends ServiceProvider
      * token: el correo no viaja en la URL (no queda en historiales, registros
      * del servidor ni cabeceras `Referer`) y el cliente lo escribe en el formulario.
      */
+    /**
+     * Registra en cada conexión SQLite la función que normaliza texto para la
+     * búsqueda insensible a acentos y mayúsculas (`BusquedaTexto`). MariaDB y
+     * MySQL no la necesitan: lo resuelve la colación `utf8mb4_unicode_ci`.
+     */
+    private function configureBusquedaSqlite(): void
+    {
+        Event::listen(function (ConnectionEstablished $event): void {
+            if ($event->connection->getDriverName() !== 'sqlite') {
+                return;
+            }
+
+            $pdo = $event->connection->getPdo();
+            $normalizar = fn (mixed $valor): ?string => $valor === null ? null : BusquedaTexto::normalizar((string) $valor);
+
+            if ($pdo instanceof Sqlite) {
+                $pdo->createFunction(BusquedaTexto::FUNCION_SQLITE, $normalizar, 1, Sqlite::DETERMINISTIC);
+            }
+        });
+    }
+
     private function configureCorreosDeCuenta(): void
     {
         VerifyEmail::toMailUsing(fn (object $notifiable, string $url): MailMessage => (new MailMessage)

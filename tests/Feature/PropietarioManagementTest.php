@@ -67,7 +67,7 @@ class PropietarioManagementTest extends TestCase
         $this->assertSame('Administrador', $administrator->role->nombre);
         $this->assertTrue($administrator->role->activo);
         $matchingOwner = $this->createOwner(['nombre' => 'María', 'apellido' => 'López']);
-        $this->createOwner(['nombre' => 'Pedro', 'apellido' => 'Sánchez']);
+        $this->createOwner(['nombre' => 'Pedro', 'apellido' => 'Sánchez', 'email' => 'pedro@example.test']);
 
         $this->actingAs($administrator)
             ->get(route('portal.propietarios.index', ['buscar' => 'María']))
