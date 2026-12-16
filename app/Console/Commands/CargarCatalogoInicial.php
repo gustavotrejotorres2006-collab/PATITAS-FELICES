@@ -41,7 +41,17 @@ class CargarCatalogoInicial extends Command
             $resumen['productos'],
             $resumen['fotos'],
         ));
-        $this->line('Los precios son de referencia: ajústalos desde el portal. Los productos se publican sin existencias.');
+        $this->info(sprintf(
+            'Clasificación: %d especies, %d razas, %d mascotas vinculadas, %d especialidades, %d marcas, %d categorías agrupadas y %d productos clasificados.',
+            $resumen['especies'],
+            $resumen['razas'],
+            $resumen['mascotas_vinculadas'],
+            $resumen['especialidades'],
+            $resumen['marcas'],
+            $resumen['grupos'],
+            $resumen['productos_clasificados'],
+        ));
+        $this->line('Los precios y las marcas son de referencia: ajústalos desde el portal. Los productos se publican sin existencias.');
 
         return self::SUCCESS;
     }
@@ -62,7 +72,7 @@ class CargarCatalogoInicial extends Command
             return false;
         }
 
-        if (! $this->confirm('Se crearán en PRODUCCIÓN las categorías, servicios y productos del catálogo inicial que falten. ¿Deseas continuar?')) {
+        if (! $this->confirm('Se crearán en PRODUCCIÓN las categorías, servicios, productos y catálogos de clasificación que falten. ¿Deseas continuar?')) {
             $this->error('Operación cancelada; no se cargó el catálogo.');
 
             return false;
