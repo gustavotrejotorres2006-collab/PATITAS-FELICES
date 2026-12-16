@@ -10,12 +10,15 @@
     $padre = $categoria?->relationLoaded('padre') ? $categoria->getRelation('padre') : null;
     $marca = $producto->relationLoaded('marca') ? $producto->getRelation('marca')?->nombre : null;
     $atributos = $producto->getAttributes();
+    $etiquetar = fn (string $constante, ?string $valor): ?string => $valor === null || ! defined(\App\Models\Producto::class.'::'.$constante)
+        ? $valor
+        : (constant(\App\Models\Producto::class.'::'.$constante)[$valor] ?? $valor);
     $caracteristicas = array_filter([
         'Marca' => $marca,
-        'Presentación' => $atributos['presentacion'] ?? null,
+        'Contenido' => $atributos['contenido'] ?? null,
         'Para' => $producto->relationLoaded('especies') ? $producto->getRelation('especies')->pluck('nombre')->join(', ') : null,
-        'Etapa de vida' => isset($atributos['etapa_vida']) ? str($atributos['etapa_vida'])->ucfirst()->toString() : null,
-        'Tamaño de mascota' => isset($atributos['tamano_mascota']) ? str($atributos['tamano_mascota'])->ucfirst()->toString() : null,
+        'Etapa de vida' => $etiquetar('ETIQUETAS_ETAPAS_VIDA', $atributos['etapa_vida'] ?? null),
+        'Tamaño de mascota' => $etiquetar('ETIQUETAS_TAMANOS_MASCOTA', $atributos['tamano_mascota'] ?? null),
         'Categoría' => $categoria?->nombre,
     ]);
 @endphp

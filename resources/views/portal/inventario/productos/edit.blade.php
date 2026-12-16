@@ -27,7 +27,7 @@
     @endphp
     <section class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6">
         <x-alerta-exito />
-        <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion', 'publicado_tienda', 'descripcion_tienda', 'foto']" />
+        <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion', 'publicado_tienda', 'descripcion_tienda', 'foto', 'contenido', 'marca_id', 'etapa_vida', 'tamano_mascota', 'especies.*']" />
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <h2 class="text-2xl font-bold break-words text-primary">{{ $producto->nombre }}</h2>
@@ -74,6 +74,9 @@
                 <x-campo name="unidad_base" label="Unidad base" requerido class="min-w-0" :ayuda="$tieneLotes ? 'No se puede cambiar: el producto ya tiene lotes registrados.' : null">
                     <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', $producto->unidad_base) }}" maxlength="50" required @readonly($tieneLotes) class="{{ $claseCampo }} read-only:bg-surface-container-low read-only:text-on-surface-variant" @error('unidad_base') aria-invalid="true" @enderror @if ($describeUnidad !== '') aria-describedby="{{ $describeUnidad }}" @endif>
                 </x-campo>
+                @isset($marcasProducto)
+                    @include('portal.inventario.partials.clasificacion')
+                @endisset
             </div>
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-campo name="costo_referencia" label="Costo de referencia" requerido class="min-w-0">

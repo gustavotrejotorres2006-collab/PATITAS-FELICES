@@ -7,9 +7,9 @@
 @use('Illuminate\Support\Facades\Storage')
 
 @php
-    $presentacion = $producto->getAttributes()['presentacion'] ?? null;
+    $contenido = $producto->getAttributes()['contenido'] ?? null;
     $marca = $producto->relationLoaded('marca') ? $producto->getRelation('marca')?->nombre : null;
-    $detalle = implode(' · ', array_filter([$marca, $presentacion]));
+    $detalle = implode(' · ', array_filter([$marca, $contenido]));
     $pocas = $existencia > 0 && $existencia <= 3000;
 @endphp
 

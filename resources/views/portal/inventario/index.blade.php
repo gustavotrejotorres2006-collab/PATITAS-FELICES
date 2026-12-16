@@ -162,6 +162,9 @@
                     <label for="unidad_base" class="text-sm font-semibold text-primary">Unidad base</label>
                     <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', 'pieza') }}" required maxlength="50" class="campo min-h-11 px-3">
                 </div>
+                @isset($marcasProducto)
+                    @include('portal.inventario.partials.clasificacion')
+                @endisset
                 <div class="flex flex-col gap-2">
                     <label for="costo_referencia" class="text-sm font-semibold text-primary">Costo de referencia</label>
                     <input id="costo_referencia" name="costo_referencia" type="number" min="0" step="0.01" value="{{ old('costo_referencia', '0.00') }}" required class="campo min-h-11 px-3">

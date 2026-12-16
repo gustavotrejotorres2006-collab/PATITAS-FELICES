@@ -26,6 +26,14 @@
             'subcategorias' => collect(),
         ]);
     }
+    // Las categorías sin productos para los filtros actuales no se ofrecen (salvo la elegida).
+    $elegida = (string) request()->query('categoria', '');
+    $conProductos = fn ($categoria): bool => ! method_exists($categoria, 'getAttributes')
+        || ($categoria->getAttributes()['total'] ?? 1) > 0
+        || $categoria->slug === $elegida;
+    $categorias = $categorias
+        ->filter(fn ($raiz): bool => $conProductos($raiz) || collect($raiz->subcategorias)->contains($conProductos))
+        ->values();
     $especies = $especies ?? [];
     $marcas = $marcas ?? [];
     $etapas = $etapas ?? [];
@@ -86,7 +94,7 @@
                 </ul>
                 @if ($categoriaRaiz && $categoriaRaiz->subcategorias->isNotEmpty())
                     <ul class="-mx-1 flex gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] lg:[scrollbar-width:thin]" aria-label="Subcategorías de {{ $categoriaRaiz->nombre }}">
-                        @foreach ($categoriaRaiz->subcategorias as $sub)
+                        @foreach ($categoriaRaiz->subcategorias->filter($conProductos) as $sub)
                             <li class="shrink-0">
                                 <a href="{{ $enlaceCategoria($sub->slug) }}" @if ($categoriaActual === $sub->slug) aria-current="true" @endif class="inline-flex min-h-9 items-center rounded-full px-3 text-sm whitespace-nowrap {{ $categoriaActual === $sub->slug ? 'bg-secondary-container font-bold text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container-low' }}">{{ $sub->nombre }}</a>
                             </li>
