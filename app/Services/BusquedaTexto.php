@@ -132,9 +132,11 @@ class BusquedaTexto
     }
 
     /**
-     * Expresión SQL de la columna normalizada según el motor de la conexión.
+     * Expresión SQL de la columna normalizada según el motor de la conexión,
+     * para comparar con un patrón construido con `normalizar()` y
+     * `escaparLike()` (por ejemplo, al ordenar por relevancia).
      */
-    private static function expresion(Builder $query, string $columna): string
+    public static function expresion(Builder $query, string $columna): string
     {
         if (preg_match('/^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?$/', $columna) !== 1) {
             throw new InvalidArgumentException("Columna de búsqueda no válida: {$columna}");
