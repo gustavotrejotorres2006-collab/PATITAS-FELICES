@@ -59,14 +59,18 @@
                 <input id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" maxlength="255" required class="{{ $claseCampo }}" @error('nombre') aria-invalid="true" aria-describedby="nombre-error" @enderror>
             </x-campo>
             <div class="grid gap-5 sm:grid-cols-2">
-                <x-campo name="categoria_id" label="Categoría" class="min-w-0">
-                    <select id="categoria_id" name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
-                        <option value="">Sin categoría</option>
-                        @foreach ($categorias as $categoria)
-                            <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada === (string) $categoria->id)>{{ $categoria->nombre }}{{ $categoria->activo ? '' : ' (inactiva)' }}</option>
-                        @endforeach
-                    </select>
-                </x-campo>
+                @isset($categoriasJerarquia)
+                    <x-selector-categoria :categorias="$categoriasJerarquia" :seleccionada="$categoriaSeleccionada" :clase="$claseCampo" class="sm:col-span-2" />
+                @else
+                    <x-campo name="categoria_id" label="Categoría" class="min-w-0">
+                        <select id="categoria_id" name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
+                            <option value="">Sin categoría</option>
+                            @foreach ($categorias as $categoria)
+                                <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada === (string) $categoria->id)>{{ $categoria->nombre }}{{ $categoria->activo ? '' : ' (inactiva)' }}</option>
+                            @endforeach
+                        </select>
+                    </x-campo>
+                @endisset
                 <x-campo name="unidad_base" label="Unidad base" requerido class="min-w-0" :ayuda="$tieneLotes ? 'No se puede cambiar: el producto ya tiene lotes registrados.' : null">
                     <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', $producto->unidad_base) }}" maxlength="50" required @readonly($tieneLotes) class="{{ $claseCampo }} read-only:bg-surface-container-low read-only:text-on-surface-variant" @error('unidad_base') aria-invalid="true" @enderror @if ($describeUnidad !== '') aria-describedby="{{ $describeUnidad }}" @endif>
                 </x-campo>

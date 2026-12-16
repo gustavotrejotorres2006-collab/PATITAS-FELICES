@@ -7,6 +7,7 @@
       old('mascota_nueva.nombre'). Sin prefijo se conservan los nombres simples.
     - $mostrarObservaciones (bool, por defecto true): false oculta el campo interno
       `observaciones` (p. ej., en el portal de clientes).
+    - $especiesCatalogo (opcional): especies con `razas`; activa los selectores dependientes.
 --}}
 @php
     $prefijo = $prefijo ?? null;
@@ -31,21 +32,37 @@
         <input id="{{ $campoId('nombre') }}" name="{{ $campoNombre('nombre') }}" value="{{ old($campoClave('nombre'), $modeloMascota->nombre ?? '') }}" maxlength="255" required class="{{ $claseCampo }}" @error($campoClave('nombre')) aria-invalid="true" aria-describedby="{{ $campoError('nombre') }}" @enderror>
         @error($campoClave('nombre')) <p id="{{ $campoError('nombre') }}" class="text-sm text-error">{{ $message }}</p> @enderror
     </div>
-    <div class="flex flex-col gap-2">
-        <label for="{{ $campoId('especie') }}" class="text-sm font-semibold text-primary">Especie <span aria-hidden="true">*</span></label>
-        <select id="{{ $campoId('especie') }}" name="{{ $campoNombre('especie') }}" required class="{{ $claseCampo }}" @error($campoClave('especie')) aria-invalid="true" aria-describedby="{{ $campoError('especie') }}" @enderror>
-            <option value="">Selecciona una especie</option>
-            @foreach ($etiquetasEspecie as $value => $label)
-                <option value="{{ $value }}" @selected(old($campoClave('especie'), $modeloMascota->especie ?? '') === $value)>{{ $label }}</option>
-            @endforeach
-        </select>
-        @error($campoClave('especie')) <p id="{{ $campoError('especie') }}" class="text-sm text-error">{{ $message }}</p> @enderror
-    </div>
-    <div class="flex flex-col gap-2">
-        <label for="{{ $campoId('raza') }}" class="text-sm font-semibold text-primary">Raza</label>
-        <input id="{{ $campoId('raza') }}" name="{{ $campoNombre('raza') }}" value="{{ old($campoClave('raza'), $modeloMascota->raza ?? '') }}" maxlength="255" class="{{ $claseCampo }}" @error($campoClave('raza')) aria-invalid="true" aria-describedby="{{ $campoError('raza') }}" @enderror>
-        @error($campoClave('raza')) <p id="{{ $campoError('raza') }}" class="text-sm text-error">{{ $message }}</p> @enderror
-    </div>
+    {{-- Con el catálogo de especies y razas, la raza depende de la especie elegida. --}}
+    @if (isset($especiesCatalogo) && $especiesCatalogo->isNotEmpty())
+        <x-selector-especie-raza
+            :especies="$especiesCatalogo"
+            :especie="(string) old($campoClave('especie'), $modeloMascota->especie ?? '')"
+            :raza="(string) old($campoClave('raza'), $modeloMascota->raza ?? '')"
+            :nombre-especie="$campoNombre('especie')"
+            :nombre-raza="$campoNombre('raza')"
+            :id-especie="$campoId('especie')"
+            :id-raza="$campoId('raza')"
+            :error-especie="$campoClave('especie')"
+            :error-raza="$campoClave('raza')"
+            :clase="$claseCampo.' w-full min-w-0'"
+        />
+    @else
+        <div class="flex flex-col gap-2">
+            <label for="{{ $campoId('especie') }}" class="text-sm font-semibold text-primary">Especie <span aria-hidden="true">*</span></label>
+            <select id="{{ $campoId('especie') }}" name="{{ $campoNombre('especie') }}" required class="{{ $claseCampo }}" @error($campoClave('especie')) aria-invalid="true" aria-describedby="{{ $campoError('especie') }}" @enderror>
+                <option value="">Selecciona una especie</option>
+                @foreach ($etiquetasEspecie as $value => $label)
+                    <option value="{{ $value }}" @selected(old($campoClave('especie'), $modeloMascota->especie ?? '') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+            @error($campoClave('especie')) <p id="{{ $campoError('especie') }}" class="text-sm text-error">{{ $message }}</p> @enderror
+        </div>
+        <div class="flex flex-col gap-2">
+            <label for="{{ $campoId('raza') }}" class="text-sm font-semibold text-primary">Raza</label>
+            <input id="{{ $campoId('raza') }}" name="{{ $campoNombre('raza') }}" value="{{ old($campoClave('raza'), $modeloMascota->raza ?? '') }}" maxlength="255" class="{{ $claseCampo }}" @error($campoClave('raza')) aria-invalid="true" aria-describedby="{{ $campoError('raza') }}" @enderror>
+            @error($campoClave('raza')) <p id="{{ $campoError('raza') }}" class="text-sm text-error">{{ $message }}</p> @enderror
+        </div>
+    @endif
     <div class="flex flex-col gap-2">
         <label for="{{ $campoId('sexo') }}" class="text-sm font-semibold text-primary">Sexo</label>
         <select id="{{ $campoId('sexo') }}" name="{{ $campoNombre('sexo') }}" class="{{ $claseCampo }}" @error($campoClave('sexo')) aria-invalid="true" aria-describedby="{{ $campoError('sexo') }}" @enderror>
