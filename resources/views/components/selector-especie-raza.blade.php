@@ -24,7 +24,10 @@
     'clase' => 'campo min-h-12 w-full min-w-0 px-4 py-3',
 ])
 @php
-    $delCatalogo = collect($especies)->firstWhere('clave', $especie)?->razas->firstWhere('nombre', $raza);
+    // La raza guardada se compara sin mayúsculas ni acentos, como lo hace el modelo.
+    $normalizar = fn (?string $texto): string => str($texto ?? '')->ascii()->lower()->squish()->toString();
+    $delCatalogo = collect($especies)->firstWhere('clave', $especie)?->razas
+        ->first(fn ($item): bool => $normalizar($item->nombre) === $normalizar($raza));
     $esLibre = filled($raza) && ($delCatalogo === null || $delCatalogo->tipo === 'otra');
 @endphp
 
@@ -46,7 +49,7 @@
             @foreach ($especies as $opcion)
                 <optgroup label="{{ $opcion->nombre }}">
                     @foreach ($opcion->razas as $item)
-                        <option value="{{ $item->nombre }}" data-padre="{{ $opcion->clave }}" @if ($item->tipo === 'otra') data-libre @endif @selected($especie === $opcion->clave && ($esLibre ? $item->tipo === 'otra' : $raza === $item->nombre))>{{ $item->nombre }}</option>
+                        <option value="{{ $item->nombre }}" data-padre="{{ $opcion->clave }}" @if ($item->tipo === 'otra') data-libre @endif @selected($especie === $opcion->clave && ($esLibre ? $item->tipo === 'otra' : filled($raza) && $delCatalogo?->nombre === $item->nombre))>{{ $item->nombre }}</option>
                     @endforeach
                 </optgroup>
             @endforeach
