@@ -28,9 +28,13 @@
             @endisset
             @isset($sexos)
                 <x-slot:filtros>
-                    <x-campo-filtro para="filtro-raza" etiqueta="Raza">
-                        <input id="filtro-raza" name="raza" type="search" value="{{ request()->query('raza') }}" maxlength="100" placeholder="Cualquier raza" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
-                    </x-campo-filtro>
+                    @if (! empty($razas))
+                        <x-filtro-select campo="raza" etiqueta="Raza" :opciones="$razas" todas="Todas las razas" />
+                    @else
+                        <x-campo-filtro para="filtro-raza" etiqueta="Raza">
+                            <input id="filtro-raza" name="raza" type="search" value="{{ request()->query('raza') }}" maxlength="100" placeholder="Cualquier raza" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+                        </x-campo-filtro>
+                    @endif
                     <x-filtro-select campo="sexo" etiqueta="Sexo" :opciones="collect($sexos)->mapWithKeys(fn (string $sexo): array => [$sexo => str($sexo)->replace('_', ' ')->ucfirst()->toString()])" />
                 </x-slot:filtros>
             @endisset
