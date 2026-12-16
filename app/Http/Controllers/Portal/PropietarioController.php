@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarPropietariosRequest;
 use App\Http\Requests\Portal\PropietarioRequest;
 use App\Models\Propietario;
 use App\Services\PropietarioService;
@@ -20,12 +21,14 @@ class PropietarioController extends Controller
      * Directorio de propietarios con búsqueda por código, nombre, apellido,
      * teléfono o correo. Excluye los duplicados ya fusionados.
      */
-    public function index(Request $request): View
+    /**
+     * Listado de propietarios sin fusionar con búsqueda, filtro de estado,
+     * orden y paginación, más el contexto común de listados.
+     */
+    public function index(FiltrarPropietariosRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
 
         $propietarios = Propietario::query()
             ->sinFusionar()
@@ -33,13 +36,23 @@ class PropietarioController extends Controller
                 'mascotas' => fn (Builder $query) => $query->where('mascota_propietario.estado', 'activo'),
             ])
             ->when($search !== '', fn (Builder $query) => $query->buscar($search))
-            ->orderBy('nombre')
-            ->orderBy('apellido')
-            ->paginate(15)
+            ->when($filtros['estado'], fn (Builder $query, string $estado) => $query->where('propietarios.estado', $estado))
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'nombre_desc' => $query->orderByDesc('propietarios.nombre')->orderByDesc('propietarios.apellido'),
+                'recientes' => $query->orderByDesc('propietarios.created_at'),
+                'codigo' => $query->orderBy('propietarios.codigo'),
+                default => $query->orderBy('propietarios.nombre')->orderBy('propietarios.apellido'),
+            })
+            ->orderBy('propietarios.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
-        $puedeEditar = $this->puedeEditar($request);
 
-        return view('portal.propietarios.index', compact('propietarios', 'search', 'puedeEditar'));
+        return view('portal.propietarios.index', [
+            ...$request->contextoVista(),
+            'propietarios' => $propietarios,
+            'search' => $search,
+            'puedeEditar' => $this->puedeEditar($request),
+        ]);
     }
 
     public function create(): View

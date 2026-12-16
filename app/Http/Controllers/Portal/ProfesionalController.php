@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarProfesionalesRequest;
 use App\Models\Especialidad;
 use App\Models\Profesional;
 use App\Rules\CorreoUsuarioDisponible;
+use App\Services\BusquedaTexto;
 use App\Services\UserService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -35,12 +37,14 @@ class ProfesionalController extends Controller
 
     public function __construct(private UserService $userService) {}
 
-    public function index(Request $request): View
+    /**
+     * Listado de profesionales con búsqueda (nombre, apellido, cédula o
+     * teléfono), filtros por especialidad y estado, orden y paginación.
+     */
+    public function index(FiltrarProfesionalesRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
 
         $profesionales = Profesional::query()
             ->with('especialidades:id,nombre')
@@ -48,20 +52,32 @@ class ProfesionalController extends Controller
                 'citas',
                 'horarios as horarios_activos_count' => fn (Builder $query) => $query->where('activo', true),
             ])
-            ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(function (Builder $query) use ($search): void {
-                    $query->where('nombre', 'like', "%{$search}%")
-                        ->orWhere('apellido', 'like', "%{$search}%")
-                        ->orWhere('cedula_profesional', 'like', "%{$search}%")
-                        ->orWhere('telefono', 'like', "%{$search}%");
-                });
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'profesionales.nombre',
+                'profesionales.apellido',
+                'profesionales.cedula_profesional',
+                'profesionales.telefono',
+            ], $search))
+            ->when($filtros['especialidad_id'], fn (Builder $query, int $especialidadId) => $query->whereHas(
+                'especialidades',
+                fn (Builder $especialidad) => $especialidad->whereKey($especialidadId),
+            ))
+            ->when($filtros['estado'], fn (Builder $query, string $estado) => $query->where('profesionales.estado', $estado))
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'nombre_desc' => $query->orderByDesc('profesionales.nombre')->orderByDesc('profesionales.apellido'),
+                'recientes' => $query->orderByDesc('profesionales.created_at'),
+                default => $query->orderBy('profesionales.nombre')->orderBy('profesionales.apellido'),
             })
-            ->orderBy('nombre')
-            ->orderBy('apellido')
-            ->paginate(15)
+            ->orderBy('profesionales.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
-        return view('portal.profesionales.index', compact('profesionales', 'search'));
+        return view('portal.profesionales.index', [
+            ...$request->contextoVista(),
+            'profesionales' => $profesionales,
+            'search' => $search,
+            'especialidades' => Especialidad::query()->orderBy('nombre')->get(['id', 'nombre']),
+        ]);
     }
 
     public function create(): View

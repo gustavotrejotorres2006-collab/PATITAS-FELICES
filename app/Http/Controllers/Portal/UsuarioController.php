@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CambiarEstadoUsuarioRequest;
+use App\Http\Requests\Portal\FiltrarUsuariosRequest;
 use App\Http\Requests\Portal\UsuarioRequest;
 use App\Models\Propietario;
 use App\Models\User;
+use App\Services\BusquedaTexto;
 use App\Services\UserService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -34,40 +35,36 @@ class UsuarioController extends Controller
     public function __construct(private UserService $userService) {}
 
     /**
-     * Listado paginado con búsqueda literal por nombre o correo y filtros por rol y estado.
+     * Listado paginado de cuentas del personal con búsqueda por nombre o
+     * correo, filtros por rol y estado, orden y el contexto común de listados.
      */
-    public function index(Request $request): View
+    public function index(FiltrarUsuariosRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-            'rol' => ['nullable', Rule::in(User::ROLES_PERSONAL)],
-            'estado' => ['nullable', Rule::in(self::ESTADOS)],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
-        $rol = $filters['rol'] ?? null;
-        $estado = $filters['estado'] ?? null;
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
+        $rol = $filtros['rol'];
+        $estado = $filtros['estado'];
 
         $usuarios = User::query()
             ->personal()
             ->with(['role:id,nombre,activo', 'profesional:id,user_id,estado'])
-            ->when($search !== '', function (Builder $query) use ($search): void {
-                $patron = '%'.Propietario::escaparLike($search).'%';
-
-                $query->where(fn (Builder $query) => $query
-                    ->whereRaw('users.name LIKE ? ESCAPE ?', [$patron, '\\'])
-                    ->orWhereRaw('users.email LIKE ? ESCAPE ?', [$patron, '\\']));
-            })
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, ['users.name', 'users.email'], $search))
             ->when($rol !== null, fn (Builder $query) => $query->whereHas(
                 'role',
                 fn (Builder $role) => $role->whereRaw('LOWER(roles.nombre) = ?', [strtolower($rol)]),
             ))
             ->when($estado !== null, fn (Builder $query) => $query->where('users.estado', $estado))
-            ->orderBy('name')
-            ->orderBy('id')
-            ->paginate(15)
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'nombre_desc' => $query->orderByDesc('users.name'),
+                'recientes' => $query->orderByDesc('users.created_at'),
+                default => $query->orderBy('users.name'),
+            })
+            ->orderBy('users.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
         return view('portal.usuarios.index', [
+            ...$request->contextoVista(),
             'usuarios' => $usuarios,
             'search' => $search,
             'rol' => $rol,
