@@ -32,30 +32,23 @@
             <h2 class="text-2xl font-bold text-primary">Cuentas del personal</h2>
             <p class="mt-1 text-on-surface-variant">Administra quién accede al portal. Las cuentas no se eliminan: desactívalas para retirar el acceso y conservar el historial. Las cuentas de veterinario se crean desde la <a href="{{ route('portal.profesionales.index') }}" class="font-semibold text-primary">ficha del profesional</a>.</p>
         </div>
-        <form method="GET" action="{{ route('portal.usuarios.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <label for="buscar-usuario" class="sr-only">Buscar usuarios</label>
-            <input id="buscar-usuario" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre o correo" class="{{ $claseFiltro }} flex-1">
-            <label for="filtro-rol" class="sr-only">Rol</label>
-            <select id="filtro-rol" name="rol" class="{{ $claseFiltro }}">
-                <option value="">Todos los roles</option>
-                @foreach ($roles as $opcionRol)
-                    <option value="{{ $opcionRol }}" @selected($rol === $opcionRol)>{{ $opcionRol }}</option>
-                @endforeach
-            </select>
-            <label for="filtro-estado" class="sr-only">Estado</label>
-            <select id="filtro-estado" name="estado" class="{{ $claseFiltro }}">
-                <option value="" @selected($estado === null)>Activos e inactivos</option>
-                <option value="activo" @selected($estado === 'activo')>Solo activos</option>
-                <option value="inactivo" @selected($estado === 'inactivo')>Solo inactivos</option>
-            </select>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Buscar
-            </button>
-            @if ($hayFiltros)
-                <a href="{{ route('portal.usuarios.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.usuarios.index')" id="usuarios" etiqueta="Buscar usuarios" placeholder="Nombre o correo" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$usuarios->total()">
+            <x-slot:categorias>
+                <x-pildoras-filtro campo="rol" :opciones="collect($roles)->mapWithKeys(fn (string $opcion): array => [$opcion => $opcion])" etiqueta="Roles" todas="Todos los roles" />
+            </x-slot:categorias>
+            <x-slot:conservar>
+                <input type="hidden" name="rol" value="{{ $rol }}">
+            </x-slot:conservar>
+            <x-slot:filtros>
+                <x-campo-filtro para="filtro-estado" etiqueta="Estado">
+                    <select id="filtro-estado" name="estado" class="{{ $claseFiltro }} w-full">
+                        <option value="" @selected($estado === null)>Activos e inactivos</option>
+                        <option value="activo" @selected($estado === 'activo')>Solo activos</option>
+                        <option value="inactivo" @selected($estado === 'inactivo')>Solo inactivos</option>
+                    </select>
+                </x-campo-filtro>
+            </x-slot:filtros>
+        </x-buscador>
 
         <div class="tarjeta-bento overflow-hidden">
             @forelse ($usuarios as $usuario)

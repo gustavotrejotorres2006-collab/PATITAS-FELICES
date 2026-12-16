@@ -27,17 +27,21 @@
         </div>
 
         <div class="flex flex-wrap gap-3">
-            <form method="GET" action="{{ route('portal.profesionales.index') }}" role="search" class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row">
-                <label for="buscar-profesional" class="sr-only">Buscar profesionales</label>
-                <input id="buscar-profesional" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, cédula o teléfono" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-                <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                    <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                    Buscar
-                </button>
-                @if ($search !== '')
-                    <a href="{{ route('portal.profesionales.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-                @endif
-            </form>
+            <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.profesionales.index')" id="profesionales" etiqueta="Buscar profesionales" placeholder="Nombre, cédula o teléfono" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$profesionales->total()" class="flex-1 basis-full">
+                @isset($especialidades)
+                    <x-slot:categorias>
+                        <x-pildoras-filtro campo="especialidad_id" :opciones="$especialidades" etiqueta="Especialidades" />
+                    </x-slot:categorias>
+                    <x-slot:conservar>
+                        <input type="hidden" name="especialidad_id" value="{{ request()->query('especialidad_id') }}">
+                    </x-slot:conservar>
+                @endisset
+                <x-slot:filtros>
+                    @isset($ordenes)
+                        <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                    @endisset
+                </x-slot:filtros>
+            </x-buscador>
             <a href="{{ route('portal.especialidades.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">clinical_notes</span>
                 Especialidades

@@ -30,34 +30,31 @@
             <p class="mt-1 text-on-surface-variant">Consulta las ventas por fecha y abre cada una para ver sus líneas, lotes y pagos.</p>
         </div>
 
-        <form method="GET" action="{{ route('portal.ventas.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 {{ $esAdministrador ? 'lg:grid-cols-[2fr_1fr_1fr_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]' }} lg:items-end">
-            @if ($esAdministrador)
-                <div class="flex min-w-0 flex-col gap-2">
-                    <label for="filtro-usuario" class="text-sm font-semibold text-primary">Usuario</label>
-                    <select id="filtro-usuario" name="usuario_id" class="{{ $claseFiltro }}">
-                        <option value="">Todos los usuarios</option>
-                        @foreach ($usuarios as $usuario)
-                            <option value="{{ $usuario->id }}" @selected($usuarioId === $usuario->id)>{{ $usuario->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            @endif
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="desde" class="text-sm font-semibold text-primary">Desde</label>
-                <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
-            </div>
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
-                <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
-            </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Filtrar
-            </button>
-            @if ($hayFiltros)
-                <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.ventas.index')" id="ventas" etiqueta="Buscar ventas" placeholder="Folio, cliente o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$ventas->total()">
+            <x-slot:filtros>
+                @foreach (['estado' => ['Estado', $estados ?? []], 'canal' => ['Canal', $canales ?? []]] as $campo => [$titulo, $valores])
+                    @if ($valores)
+                        <x-filtro-select :campo="$campo" :etiqueta="$titulo" :opciones="collect($valores)->mapWithKeys(fn (string $valor): array => [$valor => str($valor)->replace('_', ' ')->ucfirst()->toString()])" />
+                    @endif
+                @endforeach
+                @if ($esAdministrador)
+                    <x-campo-filtro para="filtro-usuario" etiqueta="Usuario">
+                        <select id="filtro-usuario" name="usuario_id" class="{{ $claseFiltro }}">
+                            <option value="">Todos los usuarios</option>
+                            @foreach ($usuarios as $usuario)
+                                <option value="{{ $usuario->id }}" @selected($usuarioId === $usuario->id)>{{ $usuario->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-campo-filtro>
+                @endif
+                <x-campo-filtro para="desde" etiqueta="Desde">
+                    <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+                <x-campo-filtro para="hasta" etiqueta="Hasta">
+                    <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+            </x-slot:filtros>
+        </x-buscador>
 
         <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($ventas->isEmpty())
