@@ -15,11 +15,15 @@ class Mascota extends Model
     use SoftDeletes;
 
     /**
-     * Especies que se pueden registrar para una mascota.
+     * Especies que se pueden registrar para una mascota. Corresponden a
+     * `especies.clave` del catálogo que carga `catalogo-inicial:cargar`.
      *
      * @var list<string>
      */
-    public const ESPECIES = ['perro', 'gato', 'ave', 'conejo', 'reptil', 'otro'];
+    public const ESPECIES = [
+        'perro', 'gato', 'ave', 'gallina', 'conejo', 'hamster', 'cobayo', 'huron', 'tortuga',
+        'reptil', 'pez', 'caballo', 'burro', 'cerdo', 'vaca', 'cabra', 'borrego', 'otro',
+    ];
 
     /**
      * Valores admitidos para el sexo de una mascota.
@@ -100,6 +104,42 @@ class Mascota extends Model
         'deleted_at' => 'datetime',
         'fusionado_at' => 'datetime',
     ];
+
+    /**
+     * Mantiene `especie_id` y `raza_id` en sincronía con los textos `especie`
+     * y `raza`, que siguen siendo la fuente que capturan los formularios. Una
+     * raza que no está en el catálogo de su especie (texto libre de «Otra
+     * raza») deja `raza_id` en null.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Mascota $mascota): void {
+            if ($mascota->isDirty('especie') || ($mascota->especie_id === null && filled($mascota->especie))) {
+                $mascota->especie_id = Especie::idPorClave($mascota->especie);
+            }
+
+            if ($mascota->isDirty(['especie', 'raza']) || ($mascota->raza_id === null && filled($mascota->raza))) {
+                $mascota->raza_id = Raza::idPorNombre($mascota->especie_id, $mascota->raza);
+            }
+        });
+    }
+
+    /**
+     * Especie del catálogo. No se llama `especie()` para no chocar con el
+     * atributo de texto `especie`.
+     */
+    public function especieCatalogo(): BelongsTo
+    {
+        return $this->belongsTo(Especie::class, 'especie_id');
+    }
+
+    /**
+     * Raza del catálogo (null si la raza se capturó como texto libre).
+     */
+    public function razaCatalogo(): BelongsTo
+    {
+        return $this->belongsTo(Raza::class, 'raza_id');
+    }
 
     public function validador(): BelongsTo
     {
