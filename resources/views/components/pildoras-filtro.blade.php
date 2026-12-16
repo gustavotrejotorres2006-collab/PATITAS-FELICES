@@ -19,9 +19,9 @@
     $lista = ['' => $todas] + collect($opciones)->all();
 @endphp
 
-{{-- La fila se desliza en horizontal en pantallas angostas en lugar de apilarse. --}}
+{{-- La fila se desliza en horizontal en pantallas angostas; en escritorio pasa a varias líneas. --}}
 <nav aria-label="{{ $etiqueta }}" {{ $attributes->class('min-w-0') }}>
-    <ul class="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:thin]">
+    <ul class="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] lg:[scrollbar-width:thin] lg:flex-wrap lg:overflow-visible">
         @foreach ($lista as $valor => $texto)
             @php($elegida = $actual === (string) $valor)
             <li class="shrink-0">

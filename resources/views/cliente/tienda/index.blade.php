@@ -65,7 +65,7 @@
 
         @if ($categorias->isNotEmpty())
             <nav aria-label="Categorías" class="flex min-w-0 flex-col gap-1">
-                <ul class="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:thin]">
+                <ul class="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] lg:[scrollbar-width:thin]">
                     <li class="shrink-0">
                         @include('cliente.tienda.partials.categoria', ['url' => $enlaceCategoria(null), 'texto' => 'Todo', 'elegida' => $categoriaActual === ''])
                     </li>
@@ -76,7 +76,7 @@
                     @endforeach
                 </ul>
                 @if ($categoriaRaiz && $categoriaRaiz->subcategorias->isNotEmpty())
-                    <ul class="-mx-1 flex gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:thin]" aria-label="Subcategorías de {{ $categoriaRaiz->nombre }}">
+                    <ul class="-mx-1 flex gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] lg:[scrollbar-width:thin]" aria-label="Subcategorías de {{ $categoriaRaiz->nombre }}">
                         @foreach ($categoriaRaiz->subcategorias as $sub)
                             <li class="shrink-0">
                                 <a href="{{ $enlaceCategoria($sub->slug) }}" @if ($categoriaActual === $sub->slug) aria-current="true" @endif class="inline-flex min-h-9 items-center rounded-full px-3 text-sm whitespace-nowrap {{ $categoriaActual === $sub->slug ? 'bg-secondary-container font-bold text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container-low' }}">{{ $sub->nombre }}</a>
@@ -89,7 +89,7 @@
 
         <div class="grid min-w-0 gap-4 {{ $hayPanel ? 'lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start' : '' }}">
             @if ($hayPanel)
-                <dialog x-ref="panel" x-on:close="alCerrar" x-on:click="clicFuera" class="panel-filtros lg:sticky! lg:top-20" aria-label="Filtros">
+                <dialog x-ref="panel" x-on:close="alCerrar" x-on:click="clicFuera" class="panel-filtros lg:sticky! lg:top-20 lg:max-h-[calc(100dvh-6rem)]! lg:overflow-y-auto!" aria-label="Filtros">
                     <div class="sticky top-0 z-10 flex items-center justify-between gap-3 bg-surface-container-lowest py-3 lg:hidden">
                         <p class="font-bold text-primary">Filtros</p>
                         <button type="button" x-on:click="cerrar" class="grid size-11 place-items-center rounded-full text-on-surface-variant hover:bg-surface-container-low">

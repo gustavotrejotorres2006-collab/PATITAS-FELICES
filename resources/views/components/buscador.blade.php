@@ -77,7 +77,7 @@
                         <span class="sr-only">Cerrar filtros</span>
                     </button>
                 </div>
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] lg:items-end">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] lg:items-end">
                     {{ $filtros }}
                     <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:col-span-2 lg:col-span-1 lg:justify-self-start">
                         Aplicar filtros
@@ -87,7 +87,7 @@
         @endif
     </form>
 
-    @if ($hayAlgo || $total !== null)
+    @if ($hayAlgo || $total)
         <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             @if ($total !== null)
                 <p class="text-sm text-on-surface-variant" role="status">{{ trans_choice('{0} Sin resultados|{1} 1 resultado|[2,*] :count resultados', $total, ['count' => \App\Services\FormatoNumero::cantidad($total)]) }}</p>
