@@ -131,3 +131,11 @@ it('la relevancia pone primero los nombres que empiezan por el término', functi
 
     expect(nombresTienda($this, ['buscar' => 'perro']))->toBe(['Perro de peluche', 'Arnés para perro']);
 });
+
+it('filtra solo por precio máximo, también con el mínimo vacío que envía el formulario', function (): void {
+    publicado(['nombre' => 'Barato', 'precio_venta' => '50.00']);
+    publicado(['nombre' => 'Caro', 'precio_venta' => '900.00']);
+
+    expect(nombresTienda($this, ['precio_max' => 100]))->toBe(['Barato'])
+        ->and(nombresTienda($this, ['precio_min' => '', 'precio_max' => 100]))->toBe(['Barato']);
+});

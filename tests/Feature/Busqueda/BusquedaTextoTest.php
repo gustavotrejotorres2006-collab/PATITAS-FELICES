@@ -6,6 +6,7 @@ use App\Services\BusquedaTexto;
 use Database\Factories\MascotaFactory;
 use Database\Factories\PropietarioFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
@@ -79,4 +80,19 @@ test('busca dentro de relaciones con restricción', function () {
 
     expect(BusquedaTexto::aplicar(Mascota::query(), $columnas, 'oscar')->count())->toBe(1)
         ->and(BusquedaTexto::aplicar(Mascota::query(), $columnas, 'oscarito')->count())->toBe(0);
+});
+
+test('resolver una conexión SQLite no la abre: la función se registra en la primera consulta', function () {
+    config(['database.connections.sqlite_perezosa' => [
+        'driver' => 'sqlite',
+        'database' => storage_path('framework/testing/no-existe-'.uniqid().'.sqlite'),
+        'prefix' => '',
+    ]]);
+
+    $conexion = DB::connection('sqlite_perezosa');
+
+    expect($conexion->getRawPdo())->toBeInstanceOf(Closure::class)
+        ->and(DB::selectOne("select pf_normalizar('Ñandú PÉREZ') as texto")->texto)->toBe('nandu perez');
+
+    DB::purge('sqlite_perezosa');
 });

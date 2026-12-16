@@ -4,7 +4,9 @@ namespace App\Http\Requests;
 
 use App\Services\BusquedaTexto;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -45,6 +47,24 @@ abstract class FiltrarListadoRequest extends FormRequest
             'page' => ['nullable', 'integer', 'min:1', 'max:'.self::PAGINA_MAXIMA],
             ...$this->reglasFiltros(),
         ];
+    }
+
+    /**
+     * Ante un filtro no válido regresa a la misma lista sin los parámetros
+     * rechazados (y en la página 1), con el mensaje de error; así no se vuelve
+     * a la página anterior ni se puede entrar en un ciclo de redirecciones.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        $invalidos = collect($validator->errors()->keys())
+            ->map(fn (string $campo): string => Str::before($campo, '.'))
+            ->unique()
+            ->values()
+            ->all();
+
+        $this->redirect = $this->fullUrlWithoutQuery([...$invalidos, 'page']);
+
+        parent::failedValidation($validator);
     }
 
     /**

@@ -146,20 +146,33 @@ class AppServiceProvider extends ServiceProvider
      * Registra en cada conexión SQLite la función que normaliza texto para la
      * búsqueda insensible a acentos y mayúsculas (`BusquedaTexto`). MariaDB y
      * MySQL no la necesitan: lo resuelve la colación `utf8mb4_unicode_ci`.
+     *
+     * Se registra justo antes de la primera consulta de cada PDO (y de nuevo si
+     * la conexión se reabre), sin abrir la conexión durante el arranque: así
+     * comandos como `package:discover` funcionan aunque no exista la base.
      */
     private function configureBusquedaSqlite(): void
     {
         Event::listen(function (ConnectionEstablished $event): void {
-            if ($event->connection->getDriverName() !== 'sqlite') {
+            $conexion = $event->connection;
+
+            if ($conexion->getDriverName() !== 'sqlite') {
                 return;
             }
 
-            $pdo = $event->connection->getPdo();
             $normalizar = fn (mixed $valor): ?string => $valor === null ? null : BusquedaTexto::normalizar((string) $valor);
+            $pdoRegistrado = null;
 
-            if ($pdo instanceof Sqlite) {
+            $conexion->beforeExecuting(function () use ($conexion, $normalizar, &$pdoRegistrado): void {
+                $pdo = $conexion->getPdo();
+
+                if ($pdo === $pdoRegistrado || ! $pdo instanceof Sqlite) {
+                    return;
+                }
+
                 $pdo->createFunction(BusquedaTexto::FUNCION_SQLITE, $normalizar, 1, Sqlite::DETERMINISTIC);
-            }
+                $pdoRegistrado = $pdo;
+            });
         });
     }
 

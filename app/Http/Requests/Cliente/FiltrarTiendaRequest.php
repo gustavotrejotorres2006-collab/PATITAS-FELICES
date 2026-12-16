@@ -39,7 +39,13 @@ class FiltrarTiendaRequest extends FiltrarListadoRequest
             'etapa' => ['nullable', Rule::in(Producto::ETAPAS_VIDA)],
             'tamano' => ['nullable', Rule::in(Producto::TAMANOS_MASCOTA)],
             'precio_min' => ['nullable', 'numeric', 'min:0', 'max:'.self::PRECIO_MAXIMO],
-            'precio_max' => ['nullable', 'numeric', 'min:0', 'max:'.self::PRECIO_MAXIMO, 'gte:precio_min'],
+            'precio_max' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:'.self::PRECIO_MAXIMO,
+                Rule::when(is_numeric($this->input('precio_min')), ['gte:precio_min']),
+            ],
             'disponible' => ['nullable', 'boolean'],
         ];
     }

@@ -145,3 +145,13 @@ test('usuarios: busca sin acentos y ordena por nombre descendente', function () 
 
     expect(nombresDelListado($this->get(route('portal.usuarios.index', ['buscar' => 'inigo perez'])), 'usuarios', 'name'))->toBe(['Íñigo Pérez']);
 });
+
+test('un filtro no válido regresa a la misma lista sin ese parámetro y conserva los demás', function () {
+    $respuesta = $this->actingAs($this->admin)
+        ->from(route('portal.propietarios.index'))
+        ->get(route('portal.mascotas.index', ['buscar' => 'max', 'especie' => 'dragon', 'page' => 3]));
+
+    $respuesta->assertSessionHasErrors('especie');
+
+    expect($respuesta->headers->get('Location'))->toBe(route('portal.mascotas.index', ['buscar' => 'max']));
+});
