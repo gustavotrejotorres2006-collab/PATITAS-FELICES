@@ -168,6 +168,7 @@ class CitaController extends Controller
         ) + [
             'especies' => Mascota::ESPECIES,
             'sexos' => Mascota::SEXOS,
+            'especiesCatalogo' => $mascotaService->especiesCatalogo(),
         ]);
     }
 

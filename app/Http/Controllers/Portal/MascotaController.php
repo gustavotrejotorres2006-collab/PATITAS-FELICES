@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\FiltrarMascotasRequest;
 use App\Http\Requests\Portal\MascotaRequest;
+use App\Models\Especie;
 use App\Models\Mascota;
 use App\Models\Propietario;
+use App\Models\Raza;
 use App\Services\BusquedaTexto;
 use App\Services\MascotaService;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,7 +65,13 @@ class MascotaController extends Controller
             'mascotas' => $mascotas,
             'search' => $search,
             'puedeEditar' => $this->puedeEditar($request),
-            'especies' => collect(Mascota::ESPECIES)->mapWithKeys(fn (string $clave): array => [$clave => ucfirst($clave)])->all(),
+            'especies' => Especie::query()->activas()->ordenadas()->pluck('nombre', 'clave')->all(),
+            'razas' => $filtros['especie'] === null ? [] : Raza::query()
+                ->activas()
+                ->ordenadas()
+                ->whereHas('especie', fn (Builder $especie) => $especie->where('clave', $filtros['especie']))
+                ->pluck('nombre', 'nombre')
+                ->all(),
             'sexos' => Mascota::SEXOS,
         ]);
     }
@@ -105,7 +113,10 @@ class MascotaController extends Controller
     {
         abort_if($mascota->estaFusionada(), 404);
 
-        return view('portal.mascotas.edit', compact('mascota'));
+        return view('portal.mascotas.edit', [
+            'mascota' => $mascota,
+            'especiesCatalogo' => $this->mascotaService->especiesCatalogo(),
+        ]);
     }
 
     /**
@@ -157,7 +168,10 @@ class MascotaController extends Controller
     {
         abort_if($propietario->estado !== 'activo', 404);
 
-        return view('portal.mascotas.create', compact('propietario'));
+        return view('portal.mascotas.create', [
+            'propietario' => $propietario,
+            'especiesCatalogo' => $this->mascotaService->especiesCatalogo(),
+        ]);
     }
 
     /**

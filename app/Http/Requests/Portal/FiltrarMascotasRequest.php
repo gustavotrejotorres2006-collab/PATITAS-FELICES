@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Portal;
 
 use App\Http\Requests\FiltrarListadoRequest;
+use App\Models\Especie;
 use App\Models\Mascota;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -43,7 +44,7 @@ class FiltrarMascotasRequest extends FiltrarListadoRequest
     protected function etiquetasChips(): array
     {
         return [
-            'especie' => ['Especie', fn (mixed $valor): string => ucfirst((string) $valor)],
+            'especie' => ['Especie', fn (mixed $valor): string => Especie::query()->where('clave', (string) $valor)->value('nombre') ?? ucfirst((string) $valor)],
             'raza' => 'Raza',
             'sexo' => ['Sexo', fn (mixed $valor): string => ucfirst(str_replace('_', ' ', (string) $valor))],
         ];

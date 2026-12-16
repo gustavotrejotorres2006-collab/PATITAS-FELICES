@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Cliente\StoreMascotaRequest;
 use App\Models\Mascota;
 use App\Services\AltaPropietarioPortalService;
+use App\Services\MascotaService;
 use App\Services\PortalClienteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,7 +48,7 @@ class MascotaController extends Controller
      * Formulario de alta. Sin fichas vinculadas no hay dónde registrarla y se
      * vuelve al inicio, donde el cliente puede registrar o vincular su ficha.
      */
-    public function create(Request $request): View|RedirectResponse
+    public function create(Request $request, MascotaService $mascotaService): View|RedirectResponse
     {
         $fichas = $this->portalCliente->fichas($request->user());
 
@@ -61,6 +62,7 @@ class MascotaController extends Controller
             'fichas' => $fichas,
             'especies' => Mascota::ESPECIES,
             'sexos' => Mascota::SEXOS,
+            'especiesCatalogo' => $mascotaService->especiesCatalogo(),
         ]);
     }
 
