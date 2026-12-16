@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarPedidosRequest;
 use App\Models\Pedido;
 use App\Services\PedidoService;
 use Illuminate\Http\RedirectResponse;
@@ -13,10 +14,12 @@ class PedidoController extends Controller
 {
     public function __construct(private PedidoService $pedidoService) {}
 
-    public function index(): View
+    public function index(FiltrarPedidosRequest $request): View
     {
         return view('portal.pedidos.index', [
-            'pedidos' => $this->pedidoService->listarParaPersonal(),
+            ...$request->contextoVista(),
+            'estados' => FiltrarPedidosRequest::ESTADOS,
+            'pedidos' => $this->pedidoService->listarParaPersonal($request->filtros()),
         ]);
     }
 

@@ -51,6 +51,54 @@ class InventarioService
      */
     public const MAX_LINEAS_COMPRA = 25;
 
+    /**
+     * Productos del listado de inventario con su existencia vigente
+     * (`stock_actual`, lotes disponibles y sin caducar) y filtros opcionales ya
+     * validados: `buscar` (código, código de barras o nombre, sin acentos),
+     * `categoria_id`, `estado`, `existencias` (sin_existencias, bajo_minimo,
+     * disponible), `tienda` (publicado, no_publicado), `orden` y `por_pagina`.
+     *
+     * @param  array{buscar?: string, categoria_id?: ?int, estado?: ?string, existencias?: ?string, tienda?: ?string, orden?: ?string, por_pagina?: int}  $filtros
+     * @return LengthAwarePaginator<int, Producto>
+     */
+    public function listarProductos(array $filtros = []): LengthAwarePaginator
+    {
+        $existencia = LoteInventario::query()
+            ->vigente()
+            ->whereColumn('lotes_inventario.producto_id', 'productos.id')
+            ->selectRaw('COALESCE(SUM(lotes_inventario.cantidad_disponible), 0)');
+
+        return Producto::query()
+            ->with(['categoria:id,nombre', 'vacuna:id,nombre'])
+            ->withSum([
+                'lotes as stock_actual' => fn (Builder $query) => $query->vigente(),
+            ], 'cantidad_disponible')
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'productos.codigo',
+                'productos.codigo_barras',
+                'productos.nombre',
+            ], $filtros['buscar'] ?? ''))
+            ->when($filtros['categoria_id'] ?? null, fn (Builder $query, int $categoriaId) => $query->where('productos.categoria_id', $categoriaId))
+            ->when($filtros['estado'] ?? null, fn (Builder $query, string $estado) => $query->where('productos.estado', $estado))
+            ->when($filtros['tienda'] ?? null, fn (Builder $query, string $tienda) => $query->where('productos.publicado_tienda', $tienda === 'publicado'))
+            ->when($filtros['existencias'] ?? null, fn (Builder $query, string $estado) => match ($estado) {
+                'sin_existencias' => $query->where($existencia, '<=', 0),
+                'bajo_minimo' => $query->where($existencia, '>', 0)
+                    ->whereRaw('('.$existencia->toSql().') <= productos.stock_minimo', $existencia->getBindings()),
+                default => $query->where($existencia, '>', 0),
+            })
+            ->tap(fn (Builder $query) => match ($filtros['orden'] ?? null) {
+                'nombre_desc' => $query->orderByDesc('productos.nombre'),
+                'existencias_asc' => $query->orderBy('stock_actual'),
+                'existencias_desc' => $query->orderByDesc('stock_actual'),
+                'recientes' => $query->orderByDesc('productos.created_at'),
+                default => $query->orderBy('productos.nombre'),
+            })
+            ->orderBy('productos.id')
+            ->paginate($filtros['por_pagina'] ?? 15)
+            ->withQueryString();
+    }
+
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
 
     /**

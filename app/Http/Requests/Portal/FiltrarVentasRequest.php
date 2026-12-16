@@ -2,36 +2,84 @@
 
 namespace App\Http\Requests\Portal;
 
+use App\Http\Requests\FiltrarListadoRequest;
+use App\Models\User;
+use App\Services\VentaService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
- * Valida los filtros del listado de ventas: usuario (solo lo aplica el
- * Administrador) y rango de fechas de la venta (`Y-m-d`, ambos opcionales;
- * `hasta` no puede ser anterior a `desde`).
+ * Filtros del listado de ventas: búsqueda por folio o cliente; usuario (solo lo
+ * aplica el Administrador: `VentaService::listar()` limita al resto a sus
+ * propias ventas), estado, canal y rango de fechas; orden y paginación.
  */
-class FiltrarVentasRequest extends FormRequest
+class FiltrarVentasRequest extends FiltrarListadoRequest
 {
-    /**
-     * La autorización por rol la aplica `RoleMiddleware` en la ruta.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    protected function reglasFiltros(): array
     {
         return [
             'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'estado' => ['nullable', Rule::in(self::ESTADOS)],
+            'canal' => ['nullable', Rule::in(self::CANALES)],
             'desde' => ['nullable', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function ordenes(): array
+    {
+        return [
+            'recientes' => 'Más recientes',
+            'antiguas' => 'Más antiguas',
+            'total_desc' => 'Mayor total',
+            'total_asc' => 'Menor total',
+        ];
+    }
+
+    /**
+     * @return array<string, string|array{0: string, 1: callable(mixed): ?string}>
+     */
+    protected function etiquetasChips(): array
+    {
+        return [
+            'usuario_id' => ['Vendedor', fn (mixed $valor): ?string => $this->user()?->esAdministrador() ? User::query()->whereKey((int) $valor)->value('name') : null],
+            'estado' => ['Estado', fn (mixed $valor): string => ucfirst(str_replace('_', ' ', (string) $valor))],
+            'canal' => ['Canal', fn (mixed $valor): string => $valor === 'en_linea' ? 'En línea' : 'Mostrador'],
+            'desde' => 'Desde',
+            'hasta' => 'Hasta',
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filtros
+     * @return array<string, mixed>
+     */
+    protected function convertirFiltros(array $filtros): array
+    {
+        return [
+            ...$filtros,
+            'usuario_id' => $filtros['usuario_id'] === null ? null : (int) $filtros['usuario_id'],
+            'desde' => $this->fecha($filtros['desde']),
+            'hasta' => $this->fecha($filtros['hasta']),
+        ];
+    }
+
+    /**
+     * Estados de venta que admite el filtro.
+     */
+    public const ESTADOS = [VentaService::ESTADO_PAGADA, VentaService::ESTADO_DEVUELTA_PARCIAL, VentaService::ESTADO_DEVUELTA];
+
+    /**
+     * Canales de venta que admite el filtro.
+     */
+    public const CANALES = ['mostrador', 'en_linea'];
 
     /**
      * @return array<string, string>
@@ -46,28 +94,10 @@ class FiltrarVentasRequest extends FormRequest
     }
 
     /**
-     * Filtros validados para `VentaService::listar()`.
-     *
-     * @return array{usuario_id: ?int, desde: ?CarbonImmutable, hasta: ?CarbonImmutable}
+     * Convierte una fecha validada (`Y-m-d`) al inicio del día.
      */
-    public function filtros(): array
+    private function fecha(mixed $valor): ?CarbonImmutable
     {
-        $usuarioId = $this->validated('usuario_id');
-
-        return [
-            'usuario_id' => filled($usuarioId) ? (int) $usuarioId : null,
-            'desde' => $this->fecha('desde'),
-            'hasta' => $this->fecha('hasta'),
-        ];
-    }
-
-    /**
-     * Convierte el campo validado en una fecha al inicio del día.
-     */
-    private function fecha(string $campo): ?CarbonImmutable
-    {
-        $valor = $this->validated($campo);
-
         return filled($valor) ? CarbonImmutable::createFromFormat('!Y-m-d', (string) $valor) : null;
     }
 }
