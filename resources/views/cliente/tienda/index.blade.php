@@ -1,76 +1,154 @@
-@extends('layouts.cliente')
+{{--
+    Catálogo de la tienda del cliente: buscador, categorías, filtros, orden y resultados.
 
-@use('App\Services\Dinero')
-@use('Illuminate\Support\Facades\Storage')
+    Variables: $productos (paginador) y $existencias (milésimas por id). Las demás son
+    opcionales y cada bloque aparece solo cuando llegan:
+    - $categorias: categorías raíz (nombre, slug) con `subcategorias`.
+    - $especies, $marcas, $etapas, $tamanos: [valor => etiqueta].
+    - $chips, $urlLimpiar, $ordenes, $orden: contexto de FiltrarListadoRequest.
+
+    Parámetros de la consulta: buscar, categoria (slug), especie, marca, etapa,
+    tamano, precio_min, precio_max, disponible y orden.
+--}}
+@extends('layouts.cliente')
 
 @section('title', 'Tienda en línea')
 @section('page-heading', 'Tienda en línea')
 
+@php
+    $categorias = collect($categorias ?? []);
+    $especies = $especies ?? [];
+    $marcas = $marcas ?? [];
+    $etapas = $etapas ?? [];
+    $tamanos = $tamanos ?? [];
+    $ordenes = $ordenes ?? [];
+    $orden = $orden ?? null;
+    $chips = $chips ?? [];
+    $urlLimpiar = $urlLimpiar ?? route('cliente.tienda.index');
+    $termino = (string) request()->query('buscar', '');
+    $categoriaActual = (string) request()->query('categoria', '');
+    $categoriaRaiz = $categorias->first(fn ($raiz): bool => $raiz->slug === $categoriaActual
+        || $raiz->subcategorias->contains('slug', $categoriaActual));
+    $hayPanel = $especies || $marcas || $etapas || $tamanos;
+    $hayFiltros = count($chips) > 0 || $termino !== '' || $categoriaActual !== '';
+    $numeroFiltros = collect($chips)->reject(fn (array $chip): bool => in_array($chip['campo'] ?? '', ['buscar', 'categoria'], true))->count();
+    $enlaceCategoria = fn (?string $slug): string => request()->fullUrlWithQuery(['categoria' => $slug, 'page' => null]);
+@endphp
+
 @section('content')
-    <div class="flex flex-col gap-6">
-        <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div class="flex flex-col gap-2">
-                <p class="max-w-2xl leading-7 text-on-surface-variant">Productos para el cuidado de tus mascotas, listos para recoger en recepción.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+    {{--
+        Los filtros y el orden quedan fuera del <form> (las tarjetas traen el suyo) y se
+        le asocian con el atributo `form`.
+    --}}
+    <div x-data="panelFiltros" class="flex min-w-0 flex-col gap-4">
+        {{-- Buscador protagonista, con acceso al carrito y a los pedidos. --}}
+        <div class="tarjeta-bento flex min-w-0 flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4">
+            <form id="tienda-filtros" method="GET" action="{{ route('cliente.tienda.index') }}" role="search" class="flex min-w-0 flex-1 gap-2">
+                @if ($categoriaActual !== '')
+                    <input type="hidden" name="categoria" value="{{ $categoriaActual }}">
+                @endif
+                <label for="tienda-buscar" class="sr-only">Buscar productos en la tienda</label>
+                <input id="tienda-buscar" name="buscar" type="search" value="{{ $termino }}" maxlength="100" placeholder="Busca alimento, juguetes, medicamentos…" class="campo min-h-12 w-0 min-w-0 flex-1 rounded-full px-5 py-3">
+                <button type="submit" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-4 font-semibold text-on-primary hover:bg-primary sm:px-6">
+                    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                    <span class="sr-only sm:not-sr-only">Buscar</span>
+                </button>
+            </form>
+            <div class="flex shrink-0 flex-wrap gap-2">
+                <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">
                     <span class="material-symbols-outlined text-xl" aria-hidden="true">shopping_cart</span>
                     Carrito
                 </a>
-                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                    Mis pedidos
-                </a>
+                <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Mis pedidos</a>
             </div>
-        </header>
+        </div>
 
-        @if ($productos->isEmpty())
-            <section class="tarjeta-bento p-6 text-center">
-                <p class="font-semibold text-on-surface">Aún no hay productos publicados.</p>
-                <p class="mt-2 text-sm text-on-surface-variant">Vuelve pronto para consultar el catálogo.</p>
-            </section>
-        @else
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($productos as $producto)
-                    @php($existencia = $existencias[$producto->id] ?? 0)
-                    <article class="tarjeta-bento flex min-w-0 flex-col overflow-hidden">
-                        <a href="{{ route('cliente.tienda.show', $producto) }}" class="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                            @if ($producto->foto_path)
-                                <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="" loading="lazy" class="aspect-[4/3] w-full bg-surface-container-low object-cover">
-                            @else
-                                <div class="grid aspect-[4/3] place-items-center bg-surface-container-low text-primary" aria-hidden="true">
-                                    <span class="material-symbols-outlined text-5xl">inventory_2</span>
-                                </div>
-                            @endif
-                            <div class="flex flex-1 flex-col gap-2 p-4">
-                                @if ($producto->categoria)
-                                    <span class="text-xs font-bold uppercase tracking-wide text-secondary">{{ $producto->categoria->nombre }}</span>
-                                @endif
-                                <h2 class="text-lg font-bold text-primary group-hover:underline">{{ $producto->nombre }}</h2>
-                                <p class="line-clamp-3 text-sm leading-6 text-on-surface-variant">{{ $producto->descripcion_tienda }}</p>
-                                <p class="mt-auto pt-2 text-lg font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
-                            </div>
-                        </a>
-                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-outline-variant/40 px-4 py-3">
-                            <span class="min-w-0 text-sm {{ $existencia > 0 ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
-                                {{ $existencia > 0 ? 'Disponible para recoger' : 'Agotado' }}
-                            </span>
-                            @if ($existencia > 0)
-                                <form method="POST" action="{{ route('cliente.carrito.store') }}" class="shrink-0">
-                                    @csrf
-                                    <input type="hidden" name="producto_id" value="{{ $producto->id }}">
-                                    <input type="hidden" name="cantidad" value="1">
-                                    <button type="submit" class="inline-flex min-h-10 items-center gap-1 rounded-full bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">
-                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
-                                        Agregar
-                                    </button>
-                                </form>
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-
-            <div>{{ $productos->links() }}</div>
+        @if ($categorias->isNotEmpty())
+            <nav aria-label="Categorías" class="flex min-w-0 flex-col gap-1">
+                <ul class="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:thin]">
+                    <li class="shrink-0">
+                        @include('cliente.tienda.partials.categoria', ['url' => $enlaceCategoria(null), 'texto' => 'Todo', 'elegida' => $categoriaActual === ''])
+                    </li>
+                    @foreach ($categorias as $raiz)
+                        <li class="shrink-0">
+                            @include('cliente.tienda.partials.categoria', ['url' => $enlaceCategoria($raiz->slug), 'texto' => $raiz->nombre, 'elegida' => $categoriaRaiz?->slug === $raiz->slug])
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($categoriaRaiz && $categoriaRaiz->subcategorias->isNotEmpty())
+                    <ul class="-mx-1 flex gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:thin]" aria-label="Subcategorías de {{ $categoriaRaiz->nombre }}">
+                        @foreach ($categoriaRaiz->subcategorias as $sub)
+                            <li class="shrink-0">
+                                <a href="{{ $enlaceCategoria($sub->slug) }}" @if ($categoriaActual === $sub->slug) aria-current="true" @endif class="inline-flex min-h-9 items-center rounded-full px-3 text-sm whitespace-nowrap {{ $categoriaActual === $sub->slug ? 'bg-secondary-container font-bold text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container-low' }}">{{ $sub->nombre }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </nav>
         @endif
+
+        <div class="grid min-w-0 gap-4 {{ $hayPanel ? 'lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start' : '' }}">
+            @if ($hayPanel)
+                <dialog x-ref="panel" x-on:close="alCerrar" x-on:click="clicFuera" class="panel-filtros lg:sticky! lg:top-20" aria-label="Filtros">
+                    <div class="sticky top-0 z-10 flex items-center justify-between gap-3 bg-surface-container-lowest py-3 lg:hidden">
+                        <p class="font-bold text-primary">Filtros</p>
+                        <button type="button" x-on:click="cerrar" class="grid size-11 place-items-center rounded-full text-on-surface-variant hover:bg-surface-container-low">
+                            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                            <span class="sr-only">Cerrar filtros</span>
+                        </button>
+                    </div>
+                    @include('cliente.tienda.partials.filtros')
+                </dialog>
+            @endif
+
+            <div class="flex min-w-0 flex-col gap-4">
+                <div class="flex min-w-0 flex-wrap items-center justify-between gap-3">
+                    <p class="text-sm font-semibold text-on-surface-variant" role="status">
+                        {{ trans_choice('{0} Sin resultados|{1} 1 producto|[2,*] :count productos', $productos->total(), ['count' => $productos->total()]) }}
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if ($hayPanel)
+                            <button type="button" x-on:click="abrir" aria-haspopup="dialog" class="inline-flex min-h-11 items-center gap-1 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary lg:hidden">
+                                Filtros
+                                @if ($numeroFiltros > 0)
+                                    <span class="grid min-w-5 place-items-center rounded-full bg-primary-container px-1 text-xs leading-5 text-on-primary">{{ $numeroFiltros }}</span>
+                                @endif
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">expand_more</span>
+                            </button>
+                        @endif
+                        @if ($ordenes)
+                            <label for="tienda-orden" class="sr-only">Ordenar por</label>
+                            <select id="tienda-orden" form="tienda-filtros" name="orden" x-on:change="enviar" class="campo min-h-11 max-w-full rounded-full py-2 pr-9 pl-4 text-sm">
+                                @foreach ($ordenes as $valor => $texto)
+                                    <option value="{{ $valor }}" @selected($orden === $valor)>{{ $texto }}</option>
+                                @endforeach
+                            </select>
+                        @endif
+                    </div>
+                </div>
+
+                <x-chips-activos :chips="$chips" :url-limpiar="$urlLimpiar" />
+
+                @if ($productos->isEmpty())
+                    <section class="tarjeta-bento">
+                        @if ($hayFiltros)
+                            <x-sin-resultados titulo="No encontramos productos" mensaje="Revisa la ortografía, usa menos palabras o quita algún filtro." :url-limpiar="$urlLimpiar" />
+                        @else
+                            <x-sin-resultados titulo="Aún no hay productos publicados." mensaje="Vuelve pronto para consultar el catálogo." icono="inventory_2" />
+                        @endif
+                    </section>
+                @else
+                    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 {{ $hayPanel ? 'xl:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-4' }}">
+                        @foreach ($productos as $producto)
+                            <li class="min-w-0">
+                                @include('cliente.tienda.partials.tarjeta', ['producto' => $producto, 'existencia' => $existencias[$producto->id] ?? 0])
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <div class="mt-6">{{ $productos->links() }}</div>
+                @endif
+            </div>
+        </div>
     </div>
 @endsection

@@ -5,43 +5,67 @@
 
 @section('title', $producto->nombre)
 
+@php
+    $categoria = $producto->categoria;
+    $padre = $categoria?->relationLoaded('padre') ? $categoria->getRelation('padre') : null;
+    $marca = $producto->relationLoaded('marca') ? $producto->getRelation('marca')?->nombre : null;
+    $atributos = $producto->getAttributes();
+    $caracteristicas = array_filter([
+        'Marca' => $marca,
+        'Presentación' => $atributos['presentacion'] ?? null,
+        'Para' => $producto->relationLoaded('especies') ? $producto->getRelation('especies')->pluck('nombre')->join(', ') : null,
+        'Etapa de vida' => isset($atributos['etapa_vida']) ? str($atributos['etapa_vida'])->ucfirst()->toString() : null,
+        'Tamaño de mascota' => isset($atributos['tamano_mascota']) ? str($atributos['tamano_mascota'])->ucfirst()->toString() : null,
+        'Categoría' => $categoria?->nombre,
+    ]);
+@endphp
+
 @section('content')
-    <div class="flex flex-col gap-6">
+    <div class="flex min-w-0 flex-col gap-4">
         <nav aria-label="Ruta de navegación" class="text-sm text-on-surface-variant">
-            <a href="{{ route('cliente.tienda.index') }}" class="font-semibold text-primary hover:underline">Tienda</a>
-            <span aria-hidden="true"> / </span>
-            <span>{{ $producto->nombre }}</span>
+            <ol class="flex min-w-0 flex-wrap items-center gap-x-2">
+                <li><a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-9 items-center font-semibold text-primary hover:underline">Tienda</a></li>
+                @foreach (array_filter([$padre, $categoria]) as $nivel)
+                    @if (isset($nivel->getAttributes()['slug']))
+                        <li aria-hidden="true">/</li>
+                        <li><a href="{{ route('cliente.tienda.index', ['categoria' => $nivel->slug]) }}" class="inline-flex min-h-9 items-center font-semibold text-primary hover:underline">{{ $nivel->nombre }}</a></li>
+                    @endif
+                @endforeach
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" class="min-w-0 break-words">{{ $producto->nombre }}</li>
+            </ol>
         </nav>
 
-        <article class="tarjeta-bento grid overflow-hidden md:grid-cols-2">
-            @if ($producto->foto_path)
-                <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="Fotografía de {{ $producto->nombre }}" class="max-h-[34rem] min-h-64 w-full bg-surface-container-low object-contain">
-            @else
-                <div class="grid min-h-64 place-items-center bg-surface-container-low text-primary" aria-hidden="true">
-                    <span class="material-symbols-outlined text-6xl">inventory_2</span>
-                </div>
-            @endif
-
-            <div class="flex flex-col gap-5 p-5 sm:p-8">
-                @if ($producto->categoria)
-                    <p class="text-sm font-bold uppercase tracking-wide text-secondary">{{ $producto->categoria->nombre }}</p>
+        <article class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+            <div class="tarjeta-bento overflow-hidden">
+                @if ($producto->foto_path)
+                    <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="Fotografía de {{ $producto->nombre }}" class="max-h-[32rem] min-h-64 w-full bg-surface-container-low object-contain">
+                @else
+                    <div class="grid min-h-64 place-items-center bg-surface-container-low text-primary lg:min-h-96" aria-hidden="true">
+                        <span class="material-symbols-outlined text-6xl">inventory_2</span>
+                    </div>
                 @endif
-                <h1 class="text-3xl font-bold tracking-tight text-primary">{{ $producto->nombre }}</h1>
-                <p class="text-2xl font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} MXN</p>
-                <p class="whitespace-pre-line leading-7 text-on-surface-variant">{{ $producto->descripcion_tienda }}</p>
+            </div>
+
+            <div class="tarjeta-bento flex min-w-0 flex-col gap-4 p-5 sm:p-6">
+                @if ($marca)
+                    <p class="text-sm font-semibold text-on-surface-variant">{{ $marca }}</p>
+                @endif
+                <h1 class="text-balance break-words text-2xl font-bold tracking-tight text-primary">{{ $producto->nombre }}</h1>
+                <p class="text-3xl font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} <span class="text-base font-semibold text-on-surface-variant">MXN</span></p>
                 <p class="text-sm {{ $existencia > 0 ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
                     {{ $existencia > 0 ? 'Disponible para recoger en recepción.' : 'Por el momento no hay existencias disponibles.' }}
                 </p>
 
                 @if ($existencia > 0)
-                    <form method="POST" action="{{ route('cliente.carrito.store') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <form method="POST" action="{{ route('cliente.carrito.store') }}" class="flex flex-col gap-3">
                         @csrf
                         <input type="hidden" name="producto_id" value="{{ $producto->id }}">
-                        <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-3">
                             <label for="cantidad" class="text-sm font-semibold text-on-surface">Cantidad</label>
-                            <input id="cantidad" name="cantidad" type="number" min="0.001" max="{{ min(9999.999, $existencia / 1000) }}" step="0.001" value="{{ min(1, $existencia / 1000) }}" required class="campo min-h-11 w-32 px-3 py-2">
+                            <input id="cantidad" name="cantidad" type="number" min="0.001" max="{{ min(9999.999, $existencia / 1000) }}" step="0.001" value="{{ min(1, $existencia / 1000) }}" required class="campo min-h-11 w-28 px-3 py-2">
                         </div>
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 font-semibold text-on-primary hover:bg-primary/90">
+                        <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">
                             <span class="material-symbols-outlined text-xl" aria-hidden="true">add_shopping_cart</span>
                             Agregar al carrito
                         </button>
@@ -49,10 +73,34 @@
                 @endif
 
                 <div class="flex flex-wrap gap-2 border-t border-outline-variant/40 pt-4">
-                    <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">Ver carrito</a>
-                    <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold text-primary hover:underline">Mis pedidos</a>
+                    <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Ver carrito</a>
+                    <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-primary hover:underline">Mis pedidos</a>
                 </div>
             </div>
         </article>
+
+        @if (filled($producto->descripcion_tienda) || $caracteristicas)
+            <section class="tarjeta-bento grid min-w-0 gap-6 p-5 sm:p-6 lg:grid-cols-2">
+                @if (filled($producto->descripcion_tienda))
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-bold text-primary">Descripción</h2>
+                        <p class="mt-2 whitespace-pre-line break-words leading-7 text-on-surface-variant">{{ $producto->descripcion_tienda }}</p>
+                    </div>
+                @endif
+                @if ($caracteristicas)
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-bold text-primary">Características</h2>
+                        <dl class="mt-2 divide-y divide-outline-variant/40 text-sm">
+                            @foreach ($caracteristicas as $nombre => $dato)
+                                <div class="flex justify-between gap-4 py-2">
+                                    <dt class="text-on-surface-variant">{{ $nombre }}</dt>
+                                    <dd class="min-w-0 text-right font-semibold break-words text-on-surface">{{ $dato }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </div>
+                @endif
+            </section>
+        @endif
     </div>
 @endsection
