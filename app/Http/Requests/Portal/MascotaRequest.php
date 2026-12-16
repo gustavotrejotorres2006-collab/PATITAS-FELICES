@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Portal;
 
 use App\Models\Mascota;
+use App\Rules\RazaDeEspecie;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -44,7 +45,7 @@ class MascotaRequest extends FormRequest
         return [
             "{$prefijo}nombre" => ['required', 'string', 'max:255'],
             "{$prefijo}especie" => ['required', 'string', Rule::in(Mascota::ESPECIES)],
-            "{$prefijo}raza" => ['nullable', 'string', 'max:255'],
+            "{$prefijo}raza" => ['nullable', 'string', 'max:255', new RazaDeEspecie("{$prefijo}especie")],
             "{$prefijo}sexo" => ['nullable', Rule::in(Mascota::SEXOS)],
             "{$prefijo}fecha_nacimiento" => ['nullable', 'date', 'before_or_equal:today'],
             "{$prefijo}color" => ['nullable', 'string', 'max:255'],

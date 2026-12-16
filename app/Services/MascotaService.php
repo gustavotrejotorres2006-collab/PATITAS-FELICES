@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Especie;
 use App\Models\Mascota;
 use App\Models\Propietario;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -14,6 +16,22 @@ use Illuminate\Validation\ValidationException;
 class MascotaService
 {
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
+
+    /**
+     * Especies activas en orden, con sus razas activas, para el select de raza
+     * dependiente de la especie en los formularios de mascota. La raza de tipo
+     * `otra` («Otra raza») indica que se escriba la raza como texto libre.
+     *
+     * @return Collection<int, Especie>
+     */
+    public function especiesCatalogo(): Collection
+    {
+        return Especie::query()
+            ->activas()
+            ->ordenadas()
+            ->with(['razas' => fn (HasMany $query) => $query->activas()->ordenadas()->select(['id', 'especie_id', 'nombre', 'tipo', 'orden'])])
+            ->get(['id', 'clave', 'nombre', 'orden']);
+    }
 
     /**
      * @param  array<string, mixed>  $data

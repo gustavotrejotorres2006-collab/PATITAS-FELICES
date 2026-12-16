@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarEspecialidadesRequest;
 use App\Models\Especialidad;
+use App\Services\BusquedaTexto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,21 +14,33 @@ use Illuminate\View\View;
 
 class EspecialidadController extends Controller
 {
-    public function index(Request $request): View
+    /**
+     * Catálogo de especialidades con búsqueda por nombre o descripción,
+     * filtro de estado, orden y paginación.
+     */
+    public function index(FiltrarEspecialidadesRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
 
         $especialidades = Especialidad::query()
             ->withCount('profesionales')
-            ->when($search !== '', fn (Builder $query) => $query->where('nombre', 'like', "%{$search}%"))
-            ->orderBy('nombre')
-            ->paginate(15)
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, ['especialidades.nombre', 'especialidades.descripcion'], $search))
+            ->when($filtros['estado'] === 'activos', fn (Builder $query) => $query->where('especialidades.activo', true))
+            ->when($filtros['estado'] === 'inactivos', fn (Builder $query) => $query->where('especialidades.activo', false))
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'profesionales' => $query->orderByDesc('profesionales_count'),
+                default => $query->orderBy('especialidades.nombre'),
+            })
+            ->orderBy('especialidades.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
-        return view('portal.especialidades.index', compact('especialidades', 'search'));
+        return view('portal.especialidades.index', [
+            ...$request->contextoVista(),
+            'especialidades' => $especialidades,
+            'search' => $search,
+        ]);
     }
 
     public function create(): View

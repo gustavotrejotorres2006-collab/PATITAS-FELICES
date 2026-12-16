@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CategoriaServicioRequest;
+use App\Http\Requests\Portal\FiltrarCategoriasServicioRequest;
 use App\Models\CategoriaServicio;
-use App\Models\Propietario;
+use App\Services\BusquedaTexto;
 use App\Services\CategoriaServicioService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -21,26 +21,30 @@ class CategoriaServicioController extends Controller
     public function __construct(private CategoriaServicioService $categoriaServicioService) {}
 
     /**
-     * Listado paginado con búsqueda literal por nombre y número de servicios.
+     * Catálogo de categorías de servicio con búsqueda por nombre, orden y
+     * paginación.
      */
-    public function index(Request $request): View
+    public function index(FiltrarCategoriasServicioRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
 
         $categorias = CategoriaServicio::query()
             ->withCount('servicios')
-            ->when($search !== '', fn (Builder $query) => $query->whereRaw(
-                'categorias_servicio.nombre LIKE ? ESCAPE ?',
-                ['%'.Propietario::escaparLike($search).'%', '\\'],
-            ))
-            ->orderBy('nombre')
-            ->paginate(15)
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, ['categorias_servicio.nombre'], $search))
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'servicios' => $query->orderByDesc('servicios_count'),
+                default => $query->orderBy('categorias_servicio.nombre'),
+            })
+            ->orderBy('categorias_servicio.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
-        return view('portal.categorias-servicio.index', compact('categorias', 'search'));
+        return view('portal.categorias-servicio.index', [
+            ...$request->contextoVista(),
+            'categorias' => $categorias,
+            'search' => $search,
+        ]);
     }
 
     public function create(): View

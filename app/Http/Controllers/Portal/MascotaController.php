@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarMascotasRequest;
 use App\Http\Requests\Portal\MascotaRequest;
+use App\Models\Especie;
 use App\Models\Mascota;
 use App\Models\Propietario;
+use App\Models\Raza;
+use App\Services\BusquedaTexto;
 use App\Services\MascotaService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,42 +21,59 @@ class MascotaController extends Controller
 {
     public function __construct(private MascotaService $mascotaService) {}
 
-    public function index(Request $request): View
+    /**
+     * Listado de mascotas sin fusionar con búsqueda (código, nombre, especie,
+     * raza o propietario activo), filtros por especie, raza y sexo, orden y
+     * paginación. Recibe además el contexto común de listados (`contextoVista()`).
+     */
+    public function index(FiltrarMascotasRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
 
         $mascotas = Mascota::query()
             ->sinFusionar()
             ->with([
                 'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
             ])
-            ->when($search !== '', function (Builder $query) use ($search): void {
-                $patron = '%'.Propietario::escaparLike($search).'%';
-
-                $query->where(function (Builder $query) use ($patron): void {
-                    foreach (['codigo', 'nombre', 'especie'] as $columna) {
-                        $query->orWhereRaw("mascotas.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
-                    }
-
-                    $query->orWhereHas('propietarios', function (Builder $query) use ($patron): void {
-                        $query->where('mascota_propietario.estado', 'activo')
-                            ->where(function (Builder $query) use ($patron): void {
-                                $query->whereRaw('propietarios.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
-                                    ->orWhereRaw('propietarios.apellido LIKE ? ESCAPE ?', [$patron, '\\']);
-                            });
-                    });
-                });
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'mascotas.codigo',
+                'mascotas.nombre',
+                'mascotas.especie',
+                'mascotas.raza',
+                'propietarios' => [
+                    '__restriccion' => fn (Builder $relacion) => $relacion->where('mascota_propietario.estado', 'activo'),
+                    'propietarios.nombre',
+                    'propietarios.apellido',
+                ],
+            ], $search))
+            ->when($filtros['especie'], fn (Builder $query, string $especie) => $query->where('mascotas.especie', $especie))
+            ->when($filtros['raza'], fn (Builder $query, string $raza) => BusquedaTexto::aplicar($query, ['mascotas.raza'], $raza))
+            ->when($filtros['sexo'], fn (Builder $query, string $sexo) => $query->where('mascotas.sexo', $sexo))
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'nombre_desc' => $query->orderByDesc('mascotas.nombre'),
+                'recientes' => $query->orderByDesc('mascotas.created_at'),
+                'codigo' => $query->orderBy('mascotas.codigo'),
+                default => $query->orderBy('mascotas.nombre'),
             })
-            ->orderBy('nombre')
-            ->paginate(15)
+            ->orderBy('mascotas.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
-        $puedeEditar = $this->puedeEditar($request);
-
-        return view('portal.mascotas.index', compact('mascotas', 'search', 'puedeEditar'));
+        return view('portal.mascotas.index', [
+            ...$request->contextoVista(),
+            'mascotas' => $mascotas,
+            'search' => $search,
+            'puedeEditar' => $this->puedeEditar($request),
+            'especies' => Especie::query()->activas()->ordenadas()->pluck('nombre', 'clave')->all(),
+            'razas' => $filtros['especie'] === null ? [] : Raza::query()
+                ->activas()
+                ->ordenadas()
+                ->whereHas('especie', fn (Builder $especie) => $especie->where('clave', $filtros['especie']))
+                ->pluck('nombre', 'nombre')
+                ->all(),
+            'sexos' => Mascota::SEXOS,
+        ]);
     }
 
     /**
@@ -92,7 +113,10 @@ class MascotaController extends Controller
     {
         abort_if($mascota->estaFusionada(), 404);
 
-        return view('portal.mascotas.edit', compact('mascota'));
+        return view('portal.mascotas.edit', [
+            'mascota' => $mascota,
+            'especiesCatalogo' => $this->mascotaService->especiesCatalogo(),
+        ]);
     }
 
     /**
@@ -144,7 +168,10 @@ class MascotaController extends Controller
     {
         abort_if($propietario->estado !== 'activo', 404);
 
-        return view('portal.mascotas.create', compact('propietario'));
+        return view('portal.mascotas.create', [
+            'propietario' => $propietario,
+            'especiesCatalogo' => $this->mascotaService->especiesCatalogo(),
+        ]);
     }
 
     /**

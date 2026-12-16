@@ -2,36 +2,65 @@
 
 namespace App\Http\Requests\Portal;
 
+use App\Http\Requests\FiltrarListadoRequest;
+use App\Models\Proveedor;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Valida los filtros del listado de compras: proveedor y rango de fechas
- * (`Y-m-d`, ambos opcionales; `hasta` no puede ser anterior a `desde`).
- *
- * El proveedor solo debe ser un entero positivo: se admite filtrar por
- * proveedores inactivos o eliminados para consultar su historial.
+ * Filtros del listado de compras: búsqueda por folio, folio del proveedor o
+ * nombre del proveedor; proveedor y rango de fechas (`Y-m-d`, `hasta` no
+ * anterior a `desde`); orden y paginación.
  */
-class FiltrarComprasRequest extends FormRequest
+class FiltrarComprasRequest extends FiltrarListadoRequest
 {
-    /**
-     * La autorización por rol la aplica `RoleMiddleware` en la ruta.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    protected function reglasFiltros(): array
     {
         return [
             'proveedor_id' => ['nullable', 'integer', 'min:1'],
             'desde' => ['nullable', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function ordenes(): array
+    {
+        return [
+            'recientes' => 'Más recientes',
+            'antiguas' => 'Más antiguas',
+            'total_desc' => 'Mayor total',
+        ];
+    }
+
+    /**
+     * @return array<string, string|array{0: string, 1: callable(mixed): ?string}>
+     */
+    protected function etiquetasChips(): array
+    {
+        return [
+            'proveedor_id' => ['Proveedor', fn (mixed $valor): ?string => Proveedor::withTrashed()->whereKey((int) $valor)->value('nombre')],
+            'desde' => 'Desde',
+            'hasta' => 'Hasta',
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filtros
+     * @return array<string, mixed>
+     */
+    protected function convertirFiltros(array $filtros): array
+    {
+        return [
+            ...$filtros,
+            'proveedor_id' => $filtros['proveedor_id'] === null ? null : (int) $filtros['proveedor_id'],
+            'desde' => $this->fecha($filtros['desde']),
+            'hasta' => $this->fecha($filtros['hasta']),
         ];
     }
 
@@ -48,28 +77,10 @@ class FiltrarComprasRequest extends FormRequest
     }
 
     /**
-     * Filtros validados para `CompraService::listar()`.
-     *
-     * @return array{proveedor_id: ?int, desde: ?CarbonImmutable, hasta: ?CarbonImmutable}
+     * Convierte una fecha validada (`Y-m-d`) al inicio del día.
      */
-    public function filtros(): array
+    private function fecha(mixed $valor): ?CarbonImmutable
     {
-        $proveedorId = $this->validated('proveedor_id');
-
-        return [
-            'proveedor_id' => filled($proveedorId) ? (int) $proveedorId : null,
-            'desde' => $this->fecha('desde'),
-            'hasta' => $this->fecha('hasta'),
-        ];
-    }
-
-    /**
-     * Convierte el campo validado en una fecha al inicio del día.
-     */
-    private function fecha(string $campo): ?CarbonImmutable
-    {
-        $valor = $this->validated($campo);
-
         return filled($valor) ? CarbonImmutable::createFromFormat('!Y-m-d', (string) $valor) : null;
     }
 }

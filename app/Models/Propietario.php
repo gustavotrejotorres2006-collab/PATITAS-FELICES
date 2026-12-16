@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\BusquedaTexto;
 use App\Services\PropietarioService;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -197,21 +198,25 @@ class Propietario extends Model
     }
 
     /**
+     * Columnas en las que busca `buscar()`.
+     */
+    public const COLUMNAS_BUSQUEDA = [
+        'propietarios.codigo',
+        'propietarios.nombre',
+        'propietarios.apellido',
+        'propietarios.telefono',
+        'propietarios.email',
+    ];
+
+    /**
      * Busca propietarios cuyo código, nombre, apellido, teléfono o correo
-     * contengan el término indicado (LIKE con bindings). Los comodines `%` y
-     * `_` y la barra invertida del término se escapan para que se busquen
-     * literalmente (`ESCAPE '\'`, portable entre SQLite y MariaDB).
+     * contengan cada palabra del término, sin distinguir mayúsculas ni acentos
+     * y con los comodines escapados (`BusquedaTexto`).
      */
     #[Scope]
     protected function buscar(Builder $query, string $termino): void
     {
-        $patron = '%'.self::escaparLike($termino).'%';
-
-        $query->where(function (Builder $query) use ($patron): void {
-            foreach (['codigo', 'nombre', 'apellido', 'telefono', 'email'] as $columna) {
-                $query->orWhereRaw("propietarios.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
-            }
-        });
+        BusquedaTexto::aplicar($query, self::COLUMNAS_BUSQUEDA, $termino);
     }
 
     /**
@@ -220,6 +225,6 @@ class Propietario extends Model
      */
     public static function escaparLike(string $termino): string
     {
-        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $termino);
+        return BusquedaTexto::escaparLike($termino);
     }
 }

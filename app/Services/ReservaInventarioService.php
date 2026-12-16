@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\LoteInventario;
 use App\Models\Pedido;
 use App\Models\PedidoDetalle;
+use App\Models\Producto;
 use Illuminate\Database\Eloquent\Builder;
 
 class ReservaInventarioService
@@ -55,5 +56,33 @@ class ReservaInventarioService
 
             return [$id => max(0, $existencia - $reservada)];
         })->all();
+    }
+
+    /**
+     * Limita una consulta de productos a los que tienen existencia disponible
+     * en la tienda: lotes vigentes menos lo reservado en pedidos pendientes de
+     * pago con reserva vigente, la misma regla que `existenciaDisponibleTienda()`
+     * pero resuelta en SQL para poder filtrar y paginar.
+     *
+     * @param  Builder<Producto>  $productos
+     */
+    public function soloDisponiblesTienda(Builder $productos): void
+    {
+        $existencia = LoteInventario::query()
+            ->vigente()
+            ->whereColumn('lotes_inventario.producto_id', 'productos.id')
+            ->selectRaw('COALESCE(SUM(lotes_inventario.cantidad_disponible), 0)');
+
+        $reservado = PedidoDetalle::query()
+            ->join('pedidos', 'pedidos.id', '=', 'pedido_detalles.pedido_id')
+            ->whereColumn('pedido_detalles.producto_id', 'productos.id')
+            ->where('pedidos.estado', Pedido::ESTADO_PENDIENTE_PAGO)
+            ->where('pedidos.reservado_hasta', '>', now())
+            ->selectRaw('COALESCE(SUM(pedido_detalles.cantidad), 0)');
+
+        $productos->whereRaw(
+            '('.$existencia->toSql().') - ('.$reservado->toSql().') > 0',
+            [...$existencia->getBindings(), ...$reservado->getBindings()],
+        );
     }
 }

@@ -33,32 +33,24 @@
             <p class="mt-1 text-on-surface-variant">Consulta las compras por proveedor y fecha. Cada compra muestra sus líneas y los lotes que generó.</p>
         </div>
 
-        <form method="GET" action="{{ route('portal.inventario.compras.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto_auto] lg:items-end">
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="filtro-proveedor" class="text-sm font-semibold text-primary">Proveedor</label>
-                <select id="filtro-proveedor" name="proveedor_id" class="{{ $claseFiltro }}">
-                    <option value="">Todos los proveedores</option>
-                    @foreach ($proveedores as $proveedor)
-                        <option value="{{ $proveedor->id }}" @selected($proveedorId === $proveedor->id)>{{ $proveedor->nombre }}{{ $proveedor->trashed() ? ' (eliminado)' : ($proveedor->estado !== 'activo' ? ' (inactivo)' : '') }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="desde" class="text-sm font-semibold text-primary">Desde</label>
-                <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
-            </div>
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
-                <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
-            </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Filtrar
-            </button>
-            @if ($hayFiltros)
-                <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.compras.index')" id="compras" etiqueta="Buscar compras" placeholder="Folio, proveedor o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$compras->total()">
+            <x-slot:filtros>
+                <x-campo-filtro para="filtro-proveedor" etiqueta="Proveedor">
+                    <select id="filtro-proveedor" name="proveedor_id" class="{{ $claseFiltro }}">
+                        <option value="">Todos los proveedores</option>
+                        @foreach ($proveedores as $proveedor)
+                            <option value="{{ $proveedor->id }}" @selected($proveedorId === $proveedor->id)>{{ $proveedor->nombre }}{{ $proveedor->trashed() ? ' (eliminado)' : ($proveedor->estado !== 'activo' ? ' (inactivo)' : '') }}</option>
+                        @endforeach
+                    </select>
+                </x-campo-filtro>
+                <x-campo-filtro para="desde" etiqueta="Desde">
+                    <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+                <x-campo-filtro para="hasta" etiqueta="Hasta">
+                    <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+            </x-slot:filtros>
+        </x-buscador>
 
         <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($compras->isEmpty())

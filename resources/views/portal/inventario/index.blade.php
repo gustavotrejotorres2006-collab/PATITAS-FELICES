@@ -44,6 +44,23 @@
         </section>
     @endif
 
+    {{-- Aparece cuando el controlador entrega el contexto de búsqueda. --}}
+    @isset($chips)
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.index')" id="inventario" etiqueta="Buscar productos" placeholder="Nombre, código o código de barras" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$productos->total()" class="mb-5">
+            <x-slot:filtros>
+                {{-- Son demasiadas categorías para píldoras: van en una lista. --}}
+                @isset($filtroCategorias)
+                    <x-filtro-select campo="categoria_id" etiqueta="Categoría" :opciones="$filtroCategorias" todas="Todas las categorías" />
+                @endisset
+                <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                @isset($existenciasDisponibles)
+                    <x-filtro-select campo="existencias" etiqueta="Existencias" :opciones="$existenciasDisponibles" todas="Cualquier existencia" />
+                @endisset
+                <x-filtro-select campo="tienda" etiqueta="Tienda en línea" :opciones="['publicado' => 'Publicado', 'no_publicado' => 'No publicado']" />
+            </x-slot:filtros>
+        </x-buscador>
+    @endisset
+
     <section aria-label="Existencias actuales" class="tarjeta-bento overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40 px-5 py-4 sm:px-6">
             <div>
@@ -128,19 +145,26 @@
                     <label for="nombre" class="text-sm font-semibold text-primary">Nombre</label>
                     <input id="nombre" name="nombre" value="{{ old('formulario') === 'producto' ? old('nombre') : '' }}" required maxlength="255" class="campo min-h-11 px-3">
                 </div>
-                <div class="flex flex-col gap-2">
-                    <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
-                    <select id="categoria_id" name="categoria_id" class="campo min-h-11 w-full min-w-0 px-3">
-                        <option value="">Sin categoría</option>
-                        @foreach ($categorias as $categoria)
-                            <option value="{{ $categoria->id }}" @selected(old('categoria_id') == $categoria->id)>{{ $categoria->nombre }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                @isset($categoriasJerarquia)
+                    <x-selector-categoria :categorias="$categoriasJerarquia" :seleccionada="old('categoria_id')" class="sm:col-span-2" />
+                @else
+                    <div class="flex flex-col gap-2">
+                        <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
+                        <select id="categoria_id" name="categoria_id" class="campo min-h-11 w-full min-w-0 px-3">
+                            <option value="">Sin categoría</option>
+                            @foreach ($categorias as $categoria)
+                                <option value="{{ $categoria->id }}" @selected(old('categoria_id') == $categoria->id)>{{ $categoria->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endisset
                 <div class="flex flex-col gap-2">
                     <label for="unidad_base" class="text-sm font-semibold text-primary">Unidad base</label>
                     <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', 'pieza') }}" required maxlength="50" class="campo min-h-11 px-3">
                 </div>
+                @isset($marcasProducto)
+                    @include('portal.inventario.partials.clasificacion')
+                @endisset
                 <div class="flex flex-col gap-2">
                     <label for="costo_referencia" class="text-sm font-semibold text-primary">Costo de referencia</label>
                     <input id="costo_referencia" name="costo_referencia" type="number" min="0" step="0.01" value="{{ old('costo_referencia', '0.00') }}" required class="campo min-h-11 px-3">

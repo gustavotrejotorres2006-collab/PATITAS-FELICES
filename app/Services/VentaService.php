@@ -543,9 +543,11 @@ class VentaService
      *
      * El Administrador ve todas y puede filtrar por usuario; los demás solo
      * las propias (el filtro de usuario se ignora). Rango de `fecha`
-     * semiabierto `[desde, hasta + 1 día)`.
+     * semiabierto `[desde, hasta + 1 día)`. También admite `buscar` (folio o
+     * cliente, sin acentos), `estado`, `canal`, `orden` (recientes, antiguas,
+     * total_desc, total_asc) y `por_pagina`; ninguno amplía el alcance por rol.
      *
-     * @param  array{usuario_id?: ?int, desde?: ?CarbonImmutable, hasta?: ?CarbonImmutable}  $filtros
+     * @param  array{usuario_id?: ?int, desde?: ?CarbonImmutable, hasta?: ?CarbonImmutable, buscar?: string, estado?: ?string, canal?: ?string, orden?: ?string, por_pagina?: int}  $filtros
      * @return LengthAwarePaginator<int, Venta>
      */
     public function listar(array $filtros, User $user): LengthAwarePaginator
@@ -561,11 +563,27 @@ class VentaService
             ])
             ->withCount('detalles')
             ->when($usuarioId !== null, fn (Builder $query) => $query->where('usuario_id', $usuarioId))
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'ventas.folio',
+                'propietario' => [
+                    '__restriccion' => fn (Builder $propietario) => $propietario->withTrashed(),
+                    'propietarios.codigo',
+                    'propietarios.nombre',
+                    'propietarios.apellido',
+                ],
+            ], $filtros['buscar'] ?? ''))
+            ->when($filtros['estado'] ?? null, fn (Builder $query, string $estado) => $query->where('ventas.estado', $estado))
+            ->when($filtros['canal'] ?? null, fn (Builder $query, string $canal) => $query->where('ventas.canal', $canal))
             ->when($desde !== null, fn (Builder $query) => $query->where('fecha', '>=', $desde->startOfDay()))
             ->when($hasta !== null, fn (Builder $query) => $query->where('fecha', '<', $hasta->startOfDay()->addDay()))
-            ->orderByDesc('fecha')
+            ->tap(fn (Builder $query) => match ($filtros['orden'] ?? null) {
+                'antiguas' => $query->orderBy('fecha')->orderBy('id'),
+                'total_desc' => $query->orderByDesc('total'),
+                'total_asc' => $query->orderBy('total'),
+                default => $query->orderByDesc('fecha'),
+            })
             ->orderByDesc('id')
-            ->paginate(self::VENTAS_POR_PAGINA)
+            ->paginate($filtros['por_pagina'] ?? self::VENTAS_POR_PAGINA)
             ->withQueryString();
     }
 

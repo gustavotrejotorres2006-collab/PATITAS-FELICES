@@ -256,20 +256,44 @@ class PedidoService
     }
 
     /**
-     * Lista pedidos para la recepción y el Administrador.
+     * Lista pedidos para la recepción y el Administrador, con filtros
+     * opcionales ya validados: `buscar` (folio o cliente, sin acentos),
+     * `estado`, rango de creación `[desde, hasta + 1 día)`, `orden`
+     * (prioridad, recientes, antiguos, total_desc) y `por_pagina`.
      *
+     * @param  array{buscar?: string, estado?: ?string, desde?: ?CarbonImmutable, hasta?: ?CarbonImmutable, orden?: ?string, por_pagina?: int}  $filtros
      * @return LengthAwarePaginator<int, Pedido>
      */
-    public function listarParaPersonal(): LengthAwarePaginator
+    public function listarParaPersonal(array $filtros = []): LengthAwarePaginator
     {
         $this->liberarReservasVencidas();
+        $desde = $filtros['desde'] ?? null;
+        $hasta = $filtros['hasta'] ?? null;
 
         return Pedido::query()
             ->withCount('detalles')
-            ->orderByRaw("CASE estado WHEN 'pendiente_pago' THEN 0 WHEN 'pagado' THEN 1 WHEN 'listo_para_recoger' THEN 2 ELSE 3 END")
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(self::PEDIDOS_POR_PAGINA)
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'pedidos.folio',
+                'propietario' => [
+                    '__restriccion' => fn (Builder $propietario) => $propietario->withTrashed(),
+                    'propietarios.codigo',
+                    'propietarios.nombre',
+                    'propietarios.apellido',
+                ],
+            ], $filtros['buscar'] ?? ''))
+            ->when($filtros['estado'] ?? null, fn (Builder $query, string $estado) => $query->where('pedidos.estado', $estado))
+            ->when($desde !== null, fn (Builder $query) => $query->where('pedidos.created_at', '>=', $desde->startOfDay()))
+            ->when($hasta !== null, fn (Builder $query) => $query->where('pedidos.created_at', '<', $hasta->startOfDay()->addDay()))
+            ->tap(fn (Builder $query) => match ($filtros['orden'] ?? null) {
+                'recientes' => $query->orderByDesc('pedidos.created_at'),
+                'antiguos' => $query->orderBy('pedidos.created_at')->orderBy('pedidos.id'),
+                'total_desc' => $query->orderByDesc('pedidos.total'),
+                default => $query
+                    ->orderByRaw("CASE estado WHEN 'pendiente_pago' THEN 0 WHEN 'pagado' THEN 1 WHEN 'listo_para_recoger' THEN 2 ELSE 3 END")
+                    ->orderByDesc('pedidos.created_at'),
+            })
+            ->orderByDesc('pedidos.id')
+            ->paginate($filtros['por_pagina'] ?? self::PEDIDOS_POR_PAGINA)
             ->withQueryString();
     }
 
