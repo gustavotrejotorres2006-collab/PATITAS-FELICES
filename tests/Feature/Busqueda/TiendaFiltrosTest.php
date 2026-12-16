@@ -50,7 +50,7 @@ it('filtra por categoría y da conteos por categoría sin aplicar el filtro de c
     $respuesta = $this->actingAs($this->cuenta)->get(route('cliente.tienda.index', ['categoria_id' => $this->juguetes->id]));
 
     expect(collect($respuesta->viewData('productos')->items())->pluck('nombre')->all())->toBe(['Pelota'])
-        ->and($respuesta->viewData('categorias')->all())->toBe([
+        ->and($respuesta->viewData('conteoCategorias')->all())->toBe([
             ['id' => $this->alimento->id, 'nombre' => 'Alimento', 'total' => 2],
             ['id' => $this->juguetes->id, 'nombre' => 'Juguetes', 'total' => 1],
         ])
@@ -79,12 +79,12 @@ it('solo disponibles descuenta las reservas vigentes de otros pedidos', function
     $pedido = PedidoFactory::new()->create(['estado' => Pedido::ESTADO_PENDIENTE_PAGO, 'reservado_hasta' => now()->addMinutes(20)]);
     PedidoDetalle::query()->create(['pedido_id' => $pedido->id, 'producto_id' => $reservado->id, 'cantidad' => 2, 'precio_unitario' => '80.00', 'total' => '160.00']);
 
-    expect(nombresTienda($this, ['disponibles' => 1]))->toBe(['Libre'])
+    expect(nombresTienda($this, ['disponible' => 1]))->toBe(['Libre'])
         ->and(nombresTienda($this))->toEqualCanonicalizing(['Agotado', 'Reservado', 'Libre']);
 
     $pedido->update(['reservado_hasta' => now()->subMinute()]);
 
-    expect(nombresTienda($this, ['disponibles' => 1]))->toEqualCanonicalizing(['Reservado', 'Libre']);
+    expect(nombresTienda($this, ['disponible' => 1]))->toEqualCanonicalizing(['Reservado', 'Libre']);
 });
 
 it('la relevancia pone primero los nombres que empiezan por el término', function (): void {

@@ -19,6 +19,7 @@ class PedidoController extends Controller
         return view('portal.pedidos.index', [
             ...$request->contextoVista(),
             'estados' => FiltrarPedidosRequest::ESTADOS,
+            'filtroEstados' => collect(FiltrarPedidosRequest::ESTADOS)->mapWithKeys(fn (string $estado): array => [$estado => ucfirst(str_replace('_', ' ', $estado))])->all(),
             'pedidos' => $this->pedidoService->listarParaPersonal($request->filtros()),
         ]);
     }

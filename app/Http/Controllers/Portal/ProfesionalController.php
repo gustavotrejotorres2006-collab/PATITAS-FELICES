@@ -76,7 +76,7 @@ class ProfesionalController extends Controller
             ...$request->contextoVista(),
             'profesionales' => $profesionales,
             'search' => $search,
-            'especialidades' => Especialidad::query()->orderBy('nombre')->get(['id', 'nombre']),
+            'especialidades' => Especialidad::query()->orderBy('nombre')->pluck('nombre', 'id')->all(),
         ]);
     }
 

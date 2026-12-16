@@ -25,14 +25,14 @@ class TiendaService
      * Catálogo publicado, paginado y con existencias que ya descuentan
      * reservas, con filtros opcionales ya validados (`FiltrarTiendaRequest`):
      * `buscar` (nombre, descripción de la tienda o código, sin acentos),
-     * `categoria_id`, `precio_min`, `precio_max`, `disponibles`, `orden`
+     * `categoria_id`, `precio_min`, `precio_max`, `disponible`, `orden`
      * (relevancia, precio_asc, precio_desc, novedad) y `por_pagina`.
      *
-     * `categorias` trae el conteo de productos por categoría con los demás
+     * `conteoCategorias` trae el conteo de productos por categoría con los demás
      * filtros aplicados (sin el de categoría), para la barra lateral.
      *
-     * @param  array{buscar?: string, categoria_id?: ?int, precio_min?: ?string, precio_max?: ?string, disponibles?: bool, orden?: ?string, por_pagina?: int}  $filtros
-     * @return array{productos: LengthAwarePaginator<int, Producto>, existencias: array<int, int>, categorias: BaseCollection<int, array{id: int, nombre: string, total: int}>}
+     * @param  array{buscar?: string, categoria_id?: ?int, precio_min?: ?string, precio_max?: ?string, disponible?: bool, orden?: ?string, por_pagina?: int}  $filtros
+     * @return array{productos: LengthAwarePaginator<int, Producto>, existencias: array<int, int>, conteoCategorias: BaseCollection<int, array{id: int, nombre: string, total: int}>}
      */
     public function catalogo(array $filtros = []): array
     {
@@ -49,7 +49,7 @@ class TiendaService
         return [
             'productos' => $productos,
             'existencias' => $this->reservas->existenciaDisponibleTienda($productos->getCollection()->modelKeys()),
-            'categorias' => $this->conteoPorCategoria($filtros),
+            'conteoCategorias' => $this->conteoPorCategoria($filtros),
         ];
     }
 
@@ -130,7 +130,7 @@ class TiendaService
         $query
             ->when($filtros['precio_min'] ?? null, fn (Builder $query, string $minimo) => $query->where('productos.precio_venta', '>=', $minimo))
             ->when($filtros['precio_max'] ?? null, fn (Builder $query, string $maximo) => $query->where('productos.precio_venta', '<=', $maximo))
-            ->when($filtros['disponibles'] ?? false, fn (Builder $query) => $this->reservas->soloDisponiblesTienda($query));
+            ->when($filtros['disponible'] ?? false, fn (Builder $query) => $this->reservas->soloDisponiblesTienda($query));
     }
 
     /**

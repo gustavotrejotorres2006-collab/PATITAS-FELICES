@@ -63,7 +63,7 @@ class MascotaController extends Controller
             'mascotas' => $mascotas,
             'search' => $search,
             'puedeEditar' => $this->puedeEditar($request),
-            'especies' => Mascota::ESPECIES,
+            'especies' => collect(Mascota::ESPECIES)->mapWithKeys(fn (string $clave): array => [$clave => ucfirst($clave)])->all(),
             'sexos' => Mascota::SEXOS,
         ]);
     }

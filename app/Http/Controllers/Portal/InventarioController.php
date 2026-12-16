@@ -48,6 +48,7 @@ class InventarioController extends Controller
         return view('portal.inventario.index', [
             ...$request->contextoVista(),
             'existenciasDisponibles' => FiltrarInventarioRequest::EXISTENCIAS,
+            'filtroCategorias' => CategoriaProducto::query()->orderBy('nombre')->pluck('nombre', 'id')->all(),
             ...compact(
                 'productos',
                 'productosSeleccionables',
