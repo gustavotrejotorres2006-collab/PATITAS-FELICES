@@ -16,7 +16,10 @@ use Throwable;
 
 /**
  * Carga el catálogo inicial de la clínica (categorías, servicios y productos
- * de tienda) definido en `database/data/catalogo-inicial/catalogo.php`.
+ * de tienda) definido en `database/data/catalogo-inicial/catalogo.php` y, si
+ * existe `clasificacion.php` en el mismo directorio, los catálogos de
+ * clasificación (especies y razas, especialidades, marcas, grupos de
+ * categorías y atributos de productos) mediante `CatalogoClasificacionService`.
  *
  * Es idempotente y no destructivo: solo crea lo que falta y nunca modifica,
  * restaura ni borra registros existentes, de modo que los precios y textos
@@ -31,8 +34,24 @@ class CatalogoInicialService
 {
     public const DIRECTORIO_FOTOS_PUBLICAS = 'productos/catalogo';
 
+    /**
+     * Resumen de clasificación cuando el directorio no trae `clasificacion.php`.
+     *
+     * @var array{especies: int, razas: int, mascotas_vinculadas: int, especialidades: int, marcas: int, grupos: int, productos_clasificados: int}
+     */
+    private const CLASIFICACION_VACIA = [
+        'especies' => 0,
+        'razas' => 0,
+        'mascotas_vinculadas' => 0,
+        'especialidades' => 0,
+        'marcas' => 0,
+        'grupos' => 0,
+        'productos_clasificados' => 0,
+    ];
+
     public function __construct(
         private AuditoriaService $auditoriaService,
+        private CatalogoClasificacionService $catalogoClasificacionService,
         private ?string $directorioCatalogo = null,
     ) {}
 
@@ -41,15 +60,16 @@ class CatalogoInicialService
      * fotografías al disco público. Si algo falla, revierte la transacción y
      * elimina las fotografías copiadas en esta ejecución.
      *
-     * @return array{categorias_servicio: int, servicios: int, categorias_productos: int, productos: int, fotos: int}
+     * @return array{categorias_servicio: int, servicios: int, categorias_productos: int, productos: int, fotos: int, especies: int, razas: int, mascotas_vinculadas: int, especialidades: int, marcas: int, grupos: int, productos_clasificados: int}
      */
     public function cargar(): array
     {
         $catalogo = $this->leerCatalogo();
+        $clasificacion = $this->leerClasificacion();
         $fotosCopiadas = [];
 
         try {
-            return DB::transaction(function () use ($catalogo, &$fotosCopiadas): array {
+            return DB::transaction(function () use ($catalogo, $clasificacion, &$fotosCopiadas): array {
                 $categoriasServicio = $this->asegurarCategorias(CategoriaServicio::class, $catalogo['categorias_servicio']);
                 $categoriasProductos = $this->asegurarCategorias(CategoriaProducto::class, $catalogo['categorias_productos']);
 
@@ -62,6 +82,9 @@ class CatalogoInicialService
                     'categorias_productos' => $categoriasProductos['creadas'],
                     'productos' => $productos['creados'],
                     'fotos' => $productos['fotos'],
+                    ...($clasificacion === null
+                        ? self::CLASIFICACION_VACIA
+                        : $this->catalogoClasificacionService->cargar($clasificacion, $catalogo['productos'])),
                 ];
 
                 if (array_sum($resumen) > 0) {
@@ -102,6 +125,18 @@ class CatalogoInicialService
         }
 
         return require $ruta;
+    }
+
+    /**
+     * Catálogos de clasificación (`clasificacion.php`), opcionales.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function leerClasificacion(): ?array
+    {
+        $ruta = $this->directorioCatalogo().DIRECTORY_SEPARATOR.'clasificacion.php';
+
+        return is_file($ruta) ? require $ruta : null;
     }
 
     /**
@@ -286,7 +321,7 @@ class CatalogoInicialService
     }
 
     /**
-     * @param  array{categorias_servicio: int, servicios: int, categorias_productos: int, productos: int, fotos: int}  $resumen
+     * @param  array<string, int>  $resumen
      */
     private function registrarAuditoria(array $resumen): void
     {

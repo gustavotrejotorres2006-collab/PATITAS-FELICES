@@ -138,13 +138,13 @@ it('exige --force y confirmación en producción', function (): void {
         ->assertFailed();
 
     $this->artisan('catalogo-inicial:cargar', ['--force' => true])
-        ->expectsConfirmation('Se crearán en PRODUCCIÓN las categorías, servicios y productos del catálogo inicial que falten. ¿Deseas continuar?', 'no')
+        ->expectsConfirmation('Se crearán en PRODUCCIÓN las categorías, servicios, productos y catálogos de clasificación que falten. ¿Deseas continuar?', 'no')
         ->assertFailed();
 
     expect(Producto::query()->count())->toBe(0);
 
     $this->artisan('catalogo-inicial:cargar', ['--force' => true])
-        ->expectsConfirmation('Se crearán en PRODUCCIÓN las categorías, servicios y productos del catálogo inicial que falten. ¿Deseas continuar?', 'yes')
+        ->expectsConfirmation('Se crearán en PRODUCCIÓN las categorías, servicios, productos y catálogos de clasificación que falten. ¿Deseas continuar?', 'yes')
         ->assertSuccessful();
 
     expect(Producto::query()->count())->toBe(count($this->catalogo['productos']));
