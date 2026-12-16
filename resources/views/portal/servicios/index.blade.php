@@ -33,30 +33,23 @@
             <h2 class="text-2xl font-bold text-primary">Catálogo de servicios</h2>
             <p class="mt-1 text-on-surface-variant">Administra los servicios que se ofrecen en la agenda. Los servicios no se eliminan: desactívalos para conservar el historial de las citas. <a href="{{ route('portal.categorias-servicio.index') }}" class="font-semibold text-primary">Gestionar categorías</a>.</p>
         </div>
-        <form method="GET" action="{{ route('portal.servicios.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <label for="buscar-servicio" class="sr-only">Buscar servicios</label>
-            <input id="buscar-servicio" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Código o nombre del servicio" class="{{ $claseFiltro }} flex-1">
-            <label for="filtro-categoria" class="sr-only">Categoría</label>
-            <select id="filtro-categoria" name="categoria_id" class="{{ $claseFiltro }}">
-                <option value="">Todas las categorías</option>
-                @foreach ($categorias as $categoria)
-                    <option value="{{ $categoria->id }}" @selected($categoriaId === $categoria->id)>{{ $categoria->nombre }}</option>
-                @endforeach
-            </select>
-            <label for="filtro-estado" class="sr-only">Estado</label>
-            <select id="filtro-estado" name="estado" class="{{ $claseFiltro }}">
-                <option value="todos" @selected($estado === 'todos')>Activos e inactivos</option>
-                <option value="activos" @selected($estado === 'activos')>Solo activos</option>
-                <option value="inactivos" @selected($estado === 'inactivos')>Solo inactivos</option>
-            </select>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Buscar
-            </button>
-            @if ($hayFiltros)
-                <a href="{{ route('portal.servicios.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :accion="route('portal.servicios.index')" id="servicios" etiqueta="Buscar servicios" placeholder="Código o nombre del servicio" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$servicios->total()">
+            <x-slot:categorias>
+                <x-pildoras-filtro campo="categoria_id" :opciones="$categorias->pluck('nombre', 'id')" etiqueta="Categorías de servicio" />
+            </x-slot:categorias>
+            <x-slot:conservar>
+                <input type="hidden" name="categoria_id" value="{{ $categoriaId }}">
+            </x-slot:conservar>
+            <x-slot:filtros>
+                <x-campo-filtro para="filtro-estado" etiqueta="Estado">
+                    <select id="filtro-estado" name="estado" class="{{ $claseFiltro }} w-full">
+                        <option value="todos" @selected($estado === 'todos')>Activos e inactivos</option>
+                        <option value="activos" @selected($estado === 'activos')>Solo activos</option>
+                        <option value="inactivos" @selected($estado === 'inactivos')>Solo inactivos</option>
+                    </select>
+                </x-campo-filtro>
+            </x-slot:filtros>
+        </x-buscador>
 
         <div class="tarjeta-bento overflow-hidden">
             @forelse ($servicios as $servicio)

@@ -17,17 +17,28 @@
             <p class="mt-2 text-on-surface-variant">Consulta pacientes y propietarios asociados.</p>
         </div>
 
-        <form method="GET" action="{{ route('portal.mascotas.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
-            <label for="buscar" class="sr-only">Buscar mascotas</label>
-            <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, código, especie o propietario" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Buscar
-            </button>
-            @if ($search !== '')
-                <a href="{{ route('portal.mascotas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary hover:bg-surface-container-low">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :accion="route('portal.mascotas.index')" id="mascotas" etiqueta="Buscar mascotas" placeholder="Nombre, código, raza o propietario" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$mascotas->total()">
+            @isset($especies)
+                <x-slot:categorias>
+                    <x-pildoras-filtro campo="especie" :opciones="$especies" etiqueta="Especies" />
+                </x-slot:categorias>
+                <x-slot:conservar>
+                    <input type="hidden" name="especie" value="{{ request()->query('especie') }}">
+                </x-slot:conservar>
+            @endisset
+            @isset($razas)
+                <x-slot:filtros>
+                    <x-campo-filtro para="filtro-raza" etiqueta="Raza">
+                        <select id="filtro-raza" name="raza" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+                            <option value="">Todas las razas</option>
+                            @foreach ($razas as $valor => $texto)
+                                <option value="{{ $valor }}" @selected((string) request()->query('raza') === (string) $valor)>{{ $texto }}</option>
+                            @endforeach
+                        </select>
+                    </x-campo-filtro>
+                </x-slot:filtros>
+            @endisset
+        </x-buscador>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @forelse ($mascotas as $mascota)

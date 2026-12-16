@@ -20,6 +20,10 @@
             <p class="mt-1 text-on-surface-variant">Los proveedores no se eliminan: desactívalos para dejar de recibirles compras sin perder su historial. Registra proveedores nuevos desde el <a href="{{ route('portal.inventario.index') }}" class="font-semibold text-primary">panel de inventario</a>.</p>
         </div>
 
+        @isset($chips)
+            <x-buscador :accion="route('portal.inventario.proveedores.index')" id="proveedores" etiqueta="Buscar proveedores" placeholder="Nombre, contacto, teléfono o correo" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$proveedores->total()" />
+        @endisset
+
         <div class="tarjeta-bento min-w-0 overflow-hidden">
             @forelse ($proveedores as $proveedor)
                 @php($activo = $proveedor->estado === 'activo')
