@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\CategoriaProducto;
 use App\Models\Compra;
 use App\Models\CompraDetalle;
+use App\Models\Especie;
 use App\Models\LoteInventario;
+use App\Models\Marca;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
 use App\Models\Proveedor;
@@ -14,6 +17,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -102,6 +106,42 @@ class InventarioService
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
 
     /**
+     * Opciones del formulario de producto: categorías en árbol (raíces activas
+     * con sus subcategorías activas, más la categoría actual aunque esté
+     * inactiva), marcas activas (más la actual), especies activas, etapas de
+     * vida y tamaños de mascota.
+     *
+     * @return array{categoriasJerarquia: Collection<int, CategoriaProducto>, marcasProducto: array<int, string>, especiesProducto: array<int, string>, etapasVida: array<string, string>, tamanosMascota: array<string, string>}
+     */
+    public function opcionesFormularioProducto(?Producto $producto = null): array
+    {
+        $categoriaActual = $producto?->categoria_id;
+        $activaOActual = fn (Builder $query) => $query->where(fn (Builder $query) => $query
+            ->where('activo', true)
+            ->when($categoriaActual !== null, fn (Builder $query) => $query->orWhereKey($categoriaActual)));
+
+        return [
+            'categoriasJerarquia' => CategoriaProducto::query()
+                ->raices()
+                ->tap($activaOActual)
+                ->with(['subcategorias' => fn (HasMany $query) => $activaOActual($query->getQuery())->select(['id', 'parent_id', 'nombre', 'slug', 'orden', 'activo'])])
+                ->orderBy('orden')
+                ->orderBy('nombre')
+                ->get(['id', 'parent_id', 'nombre', 'slug', 'orden', 'activo']),
+            'marcasProducto' => Marca::query()
+                ->where(fn (Builder $query) => $query
+                    ->where('activo', true)
+                    ->when($producto?->marca_id !== null, fn (Builder $query) => $query->orWhereKey($producto->marca_id)))
+                ->orderBy('nombre')
+                ->pluck('nombre', 'id')
+                ->all(),
+            'especiesProducto' => Especie::query()->activas()->ordenadas()->pluck('nombre', 'id')->all(),
+            'etapasVida' => Producto::ETIQUETAS_ETAPAS_VIDA,
+            'tamanosMascota' => Producto::ETIQUETAS_TAMANOS_MASCOTA,
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function createProduct(array $data): Producto
@@ -119,8 +159,10 @@ class InventarioService
      * algún campo, registra `producto_actualizado` (solo nombres de campos).
      *
      * Si el producto ya tiene lotes (de cualquier estado) se rechaza cambiar
-     * `unidad_base`, `maneja_lote` o `maneja_caducidad`.
+     * `unidad_base`, `maneja_lote` o `maneja_caducidad`. Con `$especieIds`
+     * (no nulo) sincroniza las especies de destino del producto.
      *
+     * @param  list<int>|null  $especieIds
      * @param  array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool, publicado_tienda: bool, descripcion_tienda: ?string, foto_path?: ?string}  $datos
      *
      * @throws ValidationException
@@ -131,8 +173,9 @@ class InventarioService
         int $userId,
         ?string $ip,
         ?string $userAgent,
+        ?array $especieIds = null,
     ): Producto {
-        return DB::transaction(function () use ($producto, $datos, $userId, $ip, $userAgent): Producto {
+        return DB::transaction(function () use ($producto, $datos, $userId, $ip, $userAgent, $especieIds): Producto {
             $bloqueado = Producto::query()
                 ->whereKey($producto->getKey())
                 ->lockForUpdate()
@@ -152,6 +195,10 @@ class InventarioService
             }
 
             $bloqueado->update($datos);
+
+            if ($especieIds !== null) {
+                $bloqueado->especies()->sync($especieIds);
+            }
 
             $this->auditoriaService->registrarEdicion(
                 'producto_actualizado',

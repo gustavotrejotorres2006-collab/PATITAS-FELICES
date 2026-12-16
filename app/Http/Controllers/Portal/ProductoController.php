@@ -27,7 +27,7 @@ class ProductoController extends Controller
 
     public function edit(Producto $producto): View
     {
-        $producto->load('vacuna:id,nombre,producto_id');
+        $producto->load(['vacuna:id,nombre,producto_id', 'especies:id']);
 
         return view('portal.inventario.productos.edit', [
             'producto' => $producto,
@@ -38,6 +38,8 @@ class ProductoController extends Controller
                 ->orderBy('nombre')
                 ->get(['id', 'nombre', 'activo']),
             'tieneLotes' => $producto->lotes()->exists(),
+            'especiesSeleccionadas' => $producto->especies->modelKeys(),
+            ...$this->inventarioService->opcionesFormularioProducto($producto),
         ]);
     }
 
@@ -65,6 +67,7 @@ class ProductoController extends Controller
                 (int) $request->user()->getKey(),
                 $request->ip(),
                 $request->userAgent(),
+                $request->especieIds(),
             );
         } catch (Throwable $excepcion) {
             if ($fotoNueva !== null) {

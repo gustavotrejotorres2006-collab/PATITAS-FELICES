@@ -49,6 +49,7 @@ class InventarioController extends Controller
             ...$request->contextoVista(),
             'existenciasDisponibles' => FiltrarInventarioRequest::EXISTENCIAS,
             'filtroCategorias' => CategoriaProducto::query()->orderBy('nombre')->pluck('nombre', 'id')->all(),
+            ...$inventarioService->opcionesFormularioProducto(),
             ...compact(
                 'productos',
                 'productosSeleccionables',
@@ -63,6 +64,7 @@ class InventarioController extends Controller
     {
         $data = $request->datosProducto();
         $vacunaId = $request->vacunaId();
+        $especieIds = $request->especieIds();
         $data['estado'] = 'activo';
 
         if ($request->hasFile('foto')) {
@@ -75,8 +77,12 @@ class InventarioController extends Controller
             $data['foto_path'] = $fotoPath;
         }
 
-        DB::transaction(function () use ($data, $vacunaId): void {
+        DB::transaction(function () use ($data, $vacunaId, $especieIds): void {
             $producto = Producto::query()->create($data);
+
+            if ($especieIds !== null) {
+                $producto->especies()->sync($especieIds);
+            }
 
             if ($vacunaId !== null) {
                 $linked = CatalogoVacuna::query()

@@ -55,6 +55,20 @@ class ProductoRequest extends FormRequest
                         ->when($categoriaActualId !== null, fn (Builder $query) => $query->orWhere('id', $categoriaActualId)),
                 ),
             ],
+            'marca_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('marcas', 'id')->where(
+                    fn (Builder $query) => $query
+                        ->where('activo', true)
+                        ->when($producto?->marca_id !== null, fn (Builder $query) => $query->orWhere('id', $producto->marca_id)),
+                ),
+            ],
+            'contenido' => ['nullable', 'string', 'max:60'],
+            'etapa_vida' => ['nullable', Rule::in(Producto::ETAPAS_VIDA)],
+            'tamano_mascota' => ['nullable', Rule::in(Producto::TAMANOS_MASCOTA)],
+            'especies' => ['sometimes', 'array', 'max:20'],
+            'especies.*' => ['nullable', 'integer', 'distinct', Rule::exists('especies', 'id')],
             'codigo' => ['required', 'string', 'max:100', Rule::unique('productos', 'codigo')->ignore($producto)],
             'codigo_barras' => ['nullable', 'string', 'max:100', Rule::unique('productos', 'codigo_barras')->ignore($producto)],
             'nombre' => ['required', 'string', 'max:255'],
@@ -142,6 +156,11 @@ class ProductoRequest extends FormRequest
     {
         return [
             'categoria_id' => 'categoría',
+            'marca_id' => 'marca',
+            'etapa_vida' => 'etapa de vida',
+            'tamano_mascota' => 'tamaño de mascota',
+            'especies' => 'especies',
+            'especies.*' => 'especie',
             'codigo' => 'código',
             'codigo_barras' => 'código de barras',
             'nombre' => 'nombre',
@@ -165,7 +184,7 @@ class ProductoRequest extends FormRequest
     /**
      * Datos del producto aptos para asignación masiva (sin `vacuna_id` ni `estado`).
      *
-     * @return array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool, publicado_tienda: bool, descripcion_tienda: ?string}
+     * @return array{categoria_id: ?int, codigo: string, codigo_barras: ?string, nombre: string, descripcion: ?string, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: ?string, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool, publicado_tienda: bool, descripcion_tienda: ?string, marca_id: ?int, contenido: ?string, etapa_vida: ?string, tamano_mascota: ?string}
      */
     public function datosProducto(): array
     {
@@ -194,7 +213,54 @@ class ProductoRequest extends FormRequest
             'descripcion_tienda' => array_key_exists('descripcion_tienda', $datos)
                 ? (filled($datos['descripcion_tienda']) ? (string) $datos['descripcion_tienda'] : null)
                 : $this->productoActual()?->descripcion_tienda,
+            ...$this->atributosTienda($datos),
         ];
+    }
+
+    /**
+     * Marca, contenido, etapa de vida y tamaño. Un campo que el formulario no
+     * envía conserva el valor actual (o queda vacío en el alta), para que un
+     * formulario que aún no los muestra no borre lo cargado por el catálogo.
+     *
+     * @param  array<string, mixed>  $datos
+     * @return array{marca_id: ?int, contenido: ?string, etapa_vida: ?string, tamano_mascota: ?string}
+     */
+    private function atributosTienda(array $datos): array
+    {
+        $actual = $this->productoActual();
+        $valor = fn (string $campo): mixed => array_key_exists($campo, $datos)
+            ? (filled($datos[$campo]) ? $datos[$campo] : null)
+            : $actual?->{$campo};
+
+        $marcaId = $valor('marca_id');
+
+        return [
+            'marca_id' => $marcaId === null ? null : (int) $marcaId,
+            'contenido' => $valor('contenido') === null ? null : trim((string) $valor('contenido')),
+            'etapa_vida' => $valor('etapa_vida'),
+            'tamano_mascota' => $valor('tamano_mascota'),
+        ];
+    }
+
+    /**
+     * Especies de destino a sincronizar, o `null` si el formulario no envía el
+     * campo (no se tocan). Para poder desmarcarlas todas, el formulario envía
+     * un `especies[]` vacío oculto junto a las casillas.
+     *
+     * @return list<int>|null
+     */
+    public function especieIds(): ?array
+    {
+        if (! array_key_exists('especies', $this->validated())) {
+            return null;
+        }
+
+        return collect($this->validated('especies') ?? [])
+            ->filter(fn (mixed $id): bool => filled($id))
+            ->map(fn (mixed $id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**
