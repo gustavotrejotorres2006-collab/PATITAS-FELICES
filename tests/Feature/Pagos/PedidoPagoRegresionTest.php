@@ -34,16 +34,44 @@ beforeEach(function (): void {
     ]);
     Http::preventStrayRequests();
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => function () {
-            $id = 'preferencia-'.Str::lower((string) Str::ulid());
+        'api.mercadopago.com/v1/orders' => function () {
+            $id = 'ORD'.(string) Str::ulid();
 
             return Http::response([
                 'id' => $id,
-                'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id='.$id,
+                'status' => 'created',
+                'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id='.$id,
             ], 201);
         },
     ]);
 });
+
+/**
+ * Convierte el pago en uno heredado de la API de Preferences (sin orden), el
+ * único caso en el que se aplican los avisos `payment`; así estas pruebas
+ * siguen cubriendo las transiciones compartidas con los avisos `order`.
+ */
+function comoPagoHeredadoRegresion(PagoEnLinea $pago): void
+{
+    $pago->forceFill([
+        'mp_order_id' => null,
+        'preference_id' => 'preferencia-heredada-'.$pago->getKey(),
+    ])->save();
+}
+
+/**
+ * Respuesta de `POST /v1/orders/{id}/refund` para un reembolso total acreditado.
+ *
+ * @return array<string, mixed>
+ */
+function respuestaReembolsoOrdenRegresion(): array
+{
+    return [
+        'status' => 'refunded',
+        'status_detail' => 'refunded',
+        'transactions' => ['refunds' => [['id' => 'REF01REGRESION', 'status' => 'processed']]],
+    ];
+}
 
 /**
  * Detalle de pago que devolvería la API de Mercado Pago para un pedido.
@@ -99,6 +127,7 @@ it('aplica un pago aprobado con otro identificador después de un intento rechaz
     $pedido = app(PedidoService::class)->crear($cuenta, [$producto->id => '1']);
     $pago = $pedido->pagoEnLinea;
 
+    comoPagoHeredadoRegresion($pago);
     Http::fake([
         'api.mercadopago.com/v1/payments/111' => Http::response(detallePagoPedidoRegresion($pago, '111', 'rejected')),
         'api.mercadopago.com/v1/payments/222' => Http::response(detallePagoPedidoRegresion($pago, '222', 'approved')),
@@ -125,6 +154,8 @@ it('no sustituye un pago ya aprobado ni deja que un rechazo atrasado cancele un 
     $pagoPendiente = app(PagoEnLineaService::class)->registrarPago($pendiente, 10000);
     $pagoPendiente->forceFill(['mp_payment_id' => '333', 'estado_mp' => 'in_process'])->save();
 
+    comoPagoHeredadoRegresion($pago);
+    comoPagoHeredadoRegresion($pagoPendiente);
     Http::fake([
         'api.mercadopago.com/v1/payments/999' => Http::response(detallePagoPedidoRegresion($pago, '999', 'approved')),
         'api.mercadopago.com/v1/payments/444' => Http::response(detallePagoPedidoRegresion($pagoPendiente, '444', 'rejected')),
@@ -142,7 +173,7 @@ it('no sustituye un pago ya aprobado ni deja que un rechazo atrasado cancele un 
 
 it('reembolsa un pedido listo con devolución por Mercado Pago, reingreso y resta en el reporte', function (): void {
     Http::fake([
-        'api.mercadopago.com/v1/payments/12345/refunds' => Http::response(['id' => 987, 'status' => 'approved'], 201),
+        'api.mercadopago.com/v1/orders/*/refund' => Http::response(respuestaReembolsoOrdenRegresion(), 201),
     ]);
     ['pedido' => $pedido, 'pago' => $pago, 'producto' => $producto] = pedidoPagadoRegresion(Pedido::ESTADO_LISTO_PARA_RECOGER);
     $administrador = UserFactory::new()->administrador()->create();
@@ -187,6 +218,7 @@ it('reembolsa un pedido listo con devolución por Mercado Pago, reingreso y rest
 it('registra el reembolso de un pedido entregado sin reingresar inventario y lo deja por conciliar', function (): void {
     ['pedido' => $pedido, 'pago' => $pago, 'producto' => $producto] = pedidoPagadoRegresion(Pedido::ESTADO_ENTREGADO);
 
+    comoPagoHeredadoRegresion($pago);
     Http::fake([
         'api.mercadopago.com/v1/payments/12345' => Http::response(detallePagoPedidoRegresion($pago, '12345', 'refunded')),
     ]);
@@ -214,13 +246,13 @@ it('revalida el pedido tras la llamada de reembolso si se entregó mientras tant
     $administrador = UserFactory::new()->administrador()->create();
 
     Http::fake([
-        'api.mercadopago.com/v1/payments/12345/refunds' => function () use ($pedido) {
+        'api.mercadopago.com/v1/orders/*/refund' => function () use ($pedido) {
             Pedido::query()->whereKey($pedido->id)->update([
                 'estado' => Pedido::ESTADO_ENTREGADO,
                 'entregado_at' => now(),
             ]);
 
-            return Http::response(['id' => 987, 'status' => 'approved'], 201);
+            return Http::response(respuestaReembolsoOrdenRegresion(), 201);
         },
     ]);
 
@@ -266,6 +298,7 @@ it('entrega un pedido listo cuyo pago sigue aprobado', function (): void {
 it('procesa un contracargo de pedido sin error, lo audita y bloquea la entrega', function (): void {
     ['pedido' => $pedido, 'pago' => $pago, 'producto' => $producto] = pedidoPagadoRegresion(Pedido::ESTADO_LISTO_PARA_RECOGER);
 
+    comoPagoHeredadoRegresion($pago);
     Http::fake([
         'api.mercadopago.com/v1/payments/12345' => Http::response(detallePagoPedidoRegresion($pago, '12345', 'charged_back')),
     ]);
@@ -297,7 +330,7 @@ it('rechaza con un mensaje claro el reembolso de un pedido sin pago aprobado', f
         ->assertSessionHasErrors('pedido');
 
     expect($pedido->fresh()->estado)->toBe(Pedido::ESTADO_PAGADO);
-    Http::assertNotSent(fn ($request): bool => str_contains($request->url(), '/refunds'));
+    Http::assertNotSent(fn ($request): bool => str_contains($request->url(), '/refund'));
 });
 
 it('permite un solo pedido pendiente de pago vigente por cuenta', function (): void {
@@ -321,6 +354,7 @@ it('permite un solo pedido pendiente de pago vigente por cuenta', function (): v
 
 it('audita una sola vez un cobro duplicado aprobado sobre un pedido ya pagado sin cambiar el pedido', function (): void {
     ['pedido' => $pedido, 'pago' => $pago] = pedidoPagadoRegresion();
+    comoPagoHeredadoRegresion($pago);
     Http::fake([
         'api.mercadopago.com/v1/payments/999' => Http::response(detallePagoPedidoRegresion($pago, '999', 'approved')),
     ]);
@@ -346,11 +380,12 @@ it('audita una sola vez un cobro duplicado aprobado sobre un pedido ya pagado si
         ->and($pago->fresh()->mp_payment_id)->toBe('12345')
         ->and($pago->fresh()->estado_mp)->toBe('approved')
         ->and(Venta::query()->count())->toBe(1);
-    Http::assertNotSent(fn ($request): bool => str_contains($request->url(), '/refunds'));
+    Http::assertNotSent(fn ($request): bool => str_contains($request->url(), '/refund'));
 });
 
 it('audita por separado cada cobro duplicado distinto y no audita intentos no aprobados', function (): void {
     ['pago' => $pago] = pedidoPagadoRegresion();
+    comoPagoHeredadoRegresion($pago);
     Http::fake([
         'api.mercadopago.com/v1/payments/888' => Http::response(detallePagoPedidoRegresion($pago, '888', 'approved')),
         'api.mercadopago.com/v1/payments/999' => Http::response(detallePagoPedidoRegresion($pago, '999', 'approved')),
@@ -373,7 +408,7 @@ it('audita por separado cada cobro duplicado distinto y no audita intentos no ap
 
 it('relee el pago bloqueado al marcar el reembolso de un pedido sin existencias', function (): void {
     Http::fake([
-        'api.mercadopago.com/v1/payments/12345/refunds' => Http::response(['id' => 987, 'status' => 'approved'], 201),
+        'api.mercadopago.com/v1/orders/*/refund' => Http::response(respuestaReembolsoOrdenRegresion(), 201),
     ]);
     $cuenta = UserFactory::new()->propietario()->create();
     $producto = ProductoFactory::new()->conStock(1)->create(['precio_venta' => '80.00', 'publicado_tienda' => true]);

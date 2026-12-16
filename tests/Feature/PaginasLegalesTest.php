@@ -16,6 +16,7 @@ it('muestra el aviso de privacidad sin iniciar sesión', function (): void {
         ->assertSee('Aviso de privacidad')
         ->assertSee('Tus derechos (ARCO)')
         ->assertSee('Mercado Pago')
+        ->assertSee('Al pagar en línea le enviamos tu correo electrónico')
         ->assertSee('Google');
 });
 

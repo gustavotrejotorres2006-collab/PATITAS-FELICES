@@ -157,15 +157,15 @@ class PedidoService
             return $pedido;
         }, attempts: 3);
 
-        $this->crearPreferencia($cuenta, (int) $pedido->getKey());
+        $this->iniciarPago($cuenta, (int) $pedido->getKey());
 
         return $this->pedidoDelCliente($cuenta, (int) $pedido->getKey());
     }
 
     /**
-     * Crea o recupera la preferencia Checkout Pro de un pedido propio.
+     * Crea o recupera la orden de Checkout Pro de un pedido propio.
      */
-    public function crearPreferencia(User $cuenta, int $pedidoId): PagoEnLinea
+    public function iniciarPago(User $cuenta, int $pedidoId): PagoEnLinea
     {
         $pedido = $this->pedidoDelCliente($cuenta, $pedidoId);
 
@@ -191,30 +191,17 @@ class PedidoService
             'external_reference' => $pago->external_reference,
         ]);
         $items = $pedido->detalles->map(fn (PedidoDetalle $detalle): array => [
-            'id' => 'producto-'.$detalle->producto_id,
-            'title' => $detalle->producto?->nombre ?? 'Producto',
+            'external_code' => 'producto-'.$detalle->producto_id,
+            'title' => Str::limit($detalle->producto?->nombre ?? 'Producto', 250, '').' × '.$detalle->cantidad,
             'quantity' => 1,
-            'unit_price' => (float) $detalle->total,
-            'currency_id' => 'MXN',
+            'unit_price' => Dinero::deCentavos(Dinero::aCentavos((string) $detalle->total)),
         ])->all();
 
-        return $this->pagoEnLineaService->crearPreferencia($pago, [
+        return $this->pagoEnLineaService->crearOrden($pago, [
+            'payer' => ['email' => $cuenta->email],
             'items' => $items,
-            'back_urls' => [
-                'success' => $urlRetorno,
-                'pending' => $urlRetorno,
-                'failure' => $urlRetorno,
-            ],
-            'notification_url' => route('webhooks.mercado-pago'),
-            'auto_return' => 'approved',
-            'expires' => true,
-            'expiration_date_to' => $pedido->reservado_hasta->toIso8601String(),
-            'payment_methods' => [
-                'excluded_payment_types' => [
-                    ['id' => 'ticket'],
-                    ['id' => 'atm'],
-                ],
-            ],
+            'expiration_time' => PagoEnLineaService::vigenciaHasta($pedido->reservado_hasta, $pago->created_at),
+            'config' => PagoEnLineaService::configuracionCheckout($urlRetorno),
         ]);
     }
 

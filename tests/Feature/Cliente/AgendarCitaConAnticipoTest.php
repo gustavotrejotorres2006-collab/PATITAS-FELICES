@@ -10,6 +10,7 @@ use App\Models\Servicio;
 use App\Models\User;
 use App\Services\AnticipoCitaService;
 use App\Services\CitaService;
+use App\Services\Pagos\PagoEnLineaService;
 use Carbon\CarbonImmutable;
 use Database\Factories\MascotaFactory;
 use Database\Factories\ProfesionalFactory;
@@ -71,16 +72,18 @@ it('retiene el horario y cobra el anticipo antes de redirigir a Checkout Pro', f
     citaOnlineHabilitarPagos();
     $escenario = citaOnlineEscenario();
 
+    Http::preventStrayRequests();
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-cita-123',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-cita-123',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01CITA123',
+            'status' => 'created',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA123',
         ], 201),
     ]);
 
     $this->actingAs($escenario['cuenta'])
         ->post(route('cliente.citas.store'), citaOnlineDatos($escenario))
-        ->assertRedirect('https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-cita-123');
+        ->assertRedirect('https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA123');
 
     $cita = Cita::query()->sole();
     $anticipo = AnticipoCita::query()->sole();
@@ -91,16 +94,23 @@ it('retiene el horario y cobra el anticipo antes de redirigir a Checkout Pro', f
         ->and($anticipo->monto)->toBe('150.00')
         ->and($anticipo->estado)->toBe('pendiente')
         ->and($pago->monto)->toBe(15000)
-        ->and($pago->preference_id)->toBe('preferencia-cita-123');
+        ->and($pago->mp_order_id)->toBe('ORD01CITA123')
+        ->and($pago->preference_id)->toBeNull();
 
-    Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://api.mercadopago.com/checkout/preferences'
-        && $request->data()['expires'] === true
-        && $request->data()['expiration_date_to'] === $cita->retenida_hasta->toIso8601String()
-        && $request->data()['items'][0]['unit_price'] === 150.0
-        && $request->data()['payment_methods']['excluded_payment_types'] === [
-            ['id' => 'ticket'],
-            ['id' => 'atm'],
-        ]);
+    Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://api.mercadopago.com/v1/orders'
+        && $request->hasHeader('X-Idempotency-Key', $pago->idempotency_key)
+        && $request->data()['type'] === 'online'
+        && $request->data()['processing_mode'] === 'manual'
+        && $request->data()['total_amount'] === '150.00'
+        && $request->data()['external_reference'] === $pago->external_reference
+        && $request->data()['payer'] === ['email' => $escenario['cuenta']->email]
+        && $request->data()['items'][0]['unit_price'] === '150.00'
+        && $request->data()['items'][0]['quantity'] === 1
+        && $request->data()['expiration_time'] === PagoEnLineaService::vigenciaHasta($cita->retenida_hasta, $pago->created_at)
+        && $request->data()['config']['online']['success_url'] === route('cliente.pagos.retorno', ['external_reference' => $pago->external_reference])
+        && $request->data()['config']['online']['auto_return'] === 'approved'
+        && $request->data()['config']['payment_method']['not_allowed_types'] === ['ticket', 'atm']
+        && ! array_key_exists('notification_url', $request->data()));
 });
 
 it('no registra citas si los pagos en línea están deshabilitados', function (): void {
@@ -140,9 +150,9 @@ it('limita a una retención activa por cuenta aunque se elija otra mascota y hor
     $escenario = citaOnlineEscenario(cantidadMascotas: 2);
 
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-cita-456',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-cita-456',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01CITA456',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA456',
         ], 201),
     ]);
 
@@ -172,9 +182,9 @@ it('permite que solo uno de dos clientes conserve el mismo horario', function ()
     $segundoEscenario['servicio'] = $primerEscenario['servicio'];
 
     Http::fake([
-        'api.mercadopago.com/checkout/preferences' => Http::response([
-            'id' => 'preferencia-cita-789',
-            'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=preferencia-cita-789',
+        'api.mercadopago.com/v1/orders' => Http::response([
+            'id' => 'ORD01CITA789',
+            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA789',
         ], 201),
     ]);
 
@@ -268,6 +278,8 @@ it('confirma la cita al validar el pago aprobado en el webhook', function (): vo
     $anticipo = $cita->anticipo()->firstOrFail();
     $pago = $anticipo->pagoEnLinea()->firstOrFail();
     $paymentId = '123456789';
+    // Pago heredado de Preferences: el único que recibe avisos `payment`.
+    $pago->forceFill(['preference_id' => 'preferencia-heredada-'.$pago->id])->save();
 
     Http::fake([
         "api.mercadopago.com/v1/payments/{$paymentId}" => Http::response([
@@ -303,6 +315,8 @@ it('reembolsa un pago aprobado tarde cuando otro cliente ya ocupa el horario', f
     $segundoEscenario['servicio'] = $primerEscenario['servicio'];
     $citaExpirada = citaOnlineAgendar($primerEscenario);
     $pago = $citaExpirada->anticipo()->firstOrFail()->pagoEnLinea()->firstOrFail();
+    // Pago heredado de Preferences: el único que recibe avisos `payment`.
+    $pago->forceFill(['preference_id' => 'preferencia-heredada-'.$pago->id])->save();
 
     $this->travelTo(CarbonImmutable::parse('2026-12-07 07:31:00'));
     app(CitaService::class)->liberarRetencionesVencidas();

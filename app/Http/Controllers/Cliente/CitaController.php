@@ -15,11 +15,14 @@ use App\Services\PedidoService;
 use App\Services\PortalClienteService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use LogicException;
+use UnexpectedValueException;
 
 /**
  * Citas y pagos en línea del cliente.
@@ -127,7 +130,7 @@ class CitaController extends Controller
         );
 
         return $this->redirigirACheckout(
-            $this->anticipoCitaService->crearPreferencia($request->user(), $cita->id),
+            $this->anticipoCitaService->iniciarPago($request->user(), $cita->id),
         );
     }
 
@@ -137,7 +140,7 @@ class CitaController extends Controller
     public function pagar(Request $request, int $cita): RedirectResponse
     {
         return $this->redirigirACheckout(
-            $this->anticipoCitaService->crearPreferencia($request->user(), $cita),
+            $this->anticipoCitaService->iniciarPago($request->user(), $cita),
         );
     }
 
@@ -160,6 +163,9 @@ class CitaController extends Controller
 
     /**
      * Consulta el pago en Mercado Pago; nunca confía en el estado de la URL.
+     *
+     * Con la API de Orders llega `order_id` y se consulta la orden; los
+     * retornos heredados de Preferences traen solo `payment_id` numérico.
      */
     public function retorno(
         Request $request,
@@ -168,6 +174,7 @@ class CitaController extends Controller
     ): RedirectResponse {
         $datos = $request->validate([
             'external_reference' => ['required', 'string', 'regex:/^[0-9A-HJKMNP-TV-Z]{26}$/i'],
+            'order_id' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{1,64}$/'],
             'payment_id' => ['nullable', 'string', 'regex:/^[0-9]{1,30}$/'],
         ]);
         try {
@@ -182,11 +189,28 @@ class CitaController extends Controller
             );
         }
 
-        if (isset($datos['payment_id'])) {
-            $pagoEnLineaService->procesarNotificacion(
-                $datos['payment_id'],
-                $datos['external_reference'],
-            );
+        // La orden ya registrada tiene prioridad sobre la de la URL. Si la
+        // consulta falla, el aviso firmado (webhook) sigue siendo la fuente
+        // principal: se registra el error y se muestra el estado actual.
+        $orderId = $pago->mp_order_id ?? $datos['order_id'] ?? null;
+
+        try {
+            if ($orderId !== null) {
+                $pagoEnLineaService->procesarNotificacionOrden(
+                    $orderId,
+                    $datos['external_reference'],
+                );
+            } elseif (isset($datos['payment_id'])) {
+                $pagoEnLineaService->procesarNotificacion(
+                    $datos['payment_id'],
+                    $datos['external_reference'],
+                );
+            }
+        } catch (RequestException|UnexpectedValueException $exception) {
+            Log::warning('No se pudo confirmar el pago al volver de Mercado Pago; se espera el aviso firmado.', [
+                'pago_en_linea_id' => $pago->getKey(),
+                'error' => $exception::class,
+            ]);
         }
 
         $pagable = $pago->pagable;
@@ -221,12 +245,12 @@ class CitaController extends Controller
 
     private function redirigirACheckout(PagoEnLinea $pago): RedirectResponse
     {
-        $initPoint = $pago->payload_resumen['init_point'] ?? null;
+        $urlCheckout = $pago->urlCheckout();
 
-        if (! is_string($initPoint)) {
+        if ($urlCheckout === null) {
             throw new LogicException('El pago no tiene una URL de Checkout válida.');
         }
 
-        return redirect()->away($initPoint);
+        return redirect()->away($urlCheckout);
     }
 }

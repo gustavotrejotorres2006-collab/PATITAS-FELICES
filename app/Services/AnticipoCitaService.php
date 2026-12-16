@@ -91,7 +91,7 @@ class AnticipoCitaService
 
     /**
      * Retiene un horario y registra en la misma transacción el anticipo y el
-     * pago local. La preferencia externa se crea después de liberar los locks.
+     * pago local. La orden externa de Mercado Pago se crea después de liberar los locks.
      *
      * @param  list<int|string>  $servicioIds
      */
@@ -191,9 +191,9 @@ class AnticipoCitaService
     }
 
     /**
-     * Crea o recupera la preferencia Checkout Pro de una cita propia.
+     * Crea o recupera la orden de Checkout Pro del anticipo de una cita propia.
      */
-    public function crearPreferencia(User $cuenta, int $citaId): PagoEnLinea
+    public function iniciarPago(User $cuenta, int $citaId): PagoEnLinea
     {
         $cita = $this->portalCliente->cita($cuenta, $citaId);
         $anticipo = AnticipoCita::query()
@@ -224,29 +224,16 @@ class AnticipoCitaService
             'external_reference' => $pago->external_reference,
         ]);
 
-        return $this->pagoEnLineaService->crearPreferencia($pago, [
+        return $this->pagoEnLineaService->crearOrden($pago, [
+            'payer' => ['email' => $cuenta->email],
             'items' => [[
-                'id' => 'anticipo-cita-'.$cita->id,
+                'external_code' => 'anticipo-cita-'.$cita->id,
                 'title' => 'Anticipo para cita '.$cita->folio,
                 'quantity' => 1,
-                'unit_price' => (float) $anticipo->monto,
-                'currency_id' => 'MXN',
+                'unit_price' => Dinero::deCentavos(Dinero::aCentavos((string) $anticipo->monto)),
             ]],
-            'back_urls' => [
-                'success' => $urlRetorno,
-                'pending' => $urlRetorno,
-                'failure' => $urlRetorno,
-            ],
-            'notification_url' => route('webhooks.mercado-pago'),
-            'auto_return' => 'approved',
-            'expires' => true,
-            'expiration_date_to' => $cita->retenida_hasta->toIso8601String(),
-            'payment_methods' => [
-                'excluded_payment_types' => [
-                    ['id' => 'ticket'],
-                    ['id' => 'atm'],
-                ],
-            ],
+            'expiration_time' => PagoEnLineaService::vigenciaHasta($cita->retenida_hasta, $pago->created_at),
+            'config' => PagoEnLineaService::configuracionCheckout($urlRetorno),
         ]);
     }
 
