@@ -17,6 +17,15 @@
 
 @php
     $categorias = collect($categorias ?? []);
+    // Sin árbol de categorías, las píldoras salen del conteo plano y filtran por `categoria_id`.
+    $paramCategoria = $categorias->isEmpty() && ! empty($conteoCategorias) ? 'categoria_id' : 'categoria';
+    if ($paramCategoria === 'categoria_id') {
+        $categorias = collect($conteoCategorias)->map(fn (array $fila): object => (object) [
+            'nombre' => $fila['nombre'].' ('.$fila['total'].')',
+            'slug' => (string) $fila['id'],
+            'subcategorias' => collect(),
+        ]);
+    }
     $especies = $especies ?? [];
     $marcas = $marcas ?? [];
     $etapas = $etapas ?? [];
@@ -26,13 +35,13 @@
     $chips = $chips ?? [];
     $urlLimpiar = $urlLimpiar ?? route('cliente.tienda.index');
     $termino = (string) request()->query('buscar', '');
-    $categoriaActual = (string) request()->query('categoria', '');
+    $categoriaActual = (string) request()->query($paramCategoria, '');
     $categoriaRaiz = $categorias->first(fn ($raiz): bool => $raiz->slug === $categoriaActual
         || $raiz->subcategorias->contains('slug', $categoriaActual));
-    $hayPanel = $especies || $marcas || $etapas || $tamanos;
+    $hayPanel = $especies || $marcas || $etapas || $tamanos || $ordenes;
     $hayFiltros = count($chips) > 0 || $termino !== '' || $categoriaActual !== '';
-    $numeroFiltros = collect($chips)->reject(fn (array $chip): bool => in_array($chip['campo'] ?? '', ['buscar', 'categoria'], true))->count();
-    $enlaceCategoria = fn (?string $slug): string => request()->fullUrlWithQuery(['categoria' => $slug, 'page' => null]);
+    $numeroFiltros = collect($chips)->reject(fn (array $chip): bool => in_array($chip['campo'] ?? '', ['buscar', 'categoria', 'categoria_id'], true))->count();
+    $enlaceCategoria = fn (?string $slug): string => request()->fullUrlWithQuery([$paramCategoria => $slug, 'page' => null]);
 @endphp
 
 @section('content')
@@ -45,7 +54,7 @@
         <div class="tarjeta-bento flex min-w-0 flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4">
             <form id="tienda-filtros" method="GET" action="{{ route('cliente.tienda.index') }}" role="search" class="flex min-w-0 flex-1 gap-2">
                 @if ($categoriaActual !== '')
-                    <input type="hidden" name="categoria" value="{{ $categoriaActual }}">
+                    <input type="hidden" name="{{ $paramCategoria }}" value="{{ $categoriaActual }}">
                 @endif
                 <label for="tienda-buscar" class="sr-only">Buscar productos en la tienda</label>
                 <input id="tienda-buscar" name="buscar" type="search" value="{{ $termino }}" maxlength="100" placeholder="Busca alimento, juguetes, medicamentos…" class="campo min-h-12 w-0 min-w-0 flex-1 rounded-full px-5 py-3">

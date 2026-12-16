@@ -30,8 +30,13 @@
             <p class="mt-1 text-on-surface-variant">Consulta las ventas por fecha y abre cada una para ver sus líneas, lotes y pagos.</p>
         </div>
 
-        <x-buscador :accion="route('portal.ventas.index')" id="ventas" etiqueta="Buscar ventas" placeholder="Folio, cliente o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$ventas->total()">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.ventas.index')" id="ventas" etiqueta="Buscar ventas" placeholder="Folio, cliente o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$ventas->total()">
             <x-slot:filtros>
+                @foreach (['estado' => ['Estado', $estados ?? []], 'canal' => ['Canal', $canales ?? []]] as $campo => [$titulo, $valores])
+                    @if ($valores)
+                        <x-filtro-select :campo="$campo" :etiqueta="$titulo" :opciones="collect($valores)->mapWithKeys(fn (string $valor): array => [$valor => str($valor)->replace('_', ' ')->ucfirst()->toString()])" />
+                    @endif
+                @endforeach
                 @if ($esAdministrador)
                     <x-campo-filtro para="filtro-usuario" etiqueta="Usuario">
                         <select id="filtro-usuario" name="usuario_id" class="{{ $claseFiltro }}">

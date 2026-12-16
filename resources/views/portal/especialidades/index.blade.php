@@ -39,6 +39,14 @@
             @endif
         </form>
 
+        @isset($chips)
+            <x-buscador :accion="route('portal.especialidades.index')" id="especialidades" etiqueta="Buscar" placeholder="Nombre de la especialidad" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :ordenes="$ordenes ?? []" :orden="$orden ?? null">
+                <x-slot:filtros>
+                    <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activos' => 'Activas', 'inactivos' => 'Inactivas']" todas="Activas e inactivas" />
+                </x-slot:filtros>
+            </x-buscador>
+        @endisset
+
         <div class="tarjeta-bento overflow-hidden">
             @forelse ($especialidades as $especialidad)
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">

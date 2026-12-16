@@ -37,6 +37,10 @@
             @endif
         </form>
 
+        @isset($chips)
+            <x-buscador :accion="route('portal.categorias-servicio.index')" id="categorias-servicio" etiqueta="Buscar" placeholder="Nombre de la categoría" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :ordenes="$ordenes ?? []" :orden="$orden ?? null" />
+        @endisset
+
         <div class="tarjeta-bento overflow-hidden">
             @forelse ($categorias as $categoria)
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">

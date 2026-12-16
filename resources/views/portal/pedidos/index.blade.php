@@ -12,7 +12,14 @@
         </header>
 
         @isset($chips)
-            <x-buscador :accion="route('portal.pedidos.index')" id="pedidos" etiqueta="Buscar pedidos" placeholder="Folio o cliente" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$pedidos->total()">
+            <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.pedidos.index')" id="pedidos" etiqueta="Buscar pedidos" placeholder="Folio o cliente" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$pedidos->total()">
+                <x-slot:filtros>
+                    @foreach (['desde' => 'Desde', 'hasta' => 'Hasta'] as $campo => $titulo)
+                        <x-campo-filtro :para="'pedidos-'.$campo" :etiqueta="$titulo">
+                            <input id="pedidos-{{ $campo }}" name="{{ $campo }}" type="date" value="{{ request()->query($campo) }}" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+                        </x-campo-filtro>
+                    @endforeach
+                </x-slot:filtros>
                 @isset($filtroEstados)
                     <x-slot:categorias>
                         <x-pildoras-filtro campo="estado" :opciones="$filtroEstados" etiqueta="Estado del pedido" todas="Todos" />

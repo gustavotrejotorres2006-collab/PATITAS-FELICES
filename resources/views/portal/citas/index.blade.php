@@ -64,6 +64,10 @@
             </x-slot:conservar>
         @endif
         <x-slot:filtros>
+            @if (isset($estados, $profesionales))
+                <x-filtro-select campo="estado" etiqueta="Estado" :opciones="collect($estados)->mapWithKeys(fn (string $estado): array => [$estado => str($estado)->replace('_', ' ')->ucfirst()->toString()])" />
+                <x-filtro-select campo="profesional_id" etiqueta="Profesional" :opciones="$profesionales->mapWithKeys(fn ($profesional): array => [$profesional->id => trim($profesional->nombre.' '.$profesional->apellido)])" />
+            @endif
             <x-campo-filtro para="fecha" etiqueta="Fecha">
                 <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
             </x-campo-filtro>

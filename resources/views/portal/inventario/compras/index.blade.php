@@ -33,7 +33,7 @@
             <p class="mt-1 text-on-surface-variant">Consulta las compras por proveedor y fecha. Cada compra muestra sus líneas y los lotes que generó.</p>
         </div>
 
-        <x-buscador :accion="route('portal.inventario.compras.index')" id="compras" etiqueta="Buscar compras" placeholder="Folio, proveedor o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$compras->total()">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.compras.index')" id="compras" etiqueta="Buscar compras" placeholder="Folio, proveedor o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$compras->total()">
             <x-slot:filtros>
                 <x-campo-filtro para="filtro-proveedor" etiqueta="Proveedor">
                     <select id="filtro-proveedor" name="proveedor_id" class="{{ $claseFiltro }}">

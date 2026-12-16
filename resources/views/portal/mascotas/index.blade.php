@@ -17,7 +17,7 @@
             <p class="mt-2 text-on-surface-variant">Consulta pacientes y propietarios asociados.</p>
         </div>
 
-        <x-buscador :accion="route('portal.mascotas.index')" id="mascotas" etiqueta="Buscar mascotas" placeholder="Nombre, código, raza o propietario" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$mascotas->total()">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.mascotas.index')" id="mascotas" etiqueta="Buscar mascotas" placeholder="Nombre, código, raza o propietario" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$mascotas->total()">
             @isset($especies)
                 <x-slot:categorias>
                     <x-pildoras-filtro campo="especie" :opciones="$especies" etiqueta="Especies" />
@@ -26,16 +26,12 @@
                     <input type="hidden" name="especie" value="{{ request()->query('especie') }}">
                 </x-slot:conservar>
             @endisset
-            @isset($razas)
+            @isset($sexos)
                 <x-slot:filtros>
                     <x-campo-filtro para="filtro-raza" etiqueta="Raza">
-                        <select id="filtro-raza" name="raza" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
-                            <option value="">Todas las razas</option>
-                            @foreach ($razas as $valor => $texto)
-                                <option value="{{ $valor }}" @selected((string) request()->query('raza') === (string) $valor)>{{ $texto }}</option>
-                            @endforeach
-                        </select>
+                        <input id="filtro-raza" name="raza" type="search" value="{{ request()->query('raza') }}" maxlength="100" placeholder="Cualquier raza" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
                     </x-campo-filtro>
+                    <x-filtro-select campo="sexo" etiqueta="Sexo" :opciones="collect($sexos)->mapWithKeys(fn (string $sexo): array => [$sexo => str($sexo)->replace('_', ' ')->ucfirst()->toString()])" />
                 </x-slot:filtros>
             @endisset
         </x-buscador>

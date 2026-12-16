@@ -32,7 +32,7 @@
             <h2 class="text-2xl font-bold text-primary">Cuentas del personal</h2>
             <p class="mt-1 text-on-surface-variant">Administra quién accede al portal. Las cuentas no se eliminan: desactívalas para retirar el acceso y conservar el historial. Las cuentas de veterinario se crean desde la <a href="{{ route('portal.profesionales.index') }}" class="font-semibold text-primary">ficha del profesional</a>.</p>
         </div>
-        <x-buscador :accion="route('portal.usuarios.index')" id="usuarios" etiqueta="Buscar usuarios" placeholder="Nombre o correo" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$usuarios->total()">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.usuarios.index')" id="usuarios" etiqueta="Buscar usuarios" placeholder="Nombre o correo" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$usuarios->total()">
             <x-slot:categorias>
                 <x-pildoras-filtro campo="rol" :opciones="collect($roles)->mapWithKeys(fn (string $opcion): array => [$opcion => $opcion])" etiqueta="Roles" todas="Todos los roles" />
             </x-slot:categorias>

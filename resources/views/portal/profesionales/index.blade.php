@@ -27,7 +27,7 @@
         </div>
 
         <div class="flex flex-wrap gap-3">
-            <x-buscador :accion="route('portal.profesionales.index')" id="profesionales" etiqueta="Buscar profesionales" placeholder="Nombre, cédula o teléfono" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$profesionales->total()" class="flex-1 basis-full">
+            <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.profesionales.index')" id="profesionales" etiqueta="Buscar profesionales" placeholder="Nombre, cédula o teléfono" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$profesionales->total()" class="flex-1 basis-full">
                 @isset($especialidades)
                     <x-slot:categorias>
                         <x-pildoras-filtro campo="especialidad_id" :opciones="$especialidades" etiqueta="Especialidades" />
@@ -36,6 +36,11 @@
                         <input type="hidden" name="especialidad_id" value="{{ request()->query('especialidad_id') }}">
                     </x-slot:conservar>
                 @endisset
+                <x-slot:filtros>
+                    @isset($ordenes)
+                        <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                    @endisset
+                </x-slot:filtros>
             </x-buscador>
             <a href="{{ route('portal.especialidades.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">clinical_notes</span>

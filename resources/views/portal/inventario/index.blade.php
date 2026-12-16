@@ -46,7 +46,14 @@
 
     {{-- Aparece cuando el controlador entrega el contexto de búsqueda. --}}
     @isset($chips)
-        <x-buscador :accion="route('portal.inventario.index')" id="inventario" etiqueta="Buscar productos" placeholder="Nombre, código o código de barras" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$productos->total()" class="mb-5">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.index')" id="inventario" etiqueta="Buscar productos" placeholder="Nombre, código o código de barras" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$productos->total()" class="mb-5">
+            <x-slot:filtros>
+                <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                @isset($existenciasDisponibles)
+                    <x-filtro-select campo="existencias" etiqueta="Existencias" :opciones="$existenciasDisponibles" todas="Cualquier existencia" />
+                @endisset
+                <x-filtro-select campo="tienda" etiqueta="Tienda en línea" :opciones="['publicado' => 'Publicado', 'no_publicado' => 'No publicado']" />
+            </x-slot:filtros>
             @isset($filtroCategorias)
                 <x-slot:categorias>
                     <x-pildoras-filtro campo="categoria_id" :opciones="$filtroCategorias" etiqueta="Categorías de producto" />

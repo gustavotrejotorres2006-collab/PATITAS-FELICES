@@ -21,7 +21,11 @@
         </div>
 
         @isset($chips)
-            <x-buscador :accion="route('portal.inventario.proveedores.index')" id="proveedores" etiqueta="Buscar proveedores" placeholder="Nombre, contacto, teléfono o correo" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$proveedores->total()" />
+            <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.proveedores.index')" id="proveedores" etiqueta="Buscar proveedores" placeholder="Nombre, contacto, teléfono o correo" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$proveedores->total()">
+                <x-slot:filtros>
+                    <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                </x-slot:filtros>
+            </x-buscador>
         @endisset
 
         <div class="tarjeta-bento min-w-0 overflow-hidden">

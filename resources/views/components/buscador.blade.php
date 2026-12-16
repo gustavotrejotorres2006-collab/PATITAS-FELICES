@@ -12,6 +12,7 @@
     - chips / urlLimpiar: contexto de FiltrarListadoRequest. Sin chips, «Limpiar»
       aparece cuando `hayFiltros`.
     - total: número de resultados (opcional).
+    - ordenes / orden: órdenes disponibles y el aplicado.
 
     Slots:
     - filtros: campos (<x-campo-filtro>) del panel.
@@ -28,11 +29,13 @@
     'urlLimpiar' => null,
     'hayFiltros' => null,
     'total' => null,
+    'ordenes' => [],
+    'orden' => null,
 ])
 @php
     $termino = $valor ?? (string) request()->query('buscar', '');
     $limpiar = $urlLimpiar ?? $accion;
-    $conFiltros = isset($filtros) && $filtros->isNotEmpty();
+    $conFiltros = (isset($filtros) && $filtros->isNotEmpty()) || $ordenes !== [];
     $hayAlgo = $hayFiltros ?? (count($chips) > 0 || $termino !== '');
     $numeroFiltros = collect($chips)->reject(fn (array $chip): bool => ($chip['campo'] ?? '') === 'buscar')->count();
 @endphp
@@ -78,7 +81,16 @@
                     </button>
                 </div>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] lg:items-end">
-                    {{ $filtros }}
+                    {{ $filtros ?? '' }}
+                    @if ($ordenes !== [])
+                        <x-campo-filtro :para="$id.'-orden'" etiqueta="Ordenar por">
+                            <select id="{{ $id }}-orden" name="orden" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+                                @foreach ($ordenes as $valor => $texto)
+                                    <option value="{{ $valor }}" @selected($orden === $valor)>{{ $texto }}</option>
+                                @endforeach
+                            </select>
+                        </x-campo-filtro>
+                    @endif
                     <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:col-span-2 lg:col-span-1 lg:justify-self-start">
                         Aplicar filtros
                     </button>

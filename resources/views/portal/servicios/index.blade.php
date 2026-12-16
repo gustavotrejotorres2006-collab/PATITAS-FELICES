@@ -33,7 +33,7 @@
             <h2 class="text-2xl font-bold text-primary">Catálogo de servicios</h2>
             <p class="mt-1 text-on-surface-variant">Administra los servicios que se ofrecen en la agenda. Los servicios no se eliminan: desactívalos para conservar el historial de las citas. <a href="{{ route('portal.categorias-servicio.index') }}" class="font-semibold text-primary">Gestionar categorías</a>.</p>
         </div>
-        <x-buscador :accion="route('portal.servicios.index')" id="servicios" etiqueta="Buscar servicios" placeholder="Código o nombre del servicio" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$servicios->total()">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.servicios.index')" id="servicios" etiqueta="Buscar servicios" placeholder="Código o nombre del servicio" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$servicios->total()">
             <x-slot:categorias>
                 <x-pildoras-filtro campo="categoria_id" :opciones="$categorias->pluck('nombre', 'id')" etiqueta="Categorías de servicio" />
             </x-slot:categorias>

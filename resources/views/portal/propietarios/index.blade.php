@@ -24,7 +24,13 @@
             <p class="text-on-surface-variant">{{ ($puedeEditar ?? false) ? 'Busca y administra los datos de contacto de tus clientes.' : 'Busca o registra clientes y consulta sus mascotas.' }}</p>
         </div>
 
-        <x-buscador :accion="route('portal.propietarios.index')" id="propietarios" etiqueta="Buscar propietarios" placeholder="Nombre, correo, teléfono o código" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$propietarios->total()" />
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.propietarios.index')" id="propietarios" etiqueta="Buscar propietarios" placeholder="Nombre, correo, teléfono o código" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$propietarios->total()">
+            <x-slot:filtros>
+                @isset($ordenes)
+                    <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                @endisset
+            </x-slot:filtros>
+        </x-buscador>
 
         <div class="tarjeta-bento overflow-hidden">
             <div class="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] gap-4 border-b border-outline-variant/50 bg-surface-container-low px-5 py-3 text-xs font-bold uppercase tracking-wide text-on-surface-variant md:grid">
