@@ -1,8 +1,7 @@
 @extends('layouts.portal')
 
-@section('title', 'Registrar compra')
-@section('portal-section', 'Administración')
-@section('page-heading', 'Registrar compra')
+@section('title', 'Registrar entrada de inventario')
+@section('page-heading', 'Registrar entrada de inventario')
 
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -10,7 +9,7 @@
         <span aria-hidden="true"> / </span>
         <a href="{{ route('portal.inventario.compras.index') }}" class="font-semibold text-primary">Compras</a>
         <span aria-hidden="true"> / </span>
-        <span aria-current="page">Registrar</span>
+        <span aria-current="page">Registrar entrada</span>
     </nav>
 @endsection
 
@@ -30,7 +29,7 @@
     <section class="mx-auto flex max-w-5xl min-w-0 flex-col gap-6">
         <x-alerta-errores />
         <div>
-            <h2 class="text-2xl font-bold text-primary">Recibir compra</h2>
+            <h2 class="text-2xl font-bold text-primary">Mercancía que llega</h2>
             <p class="mt-1 text-on-surface-variant">Cada línea crea un lote y un movimiento de entrada. El subtotal de cada línea y el total se calculan al guardar. Puedes repetir un producto en varias líneas si llega en lotes distintos.</p>
         </div>
 

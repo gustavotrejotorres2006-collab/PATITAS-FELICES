@@ -1,18 +1,22 @@
 @extends('layouts.portal')
 
 @use('App\Services\FormatoNumero')
+@use('App\Services\Dinero')
 
 @section('title', 'Control de inventario')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Control de inventario')
 @section('meta-description', 'Administra productos, compras, salidas y existencias de la clínica.')
 
 @section('portal-header-actions')
+    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        Registrar entrada
+    </a>
     <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
         Proveedores
     </a>
-    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
         Reporte oficial
     </a>
@@ -52,13 +56,14 @@
             <p class="px-5 py-10 text-center text-sm text-on-surface-variant">Todavía no hay productos registrados.</p>
         @else
             <div class="relative overflow-x-auto">
-                <table class="w-full min-w-[56rem] border-collapse text-left text-sm">
+                <table class="w-full min-w-[62rem] border-collapse text-left text-sm">
                     <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-semibold">Producto</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Código</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Existencia</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Mínimo</th>
+                            <th scope="col" class="px-5 py-3 text-right font-semibold">Precio de venta</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Estado</th>
                             <th scope="col" class="px-5 py-3 font-semibold"><span class="sr-only">Acciones</span></th>
                         </tr>
@@ -75,6 +80,7 @@
                                 <td class="px-5 py-4 text-on-surface-variant">{{ $producto->codigo }}</td>
                                 <td class="px-5 py-4 font-semibold text-on-surface">{{ FormatoNumero::cantidad($stockActual) }} {{ $producto->unidad_base }}</td>
                                 <td class="px-5 py-4 text-on-surface-variant">{{ FormatoNumero::cantidad((float) $producto->stock_minimo) }} {{ $producto->unidad_base }}</td>
+                                <td class="px-5 py-4 text-right whitespace-nowrap text-on-surface">{{ $producto->precio_venta !== null ? Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) : '—' }}</td>
                                 <td class="px-5 py-4">
                                     @if ($producto->estado !== 'activo')
                                         <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">Inactivo</span>
@@ -215,12 +221,12 @@
             </article>
 
             <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
-                <h2 class="text-lg font-bold text-primary">Recibir compra</h2>
+                <h2 class="text-lg font-bold text-primary">Entrada de mercancía</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Registra compras de una o varias líneas: cada línea crea un lote y un movimiento auditable de entrada.</p>
                 <div class="mt-4 flex flex-wrap gap-3">
                     <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-                        Registrar compra
+                        Registrar entrada
                     </a>
                     <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>

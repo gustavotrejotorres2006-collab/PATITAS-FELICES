@@ -105,7 +105,7 @@
         @endphp
         <article class="grid gap-5 border-b border-outline-variant/40 px-5 py-5 last:border-b-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)]">
             <div>
-                <h3 class="font-bold text-on-surface">{{ $surgery->atencion->mascota->nombre }} · {{ $surgery->folio }}</h3>
+                <h3 class="min-w-0 font-bold text-on-surface">{{ $surgery->atencion->mascota->nombre }} · <x-codigo :valor="$surgery->folio" /></h3>
                 <p class="mt-2 text-sm text-on-surface-variant">
                     {{ $surgery->programada_at->format('d/m/Y H:i') }} · {{ $surgery->duracion_minutos }} minutos · {{ $surgery->espacio->nombre }}
                 </p>

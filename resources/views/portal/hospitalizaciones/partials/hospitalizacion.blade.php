@@ -61,7 +61,7 @@
             <div>
                 <div class="flex flex-wrap items-center gap-2">
                     <h3 class="font-bold text-on-surface">{{ $hospitalization->atencion->mascota->nombre }}</h3>
-                    <span class="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">{{ $hospitalization->folio }}</span>
+                    <x-codigo :valor="$hospitalization->folio" class="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container" />
                     <span data-monitoring-due-badge @if (! $hospitalization->monitoreoVencido()) hidden @endif class="rounded-full bg-error-container px-3 py-1 text-xs font-bold text-on-error-container">Monitoreo vencido</span>
                 </div>
                 <p class="mt-2 text-sm text-on-surface-variant">

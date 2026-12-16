@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Registrar atención')
-@section('portal-section', 'Módulo médico')
 @section('page-heading', 'Expediente clínico')
 @section('meta-description', 'Registra el diagnóstico, signos vitales y nota clínica de la consulta.')
 
@@ -15,7 +14,7 @@
 
 @section('content')
     <section class="tarjeta-bento mb-6 p-5 sm:p-6">
-        <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Cita {{ $cita->folio }}</p>
+        <p class="text-sm text-on-surface-variant">Cita <x-codigo :valor="$cita->folio" /></p>
         <h2 class="mt-2 text-xl font-bold text-primary">{{ $cita->mascota->nombre }}</h2>
         <p class="mt-1 text-sm text-on-surface-variant">
             {{ ucfirst($cita->mascota->especie) }} · {{ $cita->propietario?->nombre ?? 'Sin propietario' }} · {{ $cita->inicio->format('d/m/Y H:i') }}

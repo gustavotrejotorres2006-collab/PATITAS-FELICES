@@ -6,7 +6,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Datos de la clínica')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Datos de la clínica')
 
 @section('breadcrumbs')

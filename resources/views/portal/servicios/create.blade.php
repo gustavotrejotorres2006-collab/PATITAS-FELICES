@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Nuevo servicio')
-@section('portal-section', 'Catálogo')
 @section('page-heading', 'Nuevo servicio')
 
 @section('breadcrumbs')

@@ -54,7 +54,6 @@
 @endphp
 
 @section('title', 'Vista previa de la fusión')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Vista previa de la fusión')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -92,7 +91,7 @@
                             'bg-secondary-container text-on-secondary-container' => $tarjeta['conserva'],
                             'bg-error-container text-on-error-container' => ! $tarjeta['conserva'],
                         ])>{{ $tarjeta['titulo'] }}</h2>
-                        <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $registro->codigo }}</span>
+                        <x-codigo :valor="$registro->codigo" chip />
                     </div>
                     <p class="text-lg font-bold break-words text-primary">{{ $nombreDe($registro) }}</p>
                     <dl class="grid gap-3 text-sm sm:grid-cols-2">

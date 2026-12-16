@@ -28,7 +28,6 @@
 @endphp
 
 @section('title', 'Solicitudes de vinculación')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Solicitudes de vinculación')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">

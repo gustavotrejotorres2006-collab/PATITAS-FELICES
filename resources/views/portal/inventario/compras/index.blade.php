@@ -3,7 +3,6 @@
 @use('App\Services\FormatoNumero')
 
 @section('title', 'Compras')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Compras')
 
 @section('breadcrumbs')
@@ -17,7 +16,7 @@
 @section('portal-header-actions')
     <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-        Registrar compra
+        Registrar entrada
     </a>
 @endsection
 
@@ -81,7 +80,7 @@
                             @foreach ($compras as $compra)
                                 <tr>
                                     <td class="px-5 py-3 whitespace-nowrap text-on-surface-variant">{{ $compra->fecha?->format('d/m/Y') }}</td>
-                                    <td class="px-5 py-3 font-semibold break-all text-on-surface">{{ $compra->folio }}</td>
+                                    <td class="px-5 py-3 font-semibold text-on-surface"><x-codigo :valor="$compra->folio" class="w-44" /></td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $compra->proveedor?->nombre ?? 'Sin proveedor' }}</td>
                                     <td class="px-5 py-3 text-right text-on-surface-variant">{{ $compra->detalles_count }}</td>
                                     <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ FormatoNumero::moneda((float) $compra->total) }}</td>

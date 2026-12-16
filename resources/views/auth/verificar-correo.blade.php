@@ -16,7 +16,6 @@
     <section class="grid min-h-[65vh] place-items-center px-4 py-12 sm:px-6 lg:px-8">
         <div class="tarjeta-bento w-full max-w-md p-6 sm:p-8">
             <div class="mb-6 flex flex-col gap-2">
-                <p class="text-sm font-bold uppercase tracking-widest text-secondary">Clientes</p>
                 <h1 class="text-3xl font-bold tracking-tight text-primary">Verifica tu correo</h1>
                 <p class="leading-7 text-on-surface-variant">
                     Te enviamos un enlace a <span class="font-semibold text-on-surface">{{ $correo }}</span>. Ábrelo para activar tu cuenta y empezar a agendar citas.

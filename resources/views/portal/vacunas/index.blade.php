@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Catálogo de vacunas')
-@section('portal-section', 'Catálogos')
 @section('page-heading', 'Catálogo de vacunas')
 
 @section('breadcrumbs')

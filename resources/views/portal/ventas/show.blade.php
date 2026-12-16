@@ -3,7 +3,6 @@
 @use('App\Services\FormatoNumero')
 
 @section('title', 'Detalle de venta')
-@section('portal-section', 'Ventas')
 @section('page-heading', 'Detalle de venta')
 
 @section('breadcrumbs')
@@ -38,15 +37,22 @@
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Cliente</dt>
-                <dd class="mt-1 font-bold break-words text-primary">{{ $venta->propietario ? $venta->propietario->codigo.' · '.trim($venta->propietario->nombre.' '.$venta->propietario->apellido) : 'Mostrador' }}</dd>
+                <dd class="mt-1 flex min-w-0 flex-col gap-1 font-bold break-words text-primary">
+                    @if ($venta->propietario)
+                        <span>{{ trim($venta->propietario->nombre.' '.$venta->propietario->apellido) }}</span>
+                        <x-codigo :valor="$venta->propietario->codigo" class="text-xs font-semibold text-on-surface-variant" />
+                    @else
+                        Mostrador
+                    @endif
+                </dd>
             </div>
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Cita</dt>
-                <dd class="mt-1 font-bold break-all text-primary">{{ $venta->cita?->folio ?? '—' }}</dd>
+                <dd class="mt-1 min-w-0 font-bold text-primary">@if ($venta->cita)<x-codigo :valor="$venta->cita->folio" />@else — @endif</dd>
             </div>
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Atención</dt>
-                <dd class="mt-1 font-bold break-all text-primary">{{ $venta->atencion?->folio ?? '—' }}</dd>
+                <dd class="mt-1 min-w-0 font-bold text-primary">@if ($venta->atencion)<x-codigo :valor="$venta->atencion->folio" />@else — @endif</dd>
             </div>
             <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Total</dt>
@@ -121,7 +127,7 @@
                     @foreach ($venta->devoluciones as $devolucion)
                         <li class="flex min-w-0 flex-col gap-2 py-3 text-sm">
                             <div class="flex flex-wrap items-baseline justify-between gap-2">
-                                <p class="font-semibold break-all text-on-surface">{{ $devolucion->folio }}</p>
+                                <p class="font-semibold text-on-surface"><x-codigo :valor="$devolucion->folio" /></p>
                                 <p class="font-semibold whitespace-nowrap text-error">−{{ $importe($devolucion->total) }}</p>
                             </div>
                             <p class="text-on-surface-variant">

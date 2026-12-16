@@ -32,7 +32,6 @@
 @endphp
 
 @section('title', 'Fusionar propietario duplicado')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Fusionar propietario duplicado')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -52,7 +51,7 @@
             <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Se conservará</p>
             <p class="flex flex-wrap items-center gap-2 text-lg font-bold text-primary">
                 <span class="break-words">{{ $nombreCompleto }}</span>
-                <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $propietario->codigo }}</span>
+                <x-codigo :valor="$propietario->codigo" chip />
             </p>
             <p class="text-sm text-on-surface-variant">{{ $propietario->telefono ?: 'Sin teléfono' }} · <span class="break-all">{{ $propietario->email ?: 'Sin correo' }}</span></p>
             <p class="text-sm text-on-surface-variant">Elige el registro duplicado. Antes de fusionar verás una vista previa con todo lo que se moverá; ahí también puedes cambiar cuál se conserva.</p>
@@ -86,7 +85,7 @@
                                 <div class="flex min-w-0 flex-col gap-1">
                                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                                         <span class="break-words">{{ $nombreCandidato }}</span>
-                                        <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $candidato->codigo }}</span>
+                                        <x-codigo :valor="$candidato->codigo" chip />
                                         @if ($candidato->estado !== 'activo')
                                             <span class="rounded-full bg-surface-container-high px-3 py-1 text-xs font-semibold text-on-surface-variant">Inactivo</span>
                                         @endif

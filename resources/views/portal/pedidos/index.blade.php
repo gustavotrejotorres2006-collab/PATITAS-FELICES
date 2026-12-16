@@ -7,7 +7,6 @@
 @section('content')
     <div class="flex flex-col gap-6">
         <header class="flex flex-col gap-2">
-            <p class="text-sm font-bold uppercase tracking-wider text-secondary">Tienda en línea</p>
             <h1 class="text-3xl font-bold tracking-tight text-primary">Pedidos en línea</h1>
             <p class="max-w-3xl leading-7 text-on-surface-variant">Revisa pagos, prepara los pedidos y registra su entrega en recepción.</p>
         </header>
@@ -45,7 +44,7 @@
                                 @endphp
                                 <tr class="hover:bg-surface-container-low/70">
                                     <td class="whitespace-nowrap px-4 py-3">
-                                        <span class="block font-bold text-primary">{{ $pedido->folio }}</span>
+                                        <x-codigo :valor="$pedido->folio" class="w-44 font-bold text-primary" />
                                         <span class="text-xs text-on-surface-variant">{{ $pedido->created_at->format('d/m/Y H:i') }}</span>
                                     </td>
                                     <td class="px-4 py-3">{{ $pedido->usuario?->name ?? 'Cuenta no disponible' }}</td>

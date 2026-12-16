@@ -75,7 +75,7 @@
         </span>
         <div class="min-w-0">
             <h1 class="break-words text-3xl font-bold tracking-tight text-primary sm:text-4xl">{{ $mascota->nombre }}</h1>
-            <p class="mt-1 text-sm text-on-surface-variant">Código de paciente {{ $mascota->codigo }}</p>
+            <p class="mt-1 text-sm text-on-surface-variant">Código de paciente <x-codigo :valor="$mascota->codigo" /></p>
             @if ($mascota->estaPendienteDeValidar())
                 <p class="mt-2 inline-flex rounded-full border border-tertiary/40 bg-surface-container-high px-3 py-1 text-xs font-semibold text-on-surface">Pendiente de validar en tu próxima visita</p>
             @endif

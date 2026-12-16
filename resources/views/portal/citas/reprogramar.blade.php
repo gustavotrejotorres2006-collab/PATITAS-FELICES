@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Reprogramar cita')
-@section('portal-section', 'Atención médica')
 @section('page-heading', 'Reprogramar una cita')
 @section('meta-description', 'Cambia la fecha, la hora o el profesional de una cita de la agenda veterinaria.')
 
@@ -44,7 +43,7 @@
             <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Folio</dt>
-                    <dd class="font-semibold text-on-surface">{{ $cita->folio }}</dd>
+                    <dd class="min-w-0 font-semibold text-on-surface"><x-codigo :valor="$cita->folio" /></dd>
                 </div>
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Estado</dt>

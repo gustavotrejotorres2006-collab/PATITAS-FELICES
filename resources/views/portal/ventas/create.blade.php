@@ -1,8 +1,7 @@
 @extends('layouts.portal')
 
-@section('title', 'Registrar venta')
-@section('portal-section', 'Ventas')
-@section('page-heading', 'Registrar venta')
+@section('title', 'Cobrar una venta')
+@section('page-heading', 'Cobrar una venta')
 
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -138,7 +137,7 @@
 
                 <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
                     <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
-                    <x-boton>Registrar venta</x-boton>
+                    <x-boton>Cobrar venta</x-boton>
                 </div>
             </form>
         @endif
