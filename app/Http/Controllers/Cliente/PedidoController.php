@@ -34,26 +34,25 @@ class PedidoController extends Controller
         }
 
         $pedido = $pedidoService->crear($request->user(), $carrito);
-        $initPoint = $pedido->pagoEnLinea?->payload_resumen['init_point'] ?? null;
+        $urlCheckout = $pedido->pagoEnLinea?->urlCheckout();
 
-        if (! is_string($initPoint)) {
+        if ($urlCheckout === null) {
             throw new LogicException('El pedido no tiene una URL de Checkout válida.');
         }
 
         $request->session()->forget('carrito');
 
-        return redirect()->away($initPoint);
+        return redirect()->away($urlCheckout);
     }
 
     public function pagar(Request $request, int $pedido, PedidoService $pedidoService): RedirectResponse
     {
-        $pago = $pedidoService->crearPreferencia($request->user(), $pedido);
-        $initPoint = $pago->payload_resumen['init_point'] ?? null;
+        $urlCheckout = $pedidoService->iniciarPago($request->user(), $pedido)->urlCheckout();
 
-        if (! is_string($initPoint)) {
+        if ($urlCheckout === null) {
             throw new LogicException('El pedido no tiene una URL de Checkout válida.');
         }
 
-        return redirect()->away($initPoint);
+        return redirect()->away($urlCheckout);
     }
 }

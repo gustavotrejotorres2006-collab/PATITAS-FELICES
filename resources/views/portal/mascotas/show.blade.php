@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', $mascota->nombre)
-@section('portal-section', 'Pacientes')
 @section('page-heading', $mascota->nombre)
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -65,7 +64,7 @@
         <article class="tarjeta-bento grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de paciente</p>
-                <p class="mt-1 font-semibold text-primary">{{ $mascota->codigo }}</p>
+                <p class="mt-1 font-semibold text-primary"><x-codigo :valor="$mascota->codigo" /></p>
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Especie y raza</p>

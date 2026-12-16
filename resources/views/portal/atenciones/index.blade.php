@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Atención clínica')
-@section('portal-section', 'Módulo médico')
 @section('page-heading', 'Citas pendientes de atención')
 @section('meta-description', 'Atiende tus citas y consulta expedientes clínicos veterinarios.')
 

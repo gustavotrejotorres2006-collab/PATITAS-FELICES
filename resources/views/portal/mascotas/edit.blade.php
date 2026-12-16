@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Editar mascota')
-@section('portal-section', 'Pacientes')
 @section('page-heading', 'Editar mascota')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -19,7 +18,7 @@
     <section class="mx-auto flex max-w-3xl flex-col gap-6">
         <div>
             <h2 class="text-2xl font-bold text-primary">Editar ficha de {{ $mascota->nombre }}</h2>
-            <p class="mt-2 text-sm text-on-surface-variant">Código de paciente: {{ $mascota->codigo }}</p>
+            <p class="mt-2 text-sm text-on-surface-variant">Código de paciente: <x-codigo :valor="$mascota->codigo" /></p>
         </div>
 
         <form method="POST" action="{{ route('portal.mascotas.update', $mascota) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">

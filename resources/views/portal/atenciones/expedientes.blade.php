@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Expedientes clínicos')
-@section('portal-section', 'Módulo médico')
 @section('page-heading', 'Expedientes clínicos')
 @section('meta-description', 'Busca y consulta los expedientes clínicos de las atenciones que registraste.')
 
@@ -78,8 +77,8 @@
             @forelse ($atenciones as $atencion)
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex flex-col gap-1">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">{{ $atencion->folio }} · Cita {{ $atencion->cita?->folio ?? 'sin cita' }}</p>
-                        <h3 class="font-bold text-primary">{{ $atencion->mascota->nombre }} <span class="font-normal text-on-surface-variant">({{ $atencion->mascota->codigo }})</span></h3>
+                        <p class="text-sm text-on-surface-variant"><x-codigo :valor="$atencion->folio" /> · Cita @if ($atencion->cita)<x-codigo :valor="$atencion->cita->folio" />@else sin cita @endif</p>
+                        <h3 class="font-bold text-primary">{{ $atencion->mascota->nombre }} <x-codigo :valor="$atencion->mascota->codigo" chip class="ml-1 align-middle font-normal" /></h3>
                         <p class="text-sm text-on-surface-variant">
                             {{ ucfirst($atencion->mascota->especie) }} ·
                             {{ $atencion->propietario ? trim($atencion->propietario->nombre.' '.$atencion->propietario->apellido) : 'Sin propietario' }}

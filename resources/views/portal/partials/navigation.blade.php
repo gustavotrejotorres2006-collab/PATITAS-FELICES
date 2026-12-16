@@ -7,7 +7,7 @@
     - variante: `lateral` (sidebar de escritorio, por omisión) o `menu` (panel «Menú» del móvil).
 --}}
 @php
-    $enlaces = $enlaces ?? app(\App\Services\NavegacionService::class)->enlacesPersonal(auth()->user());
+    $enlaces = $enlaces ?? app(\App\Services\NavegacionService::class)->navegacionPersonal(auth()->user());
 @endphp
 
 @include('layouts.partials.enlaces-navegacion', ['enlaces' => $enlaces, 'variante' => $variante ?? 'lateral'])

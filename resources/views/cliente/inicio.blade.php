@@ -250,7 +250,7 @@
             <div class="grid gap-3 sm:grid-cols-2">
                 @foreach ($fichas as $ficha)
                     <article data-bento-card class="tarjeta-bento min-w-0 p-5">
-                        <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Ficha {{ $ficha->codigo }}</p>
+                        <p class="text-sm text-on-surface-variant">Ficha <x-codigo :valor="$ficha->codigo" /></p>
                         <h3 class="mt-1 break-words font-bold text-primary">{{ trim($ficha->nombre.' '.$ficha->apellido) }}</h3>
                         <dl class="mt-3 grid gap-2 text-sm">
                             <div>

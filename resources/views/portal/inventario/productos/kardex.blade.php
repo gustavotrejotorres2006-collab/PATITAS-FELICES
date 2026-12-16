@@ -3,7 +3,6 @@
 @use('App\Services\FormatoNumero')
 
 @section('title', 'Kardex de producto')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Kardex de producto')
 
 @section('breadcrumbs')

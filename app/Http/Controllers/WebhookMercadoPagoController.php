@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\WebhookMercadoPago;
 use App\Services\Pagos\FirmaWebhookMercadoPago;
+use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class WebhookMercadoPagoController extends Controller
         $tipoValor = $request->input('type');
         $tipo = is_string($tipoValor) ? Str::limit($tipoValor, 100, '') : 'desconocido';
 
-        if (! $firma->validar($request->header('x-signature'), $requestId, $dataId)) {
+        if (! $firma->validar($request->header('x-signature'), $requestId, $this->dataIdParaFirma($dataId))) {
             return response()->json(['message' => 'Firma de notificación inválida.'], 401);
         }
 
@@ -32,7 +33,7 @@ class WebhookMercadoPagoController extends Controller
             ['request_id' => $requestId],
             [
                 'tipo' => $tipo,
-                'data_id' => $dataId,
+                'data_id' => $this->dataIdParaFirma($dataId),
                 'firma_valida' => true,
             ],
         );
@@ -41,13 +42,18 @@ class WebhookMercadoPagoController extends Controller
             return response()->json(['recibido' => true]);
         }
 
-        $resultado = $tipo === 'payment' && preg_match('/^[0-9]{1,30}$/', (string) $dataId) === 1
-            ? $pagoEnLinea->procesarNotificacion((string) $dataId)
-            : 'evento_ignorado';
+        $resultado = match (true) {
+            $tipo === 'order' && $dataId !== null && MercadoPagoClient::esIdentificadorOrdenValido($dataId) => $pagoEnLinea->procesarNotificacionOrden($dataId),
+            $tipo === 'payment' && $dataId !== null && MercadoPagoClient::esIdentificadorPagoHeredadoValido($dataId) => $pagoEnLinea->procesarNotificacion($dataId),
+            default => 'evento_ignorado',
+        };
 
+        // `type` no forma parte del manifiesto firmado: un aviso ignorado no se
+        // marca como procesado para que un reenvío con el mismo `x-request-id`
+        // y otro `type` no descarte el aviso legítimo.
         $webhook->forceFill([
             'firma_valida' => true,
-            'procesado_at' => now(),
+            'procesado_at' => $resultado === 'evento_ignorado' ? null : now(),
             'resultado' => $resultado,
         ])->save();
 
@@ -55,10 +61,10 @@ class WebhookMercadoPagoController extends Controller
     }
 
     /**
-     * Obtiene `data.id` tal como lo firma Mercado Pago: primero de la query
+     * Obtiene `data.id` tal como lo envía Mercado Pago: primero de la query
      * (`?data.id=`, que PHP recibe como `data_id`) y, si falta, del cuerpo.
-     * Los identificadores alfanuméricos se pasan a minúsculas, como indica
-     * Mercado Pago para el manifiesto de la firma.
+     * Se conserva el formato original para consultar la API (los
+     * identificadores de orden distinguen mayúsculas, p. ej. `ORD01…`).
      */
     private function dataId(Request $request): ?string
     {
@@ -72,7 +78,18 @@ class WebhookMercadoPagoController extends Controller
             return null;
         }
 
-        $dataId = (string) $valor;
+        return (string) $valor;
+    }
+
+    /**
+     * Los identificadores alfanuméricos se pasan a minúsculas en el manifiesto
+     * de la firma, como indica Mercado Pago.
+     */
+    private function dataIdParaFirma(?string $dataId): ?string
+    {
+        if ($dataId === null) {
+            return null;
+        }
 
         return preg_match('/^[a-zA-Z0-9]+$/', $dataId) === 1 ? strtolower($dataId) : $dataId;
     }

@@ -41,6 +41,8 @@ export function registrarNavegacion(Alpine) {
         abrir() {
             this.$refs.dialogo.showModal();
             this.abierto = true;
+            // Con los grupos, la sección actual puede quedar más abajo: se lleva a la vista.
+            this.$refs.dialogo.querySelector('nav [aria-current]')?.scrollIntoView({ block: 'nearest' });
         },
 
         cerrar() {
@@ -64,7 +66,112 @@ export function registrarNavegacion(Alpine) {
     Alpine.data('sidebarPortal', () => ({
         init() {
             this.sincronizarBoton();
-            this.colocarIndicador(this.$el.querySelector('[data-portal-item][aria-current]'), false);
+            this.restaurarEstado();
+            this.colocarIndicador(this.objetivoIndicador(), false);
+            this.mostrarActivo();
+            // Los grupos reabiertos disparan `toggle` después de init: ese reacomodo no se anima.
+            window.setTimeout(() => {
+                this.listo = true;
+            }, 100);
+            window.addEventListener('pagehide', () => this.guardarEstado());
+        },
+
+        // Clave de sessionStorage por área (portal o mi-cuenta): grupos abiertos y scroll del menú.
+        get claveEstado() {
+            return `sidebar-estado:${window.location.pathname.split('/')[1] || 'inicio'}`;
+        },
+
+        get nav() {
+            return this.$root.querySelector('.portal-nav');
+        },
+
+        // Reabre los grupos que el usuario dejó abiertos y recupera el scroll del menú.
+        // El grupo de la sección actual ya llega abierto desde el servidor.
+        restaurarEstado() {
+            let estado = null;
+
+            try {
+                estado = JSON.parse(sessionStorage.getItem(this.claveEstado) ?? 'null');
+            } catch (error) {
+                return;
+            }
+
+            if (!estado) {
+                return;
+            }
+
+            this.restaurando = true;
+            (estado.grupos ?? []).forEach((clave) => {
+                const grupo = this.$root.querySelector(`details[data-grupo="${CSS.escape(clave)}"]`);
+
+                if (grupo) {
+                    grupo.open = true;
+                }
+            });
+            this.restaurando = false;
+
+            if (this.nav && Number.isFinite(estado.scroll)) {
+                this.nav.scrollTop = estado.scroll;
+            }
+        },
+
+        guardarEstado() {
+            const grupos = [...this.$root.querySelectorAll('details[data-grupo][open]')].map((grupo) => grupo.dataset.grupo);
+
+            try {
+                sessionStorage.setItem(this.claveEstado, JSON.stringify({ grupos, scroll: this.nav?.scrollTop ?? 0 }));
+            } catch (error) {
+                // Sin sessionStorage (modo privado estricto) el menú solo no recuerda su estado.
+            }
+        },
+
+        // Lleva a la vista la sección actual si el scroll restaurado la dejó fuera.
+        mostrarActivo() {
+            const objetivo = this.objetivoIndicador();
+            const nav = this.nav;
+
+            if (!objetivo || !nav) {
+                return;
+            }
+
+            const cajaNav = nav.getBoundingClientRect();
+            const caja = objetivo.getBoundingClientRect();
+
+            if (caja.top < cajaNav.top || caja.bottom > cajaNav.bottom) {
+                objetivo.scrollIntoView({ block: 'nearest' });
+            }
+        },
+
+        // El indicador marca la sección actual; si su grupo está cerrado (o el menú
+        // está colapsado y solo se ven los iconos de los grupos), marca el grupo.
+        objetivoIndicador() {
+            const activo = this.$root.querySelector('[data-portal-item][aria-current]');
+            const grupo = activo?.closest('details[data-grupo]');
+
+            if (grupo && (!grupo.open || this.colapsado)) {
+                return grupo.querySelector('summary');
+            }
+
+            return activo;
+        },
+
+        // Con el menú colapsado, pulsar un grupo expande el menú y abre el grupo.
+        abrirGrupo(event) {
+            if (!this.colapsado) {
+                return;
+            }
+
+            event.preventDefault();
+            this.alternar();
+            event.currentTarget.parentElement.open = true;
+        },
+
+        alAlternarGrupo() {
+            this.colocarIndicador(this.objetivoIndicador(), this.listo === true);
+
+            if (!this.restaurando) {
+                this.guardarEstado();
+            }
         },
 
         get colapsado() {
@@ -75,6 +182,7 @@ export function registrarNavegacion(Alpine) {
             this.ocultarEtiqueta();
             raiz.dataset.sidebar = this.colapsado ? 'expandido' : 'colapsado';
             this.sincronizarBoton();
+            this.colocarIndicador(this.objetivoIndicador());
 
             try {
                 localStorage.setItem('portal-sidebar', raiz.dataset.sidebar);
@@ -98,7 +206,9 @@ export function registrarNavegacion(Alpine) {
             }
 
             indicador.classList.toggle('sin-transicion', !animar);
-            indicador.style.transform = `translateY(${item.offsetTop}px)`;
+            indicador.style.transform = `translate(${item.offsetLeft}px, ${item.offsetTop}px)`;
+            indicador.style.width = `${item.offsetWidth}px`;
+            indicador.style.height = `${item.offsetHeight}px`;
             indicador.style.opacity = '1';
 
             if (!animar) {
@@ -116,9 +226,10 @@ export function registrarNavegacion(Alpine) {
             }
 
             event.preventDefault();
-            this.$el.querySelectorAll('[data-portal-item][aria-current]').forEach((actual) => actual.removeAttribute('aria-current'));
+            this.$root.querySelectorAll('[data-portal-item][aria-current]').forEach((actual) => actual.removeAttribute('aria-current'));
             enlace.setAttribute('aria-current', 'page');
             this.colocarIndicador(enlace);
+            this.guardarEstado();
             anunciarNavegacionPortal();
             navegarTrasAnimacion(enlace.href);
         },
@@ -131,7 +242,7 @@ export function registrarNavegacion(Alpine) {
             }
 
             const item = event.currentTarget;
-            const caja = this.$el.getBoundingClientRect();
+            const caja = this.$root.getBoundingClientRect();
             const cajaItem = item.getBoundingClientRect();
 
             etiqueta.textContent = item.dataset.etiqueta;

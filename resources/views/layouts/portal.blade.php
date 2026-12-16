@@ -1,6 +1,6 @@
 @php
     $navegacion = app(\App\Services\NavegacionService::class);
-    $enlacesPersonal = $navegacion->enlacesPersonal(auth()->user());
+    $navegacionPersonal = $navegacion->navegacionPersonal(auth()->user());
 @endphp
 <!DOCTYPE html>
 <html lang="es" class="dark">
@@ -35,7 +35,7 @@
 
         <div data-oculto-por-preloader class="min-h-screen">
             <x-sidebar-flotante
-                :enlaces="$enlacesPersonal"
+                :enlaces="$navegacionPersonal"
                 :inicio="route('home')"
                 subtitulo="Portal de gestión"
                 etiqueta="Navegación del portal"
@@ -58,9 +58,6 @@
                                 <span class="material-symbols-outlined" aria-hidden="true">pets</span>
                             </a>
                             <div class="min-w-0">
-                                <p class="hidden truncate text-xs font-semibold uppercase tracking-wider text-on-surface-variant md:block">
-                                    @yield('portal-section', 'Área privada')
-                                </p>
                                 {{-- El título largo se parte en líneas (sin recortarse) en pantallas angostas. --}}
                                 <h1 class="text-balance break-words text-lg leading-snug font-bold tracking-tight text-primary sm:text-xl">
                                     @yield('page-heading', 'Resumen del portal')
@@ -97,8 +94,8 @@
         </div>
 
         @auth
-            @if (count($enlacesPersonal) > 0)
-                @include('portal.partials.menu-movil', ['enlaces' => $enlacesPersonal])
+            @if (count($navegacionPersonal) > 0)
+                @include('portal.partials.menu-movil', ['navegacion' => $navegacionPersonal])
             @endif
         @endauth
 

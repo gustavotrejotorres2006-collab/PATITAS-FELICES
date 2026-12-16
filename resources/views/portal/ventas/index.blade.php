@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Ventas')
-@section('portal-section', 'Ventas')
 @section('page-heading', 'Ventas')
 
 @section('portal-header-actions')
@@ -13,7 +12,7 @@
     @endif
     <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-        Registrar venta
+        Cobrar una venta
     </a>
 @endsection
 
@@ -81,7 +80,7 @@
                             @foreach ($ventas as $venta)
                                 <tr>
                                     <td class="px-5 py-3 whitespace-nowrap text-on-surface-variant">{{ $venta->fecha?->format('d/m/Y H:i') }}</td>
-                                    <td class="px-5 py-3 font-semibold break-all text-on-surface">{{ $venta->folio }}</td>
+                                    <td class="px-5 py-3 font-semibold text-on-surface"><x-codigo :valor="$venta->folio" class="w-44" /></td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $venta->propietario ? trim($venta->propietario->nombre.' '.$venta->propietario->apellido) : 'Mostrador' }}</td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $venta->usuario?->name ?? '—' }}</td>
                                     <td class="px-5 py-3 text-right text-on-surface-variant">{{ $venta->detalles_count }}</td>

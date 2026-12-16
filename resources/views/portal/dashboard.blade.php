@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Resumen')
-@section('portal-section', 'Inicio')
 @section('page-heading', 'Resumen del portal')
 @section('meta-description', 'Panel privado para la gestión diaria de Patitas Felices.')
 

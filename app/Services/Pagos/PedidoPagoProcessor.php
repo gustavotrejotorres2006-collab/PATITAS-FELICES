@@ -434,6 +434,7 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
         }
 
         $respuesta = $this->mercadoPago->reembolsar(
+            $pago->mp_order_id,
             $pago->mp_payment_id,
             null,
             $pago->idempotency_key.'-sin-existencias',

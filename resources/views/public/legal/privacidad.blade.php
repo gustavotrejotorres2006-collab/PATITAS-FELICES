@@ -45,7 +45,7 @@
         <h2>Con quién compartimos tus datos</h2>
         <p>Solo con proveedores que nos ayudan a operar y que están obligados a protegerlos:</p>
         <ul>
-            <li><strong>Mercado Pago</strong>, para procesar los pagos en línea.</li>
+            <li><strong>Mercado Pago</strong>, para procesar los pagos en línea. Al pagar en línea le enviamos tu correo electrónico, porque Mercado Pago es el encargado de realizar el cobro.</li>
             <li><strong>Google</strong>, únicamente para que puedas iniciar sesión con tu cuenta.</li>
             <li><strong>Nuestro proveedor de hospedaje</strong>, donde se almacena el sitio y su base de datos.</li>
         </ul>

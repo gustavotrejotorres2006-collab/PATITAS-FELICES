@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Editar propietario')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Editar propietario')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -19,7 +18,7 @@
     <section class="mx-auto flex max-w-3xl flex-col gap-6">
         <div>
             <h2 class="text-2xl font-bold text-primary">Editar datos del propietario</h2>
-            <p class="mt-2 text-sm text-on-surface-variant">Código de cliente: {{ $propietario->codigo }}</p>
+            <p class="mt-2 text-sm text-on-surface-variant">Código de cliente: <x-codigo :valor="$propietario->codigo" /></p>
         </div>
         <form method="POST" action="{{ route('portal.propietarios.update', $propietario) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-8">
             @csrf

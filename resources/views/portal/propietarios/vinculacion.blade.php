@@ -43,7 +43,6 @@
 @endphp
 
 @section('title', 'Vincular con una cuenta de cliente')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Vincular con una cuenta de cliente')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -80,7 +79,7 @@
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código de cliente</p>
-                <p class="mt-1 font-semibold text-primary">{{ $propietario->codigo }}</p>
+                <p class="mt-1 font-semibold text-primary"><x-codigo :valor="$propietario->codigo" /></p>
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-on-surface-variant">Teléfono</p>
