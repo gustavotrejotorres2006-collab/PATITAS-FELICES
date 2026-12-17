@@ -62,7 +62,7 @@
             Saltar al contenido
         </a>
 
-        <header class="border-b border-tarjeta-borde bg-lienzo lg:sticky lg:top-0 lg:z-40 lg:bg-lienzo/85 lg:backdrop-blur-md">
+        <header data-vt="cabecera-publica" class="border-b border-tarjeta-borde bg-lienzo lg:sticky lg:top-0 lg:z-40 lg:bg-lienzo/85 lg:backdrop-blur-md">
             {{-- El padding va fuera de `max-w-7xl`, como en las secciones, para alinear los bordes. --}}
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
@@ -127,7 +127,7 @@
         </footer>
 
         {{-- Barra inferior flotante del móvil: secciones de la portada y el acceso. --}}
-        <nav aria-label="Navegación móvil" class="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav aria-label="Navegación móvil" data-vt="barra" class="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">
             <ul class="nav-liquido-vidrio flex items-center gap-1 rounded-full p-1.5">
                 @foreach ($seccionesPublicas as $seccion)
                     <li>

@@ -447,6 +447,48 @@ html.dark .theme-toggle__particles--oscuro {
     }
 }
 
+/*
+ * Cambio de página (View Transitions entre documentos): la cabecera, el menú lateral y la
+ * barra flotante se quedan en su sitio y el resto se funde. Donde el navegador no lo
+ * soporta, la página cambia como siempre.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    .portal-sidebar { view-transition-name: menu-lateral; }
+    [data-vt='cabecera'] { view-transition-name: cabecera; }
+    [data-vt='barra'] { view-transition-name: barra-movil; }
+
+    ::view-transition-old(root) { animation: pagina-sale 180ms ease-in both; }
+    ::view-transition-new(root) { animation: pagina-entra 220ms ease-out both; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 60rem) {
+    [data-vt='cabecera-publica'] { view-transition-name: cabecera; }
+}
+
+@keyframes pagina-sale { to { opacity: 0; } }
+@keyframes pagina-entra { from { opacity: 0; translate: 0 8px; } }
+
+/* El <select> mejorado sigue en el formulario (envía y valida) sin ocupar espacio. */
+.select-buscable {
+    position: absolute !important;
+    bottom: 0;
+    left: 1rem;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Captura por pasos: solo en escritorio; en móvil la página se ve completa. */
+@media (min-width: 60rem) {
+    .paso-oculto { display: none !important; }
+    [data-guiado] .numero-paso { display: none; }
+}
+
 /* La cabecera fija no debe tapar los anclajes ni el campo que recibe el foco. */
 @media (min-width: 60rem) {
     html { scroll-padding-top: 6rem; }
