@@ -136,3 +136,45 @@ it('exige --force en producción', function (): void {
 
     expect(Propietario::query()->exists())->toBeFalse();
 });
+
+/**
+ * Escenario del inventario de producción del 2026-12-17: un Veterinario con
+ * ficha y sin horarios, una Recepcionista con caja abierta, cuentas de
+ * cliente y una cita expirada. La carga debe funcionar a cualquier hora.
+ */
+it('funciona con los datos de producción a cualquier día y hora de ejecución', function (string $momento): void {
+    $ahora = CarbonImmutable::parse($momento);
+    CarbonImmutable::setTestNow($ahora);
+    Carbon::setTestNow($ahora);
+
+    User::factory()->superadministrador()->create();
+    $administrador = User::factory()->administrador()->create();
+    $recepcionista = User::factory()->recepcionista()->create();
+    $veterinario = User::factory()->veterinario()->create(['name' => 'Daniela Fuentes']);
+    User::factory()->propietario()->count(3)->create();
+    $fichaPrevia = Profesional::query()->create(['user_id' => $veterinario->id, 'nombre' => 'Daniela', 'apellido' => 'Fuentes', 'estado' => 'activo']);
+    $cajaPrevia = app(CajaService::class)->abrir($recepcionista, '500.00');
+
+    $this->artisan('datos-demostracion:cargar')->assertSuccessful();
+
+    expect(CarbonImmutable::now()->equalTo($ahora))->toBeTrue();
+    expect($cajaPrevia->fresh()->estado)->toBe('abierta');
+    expect(Caja::query()->where('estado', 'abierta')->pluck('id')->all())->toBe([$cajaPrevia->id]);
+    expect(Caja::query()->whereKeyNot($cajaPrevia->id)->where('usuario_id', $administrador->id)->count())->toBeGreaterThan(10);
+    expect(Profesional::query()->where('user_id', $veterinario->id)->sole()->id)->toBe($fichaPrevia->id);
+    expect($fichaPrevia->horarios()->count())->toBe(6);
+    expect(Cirugia::query()->where('estado', 'completada')->where('completada_at', '<', $ahora)->count())->toBe(1);
+    expect(Cirugia::query()->where('estado', 'programada')->where('programada_at', '>', $ahora)->count())->toBe(1);
+    expect(Hospitalizacion::query()->where('estado', 'internada')->where('ingresada_at', '<', $ahora)->count())->toBe(1);
+    expect(Atencion::query()->where('fecha_atencion', '>', $ahora)->exists())->toBeFalse();
+    expect(Venta::query()->where('fecha', '>', $ahora)->exists())->toBeFalse();
+    expect(Cita::query()->where('inicio', '>', $ahora)->whereIn('estado', ['pendiente', 'confirmada'])->count())->toBeGreaterThanOrEqual(10);
+    expect(Cita::query()->where('inicio', '>', $ahora)->whereNotIn('estado', ['pendiente', 'confirmada'])->exists())->toBeFalse();
+})->with([
+    'jueves 17 de diciembre de madrugada' => '2026-12-17 05:54:00',
+    'jueves 17 de diciembre a mediodía' => '2026-12-17 12:30:00',
+    'lunes temprano' => '2026-12-21 07:00:00',
+    'sábado por la tarde' => '2027-01-02 15:45:00',
+    'domingo por la noche' => '2027-01-10 23:30:00',
+    'miércoles al cierre' => '2027-03-03 19:59:00',
+]);
