@@ -84,7 +84,7 @@
 
                     <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                         <x-theme-toggle />
-                        @if ($mostrarAcceso && ! View::hasSection('header-actions'))
+                        @if ($mostrarAcceso && ! View::hasSection('sin-acceso-cabecera'))
                             <a href="{{ route($rutaAcceso) }}" title="{{ $etiquetaAcceso }}" class="hidden min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary lg:inline-flex">
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $iconoAcceso }}</span>
                                 {{-- Entre `lg` y `xl` queda solo el icono para que la cabecera fija no se parta en dos filas. --}}
