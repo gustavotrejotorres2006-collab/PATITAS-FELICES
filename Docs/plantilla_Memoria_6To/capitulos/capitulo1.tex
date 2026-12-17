@@ -1,4 +1,4 @@
-\chapter{Introducción.}
+\chapter{Introducción}
 
 En la actualidad, la tecnología se ha convertido en una herramienta fundamental para optimizar los procesos administrativos y operativos de diferentes organizaciones, incluyendo las clínicas veterinarias. La administración adecuada de la información de los pacientes, propietarios, consultas, citas médicas e inventarios resulta indispensable para ofrecer un servicio organizado, eficiente y de calidad. Sin embargo, cuando estos procesos se realizan de manera manual o mediante herramientas independientes, pueden presentarse dificultades relacionadas con la organización, actualización, consulta y conservación de la información.
 
@@ -65,125 +65,146 @@ El proyecto comprende el desarrollo de un sistema web para apoyar la gestión de
 
 
 
-\section{Estado del Arte} 
-\
-\textbf{TRANSFORMACION DIGITAL Y EFICIENCIA: DIGITALIZACION DE DOCUMENTOS (2021)}
+\section{Estado del Arte}
 
- La tesis "Innovación digital y eficiencia: documentos digitales" investiga cómo la digitalización de documentos y la innovación digital pueden implementar soluciones tecnológicas para aumentar la eficiencia de la organización\cite{abrancato2021}. La metodología cualitativa basada en ejemplos de investigación analiza un escenario con procesos de producción de determinación técnica digital y correcto. Por ejemplo, puede obtener rápidamente la distribución de energía y la toma de decisiones de las operaciones utilizando el escáner inteligente y el software de indexación que puede acceder rápidamente a los datos. Los resultados muestran que se logran más productividad, ahorros y gestión más eficiente mediante la implementación de la tecnología apropiada. 
+En el municipio de Texcoco, Estado de México, existen diversas clínicas, hospitales veterinarios y directorios digitales que brindan servicios médicos y estéticos para mascotas. Con el propósito de analizar las soluciones tecnológicas y la presencia digital con la que operan actualmente en la región, se revisaron establecimientos representativos de la zona y plataformas de consulta asociadas, identificando sus funciones, alcance digital y áreas de oportunidad frente a un sistema web integral como \textit{PatitasFelices}.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth, height=4cm]{imagenes/proceso ind.png}
-    \caption{Proceso de Indexación de documentos digitalizados.}
-    \label{fig: tipos de modelo}
-    
-\end{figure}
+\subsection{Hospital Veterinario Universo Animal}
 
-\textbf{Análisis de las “recomendaciones para proyectos de digitalización de documentos” diseñadas por el Archivo General de la Nación (México) en el contexto de la preservación digital de los documentos de Archivo, (2019 2020)} 
+El \textbf{Hospital Veterinario Universo Animal}, ubicado en Calle Arteaga #211, Colonia Centro, C.P. 56100, Texcoco de Mora, Estado de México, es uno de los centros médicos veterinarios más completos de la región, especializado en la atención de perros y gatos\cite{universo_animal_texcoco}. Entre sus principales servicios se encuentran la atención de urgencias veterinarias las 24 horas (los 365 días del año), consulta médica general y de especialidades como cardiología, cirugía, hospitalización, laboratorio clínico, radiografía digital, ultrasonido, fisioterapia veterinaria y medicina preventiva.
 
- El análisis de consejos sobre el proyecto de digitalización diseñado por el Archivo General (México) del Archivo de "Ensayo" del ensayo (2019-2020) de México (2019-2020) está dirigido al país de México (cebo).\cite{sanchez2022} Y como UNESCO e IFLA. Se ocupa de la importancia de la preservación digital, la tecnología y las tareas imaginativas y sugiere una mejora de las políticas digitales para garantizar la preservación y el acceso de la aprobación de Legacy. En análisis teórico y casos prácticos, la investigación enfatiza la necesidad de equipos interdisciplinarios, estándares de calidad y cooperación institucional para lograr proyectos digitales efectivos. 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth, height=8cm]{imagenes/multimedia.png}
-    \caption{Multimedia del Archivo General de la Nación.}
-    \label{fig: tipos de modelo}
-    
-\end{figure}
-
-\textbf{PROYECTO DE INVESTIGACIÓN: SISTEMA DE CLASIFICACIÓN DOCUMENTAL POR PROCESOS}
-
- Investigación titulada "Sistema de Clasificación Documental por Procesos" establece el estudio de la viabilidad de la clasificación documental de la empresa Global Mensajería S.A.S a partir de su modelo de gestión administrativa, que se encuentra diseñado a partir de los procesos que ha impactado el Sistema de Gestión de la Calidad, SGC.\cite{vega2018} La metodología utilizada es cualitativa y analiza las limitaciones de los tipos de tipos de clasificación documental tradicionales para proponer una clasificación basado en procesos en vez de la estructura orgánico-funcional de la empresa, siendo el resultado su clasificación documental por procesos mediante un análisis de caso a partir de la implementación. Las indicaciones que da en la clasificación por procesos se recomiendan a ser utilizada por cualquier tipo de proceso en la medida en que la selección de procesos a partir del modelo administrativo de Global Mensajería S.A.S.   
+En el ámbito digital, cuenta con un sitio web informativo propio (\url{https://universoanimalvet.com/}) que presenta sus secciones de \textit{Emergencias 24/7}, \textit{Servicios}, \textit{Quiénes somos}, \textit{Contacto}, \textit{Aviso de privacidad} y \textit{Blog}, además de enlaces directos a WhatsApp y redes sociales para solicitar orientación o coordinar citas (véase la Figura~\ref{fig:estado_arte_universo_animal}). Sin embargo, no dispone de un portal web autenticado donde los propietarios puedan agendar citas de forma automatizada en horarios disponibles ni consultar el expediente clínico o historial de vacunación de sus mascotas.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=7cm]{imagenes/portada.png}
-    \caption{Portada del proyecto.}
-    \label{fig: tipos de modelo}
-    
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{imagenes/estado_arte_universo_animal.png}
+    \caption{Portal web del Hospital Veterinario Universo Animal en Texcoco.}
+    \label{fig:estado_arte_universo_animal}
 \end{figure}
 
+\subsection{Centro Veterinario de Texcoco}
 
+El \textbf{Centro Veterinario de Texcoco}, localizado en Av. Juárez Sur #344, Local 1, Colonia San Lorenzo, C.P. 56150, Texcoco de Mora, Estado de México, cuenta con más de 33 años de trayectoria en el cuidado de mascotas\cite{centro_vet_texcoco}. Su cartera de servicios abarca consulta médica general y de especialidades, medicina preventiva (vacunación y desparasitación), análisis clínicos, radiografía digital, ecografía, cirugía general y ortopédica, medicina alternativa (electroacupuntura y ozonoterapia), reproducción asistida, profilaxis dental y estética canina y felina.
 
-\textbf{Propuesta de Cuadro General de Clasificación Archivística para la Secretaría de Desarrollo Social del Estado de México}
-
-La tesis "Propuesta de Cuadro General de Clasificación Archivística para la Secretaría de Desarrollo Social del Estado de México" tiene como objetivo desarrollar un sistema eficiente de organización documental para esta institución.\cite{sanchez2022cuadro} La investigación analiza la situación actual de los archivos de trámite dentro de la Secretaría, identificando problemas como el desorden documental y la falta de aplicación de metodologías archivísticas. A través de un enfoque basado en principios archivísticos y normatividad vigente, se propone un Cuadro General de Clasificación Archivística (CGCA) que facilite la recuperación de información, garantice la transparencia y optimice la gestión documental. 
+Como herramienta digital, opera mediante un sitio web informativo (\url{https://centroveterinariodetexcoco.com/}) enfocado en mostrar sus áreas de atención y datos de contacto telefónico (+52 595 954 5303), tal como se observa en la Figura~\ref{fig:estado_arte_centro_vet_texcoco}. La gestión de citas y el seguimiento médico continúan realizándose por vía telefónica y de forma interna, careciendo de una plataforma web para reservas en línea, expedientes digitales compartidos o seguimiento automatizado de vacunas.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=7cm]{imagenes/portada 2.png}
-    \caption{Portada del proyecto.}
-    \label{fig: tipos de modelo}
-    
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{imagenes/estado_arte_centro_vet_texcoco.png}
+    \caption{Sitio web informativo del Centro Veterinario de Texcoco.}
+    \label{fig:estado_arte_centro_vet_texcoco}
 \end{figure}
-\textbf{Manual de digitalización de documentos}
 
-El Manual de digitalización de documentos del Archivo General de la Nación (AGN) de México establece lineamientos y procedimientos para la digitalización de documentos históricos y administrativos. \cite{agn2022} Su objetivo principal es garantizar la preservación digital de la memoria institucional mediante la implementación de estándares técnicos y normativos. El manual cubre aspectos como criterios de selección de documentos, procesos de digitalización, metadatos, control de calidad, protocolos de almacenamiento y seguridad, así como estrategias para la gestión y preservación de archivos digitales. Además, se apoya en normativas nacionales e internacionales para asegurar la autenticidad, integridad y disponibilidad de los documentos digitalizados. 
+\subsection{Arias Pet Hospital Texcoco}
+
+\textbf{Arias Pet Hospital Texcoco}, ubicado en Calle Granada #12, Colonia San Martín, C.P. 56140, Texcoco de Mora, Estado de México, es un hospital veterinario orientado a subespecialidades para perros, gatos y animales de compañía\cite{arias_pet_texcoco}. Ofrece consulta general, especialidades como dermatología, alergología, cardiología, oftalmología, traumatología y medicina interna, así como cirugía de tejidos blandos y ortopédica, laboratorio clínico de emergencia, imagenología (radiografía digital, ultrasonido Doppler y endoscopía), urgencias y servicio de estética (\textit{Grooming \& Spa}).
+
+En cuanto a su presencia tecnológica, no cuenta con un sistema web propio activo para la administración de citas o historiales médicos accesibles por el cliente; su visibilidad digital se concentra en redes sociales y fichas en directorios veterinarios en línea con datos de contacto telefónico (+52 595 132 5252), horarios y reseñas de usuarios (véase la Figura~\ref{fig:estado_arte_arias_pet_hospital}).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=8cm]{imagenes/interfaz.png}
-    \caption{Interfaz del sistema.}
-    \label{fig: tipos de modelo}
-    
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{imagenes/estado_arte_arias_pet_hospital.png}
+    \caption{Ficha digital de Arias Pet Hospital Texcoco en directorio veterinario.}
+    \label{fig:estado_arte_arias_pet_hospital}
 \end{figure}
 
-El presente estado del arte tiene como finalidad identificar, analizar y comparar diversas iniciativas y estudios centrados en la digitalización documental, la preservación de archivos y la eficiencia organizacional, especialmente en el ámbito institucional y gubernamental mexicano. En un contexto donde la gestión efectiva de la información resulta esencial para la transparencia, la modernización administrativa y el acceso ciudadano, comprender los avances, enfoques y herramientas disponibles se vuelve una necesidad prioritaria.
+\subsection{Clínica y Estética Veterinaria Texcoco}
 
-La selección de los proyectos incluidos en este análisis se fundamenta en su relevancia temática, su aplicabilidad al entorno nacional y la diversidad de metodologías y tecnologías empleadas. Estos estudios abordan aspectos como la digitalización masiva, el uso de estándares internacionales, la preservación a largo plazo, la clasificación documental por procesos y la implementación de normativas archivísticas.
+La \textbf{Clínica y Estética Veterinaria Texcoco}, situada en Calle Leandro Valle #230, Colonia San Pedro, C.P. 56105, Texcoco de Mora, Estado de México, brinda servicios de medicina veterinaria general, cirugías y estética para mascotas en un horario habitual de lunes a sábado de 9:00 a 19:30 horas\cite{clinica_estetica_texcoco,petify_texcoco}.
 
-El objetivo de este resumen es proporcionar una visión general y comparativa de las prácticas actuales, identificando tanto fortalezas como oportunidades de mejora que sirvan como referencia para el diseño e implementación de nuevas estrategias de digitalización. Asimismo, este análisis permitirá fundamentar teóricamente el desarrollo de un sistema integral de gestión documental que responda a los requerimientos contemporáneos de eficiencia, conservación, accesibilidad y cumplimiento normativo.
+Su presencia en internet se apoya en perfiles dentro de plataformas de directorios veterinarios y de servicios para mascotas como \textit{Busco Veterinaria} y \textit{Petify}, donde se muestran su ubicación en mapa, horarios y números de contacto para solicitar atención vía telefónica o mensajería (Figura~\ref{fig:estado_arte_clinica_estetica_texcoco}). No obstante, carece de un sistema web propio para gestionar agenda de citas en tiempo real, expedientes clínicos o control de inventario.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{imagenes/estado_arte_clinica_estetica_texcoco.png}
+    \caption{Perfil digital de Clínica y Estética Veterinaria Texcoco.}
+    \label{fig:estado_arte_clinica_estetica_texcoco}
+\end{figure}
+
+\subsection{Clínica Veterinaria Pequeñas Mascotas}
+
+La \textbf{Clínica Veterinaria Pequeñas Mascotas}, ubicada en Calle Higuerilla #3, Colonia Las Vegas, C.P. 56150, Texcoco de Mora, Estado de México, atiende consultas médicas generales, medicina preventiva y cuidados básicos para perros, gatos y pequeñas especies en horario de 10:00 a 18:00 horas\cite{pequenas_mascotas_texcoco}.
+
+Al igual que otros consultorios locales de la región, su presencia digital se limita a directorios geográficos en línea con teléfono de contacto (+52 595 955 1105), ubicación y valoraciones de clientes (Figura~\ref{fig:estado_arte_pequenas_mascotas_texcoco}), operando el control de citas, historiales y recursos internos sin una plataforma web integral.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{imagenes/estado_arte_pequenas_mascotas_texcoco.png}
+    \caption{Ficha informativa de Clínica Veterinaria Pequeñas Mascotas en Texcoco.}
+    \label{fig:estado_arte_pequenas_mascotas_texcoco}
+\end{figure}
+
+\subsection{Plataforma Digital Busco Veterinaria (Cobertura en Texcoco)}
+
+Además de las clínicas particulares, en la localidad operan directorios digitales especializados como \textbf{Busco Veterinaria}, cuya sección regional agrupa más de 60 establecimientos veterinarios en Texcoco de Mora y comunidades aledañas (entre ellos \textit{Los Gatitos}, \textit{Laboratorio Veterinario Caster}, \textit{Grupo Veterinario Montiel} y \textit{Veterinaria Blanquita})\cite{buscovet_texcoco}. Esta plataforma ofrece búsqueda por localidad, mapa interactivo, filtros, horarios y reseñas de usuarios (Figura~\ref{fig:estado_arte_buscovet_texcoco}).
+
+Sin embargo, este tipo de portales cumple únicamente una función de directorio informativo y geolocalización; no proporciona módulos internos para la gestión operativa de cada clínica, como administración de expedientes clínicos, control de esquemas de vacunación, inventario de insumos, ventas o roles diferenciados para personal médico, recepción y propietarios.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{imagenes/estado_arte_buscovet_texcoco.png}
+    \caption{Directorio digital de clínicas veterinarias en Texcoco en Busco Veterinaria.}
+    \label{fig:estado_arte_buscovet_texcoco}
+\end{figure}
+
+El análisis del entorno local evidencia que, si bien diversas clínicas en Texcoco cuentan con presencia en sitios web informativos, redes sociales o directorios digitales, la mayoría gestiona sus citas por teléfono o WhatsApp y carece de una plataforma web centralizada que integre la atención clínica con la administración interna. Esta brecha fundamenta el desarrollo de \textit{PatitasFelices} como una solución adaptada a la gestión integral de clínicas veterinarias.
+
 \section{Resumen del Estado del Arte}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
     \begin{table}[H]
     \centering
-    \resizebox{\textwidth}{!}
-    {\small
-    \begin{tabular}{|L{2.9cm}|L{2.9cm}|L{2.9cm}|L{3.9cm}|L{4.9cm}|}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|L{3.1cm}|L{2.8cm}|L{3.2cm}|L{3.7cm}|L{4.7cm}|}
     \hline
-    \textbf{Nombre del proyecto} & \textbf{Autores} & \textbf{Tema} & \textbf{Herramientas utilizadas} & \textbf{Descripción} \\
+    \textbf{Clínica / Plataforma} & \textbf{Ubicación (Texcoco)} & \textbf{Servicios principales} & \textbf{Herramientas digitales actuales} & \textbf{Limitaciones detectadas frente a PatitasFelices} \\
     \hline
-    Transformación Digital y Eficiencia: Digitalización de Documentos 
-    & A. G. Abrancato 
-    & Digitalización de documentos y eficiencia organizacional  
-    & Escáneres inteligentes, software de indexación, almacenamiento en la nube  
-    & Analiza cómo la digitalización mejora la eficiencia en organizaciones, optimizando procesos y facilitando el acceso a la información. \\
+    Hospital Veterinario Universo Animal
+    & Col. Centro (Arteaga \#211)
+    & Urgencias 24/7, consulta, especialidades, cirugía, laboratorio, rayos X y fisioterapia
+    & Sitio web propio, botones de contacto por WhatsApp y redes sociales
+    & No cuenta con agenda web automatizada ni acceso en línea a expedientes o vacunas para propietarios. \\
     \hline
-    Análisis de las recomendaciones para proyectos de digitalización de documentos diseñadas por el AGN (México)  
-    & C. Sánchez Torres 
-    & Preservación digital y digitalización de archivos  
-    & Normativas del AGN, estándares de la UNESCO e IFLA, metodologías de conservación digital  
-    & Evalúa las directrices del AGN para digitalización, comparándolas con estándares internacionales y proponiendo mejoras para su implementación.  \\
+    Centro Veterinario de Texcoco
+    & Col. San Lorenzo (Av. Juárez Sur \#344)
+    & Consulta general y especialidades, cirugía, diagnóstico por imagen, medicina alternativa y estética
+    & Sitio web informativo y contacto telefónico directo
+    & Sin sistema web de reservación de citas, expediente clínico digital ni gestión de inventarios visible al flujo web. \\
     \hline
-    Sistema de Clasificación Documental por Procesos 
-    & A. D. Vega Alvarán  
-    & Gestión documental y organización de archivos 
-    & Sistema de Gestión de Calidad (SGC), clasificación por procesos  
-    & Propone una clasificación documental basada en procesos organizacionales en lugar de estructuras jerárquicas, optimizando la recuperación de información. \\
+    Arias Pet Hospital Texcoco
+    & Col. San Martín (Granada \#12)
+    & Subespecialidades médicas, ortopedia, imagenología Doppler/endoscopía y estética
+    & Redes sociales (Facebook) y ficha en directorios veterinarios
+    & Carece de portal web propio para citas, seguimiento médico y consulta de historial por parte del propietario. \\
     \hline
-    Propuesta de Cuadro General de Clasificación Archivística para la SEDESEM  
-    & J. A. Sánchez, J. C. Mancera Mejía, D. Cortes Ramírez 
-    & Organización archivística y gestión documental  
-    & Cuadro General de Clasificación Archivística (CGCA), normatividad archivística 
-    & Desarrolla un sistema de clasificación documental para mejorar la organización y acceso a documentos en la Secretaría de Desarrollo Social del Estado de México. \\
+    Clínica y Estética Veterinaria Texcoco
+    & Col. San Pedro (Leandro Valle \#230)
+    & Medicina general, cirugías y estética canina y felina
+    & Fichas en directorios (\textit{Busco Veterinaria}, \textit{Petify}) y mensajería
+    & No integra gestión interna de citas por horario, expedientes clínicos ni reportes administrativos. \\
     \hline
-    Manual de digitalización de documentos del AGN  
-    & Archivo General de la Nación (México) 
-    & Digitalización y preservación documental 
-    & Normativas nacionales e internacionales, protocolos de metadatos, control de calidad  
-    & Establece lineamientos para la digitalización de documentos históricos y administrativos, garantizando su conservación y accesibilidad.  \\
+    Clínica Veterinaria Pequeñas Mascotas
+    & Col. Las Vegas (Higuerilla \#3)
+    & Consulta general, medicina preventiva y atención de pequeñas especies
+    & Ficha en directorio geográfico y atención telefónica
+    & Operación tradicional sin plataforma web para citas, vacunación ni control de insumos. \\
+    \hline
+    Busco Veterinaria (Sección Texcoco)
+    & Cobertura municipal en Texcoco
+    & Directorio público de más de 60 establecimientos veterinarios locales
+    & Portal web con mapa interactivo, filtros, horarios y reseñas
+    & Funciona solo como buscador informativo; no gestiona consultas, expedientes, inventarios ni roles clínicos. \\
     \hline
     \end{tabular}
     }
-    \caption{Información de proyectos}
+    \caption{Comparativa del Estado del Arte en clínicas y plataformas veterinarias de Texcoco}
     \label{tab:info_proyectos}
 \end{table}
 
 \section{Planteamiento del Problema}
 
-La Escuela Preparatoria Oficial EPO. 293 Augusto César Sandino enfrenta problemas de almacenamiento y gestión documental, lo que dificulta el acceso rápido a la información y afecta la eficiencia administrativa. Actualmente, los documentos se manejan en formatos físicos, lo que conlleva a pérdida de tiempo en la búsqueda de archivos, riesgo de extravío o deterioro de documentos importantes y un alto consumo de papel. 
+Actualmente, las clínicas veterinarias requieren administrar diferentes procesos, como el registro de propietarios y mascotas, programación de citas, expedientes clínicos, vacunaciones, seguimiento de tratamientos y control de inventarios. Cuando estas actividades se realizan de manera manual o mediante herramientas independientes, pueden presentarse problemas de organización, pérdida de información, duplicidad de registros y dificultades para consultar los antecedentes médicos de los pacientes.
 
-Además de los problemas organizativos, la falta de un sistema digital eficiente limita la capacidad de la institución para modernizar sus procesos administrativos, afectando su competitividad en un entorno cada vez más digitalizado. La digitalización de documentos no solo optimizaría la gestión interna, sino que también permitiría una planificación más efectiva, promoviendo la sostenibilidad ambiental al reducir el uso de papel. 
+Esta situación puede afectar la eficiencia de las actividades administrativas y la continuidad de la atención veterinaria. Por ello, surge la necesidad de implementar una herramienta tecnológica que permita centralizar y organizar la información en una sola plataforma.
 
-En este contexto, el Sistema de Digitalización y Clasificación de Documentos surge como una solución para transformar los procesos administrativos de la escuela. Al implementar esta herramienta, se busca agilizar la consulta de documentos, mejorar la seguridad de la información y aumentar la productividad institucional, garantizando que la EPO. 293 pueda adaptarse a los desafíos del mundo digital y ofrecer un entorno de trabajo más eficiente y sostenible. 
-
+Ante esta problemática, se propone desarrollar \textit{PatitasFelices}, un sistema web que facilite la gestión de los procesos administrativos y clínicos de una clínica veterinaria, mejorando el control de la información, la organización de las actividades y el seguimiento de las mascotas.
 

@@ -1,6 +1,6 @@
 
-{\chapter{Conclusiones}}
-\section{ Conclusiones y recomendaciones} 
+\chapter{Conclusiones}
+\section{Conclusiones y recomendaciones} 
 
 El desarrollo de este sistema de digitalización y clasificación documental en PyQt5 ha permitido crear una herramienta funcional y adaptable a diferentes necesidades. Se lograron los objetivos principales, como la conversión de imágenes a PDF mediante OCR, el almacenamiento en una base de datos SQLite y la clasificación automatizada de documentos. La evidencia de estos logros se encuentra en la implementación del buscador por ID y en la correcta integración de los módulos de reconocimiento óptico de caracteres. 
 
@@ -8,7 +8,7 @@ Entre los aciertos más destacados se encuentran la estructuración del código 
 
 En general, este proyecto representa un avance significativo en la gestión documental, brindando una solución eficiente para la organización y consulta de documentos digitales. 
 
-\paragraph{Recomendaciones} 
+\subsection{Recomendaciones} 
 
 \begin{itemize}
     \item Para futuros desarrolladores que deseen mejorar este proyecto, se sugieren las siguientes acciones:
@@ -35,34 +35,35 @@ Algunas mejoras futuras incluyen:
 
 
 \chapter{Anexos}
-\textbf{Anexo I. Cronograma de actividades.} 
+\section{Anexo I. Cronograma de actividades} 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=6cm]{imagenes/cronograma.png}
-    \caption{Cronograma de Actividades.}
-    \label{fig: tipos de modelo}
+    \includegraphics[width=0.95\textwidth, height=6cm, keepaspectratio]{imagenes/cronograma.png}
+    \caption{Cronograma de actividades.}
+    \label{fig:cronograma_actividades}
     
 \end{figure}
 
 
-\textbf{Anexo II Normativas.} 
+\section{Anexo II. Normativas} 
 
-\paragraph{Cifrado de documentos para cumplir con protección de datos (GDPR, LFPDPPP). }
+\subsection{Cifrado de documentos para cumplir con protección de datos (GDPR, LFPDPPP)}
 \begin{itemize}
-    \item GDPR: El Reglamento general de protección de datos (RGPD), que entró en vigor el 25 de mayo de 2018, es una ley integral de privacidad de datos, que establece un marco para la recopilación, el tratamiento, el almacenamiento y la transferencia de datos personales. Exige que todos los datos personales se procesen de forma segura, e incluye multas y sanciones para las empresas que no cumplan con estos requisitos.
+    \item GDPR: El Reglamento general de protección de datos (RGPD), que entró en vigor el 25 de mayo de 2018, es una ley integral de privacidad de datos, que establece un marco para la recopilación, el tratamiento, el almacenamiento y la transferencia de datos personales. Exige que todos los datos personales se procesen de forma segura, e incluye multas y sanciones para las empresas que no cumplan con estos requisitos.
     \item LFPDPPP: Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Esta ley tiene por objeto regular el tratamiento de los datos personales que las empresas tienen de sus clientes, colaboradores, proveedores, etc...\cite{fiscalito_LFPDPPP2025} La ley también garantiza el derecho de las personas a acceder, rectificar, cancelar u oponerse al uso de sus datos personales.
     \item Autenticación de usuarios para restringir acceso (ISO 27001, NIST).
-    \item La norma ISO 27001 establece buenas prácticas para implementar un sistema de gestión de seguridad de la información. Hacerlo no solo permite proteger los datos de tu organización, que son el activo más importante, sino también generar mayor confianza entre tus clientes, proveedores y empleados.\cite{globalsuite_iso27001}
+    \item La norma ISO 27001 establece buenas prácticas para implementar un sistema de gestión de seguridad de la información. Hacerlo no solo permite proteger los datos de tu organización, que son el activo más importante, sino también generar mayor confianza entre tus clientes, proveedores y empleados.\cite{globalsuite_iso27001}
 \end{itemize}
 
-\paragraph{OCR para extracción de texto manteniendo privacidad.\cite{ocrcomparativa2025} }
+\subsection{OCR para extracción de texto manteniendo privacidad}
+La extracción de texto mediante OCR se ejecuta manteniendo la privacidad de los documentos procesados\cite{ocrcomparativa2025}.
 
-\paragraph{Cifrado AES para proteger la información sensible.}
+\subsection{Cifrado AES para proteger la información sensible}
 
-Es un cifrado de bloque simétrico, el cual puede descifrar y cifrar datos. Convierte los datos, o sea el texto que es legible, en un formato totalmente inteligible, irreconocible, llamado: texto cifrado AES.\cite{ciberseguridad_AES2025} El texto que llega al otro lado, y tiene las herramientas para ser descifrado, se convertirá en el texto original. 
+Es un cifrado de bloque simétrico, el cual puede descifrar y cifrar datos. Convierte los datos, o sea el texto que es legible, en un formato totalmente inteligible, irreconocible, llamado: texto cifrado AES.\cite{ciberseguridad_AES2025} El texto que llega al otro lado, y tiene las herramientas para ser descifrado, se convertirá en el texto original. 
 
-\paragraph{Filtro por Palabra Clave en Título o Contenido }
+\subsection{Filtro por Palabra Clave en Título o Contenido}
 
 Para analizar con mayor precisión los datos de las palabras clave de un dominio, SISTRIX te ofrece una serie de filtros predefinidos, así como la posibilidad de crear filtros individuales según tus necesidades.\cite{villanueva_keyword_research2025} 
 
@@ -75,12 +76,12 @@ Ya haces esto, pero puedes extenderlo para que el usuario elija dónde buscar:
 \end{itemize}
 
 
-\textbf{Anexos lll Manuales. }
+\section{Anexo III. Manuales} 
 
 
-\textbf{Manual Técnico }
+\subsection{Manual Técnico} 
 
-\textbf{1. Estructura del Código }
+\subsubsection{Estructura del Código}
 
 El sistema está compuesto por: 
 
@@ -94,7 +95,7 @@ LoginWindow: Ventana de inicio de sesión.
 
 GestionDocumentos: Ventana principal con las funcionalidades de gestión de documentos. 
 
-\textbf{2. Base de Datos }
+\subsubsection{Base de Datos}
 
 El sistema usa documentos.db con dos tablas: 
 
@@ -102,11 +103,11 @@ usuarios (id, usuario, password): Almacena credenciales en formato hash.
 
 documentos (id, nombre, contenido, ruta): Almacena documentos digitalizados. 
 
-\textbf{3. OCR con Tesseract }
+\subsubsection{OCR con Tesseract}
 
 El OCR se ejecuta con \texttt{pytesseract.image\_to\_data()}, extrayendo palabras y niveles de confianza. 
 
-\textbf{4. Gestión de Interfaz Gráfica }
+\subsubsection{Gestión de Interfaz Gráfica}
 
 Se usa PyQt5 para construir las ventanas: 
 
@@ -116,7 +117,7 @@ QMainWindow para la ventana de gestión.
 
 QVBoxLayout y QHBoxLayout para la distribución de widgets. 
 
-\textbf{5. Integración y Ejecución }
+\subsubsection{Integración y Ejecución}
 
 El archivo principal verifica el inicio de sesión antes de abrir la ventana principal. 
 
@@ -126,9 +127,9 @@ La aplicación se ejecuta con \texttt{sys.exit(app.exec\_())} dentro del bloque 
 
  
 
-\textbf{Manual de Usuario }
+\subsection{Manual de Usuario} 
 
-\textbf{1. Introducción }
+\subsubsection{Introducción}
 
 El sistema de Digitalización y Clasificación Documental permite a los usuarios: 
 
@@ -140,7 +141,7 @@ Clasificar y buscar documentos según su contenido o nombre.
 
 Editar el texto extraído de los documentos. 
 
-\textbf{2. Instalación }
+\subsubsection{Instalación}
 
 \textbf{Asegúrese de tener instalado Python 3.} 
 
@@ -152,9 +153,9 @@ Instale las dependencias ejecutando:
     \item pytesseract.tesseract.cmd con la ruta correcta.
 \end{itemize}
 
-\textbf{3. Uso del Sistema }
+\subsubsection{Uso del Sistema} 
 
-\textbf{3.1 Registro de Usuario }
+\paragraph{Registro de Usuario}
 
 Al abrir la aplicación, haga clic en "Registrarse". 
 
@@ -162,7 +163,7 @@ Ingrese un nombre de usuario y una contraseña.
 
 Presione "Registrarse". 
 
-\textbf{3.2 Inicio de Sesión }
+\paragraph{Inicio de Sesión}
 
 Ingrese su usuario y contraseña. 
 
@@ -170,7 +171,7 @@ Presione "Iniciar Sesión".
 
 Si los datos son correctos, se abrirá la ventana de gestión de documentos. 
 
-\textbf{3.3 Subir Documentos} 
+\paragraph{Subir Documentos} 
 
 En la ventana principal, presione "Subir Documento". 
 
@@ -180,7 +181,7 @@ El texto del documento será extraído y almacenado.
 
 Se mostrará un mensaje con la confianza del OCR. 
 
-\textbf{3.4 Buscar Documentos }
+\paragraph{Buscar Documentos}
 
 Ingrese un término de búsqueda. 
 
@@ -190,7 +191,7 @@ Presione "Buscar".
 
 Se listarán los documentos encontrados. 
 
-\textbf{3.5 Editar Documentos }
+\paragraph{Editar Documentos}
 
 En la tabla de documentos, haga clic en "Editar PDF". 
 
@@ -199,31 +200,31 @@ Modifique el texto extraído y presione "Guardar".
 
 
 
-\textbf{Anexos IV Partes del codigo. }
+\section{Anexo IV. Partes del código}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=6cm]{imagenes/codigo.png}
-    \caption{Parte de Codigo 1.}
-    \label{fig: tipos de modelo}
+    \includegraphics[width=0.95\textwidth, height=6cm, keepaspectratio]{imagenes/codigo.png}
+    \caption{Fragmento de código 1.}
+    \label{fig:codigo_1}
     
 \end{figure}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=8cm]{imagenes/codigo1.png}
-    \caption{ Parte de Codigo 2.}
-    \label{fig: tipos de modelo}
+    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/codigo1.png}
+    \caption{Fragmento de código 2.}
+    \label{fig:codigo_2}
     
 \end{figure}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=8cm]{imagenes/codigo 2.png}
-    \caption{Parte de Codigo 3.}
-    \label{fig: tipos de modelo}  
+    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/codigo 2.png}
+    \caption{Fragmento de código 3.}
+    \label{fig:codigo_3}  
 \end{figure}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth, height=8cm]{imagenes/codigo 3.png}
-    \caption{Parte de Codigo 4.}
-    \label{fig: tipos de modelo}
+    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/codigo 3.png}
+    \caption{Fragmento de código 4.}
+    \label{fig:codigo_4}
    
 \end{figure}
