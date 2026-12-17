@@ -19,8 +19,10 @@
             <p class="mt-1 text-on-surface-variant">La cartilla calcula la próxima aplicación sumando estos días a la fecha de la vacuna. Déjalo vacío si la vacuna no lleva refuerzo programado.</p>
         </div>
 
+        <x-buscador :accion="route('portal.vacunas.index')" id="buscador-vacunas" etiqueta="Buscar vacunas" placeholder="Nombre de la vacuna" :valor="$termino" />
+
         @if ($vacunas->isEmpty())
-            <p class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 text-on-surface-variant shadow-sm">Todavía no hay vacunas en el catálogo.</p>
+            <p class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 text-on-surface-variant shadow-sm">{{ $termino === '' ? 'Todavía no hay vacunas en el catálogo.' : 'Ninguna vacuna coincide con la búsqueda.' }}</p>
         @else
             <ul class="tarjeta-bento flex min-w-0 flex-col divide-y divide-outline-variant/40">
                 @foreach ($vacunas as $vacuna)

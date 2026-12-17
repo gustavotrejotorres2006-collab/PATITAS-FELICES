@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\BuscarTextoRequest;
 use App\Http\Requests\Portal\RechazarSolicitudVinculacionRequest;
 use App\Models\VinculacionPropietario;
 use App\Services\VinculacionPropietarioService;
@@ -21,10 +22,11 @@ class SolicitudVinculacionController extends Controller
     /**
      * Solicitudes pendientes, de la más antigua a la más reciente.
      */
-    public function index(): View
+    public function index(BuscarTextoRequest $request): View
     {
         return view('portal.vinculaciones.solicitudes', [
-            'solicitudes' => $this->vinculacionService->solicitudesPendientes(),
+            'solicitudes' => $this->vinculacionService->solicitudesPendientes(termino: $request->termino()),
+            'termino' => $request->termino(),
         ]);
     }
 

@@ -23,12 +23,26 @@
         </a>
     </section>
 
+    @php($hayFiltros = $termino !== '' || $fecha !== null)
+    <form method="GET" action="{{ route('portal.atenciones.index') }}" role="search" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
+        <x-campo-filtro para="citas-buscar" etiqueta="Mascota o propietario">
+            <input id="citas-buscar" name="buscar" type="search" maxlength="100" value="{{ $termino }}" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+        </x-campo-filtro>
+        <x-campo-filtro para="citas-fecha" etiqueta="Fecha">
+            <input id="citas-fecha" name="fecha" type="date" value="{{ $fecha }}" class="campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3">
+        </x-campo-filtro>
+        <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">Buscar</button>
+    </form>
+    @if ($hayFiltros)
+        <a href="{{ route('portal.atenciones.index') }}" class="mt-2 inline-flex min-h-9 items-center text-sm font-semibold text-primary underline">Limpiar</a>
+    @endif
+
     <section aria-label="Citas pendientes de atención" class="tarjeta-bento mt-6 overflow-hidden">
         @if ($citas->isEmpty())
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>
                     <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">event_available</span>
-                    <p class="mt-2 font-semibold text-primary">No tienes citas pendientes de atención</p>
+                    <p class="mt-2 font-semibold text-primary">{{ $hayFiltros ? 'Ninguna cita coincide con la búsqueda' : 'No tienes citas pendientes de atención' }}</p>
                     <p class="mt-1 text-sm text-on-surface-variant">Las nuevas citas aparecerán aquí cuando estén asignadas a tu perfil.</p>
                 </div>
             </div>

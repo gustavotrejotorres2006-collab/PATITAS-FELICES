@@ -137,6 +137,8 @@ class CajaController extends Controller
             'usuarioId' => $esAdministrador ? $filtros['usuario_id'] : null,
             'desde' => $filtros['desde']?->toDateString(),
             'hasta' => $filtros['hasta']?->toDateString(),
+            'estado' => $filtros['estado'],
+            'diferencia' => $filtros['diferencia'],
         ]);
     }
 

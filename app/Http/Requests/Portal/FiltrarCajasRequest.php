@@ -30,6 +30,8 @@ class FiltrarCajasRequest extends FormRequest
             'usuario_id' => ['nullable', 'integer', 'min:1'],
             'desde' => ['nullable', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'estado' => ['nullable', 'in:abierta,cerrada'],
+            'diferencia' => ['nullable', 'in:con,sin'],
         ];
     }
 
@@ -42,13 +44,15 @@ class FiltrarCajasRequest extends FormRequest
             'desde.date_format' => 'La fecha inicial debe tener el formato AAAA-MM-DD.',
             'hasta.date_format' => 'La fecha final debe tener el formato AAAA-MM-DD.',
             'hasta.after_or_equal' => 'La fecha final no puede ser anterior a la fecha inicial.',
+            'estado.in' => 'El estado de la caja debe ser abierta o cerrada.',
+            'diferencia.in' => 'El filtro de diferencia no es válido.',
         ];
     }
 
     /**
      * Filtros validados para `CajaService::historial()`.
      *
-     * @return array{usuario_id: ?int, desde: ?CarbonImmutable, hasta: ?CarbonImmutable}
+     * @return array{usuario_id: ?int, desde: ?CarbonImmutable, hasta: ?CarbonImmutable, estado: ?string, diferencia: ?string}
      */
     public function filtros(): array
     {
@@ -58,6 +62,8 @@ class FiltrarCajasRequest extends FormRequest
             'usuario_id' => filled($usuarioId) ? (int) $usuarioId : null,
             'desde' => $this->fecha('desde'),
             'hasta' => $this->fecha('hasta'),
+            'estado' => $this->validated('estado') ?: null,
+            'diferencia' => $this->validated('diferencia') ?: null,
         ];
     }
 

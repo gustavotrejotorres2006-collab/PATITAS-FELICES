@@ -18,7 +18,7 @@
 @section('content')
     @php
         $claseFiltro = 'campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3';
-        $hayFiltros = $desde !== null || $hasta !== null;
+        $hayFiltros = $desde !== null || $hasta !== null || $tipo !== null;
         $unidad = $producto->unidad_base;
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
@@ -43,7 +43,15 @@
             </div>
         </dl>
 
-        <form method="GET" action="{{ route('portal.inventario.productos.kardex', $producto) }}" class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+        <form method="GET" action="{{ route('portal.inventario.productos.kardex', $producto) }}" class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_auto_auto] sm:items-end">
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="tipo" class="text-sm font-semibold text-primary">Tipo</label>
+                <select id="tipo" name="tipo" class="{{ $claseFiltro }}">
+                    <option value="">Todos</option>
+                    <option value="entrada" @selected($tipo === 'entrada')>Entradas</option>
+                    <option value="salida" @selected($tipo === 'salida')>Salidas</option>
+                </select>
+            </div>
             <div class="flex min-w-0 flex-col gap-2">
                 <label for="desde" class="text-sm font-semibold text-primary">Desde</label>
                 <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
@@ -63,7 +71,7 @@
 
         <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($movimientos->isEmpty())
-                <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay movimientos en el periodo seleccionado.' : 'Este producto aún no tiene movimientos.' }}</p>
+                <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay movimientos con esos filtros.' : 'Este producto aún no tiene movimientos.' }}</p>
             @else
                 <div class="relative overflow-x-auto">
                     <table class="w-full min-w-[44rem] border-collapse text-left text-sm">

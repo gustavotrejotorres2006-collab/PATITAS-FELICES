@@ -26,7 +26,7 @@
         @csrf
         <input type="hidden" name="formulario" value="programar">
         <x-campo name="atencion_id" id="surgery-atencion" label="Paciente y atención" bag="programarCirugia" class="sm:col-span-2 xl:col-span-3">
-            <select id="surgery-atencion" name="atencion_id" required @error('atencion_id', 'programarCirugia') aria-invalid="true" aria-describedby="surgery-atencion-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
+            <select id="surgery-atencion" data-buscable name="atencion_id" required @error('atencion_id', 'programarCirugia') aria-invalid="true" aria-describedby="surgery-atencion-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
                 <option value="">Selecciona una atención clínica</option>
                 @foreach ($surgeryAttentions as $attention)
                     <option value="{{ $attention->id }}" @selected($repoblarProgramar && old('atencion_id') == $attention->id)>
@@ -52,7 +52,7 @@
             <input id="surgery-duration" type="number" name="duracion_minutos" value="{{ old('duracion_minutos', 60) }}" min="15" max="720" step="15" required @error('duracion_minutos', 'programarCirugia') aria-invalid="true" aria-describedby="surgery-duration-error" @enderror class="campo min-h-11 px-3">
         </x-campo>
         <x-campo name="cirujano_id" id="surgeon" label="Cirujano" bag="programarCirugia">
-            <select id="surgeon" name="cirujano_id" required @error('cirujano_id', 'programarCirugia') aria-invalid="true" aria-describedby="surgeon-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
+            <select id="surgeon" data-buscable name="cirujano_id" required @error('cirujano_id', 'programarCirugia') aria-invalid="true" aria-describedby="surgeon-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
                 <option value="">Selecciona un profesional</option>
                 @foreach ($profesionales as $professional)
                     <option value="{{ $professional->id }}" @selected(old('cirujano_id') == $professional->id)>{{ $professional->nombre }} {{ $professional->apellido }}</option>
@@ -60,7 +60,7 @@
             </select>
         </x-campo>
         <x-campo name="anestesiologo_id" id="anesthesiologist" label="Anestesiólogo" bag="programarCirugia">
-            <select id="anesthesiologist" name="anestesiologo_id" required @error('anestesiologo_id', 'programarCirugia') aria-invalid="true" aria-describedby="anesthesiologist-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
+            <select id="anesthesiologist" data-buscable name="anestesiologo_id" required @error('anestesiologo_id', 'programarCirugia') aria-invalid="true" aria-describedby="anesthesiologist-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
                 <option value="">Selecciona un profesional distinto</option>
                 @foreach ($profesionales as $professional)
                     <option value="{{ $professional->id }}" @selected(old('anestesiologo_id') == $professional->id)>{{ $professional->nombre }} {{ $professional->apellido }}</option>
@@ -98,12 +98,20 @@
             view('portal.hospitalizaciones.partials.opciones-insumos', ['productos' => $productos])->render()
         );
     @endphp
+    <div x-data="pildorasMas">
+    @if ($cirugias->count() > 1)
+        <div class="px-5 pt-5 sm:px-6">
+            <label for="buscar-cirugias" class="sr-only">Buscar cirugías</label>
+            <input id="buscar-cirugias" type="search" autocomplete="off" x-on:input="filtrar" placeholder="Mascota o folio" class="campo min-h-12 w-full px-4 py-3">
+            <p x-ref="vacio" hidden role="status" class="pt-3 text-sm text-on-surface-variant">Ningún registro coincide con la búsqueda.</p>
+        </div>
+    @endif
     @forelse ($cirugias as $surgery)
         @php
             $esCanceladaConError = $erroresCancelar->any() && (string) old('cirugia_cancelada') === (string) $surgery->id;
             $esCompletadaConError = $erroresCompletar->any() && $cirugiaCompletadaConError === (string) $surgery->id;
         @endphp
-        <article class="grid gap-5 border-b border-outline-variant/40 px-5 py-5 last:border-b-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)]">
+        <article data-opcion="{{ $surgery->atencion->mascota->nombre }} {{ $surgery->folio }}" class="grid gap-5 border-b border-outline-variant/40 px-5 py-5 last:border-b-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)]">
             <div>
                 <h3 class="min-w-0 font-bold text-on-surface">{{ $surgery->atencion->mascota->nombre }} · <x-codigo :valor="$surgery->folio" /></h3>
                 <p class="mt-2 text-sm text-on-surface-variant">
@@ -146,7 +154,7 @@
                     @foreach (range(0, 2) as $index)
                         <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem]">
                             <label class="sr-only" for="supply-{{ $surgery->id }}-{{ $index }}">Insumo {{ $index + 1 }}</label>
-                            <select id="supply-{{ $surgery->id }}-{{ $index }}" name="insumos[{{ $index }}][producto_id]" class="campo w-full min-w-0 min-h-10 px-3 text-sm">
+                            <select id="supply-{{ $surgery->id }}-{{ $index }}" data-buscable name="insumos[{{ $index }}][producto_id]" class="campo w-full min-w-0 min-h-10 px-3 text-sm">
                                 <option value="">Sin insumo adicional</option>
                                 {{ $opcionesInsumos }}
                             </select>
@@ -163,4 +171,5 @@
     @empty
         <p class="px-5 py-8 text-center text-sm text-on-surface-variant">No hay cirugías programadas.</p>
     @endforelse
+    </div>
 </section>
