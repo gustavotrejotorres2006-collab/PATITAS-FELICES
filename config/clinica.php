@@ -63,9 +63,11 @@ return [
         'plazo_dias' => max(1, (int) env('CLINICA_PLAZO_DEVOLUCION_DIAS', 30)),
     ],
 
+    /*
+    | Las citas nuevas no llevan anticipo. Esta ventana solo aplica a los
+    | anticipos pagados antes: reembolso si se cancela con esta anticipación.
+    */
     'anticipo' => [
-        'porcentaje' => (int) env('CLINICA_ANTICIPO_PORCENTAJE', 30),
-        'minimo' => env('CLINICA_ANTICIPO_MINIMO', '100.00'),
         'horas_reembolso' => (int) env('CLINICA_ANTICIPO_HORAS_REEMBOLSO', 24),
     ],
 

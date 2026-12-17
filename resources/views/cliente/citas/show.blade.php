@@ -18,7 +18,7 @@
 
     @if ($anticipo !== null)
         <section aria-labelledby="anticipo-titulo" class="tarjeta-bento flex flex-col gap-3 p-4 sm:p-6">
-            <h2 id="anticipo-titulo" class="text-lg font-bold text-primary">Anticipo de la cita</h2>
+            <h2 id="anticipo-titulo" class="text-lg font-bold text-primary">Anticipo registrado</h2>
             <dl class="grid gap-2 text-sm sm:grid-cols-2">
                 <div class="flex flex-col gap-1">
                     <dt class="font-semibold text-on-surface-variant">Monto</dt>
@@ -30,23 +30,10 @@
                 </div>
             </dl>
 
-            @if ($cita->estado === 'pendiente_pago' && $cita->retenida_hasta !== null)
+            @if ($cita->estado === 'pendiente_pago')
                 <p class="text-sm leading-6 text-on-surface-variant">
-                    Horario retenido hasta {{ $cita->retenida_hasta->format('d/m/Y H:i') }} h.
+                    Agendar ya no requiere anticipo. Si este horario se libera, puedes agendar de nuevo sin pago.
                 </p>
-                @if ($anticipo->estado === 'pendiente' && $cita->retenida_hasta->isFuture())
-                    @if ($pagosDisponibles)
-                        <form method="POST" action="{{ route('cliente.citas.pago', $cita->id) }}">
-                            @csrf
-                            <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                <span class="material-symbols-outlined text-xl" aria-hidden="true">payments</span>
-                                Pagar anticipo
-                            </button>
-                        </form>
-                    @else
-                        <p role="status" class="text-sm font-semibold text-error">Pagos en línea no disponibles.</p>
-                    @endif
-                @endif
             @endif
         </section>
     @endif
