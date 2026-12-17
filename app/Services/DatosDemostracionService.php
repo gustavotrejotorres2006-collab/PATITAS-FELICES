@@ -9,6 +9,7 @@ use App\Models\CatalogoVacuna;
 use App\Models\CategoriaProducto;
 use App\Models\Cirugia;
 use App\Models\Cita;
+use App\Models\Desparasitacion;
 use App\Models\EspacioClinico;
 use App\Models\Especialidad;
 use App\Models\HorarioProfesional;
@@ -19,6 +20,8 @@ use App\Models\Propietario;
 use App\Models\Proveedor;
 use App\Models\Servicio;
 use App\Models\User;
+use App\Models\Venta;
+use App\Models\VentaDetalle;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -51,6 +54,39 @@ use RuntimeException;
 class DatosDemostracionService
 {
     public const ACCION_AUDITORIA = 'datos_demostracion_cargados';
+
+    public const ACCION_COMPLEMENTO = 'datos_demostracion_complemento_cargado';
+
+    /**
+     * Visitas del día de complemento: mascota (índice en el orden de
+     * `PROPIETARIOS`), servicios, productos vendidos y, si aplica, la alergia
+     * detectada o la desparasitación aplicada.
+     *
+     * @var list<array{mascota: int, servicios: list<string>, productos: list<string>, alergia?: array{sustancia: string, reaccion: string, severidad: string, observaciones: string}, desparasitacion?: array{producto: string, dosis: string, unidad: string, proxima_dias: int}}>
+     */
+    private const VISITAS_COMPLEMENTO = [
+        ['mascota' => 2, 'servicios' => ['SRV-CON-002'], 'productos' => [], 'alergia' => [
+            'sustancia' => 'Penicilina', 'reaccion' => 'Urticaria y prurito generalizado tras la aplicación.', 'severidad' => 'moderada',
+            'observaciones' => 'Usar antibióticos de otra familia; reacción documentada por el propietario.',
+        ]],
+        ['mascota' => 12, 'servicios' => ['SRV-CON-001'], 'productos' => ['TDA-ALG-001'], 'alergia' => [
+            'sustancia' => 'Proteína de pollo', 'reaccion' => 'Prurito en orejas y vómito ocasional.', 'severidad' => 'leve',
+            'observaciones' => 'Se indica dieta de proteína hidrolizada por 8 semanas.',
+        ]],
+        ['mascota' => 8, 'servicios' => ['SRV-DES-001'], 'productos' => ['TDA-ANT-004'], 'desparasitacion' => [
+            'producto' => 'Prazicuantel, pamoato de pirantel y febantel (tableta)', 'dosis' => '1.00', 'unidad' => 'tableta', 'proxima_dias' => 90,
+        ]],
+    ];
+
+    /**
+     * Desparasitación registrada en el expediente de las atenciones pasadas
+     * con el servicio de desparasitación interna.
+     *
+     * @var array{producto: string, dosis: string, unidad: string, proxima_dias: int}
+     */
+    private const DESPARASITACION_INTERNA = [
+        'producto' => 'Prazicuantel, pamoato de pirantel y febantel (tableta)', 'dosis' => '1.00', 'unidad' => 'tableta', 'proxima_dias' => 90,
+    ];
 
     /**
      * Servicios del catálogo inicial que usa la demostración.
@@ -249,6 +285,8 @@ class DatosDemostracionService
         private VentaService $ventaService,
         private PropietarioService $propietarioService,
         private MascotaService $mascotaService,
+        private DevolucionService $devolucionService,
+        private BloqueoAgendaService $bloqueoAgendaService,
     ) {}
 
     public function yaCargados(): bool
@@ -312,6 +350,336 @@ class DatosDemostracionService
             Carbon::setTestNow($relojOriginal);
             CarbonImmutable::setTestNow($relojOriginalInmutable);
         }
+    }
+
+    public function complementoCargado(): bool
+    {
+        return Auditoria::query()->where('accion', self::ACCION_COMPLEMENTO)->exists();
+    }
+
+    /**
+     * Complementa la carga de demostración con lo que la primera carga dejó
+     * vacío: alergias, desparasitaciones, bloqueos de agenda, movimientos
+     * manuales de caja y una devolución con su reembolso. Trabaja solo sobre
+     * los propietarios, mascotas y ventas de demostración y agrega un día de
+     * caja (el último día hábil anterior a hoy) con sus visitas. Devuelve
+     * null si el complemento ya estaba cargado.
+     *
+     * @return array<string, int>|null
+     *
+     * @throws RuntimeException Si la carga de demostración no existe o está incompleta.
+     */
+    public function completar(): ?array
+    {
+        if ($this->complementoCargado()) {
+            return null;
+        }
+
+        if (! $this->yaCargados()) {
+            throw new RuntimeException('Primero se debe cargar la demostración (datos-demostracion:cargar).');
+        }
+
+        $this->hoy = CarbonImmutable::now();
+        $relojOriginal = Carbon::getTestNow();
+        $relojOriginalInmutable = CarbonImmutable::getTestNow();
+
+        try {
+            return DB::transaction(function (): array {
+                $this->resumen = array_fill_keys([
+                    'desparasitaciones', 'alergias', 'bloqueos', 'movimientos_caja', 'devoluciones',
+                    'citas_pasadas', 'atenciones', 'vacunas_aplicadas', 'cajas', 'ventas',
+                ], 0);
+
+                $actores = $this->resolverActores();
+                $this->cargarCatalogo();
+                $this->cargarContextoDemostracion();
+                $this->registrarDesparasitacionesPasadas();
+                $this->registrarDiaComplemento($actores);
+                $this->registrarBloqueos($actores['administrador']);
+
+                $this->viajarA($this->hoy);
+                $this->auditoriaService->registrar(
+                    self::ACCION_COMPLEMENTO,
+                    'datos_demostracion',
+                    null,
+                    null,
+                    ['entorno' => app()->environment(), 'resumen' => $this->resumen],
+                    null,
+                    null,
+                    'consola',
+                );
+
+                return $this->resumen;
+            }, attempts: 1);
+        } finally {
+            Carbon::setTestNow($relojOriginal);
+            CarbonImmutable::setTestNow($relojOriginalInmutable);
+        }
+    }
+
+    /**
+     * Localiza los propietarios y mascotas de demostración (sin cuenta de
+     * usuario, por nombre, apellido y teléfono) en el orden de `PROPIETARIOS`
+     * y los profesionales activos con horario.
+     *
+     * @throws RuntimeException Si falta alguno.
+     */
+    private function cargarContextoDemostracion(): void
+    {
+        $this->mascotas = [];
+        $this->propietarioDeMascota = [];
+
+        foreach (self::PROPIETARIOS as $datos) {
+            $propietario = Propietario::query()
+                ->whereNull('user_id')
+                ->where('nombre', $datos['nombre'])
+                ->where('apellido', $datos['apellido'])
+                ->where('telefono', $datos['telefono'])
+                ->where('estado', 'activo')
+                ->first();
+
+            if ($propietario === null) {
+                throw new RuntimeException('No se encontraron todos los propietarios de demostración; el complemento no se aplicó.');
+            }
+
+            foreach ($datos['mascotas'] as $mascotaDatos) {
+                $mascota = $propietario->mascotas()->where('mascotas.nombre', $mascotaDatos['nombre'])->first();
+
+                if ($mascota === null) {
+                    throw new RuntimeException('No se encontraron todas las mascotas de demostración; el complemento no se aplicó.');
+                }
+
+                $this->mascotas[] = $mascota;
+                $this->propietarioDeMascota[$mascota->id] = $propietario;
+            }
+        }
+
+        $this->profesionales = Profesional::query()
+            ->where('estado', 'activo')
+            ->whereHas('horarios', fn ($consulta) => $consulta->where('activo', true))
+            ->orderBy('id')
+            ->get()
+            ->all();
+
+        if (count($this->profesionales) < 2) {
+            throw new RuntimeException('Se necesitan al menos dos profesionales activos con horario.');
+        }
+    }
+
+    /**
+     * Registra en el expediente la desparasitación de las atenciones pasadas
+     * de demostración que cobraron la desparasitación interna y aún no la
+     * tienen. La aplicación no tiene un service de desparasitaciones (solo
+     * las muestra), por lo que se crean con el modelo.
+     */
+    private function registrarDesparasitacionesPasadas(): void
+    {
+        $mascotaIds = array_map(fn (Mascota $mascota): int => $mascota->id, $this->mascotas);
+        $atenciones = Atencion::query()
+            ->whereIn('mascota_id', $mascotaIds)
+            ->where('fecha_atencion', '<', $this->hoy)
+            ->whereHas('cita.servicios', fn ($consulta) => $consulta->where('servicios.codigo', 'SRV-DES-001'))
+            ->whereDoesntHave('desparasitaciones')
+            ->orderBy('fecha_atencion')
+            ->get();
+
+        foreach ($atenciones as $atencion) {
+            $this->crearDesparasitacion($atencion, self::DESPARASITACION_INTERNA);
+        }
+    }
+
+    /**
+     * @param  array{producto: string, dosis: string, unidad: string, proxima_dias: int}  $datos
+     */
+    private function crearDesparasitacion(Atencion $atencion, array $datos): void
+    {
+        $fecha = CarbonImmutable::instance($atencion->fecha_atencion);
+
+        Desparasitacion::query()->create([
+            'mascota_id' => $atencion->mascota_id,
+            'atencion_id' => $atencion->id,
+            'producto' => $datos['producto'],
+            'fecha' => $fecha->toDateString(),
+            'proxima_fecha' => $fecha->addDays($datos['proxima_dias'])->toDateString(),
+            'dosis' => $datos['dosis'],
+            'unidad_dosis' => $datos['unidad'],
+            'aplicada_por' => $atencion->creado_por,
+            'observaciones' => 'Dosis única por vía oral, con alimento.',
+        ]);
+        $this->resumen['desparasitaciones']++;
+    }
+
+    /**
+     * Último día hábil anterior a hoy: abre la caja con un ingreso de cambio,
+     * atiende las visitas (alergias y desparasitación), registra una
+     * devolución de una venta de demostración, un retiro autorizado por el
+     * Administrador y cierra la caja con el efectivo esperado.
+     *
+     * @param  array{administrador: User, cajero: User}  $actores
+     */
+    private function registrarDiaComplemento(array $actores): void
+    {
+        $dia = $this->diaHabil($this->hoy->subDay());
+        $caja = $this->abrirCaja($actores['cajero'], $dia);
+        $this->viajarA($dia->setTime(8, 45));
+        $this->cajaService->registrarMovimiento($caja, CajaService::MOVIMIENTO_INGRESO, '500.00', 'Cambio adicional en monedas y billetes de 50.', $actores['cajero'], null, 'consola');
+        $this->resumen['movimientos_caja']++;
+
+        foreach (self::VISITAS_COMPLEMENTO as $turno => $visita) {
+            $cita = $this->agendar($visita['mascota'], $visita['servicios'], $dia, $turno, $actores['administrador']);
+
+            if ($cita === null) {
+                continue;
+            }
+
+            $this->resumen['citas_pasadas']++;
+            $atencion = $this->atender($cita, ['servicios' => $visita['servicios'], 'desenlace' => 'consulta'], false, $actores['administrador']);
+            $profesional = $this->profesionalDe($cita);
+            $usuario = $this->usuarioClinico($cita, $actores['administrador']);
+
+            if (isset($visita['alergia'])) {
+                $this->clinicaService->registrarAlergia($atencion, $profesional, $usuario, $visita['alergia'], null, 'consola');
+                $this->resumen['alergias']++;
+            }
+
+            if (isset($visita['desparasitacion'])) {
+                $this->crearDesparasitacion($atencion, $visita['desparasitacion']);
+            }
+
+            $this->clinicaService->closeAttention($atencion, $profesional, $usuario);
+            $this->cobrar($cita, $visita['productos'], $actores['cajero'], $turno);
+        }
+
+        $this->registrarDevolucion($actores, $dia);
+
+        $this->viajarA($dia->setTime(18, 30));
+        $retiro = min(18000, $this->cajaService->calcularArqueo($caja->fresh())['esperado_efectivo']);
+
+        if ($retiro > 0) {
+            $this->cajaService->registrarMovimiento($caja->fresh(), CajaService::MOVIMIENTO_RETIRO, Dinero::deCentavos($retiro), 'Compra de garrafones de agua y artículos de limpieza.', $actores['administrador'], null, 'consola');
+            $this->resumen['movimientos_caja']++;
+        }
+
+        $this->cerrarCaja($caja, $actores['cajero'], $dia);
+    }
+
+    /**
+     * Devuelve al inventario un producto de la venta de demostración más
+     * reciente que siga en plazo, reembolsado con el método original desde la
+     * caja del día.
+     *
+     * @param  array{administrador: User, cajero: User}  $actores
+     */
+    private function registrarDevolucion(array $actores, CarbonImmutable $dia): void
+    {
+        $momento = $dia->setTime(17, 0);
+        $this->viajarA($momento);
+        $propietarioIds = array_values(array_unique(array_map(fn (Propietario $propietario): int => $propietario->id, $this->propietarioDeMascota)));
+
+        $detalle = VentaDetalle::query()
+            ->where('tipo', VentaService::TIPO_PRODUCTO)
+            ->whereHas('venta', fn ($consulta) => $consulta
+                ->whereIn('propietario_id', $propietarioIds)
+                ->where('canal', '!=', 'en_linea')
+                ->where('estado', '!=', VentaService::ESTADO_DEVUELTA)
+                ->where('fecha', '<', $dia->startOfDay())
+                ->where('fecha', '>=', $momento->subDays($this->devolucionService->plazoDias())->startOfDay()))
+            ->whereDoesntHave('devoluciones')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($detalle === null) {
+            return;
+        }
+
+        $this->devolucionService->registrar(
+            Venta::query()->findOrFail($detalle->venta_id),
+            [
+                'motivo' => 'El propietario devuelve el producto con empaque cerrado; la mascota no lo aceptó.',
+                'lineas' => [['venta_detalle_id' => $detalle->id, 'cantidad' => '1', 'destino' => DevolucionService::DESTINO_REINGRESO]],
+            ],
+            $actores['cajero'],
+            $actores['administrador'],
+            null,
+            'consola',
+        );
+        $this->resumen['devoluciones']++;
+    }
+
+    /**
+     * Un bloqueo pasado (capacitación) y uno futuro (junta clínica) de dos
+     * horas, cada uno en una ventana sin citas ni cirugías del profesional,
+     * de modo que la agenda conserva sus huecos.
+     */
+    private function registrarBloqueos(User $administrador): void
+    {
+        $planes = [
+            ['profesional' => $this->profesionales[0], 'desde' => $this->hoy->subDays(10), 'pasos' => -1, 'motivo' => 'Capacitación en manejo del dolor.'],
+            ['profesional' => $this->profesionales[1], 'desde' => $this->hoy->addDays(3), 'pasos' => 1, 'motivo' => 'Junta clínica mensual.'],
+        ];
+
+        foreach ($planes as $plan) {
+            $ventana = $this->ventanaLibre($plan['profesional'], $plan['desde'], $plan['pasos']);
+
+            if ($ventana === null) {
+                continue;
+            }
+
+            [$inicio, $fin] = $ventana;
+            $this->viajarA($inicio->gt($this->hoy) ? $this->hoy : $inicio->subDays(2)->setTime(9, 0));
+            $this->bloqueoAgendaService->registrar([
+                'profesional_id' => $plan['profesional']->id,
+                'inicio' => $inicio,
+                'fin' => $fin,
+                'motivo' => $plan['motivo'],
+            ], $administrador->id, null, 'consola');
+            $this->resumen['bloqueos']++;
+        }
+    }
+
+    /**
+     * Primera ventana de dos horas (de lunes a viernes, 15:00 o 10:00) sin
+     * citas, cirugías ni bloqueos del profesional, buscando hasta diez días
+     * hacia atrás o hacia adelante.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}|null
+     */
+    private function ventanaLibre(Profesional $profesional, CarbonImmutable $desde, int $pasos): ?array
+    {
+        for ($intento = 0; $intento < 10; $intento++) {
+            $dia = $desde->addDays($intento * $pasos)->startOfDay();
+
+            if ($dia->isWeekend()) {
+                continue;
+            }
+
+            foreach ([15, 10] as $hora) {
+                $inicio = $dia->setTime($hora, 0);
+                $fin = $inicio->addHours(2);
+
+                if (($pasos < 0 && $fin->gte($this->hoy)) || ($pasos > 0 && $inicio->lte($this->hoy))) {
+                    continue;
+                }
+
+                $ocupado = Cita::query()
+                    ->where('profesional_id', $profesional->id)
+                    ->whereNotIn('estado', ['cancelada', 'expirada'])
+                    ->where('inicio', '<', $fin)
+                    ->where('fin', '>', $inicio)
+                    ->exists()
+                    || Cirugia::query()
+                        ->where(fn ($consulta) => $consulta->where('cirujano_id', $profesional->id)->orWhere('anestesiologo_id', $profesional->id))
+                        ->whereBetween('programada_at', [$inicio->subHours(12), $fin])
+                        ->exists()
+                    || $profesional->bloqueos()->where('inicio', '<', $fin)->where('fin', '>', $inicio)->exists();
+
+                if (! $ocupado) {
+                    return [$inicio, $fin];
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

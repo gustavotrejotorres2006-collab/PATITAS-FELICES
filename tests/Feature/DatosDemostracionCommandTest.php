@@ -1,21 +1,29 @@
 <?php
 
+use App\Models\Alergia;
 use App\Models\Atencion;
 use App\Models\Auditoria;
+use App\Models\BloqueoAgenda;
 use App\Models\Caja;
 use App\Models\Cirugia;
 use App\Models\Cita;
 use App\Models\Compra;
+use App\Models\Desparasitacion;
+use App\Models\Devolucion;
 use App\Models\Hospitalizacion;
 use App\Models\LoteInventario;
+use App\Models\MovimientoCaja;
 use App\Models\Profesional;
 use App\Models\Propietario;
+use App\Models\Reembolso;
 use App\Models\Servicio;
 use App\Models\User;
 use App\Models\Vacunacion;
 use App\Models\Venta;
 use App\Services\CajaService;
 use App\Services\CatalogoInicialService;
+use App\Services\CitaService;
+use App\Services\DatosDemostracionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -178,3 +186,101 @@ it('funciona con los datos de producción a cualquier día y hora de ejecución'
     'domingo por la noche' => '2027-01-10 23:30:00',
     'miércoles al cierre' => '2027-03-03 19:59:00',
 ]);
+
+/**
+ * Escenario de producción tras la primera carga: la caja 13 abierta es del
+ * Superadministrador y el complemento se ejecuta días después de la carga.
+ */
+it('complementa la demostración sin tocar lo que no es de demostración', function (string $momentoCarga, string $momentoComplemento): void {
+    $viajar = function (CarbonImmutable $momento): void {
+        CarbonImmutable::setTestNow($momento);
+        Carbon::setTestNow($momento);
+    };
+    $viajar(CarbonImmutable::parse($momentoCarga));
+
+    $superadministrador = User::factory()->superadministrador()->create();
+    User::factory()->administrador()->create();
+    $recepcionista = User::factory()->recepcionista()->create();
+    $veterinario = User::factory()->veterinario()->create(['name' => 'Daniela Fuentes']);
+    Profesional::query()->create(['user_id' => $veterinario->id, 'nombre' => 'Daniela', 'apellido' => 'Fuentes', 'estado' => 'activo']);
+    $cajaSuperadministrador = app(CajaService::class)->abrir($superadministrador, '300.00');
+    $propietarioReal = Propietario::query()->create(['codigo' => 'P-REAL', 'nombre' => 'Cliente', 'apellido' => 'Real', 'telefono' => '5559990000', 'estado' => 'activo']);
+
+    app(DatosDemostracionService::class)->cargar();
+    $ventasAntes = Venta::query()->count();
+    $cajasAntes = Caja::query()->pluck('id')->all();
+    $actualizadoReal = $propietarioReal->fresh()->updated_at;
+
+    $ahora = CarbonImmutable::parse($momentoComplemento);
+    $viajar($ahora);
+
+    $this->artisan('datos-demostracion:cargar')
+        ->expectsOutputToContain('Complemento')
+        ->assertSuccessful();
+
+    expect(CarbonImmutable::now()->equalTo($ahora))->toBeTrue();
+    expect(Alergia::query()->where('activa', true)->count())->toBe(2);
+    expect(Desparasitacion::query()->count())->toBeGreaterThanOrEqual(3);
+    expect(Desparasitacion::query()->whereNull('atencion_id')->exists())->toBeFalse();
+
+    $movimientos = MovimientoCaja::query()->get();
+    expect($movimientos->pluck('tipo')->sort()->values()->all())->toBe(['ingreso', 'retiro']);
+    $cajaDelDia = Caja::query()->whereKey($movimientos->first()->caja_id)->sole();
+    expect($cajaDelDia->usuario_id)->toBe($recepcionista->id);
+    expect($cajaDelDia->estado)->toBe('cerrada');
+    expect((float) $cajaDelDia->diferencia)->toBe(0.0);
+    expect($cajaDelDia->cerrada_at->lt($ahora->startOfDay()))->toBeTrue();
+    expect($cajasAntes)->not->toContain($cajaDelDia->id);
+
+    $devolucion = Devolucion::query()->sole();
+    expect($devolucion->fecha->lt($ahora))->toBeTrue();
+    expect(Reembolso::query()->where('devolucion_id', $devolucion->id)->exists())->toBeTrue();
+    expect(Venta::query()->whereKey($devolucion->venta_id)->value('estado'))->toBe('devuelta_parcial');
+    expect(Venta::query()->count())->toBeGreaterThan($ventasAntes);
+
+    $bloqueos = BloqueoAgenda::query()->get();
+    expect($bloqueos)->toHaveCount(2);
+    expect($bloqueos->filter(fn (BloqueoAgenda $bloqueo): bool => $bloqueo->fin->lt($ahora)))->toHaveCount(1);
+    $futuro = $bloqueos->first(fn (BloqueoAgenda $bloqueo): bool => $bloqueo->inicio->gt($ahora));
+    expect($futuro)->not->toBeNull();
+    expect(Cita::query()->where('profesional_id', $futuro->profesional_id)->whereNotIn('estado', ['cancelada', 'no_asistio', 'expirada'])->where('inicio', '<', $futuro->fin)->where('fin', '>', $futuro->inicio)->exists())->toBeFalse();
+    $huecos = app(CitaService::class)->horariosDisponibles(
+        Profesional::query()->findOrFail($futuro->profesional_id),
+        Servicio::query()->with('categoria')->where('codigo', 'SRV-CON-001')->get(),
+        CarbonImmutable::instance($futuro->inicio)->startOfDay(),
+    );
+    expect($huecos['horarios'])->not->toBeEmpty();
+
+    expect(Atencion::query()->where('fecha_atencion', '>', $ahora)->exists())->toBeFalse();
+    expect(Venta::query()->where('fecha', '>', $ahora)->exists())->toBeFalse();
+    expect($cajaSuperadministrador->fresh()->estado)->toBe('abierta');
+    expect(Caja::query()->where('estado', 'abierta')->pluck('id')->all())->toBe([$cajaSuperadministrador->id]);
+    expect($propietarioReal->fresh()->updated_at->equalTo($actualizadoReal))->toBeTrue();
+    expect(Auditoria::query()->where('accion', 'datos_demostracion_complemento_cargado')->count())->toBe(1);
+
+    $alergias = Alergia::query()->count();
+    $this->artisan('datos-demostracion:cargar')
+        ->expectsOutputToContain('ya estaban cargados')
+        ->assertSuccessful();
+    expect(Alergia::query()->count())->toBe($alergias);
+})->with([
+    'carga del 17 de diciembre y complemento el mismo día' => ['2026-12-17 06:10:00', '2026-12-17 13:00:00'],
+    'complemento al día siguiente de madrugada' => ['2026-12-17 06:10:00', '2026-12-18 05:30:00'],
+    'complemento en lunes temprano' => ['2026-12-17 06:10:00', '2026-12-21 07:15:00'],
+    'complemento en domingo por la noche' => ['2027-01-05 10:00:00', '2027-01-10 23:30:00'],
+    'complemento en sábado al mediodía' => ['2027-02-24 18:00:00', '2027-02-27 12:00:00'],
+]);
+
+it('carga la demostración y el complemento en una sola ejecución', function (): void {
+    User::factory()->administrador()->create();
+    User::factory()->veterinario()->create();
+    User::factory()->veterinario()->create();
+
+    $this->artisan('datos-demostracion:cargar')
+        ->expectsOutputToContain('Carga de demostración')
+        ->expectsOutputToContain('Complemento')
+        ->assertSuccessful();
+
+    expect(Auditoria::query()->whereIn('accion', ['datos_demostracion_cargados', 'datos_demostracion_complemento_cargado'])->count())->toBe(2);
+    expect(Caja::query()->where('estado', 'abierta')->exists())->toBeFalse();
+});
