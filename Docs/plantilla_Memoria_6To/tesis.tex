@@ -1,19 +1,26 @@
 \documentclass[12pt, oneside,openright]{report} %Letter,
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{ragged2e} % para justificar texto
+\usepackage{newunicodechar} % para definir caracteres Unicode especiales
+\newunicodechar{ }{~} % mapea el NARROW NO-BREAK SPACE a un espacio normal
+
+\usepackage{setspace}
+\usepackage{graphicx}
 \usepackage[colorlinks=true, linkcolor=black, citecolor=blue, urlcolor = blue]{hyperref}
 \usepackage[left=2.54cm, right=2.54cm, top=2.54cm, bottom=2.54cm]{geometry}
-\usepackage[spanish]{babel}
+
 \usepackage[table]{xcolor}
 \usepackage{algpseudocode}
-\usepackage[T1]{fontenc}
+
 \usepackage{algorithm}
 \usepackage{fancyhdr}
-\usepackage{setspace}
 \usepackage{pdfpages}
 \usepackage{multirow}
 \usepackage{listings}
 \usepackage{graphics}
 \usepackage{amsfonts}
-\usepackage{graphicx}
 \usepackage{amssymb}
 \usepackage{amsmath}
 \usepackage{amsthm}
@@ -22,9 +29,9 @@
 \usepackage{anyfontsize}
 \usepackage{dirtytalk}
 \usepackage{array}
-\usepackage{tabularx}
+
 \usepackage{textcomp}
-\usepackage[utf8]{inputenc}
+
 \usepackage[backend=biber,style=ieee, sorting=none, style=numeric]{biblatex}
 \bibliography{Referencias}
 
@@ -52,6 +59,26 @@
 \renewcommand{\algorithmicensure}{\textbf{Output:}}
 \renewcommand{\lstlistlistingname}{Índice de Códigos}
 
+\newenvironment{dedicatoria}[1]
+    {\newpage \thispagestyle{plain} \vspace*{\stretch{1}}
+    \begin{flushright}
+    \begin{minipage}{0.9 \textwidth} % Ajusta el ancho aquí
+    \em \textbf{Dedicatoria.}
+    \vspace{1cm} % Espacio vertical adicional
+    #1
+    \end{minipage}
+    \end{flushright}
+    \vspace*{\stretch{2}}
+    \newpage}
+    
+% \newenvironment{agradecimientos}
+%   {\cleardoublepage\thispagestyle{plain}\vspace*{\stretch{1}}\begin{center}\bfseries Agradecimientos\end{center}}
+%   {\vspace*{\stretch{2}}}
+
+\newenvironment{agradecimientos}
+  {\cleardoublepage\thispagestyle{plain}\vspace*{\stretch{1}}\begin{center}\bfseries\itshape\fontsize{16pt}{16pt}\selectfont Agradecimientos.\end{center}}
+  {\vspace*{\stretch{2}}}
+
 \newenvironment{resumen}
   {\cleardoublepage\thispagestyle{plain}\vspace*{\stretch{1}}\begin{center}\bfseries Resumen.\end{center}}
   {\vspace*{\stretch{2}}}
@@ -74,7 +101,8 @@
 
 \begin{titlepage}
 \begin{minipage}[l]{3.5cm}
-\includegraphics[width=5cm, height=22.0cm]{imagenes/portada_UPTex.jpeg}
+
+\includegraphics[width=5cm, height=22.0cm]{imagenes/Imagen_front_UPTex.jpg}
 \end{minipage}
 \vspace*{-3.0cm}
 \begin{minipage}[r]{13.0cm}
@@ -83,63 +111,54 @@
 \vspace*{0.5cm}
 \textbf{\LARGE{DE TEXCOCO}} \\
 \vspace*{2.0cm}
-\large{\textbf{PATITAS FELICES} \\
+\large{\textbf{Sistema de gestión de clínica veterinaria ``Patitas Felices''}}\\
 
 \vspace*{0.5cm}
-
+\large{\textbf{M E M O R I A}} \\
 \vspace*{0.5cm}
-
+\textbf{Requisito parcial para obtener el  t\'{i}tulo de:}\\
+\textbf{TÉCNICO SUPERIOR UNIVERSITARIO}\\
 \vspace*{1.0cm}
 \textbf{P R E S E N T A:} \\
 \vspace*{0.5cm}
-\textbf{INTEGRADORES:} \\
-\vspace*{0.3cm}
-\textbf{KARINA RUBI RAMIREZ BARAJAS}\\
-\textbf{ALENDRA SARAHI RODRIGUEZ ORTIZ}\\
-\textbf{GUSTAVO TREJO TORRES}\\
+\textbf{RAMIREZ BARAJAS KARINA RUBI}\\
+\textbf{RODRIGUEZ ORTIZ ALEXANDRA SARAHI}\\
+\textbf{TREJO TORRES GUSTAVO}\\
 \vspace*{1.0cm}
-
+\textbf{DIRECTOR DE MEMORIA} \\
 \vspace*{0.5cm}
-
+\textbf{Mtro(a).}\\
+\textbf{}\\
+\vspace*{1.0cm}
 \vspace*{1.5cm}
-TEXCOCO, EDO. MÉX. \hspace{3cm}ENERO 2025 \\
+TEXCOCO, EDO. MÉX. \hspace{3cm} MAYO 2025 \\
 \end{center}
 \end{minipage}
 \end{titlepage}
-\clearpage
-\spacing{1.5}
+\justifying
+\spacing{1.5}   
 \pagenumbering{Roman} \setcounter{page}{2}
-
-\thispagestyle{plain}
-\vspace*{1.5cm}
-\begin{center}
-\textbf{\LARGE{Agradecimientos}}
-\end{center}
-\vspace{1.5cm}
-
-\begin{spacing}{1.5}
-\noindent
-Expresamos nuestro agradecimiento a la Universidad Politécnica de Texcoco por brindarnos los espacios, los recursos y el acompañamiento académico necesarios para nuestro desarrollo profesional.
-
-\vspace{1cm}
-\noindent
-Asimismo, agradecemos a nuestros docentes y asesores por compartir sus conocimientos, orientarnos durante la realización de este proyecto y motivarnos a mejorar continuamente.
-
-\vspace{1cm}
-\noindent
-Reconocemos el apoyo de nuestras familias y seres queridos, quienes hicieron posible este proceso con su comprensión, confianza y aliento constante. Finalmente, agradecemos a todas las personas que contribuyeron de manera directa o indirecta a la elaboración de Patitas Felices.
-\end{spacing}
-\addcontentsline{toc}{chapter}{Agradecimientos}
-
+\input{capitulos/_autorizacion}
+\newpage
+\input{capitulos/_agradecimientos}
+\newpage
+%\input{capitulos/_dedicatoria}
 \newpage
 \input{capitulos/_resumen}\addcontentsline{toc}{chapter}{Resumen}
 \newpage
 \input{capitulos/_resumen2}\addcontentsline{toc}{chapter}{Abstract}
-\newpage 
 
+
+\newpage 
+%\input{capitulos/_resultadosAcademicos}\addcontentsline{toc}{chapter}{Resultados Académicos}
+%\newpage
 
 %\begin{spacing}{1.5}
     \tableofcontents
+    \newpage
+    \listoffigures
+    \newpage
+    \listoftables    
     \newpage
     %\input{acronimos.tex}
 %\end{spacing}
@@ -152,12 +171,13 @@ Reconocemos el apoyo de nuestras familias y seres queridos, quienes hicieron pos
 \include{capitulos/capitulo2}
 \include{capitulos/capitulo3}
 \include{capitulos/capitulo4}
-
-
+\include{capitulos/capitulo5}
 
 %\bibliographystyle{IEEEtran}
 %\addcontentsline{toc}{chapter}{Referencias}
 
-\printbibliography[title = {Referencias}]
+
+\printbibliography[title={Referencias}]
 
 \end{document}
+
