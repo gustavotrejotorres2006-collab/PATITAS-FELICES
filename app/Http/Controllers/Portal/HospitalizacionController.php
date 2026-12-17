@@ -492,7 +492,7 @@ class HospitalizacionController extends Controller
         }
 
         $professional = $request->user()->profesional;
-        abort_unless($professional instanceof Profesional && $professional->estado === 'activo', 403);
+        abort_unless($professional instanceof Profesional && $professional->estado === 'activo', 403, Profesional::MENSAJE_SIN_FICHA_ACTIVA);
 
         return $professional;
     }

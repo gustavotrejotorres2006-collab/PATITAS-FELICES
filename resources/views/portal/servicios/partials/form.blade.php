@@ -17,7 +17,7 @@
         </x-campo>
     </div>
     <x-campo name="categoria_id" label="Categoría" ayuda="Los servicios de una categoría quirúrgica se programan en quirófano, no en la agenda.">
-        <select id="categoria_id" name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-ayuda categoria_id-error" @else aria-describedby="categoria_id-ayuda" @enderror>
+        <select id="categoria_id" data-buscable name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-ayuda categoria_id-error" @else aria-describedby="categoria_id-ayuda" @enderror>
             <option value="">Sin categoría</option>
             @foreach ($categorias as $categoria)
                 <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada === (string) $categoria->id)>{{ $categoria->nombre }}{{ $categoria->esQuirurgica() ? ' (Quirúrgica: se programa en quirófano, no en la agenda)' : '' }}{{ $categoria->activo ? '' : ' (inactiva)' }}</option>

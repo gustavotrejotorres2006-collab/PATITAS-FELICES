@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Profesional extends Model
 {
+    /**
+     * Aviso cuando la cuenta clínica no puede operar por falta de ficha profesional activa.
+     */
+    public const MENSAJE_SIN_FICHA_ACTIVA = 'Tu cuenta no tiene una ficha profesional activa. Pide al Administrador de la clínica que la cree o la reactive en la sección Profesionales.';
+
     protected $table = 'profesionales';
 
     protected $fillable = ['user_id', 'nombre', 'apellido', 'cedula_profesional', 'telefono', 'estado'];

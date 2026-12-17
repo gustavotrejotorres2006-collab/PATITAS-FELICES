@@ -20,7 +20,7 @@
          */
         $claseCampo = 'campo min-h-12 w-full px-4 py-3';
         $claseLeyenda = 'flex items-center gap-3 text-base font-bold text-primary';
-        $claseNumeroPaso = 'grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-sm font-bold text-on-primary';
+        $claseNumeroPaso = 'numero-paso grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-sm font-bold text-on-primary';
         $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';
 
         /* Lee un valor anterior como texto; descarta arreglos u otros tipos inesperados. */
@@ -77,7 +77,7 @@
             : null;
     @endphp
 
-    <div class="tarjeta-bento flex max-w-4xl flex-col gap-6 p-5 sm:p-8">
+    <div x-data="asistentePasos" class="tarjeta-bento flex max-w-4xl flex-col gap-6 p-5 sm:p-8">
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
                 <ul class="list-inside list-disc">
@@ -90,16 +90,29 @@
 
         <p class="text-sm leading-6 text-on-surface-variant">Completa los pasos en orden. Los campos marcados con <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
 
+        <x-barra-pasos :pasos="[
+            ['Cliente y mascota', '#resumen-mascota'],
+            ['Servicios', '#resumen-servicios'],
+            ['Profesional y horario', '#resumen-inicio'],
+            ['Motivo y urgencia', null],
+            ['Revisar y confirmar', null],
+        ]" />
+        <p data-asistente hidden class="-mt-3 hidden text-sm font-semibold text-on-surface empty:hidden lg:block"><span data-valor-de="#resumen-totales"></span></p>
+
         {{-- Paso 1: Propietario. El buscador es un formulario GET independiente (no anidado) para funcionar sin JS. --}}
         <fieldset
             id="paso-propietario"
+            data-paso="1"
+            data-exige-existe="#paso-propietario[data-listo]"
+            data-mensaje="Elige un propietario o registra uno nuevo."
+            @if ($propietarioSeleccionado || $esPropietarioNuevo) data-listo @endif
             class="{{ $clasePaso }}"
             data-url-buscar="{{ route('portal.citas.propietarios.buscar') }}"
             data-url-mascotas="{{ route('portal.citas.propietarios.mascotas', ['propietario' => '__ID__']) }}"
         >
             <legend class="{{ $claseLeyenda }} px-1">
                 <span class="{{ $claseNumeroPaso }}" aria-hidden="true">1</span>
-                <span><span class="sr-only">Paso 1: </span>Propietario <span aria-hidden="true">*</span></span>
+                <span><span class="numero-paso sr-only">Paso 1: </span>Propietario <span aria-hidden="true">*</span></span>
             </legend>
 
             <div id="tarjeta-propietario" class="flex flex-col gap-3 rounded-lg bg-secondary-container/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" @if (! $propietarioSeleccionado) hidden @endif>
@@ -218,10 +231,10 @@
             <input type="hidden" id="propietario_modo" name="propietario_modo" value="{{ $propietarioModo }}">
 
             {{-- Paso 2: Mascota del propietario seleccionado o alta de una mascota nueva. --}}
-            <fieldset id="paso-mascota" class="{{ $clasePaso }} lg:col-span-2">
+            <fieldset id="paso-mascota" data-paso="1" data-exige-existe="#paso-mascota[data-listo]" data-mensaje="Elige una mascota o registra una nueva." @if ($esMascotaNueva || old('mascota_id')) data-listo @endif class="{{ $clasePaso }} lg:col-span-2">
                 <legend class="{{ $claseLeyenda }} px-1">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">2</span>
-                    <span><span class="sr-only">Paso 2: </span>Mascota</span>
+                    <span><span class="numero-paso sr-only">Paso 2: </span>Mascota</span>
                 </legend>
 
                 {{-- Con un propietario nuevo solo cabe registrar una mascota nueva: el selector se oculta y «existente» queda deshabilitado. --}}
@@ -257,7 +270,7 @@
 
                 @error('mascota_modo') <p id="mascota_modo-error" class="text-sm text-error">{{ $message }}</p> @enderror
 
-                <div id="bloque-mascota-existente" class="flex flex-col gap-2" @if ($esMascotaNueva) hidden @endif>
+                <div id="bloque-mascota-existente" data-invalida="#inicio" class="flex flex-col gap-2" @if ($esMascotaNueva) hidden @endif>
                     <label for="mascota_id" class="text-sm font-semibold text-primary">Mascota <span aria-hidden="true">*</span></label>
                     <select
                         id="mascota_id"
@@ -293,34 +306,22 @@
             </fieldset>
 
             {{-- Paso 3: Servicios. --}}
-            <fieldset class="{{ $clasePaso }} lg:col-span-2" aria-describedby="ayuda-servicios @error('servicios') servicios-error @enderror @error('servicios.*') servicios-item-error @enderror">
+            <fieldset data-paso="2" data-exige-marcado="servicios[]" data-mensaje="Selecciona al menos un servicio." data-invalida="#inicio" class="{{ $clasePaso }} lg:col-span-2" aria-describedby="ayuda-servicios @error('servicios') servicios-error @enderror @error('servicios.*') servicios-item-error @enderror">
                 <legend class="{{ $claseLeyenda }} px-1">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">3</span>
-                    <span><span class="sr-only">Paso 3: </span>Servicios <span aria-hidden="true">*</span></span>
+                    <span><span class="numero-paso sr-only">Paso 3: </span>Servicios <span aria-hidden="true">*</span></span>
                 </legend>
                 <p id="ayuda-servicios" class="text-sm leading-5 text-on-surface-variant">El horario se calcula con la duración de los servicios. Cirugía requiere 90 minutos de separación; los demás servicios, 30 minutos.</p>
-                <div class="grid gap-2 sm:grid-cols-2">
-                    @forelse ($servicios as $servicio)
-                        <label class="flex min-h-12 items-center gap-3 rounded-full border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-focus-visible:ring-2 has-focus-visible:ring-secondary/40">
-                            <input type="checkbox" name="servicios[]" value="{{ $servicio->id }}" data-nombre="{{ $servicio->nombre }}" @checked(in_array((string) $servicio->id, $serviciosSeleccionados, true)) class="size-4 accent-primary">
-                            <span class="min-w-0 flex-1">
-                                <span class="block font-semibold">{{ $servicio->nombre }}</span>
-                                <span class="block text-xs text-on-surface-variant">{{ $servicio->categoria?->nombre ?? 'Sin categoría' }} · {{ $servicio->duracion_minutos }} min · ${{ number_format((float) $servicio->precio, 2) }}</span>
-                            </span>
-                        </label>
-                    @empty
-                        <p class="rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">No hay servicios activos disponibles.</p>
-                    @endforelse
-                </div>
+                <x-selector-servicios :servicios="$servicios" :seleccionados="$serviciosSeleccionados" :frecuentes="$serviciosFrecuentes ?? []" />
                 @error('servicios') <p id="servicios-error" class="text-sm text-error">{{ $message }}</p> @enderror
                 @error('servicios.*') <p id="servicios-item-error" class="text-sm text-error">{{ $message }}</p> @enderror
             </fieldset>
 
             {{-- Paso 4: Profesional. --}}
-            <fieldset class="{{ $clasePaso }}">
+            <fieldset data-paso="3" data-invalida="#inicio" class="{{ $clasePaso }}">
                 <legend class="{{ $claseLeyenda }} px-1">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">4</span>
-                    <span><span class="sr-only">Paso 4: </span>Profesional</span>
+                    <span><span class="numero-paso sr-only">Paso 4: </span>Profesional</span>
                 </legend>
                 <div class="flex flex-col gap-2">
                     <label for="profesional_id" class="text-sm font-semibold text-primary">Profesional <span aria-hidden="true">*</span></label>
@@ -339,10 +340,10 @@
                 permanece oculto sin JS y el campo «inicio» se sigue capturando a mano (el backend
                 valida la disponibilidad al guardar). El día auxiliar no tiene «name», no se envía.
             --}}
-            <fieldset id="paso-horario" class="{{ $clasePaso }}" data-url-horarios="{{ route('portal.citas.horarios-disponibles') }}">
+            <fieldset id="paso-horario" data-paso="3" class="{{ $clasePaso }}" data-url-horarios="{{ route('portal.citas.horarios-disponibles') }}">
                 <legend class="{{ $claseLeyenda }} px-1">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">5</span>
-                    <span><span class="sr-only">Paso 5: </span>Fecha y hora</span>
+                    <span><span class="numero-paso sr-only">Paso 5: </span>Fecha y hora</span>
                 </legend>
 
                 <div id="consulta-horarios" class="flex flex-col gap-3" hidden>
@@ -370,10 +371,10 @@
             </fieldset>
 
             {{-- Paso 6: Motivo, observaciones y urgencia. --}}
-            <fieldset class="{{ $clasePaso }} lg:col-span-2">
+            <fieldset data-paso="4" class="{{ $clasePaso }} lg:col-span-2">
                 <legend class="{{ $claseLeyenda }} px-1">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">6</span>
-                    <span><span class="sr-only">Paso 6: </span>Motivo, observaciones y urgencia</span>
+                    <span><span class="numero-paso sr-only">Paso 6: </span>Motivo, observaciones y urgencia</span>
                 </legend>
 
                 <label class="flex min-h-12 items-center gap-3 rounded-full bg-error-container/50 px-4 py-3 text-sm font-semibold text-on-error-container has-focus-visible:ring-2 has-focus-visible:ring-error/40">
@@ -399,10 +400,10 @@
             </fieldset>
 
             {{-- Paso 7: Resumen y confirmación. --}}
-            <section aria-labelledby="titulo-resumen" class="{{ $clasePaso }} bg-surface-container-low lg:col-span-2">
+            <section data-paso="5" aria-labelledby="titulo-resumen" class="{{ $clasePaso }} bg-surface-container-low lg:col-span-2">
                 <h2 id="titulo-resumen" class="{{ $claseLeyenda }}">
                     <span class="{{ $claseNumeroPaso }}" aria-hidden="true">7</span>
-                    <span><span class="sr-only">Paso 7: </span>Resumen y confirmación</span>
+                    <span><span class="numero-paso sr-only">Paso 7: </span>Resumen y confirmación</span>
                 </h2>
 
                 <dl id="resumen-cita" class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
@@ -430,6 +431,10 @@
                         <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Urgencia</dt>
                         <dd id="resumen-urgente" class="font-semibold text-on-surface">{{ old('urgente') ? 'Sí, prioridad máxima' : 'No' }}</dd>
                     </div>
+                    <div class="min-w-0 sm:col-span-2">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Duración y precio estimados</dt>
+                        <dd id="resumen-totales" class="font-semibold text-on-surface">{{ $resumenServicios->isNotEmpty() ? $resumenServicios->sum('duracion_minutos').' min · '.\App\Services\FormatoNumero::moneda((float) $resumenServicios->sum('precio')) : 'Sin servicios' }}</dd>
+                    </div>
                 </dl>
 
                 <div class="flex flex-wrap gap-3 border-t border-outline-variant/40 pt-4">
@@ -443,6 +448,8 @@
                 </div>
             </section>
         </form>
+
+        <x-controles-pasos />
     </div>
 
     @include('portal.citas.partials.consulta-horarios-script')
@@ -487,7 +494,9 @@
                 profesional: document.getElementById('resumen-profesional'),
                 inicio: document.getElementById('resumen-inicio'),
                 urgente: document.getElementById('resumen-urgente'),
+                totales: document.getElementById('resumen-totales'),
             };
+            const pasoMascota = document.getElementById('paso-mascota');
             const pasoHorario = document.getElementById('paso-horario');
             const bloqueConsultaHorarios = document.getElementById('consulta-horarios');
             const inputFechaHorarios = document.getElementById('fecha_horarios');
@@ -544,6 +553,16 @@
                 resumen.inicio.textContent = partes ? `${partes[3]}/${partes[2]}/${partes[1]} ${partes[4]}` : sinSeleccionar;
 
                 resumen.urgente.textContent = checkUrgente.checked ? 'Sí, prioridad máxima' : 'No';
+
+                const filas = checksServicios.filter((check) => check.checked).map((check) => check.closest('[data-servicio]'));
+                const minutos = filas.reduce((total, fila) => total + Number(fila.dataset.duracion), 0);
+                const precio = filas.reduce((total, fila) => total + Number(fila.dataset.precio), 0);
+                resumen.totales.textContent = filas.length
+                    ? `${minutos} min · ${new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(precio)}`
+                    : 'Sin servicios';
+
+                pasoPropietario.toggleAttribute('data-listo', esPropietarioNuevo() || inputPropietario.value !== '');
+                pasoMascota.toggleAttribute('data-listo', radioMascotaNueva.checked || (! selectMascota.disabled && selectMascota.value !== ''));
             };
 
             /* Mascota existente seleccionada (solo entonces se envía mascota_id). */

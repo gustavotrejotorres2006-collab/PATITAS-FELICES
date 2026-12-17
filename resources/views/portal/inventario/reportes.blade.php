@@ -30,8 +30,31 @@
         </section>
     @endif
 
+    <div x-data="filtroFilas" class="flex min-w-0 flex-col gap-4">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+        <x-campo-filtro para="reporte-buscar" etiqueta="Producto o código">
+            <input id="reporte-buscar" type="search" maxlength="100" autocomplete="off" x-on:input="filtrar" data-filtro="texto" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+        </x-campo-filtro>
+        <x-campo-filtro para="reporte-categoria" etiqueta="Categoría">
+            <select id="reporte-categoria" x-on:change="filtrar" data-filtro="categoria" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+                <option value="">Todas</option>
+                @foreach ($productos->map(fn ($producto) => $producto->vacuna?->nombre ?? $producto->categoria?->nombre ?? 'Sin categoría')->unique()->sort() as $categoria)
+                    <option value="{{ $categoria }}">{{ $categoria }}</option>
+                @endforeach
+            </select>
+        </x-campo-filtro>
+        <x-campo-filtro para="reporte-stock" etiqueta="Existencia">
+            <select id="reporte-stock" x-on:change="filtrar" data-filtro="stock" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+                <option value="">Todas</option>
+                <option value="bajo">Bajo el mínimo</option>
+                <option value="suficiente">Suficiente</option>
+            </select>
+        </x-campo-filtro>
+    </div>
+    <p x-ref="vacio" hidden role="status" class="text-sm text-on-surface-variant">Ningún producto coincide con los filtros.</p>
+
     <section class="tarjeta-bento overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="relative overflow-x-auto">
             <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
                 <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                     <tr>
@@ -45,7 +68,7 @@
                 </thead>
                 <tbody class="divide-y divide-outline-variant/40">
                     @forelse ($productos as $producto)
-                        <tr>
+                        <tr data-fila data-texto="{{ $producto->nombre }} {{ $producto->codigo }}" data-categoria="{{ $producto->vacuna?->nombre ?? $producto->categoria?->nombre ?? 'Sin categoría' }}" data-stock="{{ (float) ($producto->stock_actual ?? 0) < (float) $producto->stock_minimo ? 'bajo' : 'suficiente' }}">
                             <td class="px-5 py-4 font-semibold text-on-surface">{{ $producto->nombre }}</td>
                             <td class="px-5 py-4 text-on-surface-variant">{{ $producto->codigo }}</td>
                             <td class="px-5 py-4 text-on-surface-variant">{{ $producto->vacuna?->nombre ?? $producto->categoria?->nombre ?? 'Sin categoría' }}</td>
@@ -62,4 +85,5 @@
             </table>
         </div>
     </section>
+    </div>
 @endsection

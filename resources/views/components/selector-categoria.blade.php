@@ -22,7 +22,7 @@
 <div x-data="selectorDependiente" {{ $attributes->class('grid min-w-0 gap-4 sm:grid-cols-2') }}>
     <div class="flex min-w-0 flex-col gap-2">
         <label for="categoria_raiz" class="text-sm font-semibold text-primary">Categoría</label>
-        <select id="categoria_raiz" name="categoria_raiz_id" x-ref="padre" x-on:change="cambiarPadre" class="{{ $clase }}">
+        <select id="categoria_raiz" data-buscable name="categoria_raiz_id" x-ref="padre" x-on:change="cambiarPadre" class="{{ $clase }}">
             <option value="">Sin categoría</option>
             @foreach ($categorias as $categoria)
                 <option value="{{ $categoria->id }}" @selected($raiz?->id === $categoria->id)>{{ $categoria->nombre }}</option>
@@ -31,7 +31,7 @@
     </div>
     <div class="flex min-w-0 flex-col gap-2">
         <label for="categoria_id" class="text-sm font-semibold text-primary">Subcategoría</label>
-        <select id="categoria_id" name="categoria_id" x-ref="hijo" class="{{ $clase }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
+        <select id="categoria_id" data-buscable name="categoria_id" x-ref="hijo" class="{{ $clase }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
             <option value="">Solo la categoría</option>
             @foreach ($categorias as $categoria)
                 <optgroup label="{{ $categoria->nombre }}">

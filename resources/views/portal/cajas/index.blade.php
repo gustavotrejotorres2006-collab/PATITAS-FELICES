@@ -14,7 +14,7 @@
     @use('App\Services\Dinero')
     @php
         $claseFiltro = 'campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3';
-        $hayFiltros = $usuarioId !== null || $desde !== null || $hasta !== null;
+        $hayFiltros = $usuarioId !== null || $desde !== null || $hasta !== null || $estado !== null || $diferencia !== null;
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
         <x-alerta-exito />
@@ -24,7 +24,7 @@
             <p class="mt-1 text-on-surface-variant">Consulta los turnos por fecha de apertura y revisa su arqueo.</p>
         </div>
 
-        <form method="GET" action="{{ route('portal.cajas.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 {{ $esAdministrador ? 'lg:grid-cols-[2fr_1fr_1fr_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]' }} lg:items-end">
+        <form method="GET" action="{{ route('portal.cajas.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] lg:items-end">
             @if ($esAdministrador)
                 <div class="flex min-w-0 flex-col gap-2">
                     <label for="filtro-usuario" class="text-sm font-semibold text-primary">Usuario</label>
@@ -43,6 +43,22 @@
             <div class="flex min-w-0 flex-col gap-2">
                 <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
                 <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="filtro-estado" class="text-sm font-semibold text-primary">Estado</label>
+                <select id="filtro-estado" name="estado" class="{{ $claseFiltro }}">
+                    <option value="">Todas</option>
+                    <option value="abierta" @selected($estado === 'abierta')>Abiertas</option>
+                    <option value="cerrada" @selected($estado === 'cerrada')>Cerradas</option>
+                </select>
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="filtro-diferencia" class="text-sm font-semibold text-primary">Arqueo</label>
+                <select id="filtro-diferencia" name="diferencia" class="{{ $claseFiltro }}">
+                    <option value="">Cualquiera</option>
+                    <option value="con" @selected($diferencia === 'con')>Con diferencia</option>
+                    <option value="sin" @selected($diferencia === 'sin')>Cuadrada</option>
+                </select>
             </div>
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>

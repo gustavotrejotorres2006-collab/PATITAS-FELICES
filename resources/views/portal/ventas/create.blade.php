@@ -135,7 +135,8 @@
                     <textarea id="observaciones" name="observaciones" rows="2" maxlength="1000" class="campo w-full min-w-0 px-4 py-3" @error('observaciones') aria-invalid="true" aria-describedby="observaciones-error" @enderror>{{ old('observaciones') }}</textarea>
                 </x-campo>
 
-                <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
+                <div class="flex flex-wrap items-center justify-end gap-3 border-t border-outline-variant/40 pt-5 lg:sticky lg:bottom-3 lg:z-10 lg:rounded-2xl lg:border lg:bg-tarjeta lg:p-3 lg:shadow-lg">
+                    <p data-resumen hidden class="mr-auto text-sm max-lg:hidden">Total estimado: <strong data-total-estimado class="text-lg text-primary">$0.00</strong></p>
                     <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                     <x-boton>Cobrar venta</x-boton>
                 </div>
@@ -224,7 +225,7 @@
                 const efectivo = centavos(formulario.querySelector('[data-pago="efectivo"]')?.value);
                 const recibido = centavos(formulario.querySelector('[data-efectivo-recibido]').value);
 
-                formulario.querySelector('[data-total-estimado]').textContent = moneda.format(total / 100);
+                formulario.querySelectorAll('[data-total-estimado]').forEach((elemento) => { elemento.textContent = moneda.format(total / 100); });
                 formulario.querySelector('[data-total-pagos]').textContent = moneda.format(pagos / 100);
                 formulario.querySelector('[data-diferencia-pagos]').textContent = pagos === total ? '' : `(faltan o sobran ${moneda.format(Math.abs(total - pagos) / 100)})`;
                 formulario.querySelector('[data-cambio]').textContent = moneda.format(Math.max(recibido - efectivo, 0) / 100);
@@ -418,7 +419,7 @@
 
             sincronizarCitaDesdeAtencion();
             buscador.hidden = false;
-            formulario.querySelector('[data-resumen]').hidden = false;
+            formulario.querySelectorAll('[data-resumen]').forEach((elemento) => { elemento.hidden = false; });
             actualizarFilas();
         })();
     </script>

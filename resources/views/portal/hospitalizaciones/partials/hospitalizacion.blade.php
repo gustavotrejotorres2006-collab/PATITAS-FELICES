@@ -19,7 +19,7 @@
         @csrf
         <input type="hidden" name="formulario" value="ingreso">
         <x-campo name="atencion_id" id="admission-atencion" label="Paciente y atención" bag="ingreso">
-            <select id="admission-atencion" name="atencion_id" required @error('atencion_id', 'ingreso') aria-invalid="true" aria-describedby="admission-atencion-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
+            <select id="admission-atencion" data-buscable name="atencion_id" required @error('atencion_id', 'ingreso') aria-invalid="true" aria-describedby="admission-atencion-error" @enderror class="campo w-full min-w-0 min-h-11 px-3">
                 <option value="">Selecciona una atención recomendada</option>
                 @foreach ($admissionAttentions as $attention)
                     <option value="{{ $attention->id }}" @selected($repoblarIngreso && old('atencion_id') == $attention->id)>
@@ -51,10 +51,19 @@
     @if ($erroresMonitoreo->any() && ! $hospitalizaciones->contains('id', (int) $hospitalizacionMonitoreadaConError))
         <x-alerta-errores bag="monitoreo" class="mx-5 mt-5 sm:mx-6" />
     @endif
+    <div x-data="pildorasMas">
+    @if ($hospitalizaciones->count() > 1)
+        <div class="px-5 pt-5 sm:px-6">
+            <label for="buscar-hospitalizados" class="sr-only">Buscar pacientes hospitalizados</label>
+            <input id="buscar-hospitalizados" type="search" autocomplete="off" x-on:input="filtrar" placeholder="Mascota, folio o propietario" class="campo min-h-12 w-full px-4 py-3">
+            <p x-ref="vacio" hidden role="status" class="pt-3 text-sm text-on-surface-variant">Ningún registro coincide con la búsqueda.</p>
+        </div>
+    @endif
     @forelse ($hospitalizaciones as $hospitalization)
         @php($repoblarMonitoreo = $hospitalizacionMonitoreadaConError === (string) $hospitalization->id)
         <article
             data-monitoring-card
+            data-opcion="{{ $hospitalization->atencion->mascota->nombre }} {{ $hospitalization->folio }} {{ $hospitalization->atencion->propietario?->nombre }}"
             data-monitoring-next-at="{{ $hospitalization->proximoMonitoreoAt()->toIso8601String() }}"
             class="grid gap-5 border-b border-outline-variant/40 px-5 py-5 last:border-b-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)]"
         >
@@ -140,4 +149,5 @@
     @empty
         <p class="px-5 py-8 text-center text-sm text-on-surface-variant">No hay pacientes hospitalizados en este momento.</p>
     @endforelse
+    </div>
 </section>

@@ -214,16 +214,44 @@ class PortalClienteService
      *
      * @return LengthAwarePaginator<int, Cita>
      */
-    public function historialCitas(User $cuenta, int $porPagina = self::CITAS_POR_PAGINA): LengthAwarePaginator
+    public function historialCitas(User $cuenta, int $porPagina = self::CITAS_POR_PAGINA, ?string $estado = null): LengthAwarePaginator
     {
-        return $this->consultaCitas($cuenta)
-            ->where(function (Builder $query): void {
-                $query->where('citas.inicio', '<', now())
-                    ->orWhereNotIn('citas.estado', self::ESTADOS_ABIERTOS_PORTAL);
-            })
+        return $this->filtrarHistorial($this->consultaCitas($cuenta))
+            ->when($estado !== null, fn (Builder $query) => $query->where('citas.estado', $estado))
             ->orderByDesc('citas.inicio')
             ->orderByDesc('citas.id')
-            ->paginate($porPagina);
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
+     * Número de citas del historial por estado.
+     *
+     * @return array<string, int>
+     */
+    public function conteoEstadosHistorial(User $cuenta): array
+    {
+        return $this->filtrarHistorial(Cita::query()->whereIn('citas.propietario_id', $this->consultaFichas($cuenta)->select('propietarios.id')))
+            ->toBase()
+            ->selectRaw('citas.estado, count(*) as total')
+            ->groupBy('citas.estado')
+            ->pluck('total', 'estado')
+            ->map(fn (mixed $total): int => (int) $total)
+            ->all();
+    }
+
+    /**
+     * Citas pasadas o cerradas.
+     *
+     * @param  Builder<Cita>  $consulta
+     * @return Builder<Cita>
+     */
+    private function filtrarHistorial(Builder $consulta): Builder
+    {
+        return $consulta->where(function (Builder $query): void {
+            $query->where('citas.inicio', '<', now())
+                ->orWhereNotIn('citas.estado', self::ESTADOS_ABIERTOS_PORTAL);
+        });
     }
 
     /**

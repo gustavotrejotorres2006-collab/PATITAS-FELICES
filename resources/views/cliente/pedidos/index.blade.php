@@ -14,6 +14,17 @@
             <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary/90">Ir a la tienda</a>
         </header>
 
+        @if (count($conteoEstados) > 1)
+            <x-pildoras-filtro campo="estado" etiqueta="Estado del pedido" todas="Todos" :conteos="$conteoEstados" :opciones="[
+                'pendiente_pago' => 'Pendiente de pago',
+                'pagado' => 'Pagado',
+                'listo_para_recoger' => 'Listo para recoger',
+                'entregado' => 'Entregado',
+                'cancelado' => 'Cancelado',
+                'reembolsado' => 'Reembolsado',
+            ]" />
+        @endif
+
         @if ($pedidos->isEmpty())
             <section class="tarjeta-bento p-6 text-center">
                 <p class="font-semibold text-on-surface">Todavía no tienes pedidos.</p>

@@ -208,8 +208,8 @@
         <form method="POST" action="{{ route('portal.atenciones.notas.store', $atencion) }}" class="mt-6 flex flex-col gap-4 border-t border-outline-variant/40 pt-5">
             @csrf
             <div class="flex flex-col gap-2">
-                <label for="contenido" class="text-sm font-semibold text-primary">Agregar nota de seguimiento</label>
-                <textarea id="contenido" name="contenido" rows="4" maxlength="10000" required class="campo px-4 py-3">{{ old('contenido') }}</textarea>
+                <label for="nota_contenido" class="text-sm font-semibold text-primary">Agregar nota de seguimiento</label>
+                <textarea id="nota_contenido" name="contenido" rows="4" maxlength="10000" required class="campo px-4 py-3">{{ old('contenido') }}</textarea>
                 @error('contenido') <p class="text-sm text-error">{{ $message }}</p> @enderror
             </div>
             <label class="flex min-h-12 items-start gap-3 rounded-lg bg-error-container/50 px-4 py-3 text-sm font-semibold text-on-error-container">

@@ -20,7 +20,7 @@
         <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.mascotas.index')" id="mascotas" etiqueta="Buscar mascotas" placeholder="Nombre, código, raza o propietario" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$mascotas->total()">
             @isset($especies)
                 <x-slot:categorias>
-                    <x-pildoras-filtro campo="especie" :opciones="$especies" etiqueta="Especies" />
+                    <x-pildoras-filtro campo="especie" :opciones="$especies" :conteos="$conteoEspecies ?? null" etiqueta="Especies" />
                 </x-slot:categorias>
                 <x-slot:conservar>
                     <input type="hidden" name="especie" value="{{ request()->query('especie') }}">
@@ -46,7 +46,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                         <div class="min-w-0">
                             <h3 class="break-words text-lg font-bold text-primary">
-                                <a href="{{ route('portal.mascotas.show', $mascota) }}" class="hover:underline">{{ $mascota->nombre }}</a>
+                                <a href="{{ route('portal.mascotas.show', $mascota) }}" class="area-tactil hover:underline">{{ $mascota->nombre }}</a>
                             </h3>
                             <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
                         </div>
@@ -57,7 +57,7 @@
                             <dt class="text-on-surface-variant">Propietarios</dt>
                             <dd class="flex flex-col gap-1 font-medium text-primary">
                                 @forelse ($mascota->propietarios as $propietario)
-                                    <a href="{{ route('portal.propietarios.show', $propietario) }}" class="hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
+                                    <a href="{{ route('portal.propietarios.show', $propietario) }}" class="area-tactil hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
                                 @empty
                                     <span class="text-on-surface-variant">Sin propietario asociado</span>
                                 @endforelse

@@ -21,9 +21,16 @@
         </div>
     @endunless
 
-    <form method="GET" action="{{ route('cliente.citas.create') }}" class="tarjeta-bento flex flex-col gap-5 p-4 sm:p-6">
+    <div x-data="asistentePasos" data-inicial="{{ $disponibilidad === null ? 1 : 3 }}" class="flex min-w-0 flex-col gap-6">
+    <x-barra-pasos :pasos="[
+        ['Mascota y servicios', '#mascota_id'],
+        ['Profesional y día', '#profesional_id'],
+        ['Horario y pago', null],
+    ]" />
+
+    <form method="GET" action="{{ route('cliente.citas.create') }}" data-caduca="3" data-pasos-visible="1 2" class="tarjeta-bento flex flex-col gap-5 p-4 sm:p-6">
         <div class="grid gap-5 sm:grid-cols-2">
-            <div class="flex flex-col gap-2">
+            <div data-paso="1" class="flex flex-col gap-2">
                 <label for="mascota_id" class="text-sm font-semibold text-on-surface">Mascota</label>
                 <select id="mascota_id" name="mascota_id" required class="campo min-h-12 px-3">
                     <option value="">Selecciona tu mascota</option>
@@ -38,7 +45,7 @@
                 @enderror
             </div>
 
-            <div class="flex flex-col gap-2">
+            <div data-paso="2" class="flex flex-col gap-2">
                 <label for="profesional_id" class="text-sm font-semibold text-on-surface">Profesional</label>
                 <select id="profesional_id" name="profesional_id" required class="campo min-h-12 px-3">
                     <option value="">Selecciona un profesional</option>
@@ -54,25 +61,9 @@
             </div>
         </div>
 
-        <fieldset class="flex flex-col gap-3">
+        <fieldset data-paso="1" data-exige-marcado="servicios[]" data-mensaje="Selecciona al menos un servicio." class="flex min-w-0 flex-col gap-3">
             <legend class="text-sm font-semibold text-on-surface">Servicios</legend>
-            <div class="grid gap-2 sm:grid-cols-2">
-                @foreach ($servicios as $servicio)
-                    <label class="flex min-h-12 items-start gap-3 rounded-xl border border-outline-variant/60 px-3 py-3 text-sm text-on-surface has-[:checked]:border-secondary has-[:checked]:bg-secondary-container/40">
-                        <input
-                            type="checkbox"
-                            name="servicios[]"
-                            value="{{ $servicio->id }}"
-                            @checked(in_array((string) $servicio->id, array_map('strval', $serviciosSeleccionados), true))
-                            class="mt-0.5 size-4 accent-secondary"
-                        >
-                        <span class="flex min-w-0 flex-col gap-0.5">
-                            <span class="font-semibold">{{ $servicio->nombre }}</span>
-                            <span class="text-xs text-on-surface-variant">{{ $servicio->categoria?->nombre }} · {{ $servicio->duracion_minutos }} min</span>
-                        </span>
-                    </label>
-                @endforeach
-            </div>
+            <x-selector-servicios :servicios="$servicios" :seleccionados="array_map('strval', $serviciosSeleccionados)" :frecuentes="$serviciosFrecuentes ?? []" />
             @error('servicios')
                 <p class="text-sm text-error">{{ $message }}</p>
             @enderror
@@ -81,7 +72,7 @@
             @enderror
         </fieldset>
 
-        <div class="flex flex-col gap-2 sm:max-w-xs">
+        <div data-paso="2" class="flex flex-col gap-2 sm:max-w-xs">
             <label for="fecha" class="text-sm font-semibold text-on-surface">Fecha</label>
             <input id="fecha" type="date" name="fecha" min="{{ today()->toDateString() }}" value="{{ $fechaSeleccionada }}" required class="campo min-h-12 px-3">
             @error('fecha')
@@ -89,14 +80,14 @@
             @enderror
         </div>
 
-        <button type="submit" class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        <button type="submit" data-paso="2" class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
             Consultar horarios
         </button>
     </form>
 
     @if ($disponibilidad !== null)
-        <section aria-labelledby="horarios-titulo" class="tarjeta-bento flex flex-col gap-4 p-4 sm:p-6">
+        <section data-paso="3" aria-labelledby="horarios-titulo" class="tarjeta-bento flex flex-col gap-4 p-4 sm:p-6">
             <div class="flex flex-col gap-1">
                 <h2 id="horarios-titulo" class="text-xl font-bold text-primary">Horarios disponibles</h2>
                 <p class="text-sm text-on-surface-variant">
@@ -139,4 +130,7 @@
             @endif
         </section>
     @endif
+
+    <x-controles-pasos />
+    </div>
 @endsection

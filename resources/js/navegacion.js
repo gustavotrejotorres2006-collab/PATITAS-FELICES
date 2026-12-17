@@ -10,7 +10,10 @@ const esClicNormal = (event) => event.button === 0
     && !event.shiftKey
     && !event.altKey;
 
-// Deja correr la animación del cambio de pestaña antes de cargar la página destino.
+// Con View Transitions entre documentos (app.css) el navegador anima el cambio de página.
+const transicionNativa = 'onpagereveal' in window;
+
+// Sin ellas, deja correr la animación del cambio de pestaña antes de cargar la página destino.
 const navegarTrasAnimacion = (destino) => {
     window.setTimeout(() => {
         window.location.href = destino;
@@ -27,10 +30,13 @@ export function registrarNavegacion(Alpine) {
                 return;
             }
 
-            event.preventDefault();
             this.$root.querySelectorAll('[aria-current]').forEach((actual) => actual.removeAttribute('aria-current'));
             enlace.setAttribute('aria-current', 'page');
-            navegarTrasAnimacion(enlace.href);
+
+            if (!transicionNativa) {
+                event.preventDefault();
+                navegarTrasAnimacion(enlace.href);
+            }
         },
     }));
 
@@ -225,13 +231,16 @@ export function registrarNavegacion(Alpine) {
                 return;
             }
 
-            event.preventDefault();
             this.$root.querySelectorAll('[data-portal-item][aria-current]').forEach((actual) => actual.removeAttribute('aria-current'));
             enlace.setAttribute('aria-current', 'page');
             this.colocarIndicador(enlace);
             this.guardarEstado();
-            anunciarNavegacionPortal();
-            navegarTrasAnimacion(enlace.href);
+
+            if (!transicionNativa) {
+                event.preventDefault();
+                anunciarNavegacionPortal();
+                navegarTrasAnimacion(enlace.href);
+            }
         },
 
         mostrarEtiqueta(event) {

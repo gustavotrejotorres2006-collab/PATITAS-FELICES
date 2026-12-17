@@ -502,10 +502,16 @@ class VinculacionPropietarioService
      *
      * @return LengthAwarePaginator<int, VinculacionPropietario>
      */
-    public function solicitudesPendientes(int $porPagina = self::SOLICITUDES_POR_PAGINA): LengthAwarePaginator
+    public function solicitudesPendientes(int $porPagina = self::SOLICITUDES_POR_PAGINA, ?string $termino = null): LengthAwarePaginator
     {
-        return VinculacionPropietario::query()
-            ->pendiente()
+        $consulta = VinculacionPropietario::query()->pendiente();
+
+        BusquedaTexto::aplicar($consulta, [
+            'propietario' => ['__restriccion' => fn (Builder $query) => $query->withTrashed(), 'nombre', 'apellido', 'email'],
+            'cuenta' => ['name', 'email'],
+        ], $termino);
+
+        return $consulta
             ->with([
                 'propietario' => fn (BelongsTo $query) => $query
                     ->withTrashed()
@@ -514,7 +520,8 @@ class VinculacionPropietarioService
             ])
             ->orderBy('vinculaciones_propietario.created_at')
             ->orderBy('vinculaciones_propietario.id')
-            ->paginate($porPagina, ['id', 'propietario_id', 'user_id', 'estado', 'metodo_verificacion', 'created_at']);
+            ->paginate($porPagina, ['id', 'propietario_id', 'user_id', 'estado', 'metodo_verificacion', 'created_at'])
+            ->withQueryString();
     }
 
     /**

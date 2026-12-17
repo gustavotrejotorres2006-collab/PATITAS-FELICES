@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\BuscarTextoRequest;
 use App\Models\CatalogoVacuna;
 use App\Services\AuditoriaService;
+use App\Services\BusquedaTexto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,14 +25,19 @@ class CatalogoVacunaController extends Controller
 
     public function __construct(private AuditoriaService $auditoriaService) {}
 
-    public function index(): View
+    public function index(BuscarTextoRequest $request): View
     {
+        $vacunas = CatalogoVacuna::query();
+        BusquedaTexto::aplicar($vacunas, ['nombre'], $request->termino());
+
         return view('portal.vacunas.index', [
-            'vacunas' => CatalogoVacuna::query()
+            'vacunas' => $vacunas
                 ->with('producto:id,codigo,nombre')
                 ->orderByDesc('activo')
                 ->orderBy('nombre')
-                ->paginate(25),
+                ->paginate(25)
+                ->withQueryString(),
+            'termino' => $request->termino(),
             'intervaloMaximo' => self::INTERVALO_MAXIMO,
         ]);
     }

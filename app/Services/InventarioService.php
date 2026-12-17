@@ -265,13 +265,14 @@ class InventarioService
      *
      * @return array{movimientos: LengthAwarePaginator<int, MovimientoInventario>, saldo_inicial: float, existencia_actual: float, existencia_vigente: float}
      */
-    public function kardex(Producto $producto, ?CarbonImmutable $desde = null, ?CarbonImmutable $hasta = null): array
+    public function kardex(Producto $producto, ?CarbonImmutable $desde = null, ?CarbonImmutable $hasta = null, ?string $tipo = null): array
     {
         $inicio = $desde?->startOfDay();
         $finExclusivo = $hasta?->startOfDay()->addDay();
 
         $movimientos = MovimientoInventario::query()
             ->where('producto_id', $producto->getKey())
+            ->when($tipo !== null, fn (Builder $query) => $query->where('tipo', $tipo))
             ->when($inicio !== null, fn (Builder $query) => $query->where('created_at', '>=', $inicio))
             ->when($finExclusivo !== null, fn (Builder $query) => $query->where('created_at', '<', $finExclusivo))
             ->with(['lote:id,numero_lote', 'usuario:id,name'])

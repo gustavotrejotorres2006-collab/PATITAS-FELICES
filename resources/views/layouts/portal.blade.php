@@ -46,7 +46,7 @@
             </x-sidebar-flotante>
 
             <div class="portal-contenido flex min-h-screen min-w-0 flex-col">
-                <header class="sticky top-0 z-20 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
+                <header data-vt="cabecera" class="sticky top-0 z-20 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
                     {{--
                         En móvil la cabecera tiene una sola fila (marca, título y tema): la cuenta y
                         las secciones están en la barra inferior y en el panel «Menú». Las acciones

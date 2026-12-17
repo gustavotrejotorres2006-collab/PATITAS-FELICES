@@ -7,8 +7,9 @@
  * - Cascada: las tarjetas `[data-bento-card]` entran escalonadas (`x-cascada`).
  * - Contador: `x-contador` cuenta de 0 al valor de `data-contador` conservando el formato
  *   del texto que pintó el servidor (separadores, decimales, prefijos como «$»).
- * - Transición del <main>: al navegar desde el menú lateral, el contenido sale y entra
- *   con opacidad y desenfoque (`html[data-entrada]`).
+ * - Transición del <main>: solo en navegadores sin View Transitions entre documentos, al
+ *   navegar desde el menú lateral el contenido sale y entra con opacidad y desenfoque
+ *   (`html[data-entrada]`).
  *
  * Con `prefers-reduced-motion: reduce` el <head> no marca `html[data-movimiento]` y nada
  * de esto se anima. Solo se usan transform, opacity, filter y clip-path (sin reflujo).

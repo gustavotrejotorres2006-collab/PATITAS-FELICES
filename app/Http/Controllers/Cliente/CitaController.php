@@ -13,6 +13,7 @@ use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
 use App\Services\PedidoService;
 use App\Services\PortalClienteService;
+use App\Services\ServicioService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Client\RequestException;
@@ -42,9 +43,13 @@ class CitaController extends Controller
         $usuario = $request->user();
         $citaService->liberarRetencionesVencidas();
 
+        $conteoEstados = $this->portalCliente->conteoEstadosHistorial($usuario);
+        $estado = $request->string('estado')->value();
+
         return view('cliente.citas.index', [
             'proximasCitas' => $this->portalCliente->proximasCitas($usuario),
-            'historial' => $this->portalCliente->historialCitas($usuario),
+            'historial' => $this->portalCliente->historialCitas($usuario, estado: isset($conteoEstados[$estado]) ? $estado : null),
+            'conteoEstados' => $conteoEstados,
         ]);
     }
 
@@ -82,6 +87,7 @@ class CitaController extends Controller
             'mascotas' => $this->portalCliente->mascotas($request->user()),
             'profesionales' => $this->anticipoCitaService->profesionalesActivos(),
             'servicios' => $this->anticipoCitaService->serviciosAgendables(),
+            'serviciosFrecuentes' => app(ServicioService::class)->masFrecuentes(),
             'pagosDisponibles' => MercadoPagoClient::habilitado(),
             'mascotaSeleccionada' => $mascotaId,
             'profesionalSeleccionado' => $profesionalId,
