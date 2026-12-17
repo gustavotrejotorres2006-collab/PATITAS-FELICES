@@ -20,19 +20,12 @@ it('muestra el aviso de privacidad sin iniciar sesión', function (): void {
         ->assertSee('Google');
 });
 
-it('muestra los términos con la política de anticipo configurada', function (): void {
-    config([
-        'clinica.anticipo.porcentaje' => 40,
-        'clinica.anticipo.minimo' => '150.00',
-        'clinica.anticipo.horas_reembolso' => 48,
-    ]);
-
+it('muestra los términos con citas en línea sin anticipo', function (): void {
     $this->get(route('legal.terminos'))
         ->assertOk()
         ->assertSee('Términos y condiciones')
-        ->assertSee('40 %')
-        ->assertSee('$150.00')
-        ->assertSee('48 horas')
+        ->assertSee('Agendar una cita en línea no tiene costo ni requiere anticipo')
+        ->assertDontSee('Para apartar un horario se paga un anticipo')
         ->assertSee(route('legal.privacidad'));
 });
 

@@ -33,7 +33,7 @@
         <ul>
             <li>Agendar, confirmar y dar seguimiento a las citas de tus mascotas.</li>
             <li>Llevar el expediente clínico de tus mascotas y avisarte de vacunas o revisiones.</li>
-            <li>Procesar anticipos, compras de la tienda en línea, entregas, devoluciones y reembolsos.</li>
+            <li>Procesar compras de la tienda en línea, entregas, devoluciones y reembolsos.</li>
             <li>Emitir comprobantes y cumplir obligaciones legales y fiscales.</li>
             <li>Mantener la seguridad de tu cuenta y del sitio.</li>
         </ul>

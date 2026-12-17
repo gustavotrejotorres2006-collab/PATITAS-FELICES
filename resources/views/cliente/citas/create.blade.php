@@ -1,7 +1,5 @@
 @extends('layouts.cliente')
 
-@use('App\Services\FormatoNumero')
-
 @section('title', 'Agendar cita')
 @section('page-heading', 'Agendar cita')
 
@@ -9,23 +7,15 @@
     <div class="flex flex-col gap-2">
         <p class="max-w-2xl leading-7 text-on-surface-variant">
             Elige tu mascota, los servicios, el profesional y una fecha para consultar los horarios disponibles.
-            Para reservar se cobra un anticipo del {{ config('clinica.anticipo.porcentaje', 30) }} %, con un mínimo de
-            {{ FormatoNumero::moneda((float) config('clinica.anticipo.minimo', '100.00')) }} MXN.
+            Agendar no tiene costo: los servicios se pagan en la clínica.
         </p>
     </div>
-
-    @unless ($pagosDisponibles)
-        <div role="status" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 text-sm leading-6 text-on-surface-variant">
-            <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
-            <p>Pagos en línea no disponibles. Puedes consultar horarios, pero no se podrá reservar una cita hasta que se habiliten.</p>
-        </div>
-    @endunless
 
     <div x-data="asistentePasos" data-inicial="{{ $disponibilidad === null ? 1 : 3 }}" class="flex min-w-0 flex-col gap-6">
     <x-barra-pasos :pasos="[
         ['Mascota y servicios', '#mascota_id'],
         ['Profesional y día', '#profesional_id'],
-        ['Horario y pago', null],
+        ['Horario', null],
     ]" />
 
     <form method="GET" action="{{ route('cliente.citas.create') }}" data-caduca="3" data-pasos-visible="1 2" class="tarjeta-bento flex flex-col gap-5 p-4 sm:p-6">
@@ -122,9 +112,9 @@
                         @enderror
                     </div>
 
-                    <button type="submit" @disabled(! $pagosDisponibles) class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50">
-                        <span class="material-symbols-outlined text-xl" aria-hidden="true">payments</span>
-                        Continuar al pago
+                    <button type="submit" class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+                        Agendar cita
                     </button>
                 </form>
             @endif
