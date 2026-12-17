@@ -13,8 +13,12 @@ class PedidoController extends Controller
 {
     public function index(Request $request, PedidoService $pedidoService): View
     {
+        $conteoEstados = $pedidoService->conteoEstadosDelCliente($request->user());
+        $estado = $request->string('estado')->value();
+
         return view('cliente.pedidos.index', [
-            'pedidos' => $pedidoService->pedidosDelCliente($request->user()),
+            'pedidos' => $pedidoService->pedidosDelCliente($request->user(), isset($conteoEstados[$estado]) ? $estado : null),
+            'conteoEstados' => $conteoEstados,
         ]);
     }
 

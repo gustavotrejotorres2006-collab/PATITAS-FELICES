@@ -28,6 +28,7 @@ class KardexRequest extends FormRequest
         return [
             'desde' => ['nullable', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'tipo' => ['nullable', 'in:entrada,salida'],
         ];
     }
 
@@ -40,6 +41,7 @@ class KardexRequest extends FormRequest
             'desde.date_format' => 'La fecha inicial debe tener el formato AAAA-MM-DD.',
             'hasta.date_format' => 'La fecha final debe tener el formato AAAA-MM-DD.',
             'hasta.after_or_equal' => 'La fecha final no puede ser anterior a la fecha inicial.',
+            'tipo.in' => 'El tipo de movimiento debe ser entrada o salida.',
         ];
     }
 
@@ -57,6 +59,16 @@ class KardexRequest extends FormRequest
     public function hasta(): ?CarbonImmutable
     {
         return $this->fecha('hasta');
+    }
+
+    /**
+     * Tipo de movimiento validado (`entrada` o `salida`) o `null`.
+     */
+    public function tipo(): ?string
+    {
+        $tipo = $this->validated('tipo');
+
+        return filled($tipo) ? (string) $tipo : null;
     }
 
     /**

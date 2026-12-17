@@ -110,7 +110,7 @@ class ProductoController extends Controller
 
     public function kardex(KardexRequest $request, Producto $producto): View
     {
-        $kardex = $this->inventarioService->kardex($producto, $request->desde(), $request->hasta());
+        $kardex = $this->inventarioService->kardex($producto, $request->desde(), $request->hasta(), $request->tipo());
 
         return view('portal.inventario.productos.kardex', [
             'producto' => $producto,
@@ -120,6 +120,7 @@ class ProductoController extends Controller
             'existenciaVigente' => $kardex['existencia_vigente'],
             'desde' => $request->desde()?->toDateString(),
             'hasta' => $request->hasta()?->toDateString(),
+            'tipo' => $request->tipo(),
         ]);
     }
 }

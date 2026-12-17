@@ -111,7 +111,7 @@
             </x-sidebar-flotante>
 
             <div class="portal-contenido flex min-h-screen min-w-0 flex-col">
-                <header class="sticky top-0 z-30 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
+                <header data-vt="cabecera" class="sticky top-0 z-30 border-b border-tarjeta-borde bg-lienzo/85 backdrop-blur-md">
                     <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 xl:flex-nowrap">
                         <div class="flex min-w-0 flex-1 items-center gap-3">
                             <a href="{{ route('cliente.inicio') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:hidden">

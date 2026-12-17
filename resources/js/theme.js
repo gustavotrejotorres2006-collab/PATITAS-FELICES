@@ -3,11 +3,13 @@ import { registrarNavegacion } from './navegacion';
 import { registrarMovimientoPortal } from './movimiento-portal';
 import { registrarFormularios } from './formularios';
 import { registrarBuscadores } from './buscadores';
+import { activarListasBuscables, registrarComponentes } from './componentes';
 
 registrarNavegacion(Alpine);
 registrarMovimientoPortal(Alpine);
 registrarFormularios(Alpine);
 registrarBuscadores(Alpine);
+registrarComponentes(Alpine);
 
 const root = document.documentElement;
 let transitionTimeout;
@@ -150,6 +152,11 @@ Alpine.data('reciboPago', () => ({
     },
 }));
 
+// Un campo inválido dentro de una sección plegada se despliega para mostrar el aviso.
+document.addEventListener('invalid', (event) => {
+    event.target.closest('details')?.setAttribute('open', '');
+}, true);
+
 window.addEventListener('storage', (event) => {
     if (event.key === 'theme' || event.key === null) {
         Alpine.store('theme').apply(event.newValue);
@@ -157,3 +164,9 @@ window.addEventListener('storage', (event) => {
 });
 
 Alpine.start();
+activarListasBuscables();
+
+// Si una navegación se interrumpe, el navegador rechaza la promesa de la transición; no es un error.
+for (const evento of ['pageswap', 'pagereveal']) {
+    window.addEventListener(evento, (event) => event.viewTransition?.ready.catch(() => {}));
+}

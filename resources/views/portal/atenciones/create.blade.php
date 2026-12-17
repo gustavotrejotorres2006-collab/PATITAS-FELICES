@@ -38,6 +38,12 @@
             </div>
         @endif
 
+        <nav aria-label="Secciones de la atención" class="mb-6 hidden flex-wrap gap-2 lg:flex">
+            @foreach (['fecha_atencion' => 'Consulta', 'seccion-signos' => 'Signos vitales', 'seccion-vacunas' => 'Vacunas', 'nota' => 'Nota clínica'] as $ancla => $titulo)
+                <a href="#{{ $ancla }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">{{ $titulo }}</a>
+            @endforeach
+        </nav>
+
         <div class="grid gap-5 sm:grid-cols-2">
             <div class="flex flex-col gap-2">
                 <label for="fecha_atencion" class="text-sm font-semibold text-primary">Fecha y hora de atención <span aria-hidden="true">*</span></label>
@@ -57,7 +63,7 @@
                 @error('diagnostico') <p class="text-sm text-error">{{ $message }}</p> @enderror
             </div>
 
-            <fieldset class="flex flex-col gap-3 sm:col-span-2">
+            <fieldset id="seccion-signos" class="flex flex-col gap-3 sm:col-span-2">
                 <legend class="text-sm font-semibold text-primary">Signos vitales</legend>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div class="flex flex-col gap-2">
@@ -97,7 +103,7 @@
                 </div>
             </fieldset>
 
-            <fieldset class="flex flex-col gap-2 sm:col-span-2">
+            <fieldset id="seccion-vacunas" class="flex flex-col gap-2 sm:col-span-2">
                 <legend class="text-sm font-semibold text-primary">Vacunas aplicadas en esta consulta</legend>
                 <p class="text-sm leading-5 text-on-surface-variant">Solo se muestran las vacunas para {{ $cita->mascota->especie }} o para todas las especies. Las que marques se registran como aplicadas en la fecha de la atención y, si la vacuna define un intervalo de refuerzo, se programa su próxima dosis.</p>
                 <div class="grid gap-2 sm:grid-cols-2">

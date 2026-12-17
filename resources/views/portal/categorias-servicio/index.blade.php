@@ -25,18 +25,6 @@
             <h2 class="text-2xl font-bold text-primary">Categorías de servicio</h2>
             <p class="mt-1 text-on-surface-variant">Las categorías cuyo nombre contiene «cirugía» son quirúrgicas: sus servicios se programan en quirófano, no en la agenda.</p>
         </div>
-        <form method="GET" action="{{ route('portal.categorias-servicio.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
-            <label for="buscar-categoria" class="sr-only">Buscar categorías</label>
-            <input id="buscar-categoria" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre de categoría" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Buscar
-            </button>
-            @if ($search !== '')
-                <a href="{{ route('portal.categorias-servicio.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
-
         @isset($chips)
             <x-buscador :accion="route('portal.categorias-servicio.index')" id="categorias-servicio" etiqueta="Buscar" placeholder="Nombre de la categoría" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :ordenes="$ordenes ?? []" :orden="$orden ?? null" />
         @endisset

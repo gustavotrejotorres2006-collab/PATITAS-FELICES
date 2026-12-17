@@ -3,13 +3,11 @@
 @use('App\Services\FormatoNumero')
 
 @section('title', 'Pedidos en línea')
+@section('page-heading', 'Pedidos en línea')
 
 @section('content')
     <div class="flex flex-col gap-6">
-        <header class="flex flex-col gap-2">
-            <h1 class="text-3xl font-bold tracking-tight text-primary">Pedidos en línea</h1>
-            <p class="max-w-3xl leading-7 text-on-surface-variant">Revisa pagos, prepara los pedidos y registra su entrega en recepción.</p>
-        </header>
+        <p class="max-w-3xl leading-7 text-on-surface-variant">Revisa pagos, prepara los pedidos y registra su entrega en recepción.</p>
 
         @isset($chips)
             <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.pedidos.index')" id="pedidos" etiqueta="Buscar pedidos" placeholder="Folio o cliente" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$pedidos->total()">
@@ -37,7 +35,7 @@
             </section>
         @else
             <div class="tarjeta-bento overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="relative overflow-x-auto">
                     <table class="w-full min-w-[42rem] text-left text-sm">
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                             <tr>

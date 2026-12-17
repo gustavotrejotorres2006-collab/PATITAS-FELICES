@@ -60,7 +60,7 @@
             </div>
         </dl>
 
-        <div class="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2">
+        <div class="grid min-w-0 grid-cols-1 gap-6 2xl:grid-cols-2">
             <section aria-labelledby="metodos-titulo" class="tarjeta-bento min-w-0 p-5">
                 <h3 id="metodos-titulo" class="font-bold text-primary">Por método de pago</h3>
                 <div class="relative mt-3 overflow-x-auto">

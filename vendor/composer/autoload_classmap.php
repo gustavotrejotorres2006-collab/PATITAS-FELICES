@@ -74,6 +74,7 @@ return array(
     'App\\Http\\Requests\\Portal\\AlergiaRequest' => $baseDir . '/app/Http/Requests/Portal/AlergiaRequest.php',
     'App\\Http\\Requests\\Portal\\BloqueoAgendaRequest' => $baseDir . '/app/Http/Requests/Portal/BloqueoAgendaRequest.php',
     'App\\Http\\Requests\\Portal\\BuscarExpedientesRequest' => $baseDir . '/app/Http/Requests/Portal/BuscarExpedientesRequest.php',
+    'App\\Http\\Requests\\Portal\\BuscarTextoRequest' => $baseDir . '/app/Http/Requests/Portal/BuscarTextoRequest.php',
     'App\\Http\\Requests\\Portal\\CambiarEstadoCatalogoRequest' => $baseDir . '/app/Http/Requests/Portal/CambiarEstadoCatalogoRequest.php',
     'App\\Http\\Requests\\Portal\\CambiarEstadoCuentaClienteRequest' => $baseDir . '/app/Http/Requests/Portal/CambiarEstadoCuentaClienteRequest.php',
     'App\\Http\\Requests\\Portal\\CambiarEstadoUsuarioRequest' => $baseDir . '/app/Http/Requests/Portal/CambiarEstadoUsuarioRequest.php',

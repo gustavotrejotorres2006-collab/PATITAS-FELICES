@@ -44,6 +44,15 @@
         </section>
     @endif
 
+    {{-- En escritorio cada tarea va en su panel; en móvil se ve todo seguido, como siempre. --}}
+    <div x-data="pestanas" data-inicial="{{ $errors->any() && old('formulario') === 'producto' ? 'producto' : ($errors->any() && old('formulario') === 'proveedor' ? 'proveedor' : 'existencias') }}">
+    <div x-ref="barra" hidden class="mb-5 hidden gap-2 lg:flex lg:flex-wrap" role="group" aria-label="Secciones de inventario">
+        @foreach (['existencias' => 'Existencias', 'producto' => 'Registrar producto', 'proveedor' => 'Proveedor', 'entrada' => 'Entrada', 'consumo' => 'Consumo'] as $clave => $titulo)
+            <button type="button" data-pestana="{{ $clave }}" x-on:click="elegir" class="inline-flex min-h-11 items-center rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low aria-pressed:border-primary-container aria-pressed:bg-primary-container aria-pressed:text-on-primary">{{ $titulo }}</button>
+        @endforeach
+    </div>
+
+    <div data-panel="existencias">
     {{-- Aparece cuando el controlador entrega el contexto de búsqueda. --}}
     @isset($chips)
         <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.index')" id="inventario" etiqueta="Buscar productos" placeholder="Nombre, código o código de barras" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$productos->total()" class="mb-5">
@@ -129,26 +138,28 @@
             <div class="border-t border-outline-variant/40 px-5 py-4">{{ $productos->links() }}</div>
         @endif
     </section>
+    </div>
 
-    <section class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
+    <section class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2 lg:mt-0 lg:grid-cols-1 xl:grid-cols-1">
+        <article data-panel="producto" class="tarjeta-bento min-w-0 max-w-4xl p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Registrar producto</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Vincula las vacunas clínicas con su producto de inventario para descontar existencias al aplicarlas.</p>
-            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" enctype="multipart/form-data" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" enctype="multipart/form-data" x-data="asistentePasos" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @csrf
                 <input type="hidden" name="formulario" value="producto">
-                <div class="flex flex-col gap-2">
+                <x-barra-pasos :pasos="[['Datos', '#nombre'], ['Precio y existencias', '#precio_venta'], ['Tienda y foto', null]]" class="sm:col-span-2" />
+                <div data-paso="1" class="flex flex-col gap-2">
                     <label for="codigo" class="text-sm font-semibold text-primary">Código</label>
                     <input id="codigo" name="codigo" value="{{ old('codigo') }}" required maxlength="100" class="campo min-h-11 px-3">
                 </div>
-                <div class="flex flex-col gap-2">
+                <div data-paso="1" class="flex flex-col gap-2">
                     <label for="nombre" class="text-sm font-semibold text-primary">Nombre</label>
                     <input id="nombre" name="nombre" value="{{ old('formulario') === 'producto' ? old('nombre') : '' }}" required maxlength="255" class="campo min-h-11 px-3">
                 </div>
                 @isset($categoriasJerarquia)
-                    <x-selector-categoria :categorias="$categoriasJerarquia" :seleccionada="old('categoria_id')" class="sm:col-span-2" />
+                    <x-selector-categoria data-paso="1" :categorias="$categoriasJerarquia" :seleccionada="old('categoria_id')" class="sm:col-span-2" />
                 @else
-                    <div class="flex flex-col gap-2">
+                    <div data-paso="1" class="flex flex-col gap-2">
                         <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
                         <select id="categoria_id" name="categoria_id" class="campo min-h-11 w-full min-w-0 px-3">
                             <option value="">Sin categoría</option>
@@ -158,30 +169,32 @@
                         </select>
                     </div>
                 @endisset
-                <div class="flex flex-col gap-2">
+                <div data-paso="1" class="flex flex-col gap-2">
                     <label for="unidad_base" class="text-sm font-semibold text-primary">Unidad base</label>
                     <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', 'pieza') }}" required maxlength="50" class="campo min-h-11 px-3">
                 </div>
                 @isset($marcasProducto)
-                    @include('portal.inventario.partials.clasificacion')
+                    <div data-paso="1" class="contents">
+                        @include('portal.inventario.partials.clasificacion')
+                    </div>
                 @endisset
-                <div class="flex flex-col gap-2">
+                <div data-paso="2" class="flex flex-col gap-2">
                     <label for="costo_referencia" class="text-sm font-semibold text-primary">Costo de referencia</label>
                     <input id="costo_referencia" name="costo_referencia" type="number" min="0" step="0.01" value="{{ old('costo_referencia', '0.00') }}" required class="campo min-h-11 px-3">
                 </div>
-                <div class="flex flex-col gap-2">
+                <div data-paso="2" class="flex flex-col gap-2">
                     <label for="precio_venta" class="text-sm font-semibold text-primary">Precio de venta</label>
                     <input id="precio_venta" name="precio_venta" type="number" min="0" step="0.01" value="{{ old('precio_venta', '0.00') }}" required class="campo min-h-11 px-3">
                 </div>
-                <div class="flex flex-col gap-2">
+                <div data-paso="2" class="flex flex-col gap-2">
                     <label for="stock_minimo" class="text-sm font-semibold text-primary">Stock mínimo</label>
                     <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', '0') }}" required class="campo min-h-11 px-3">
                 </div>
-                <div class="flex flex-col gap-2">
+                <div data-paso="2" class="flex flex-col gap-2">
                     <label for="stock_optimo" class="text-sm font-semibold text-primary">Capacidad óptima</label>
                     <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo') }}" class="campo min-h-11 px-3">
                 </div>
-                <div class="flex flex-col gap-2 sm:col-span-2">
+                <div data-paso="2" class="flex flex-col gap-2 sm:col-span-2">
                     <label for="vacuna_id" class="text-sm font-semibold text-primary">Vincular al catálogo clínico de vacunas (opcional)</label>
                     <select id="vacuna_id" name="vacuna_id" class="campo min-h-11 w-full min-w-0 px-3">
                         <option value="">No es una vacuna clínica</option>
@@ -191,7 +204,7 @@
                     </select>
                     <p class="text-xs text-on-surface-variant">Las vacunas requieren capacidad óptima para activar la alerta al 15%.</p>
                 </div>
-                <div class="grid grid-cols-1 gap-2 sm:col-span-2 sm:grid-cols-2">
+                <div data-paso="2" class="grid grid-cols-1 gap-2 sm:col-span-2 sm:grid-cols-2">
                     @foreach ([
                         'venta_publico' => 'Disponible para venta al público',
                         'uso_interno' => 'Uso interno de la clínica',
@@ -205,25 +218,26 @@
                         </label>
                     @endforeach
                 </div>
-                <div class="flex flex-col gap-2 sm:col-span-2">
+                <div data-paso="3" class="flex flex-col gap-2 sm:col-span-2">
                     <label for="descripcion_tienda" class="text-sm font-semibold text-primary">Descripción para la tienda</label>
                     <textarea id="descripcion_tienda" name="descripcion_tienda" rows="3" maxlength="2000" class="campo min-h-24 px-3 py-2">{{ old('formulario') === 'producto' ? old('descripcion_tienda') : '' }}</textarea>
                 </div>
-                <label class="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface sm:col-span-2">
+                <label data-paso="3" class="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface sm:col-span-2">
                     <input type="hidden" name="publicado_tienda" value="0">
                     <input type="checkbox" name="publicado_tienda" value="1" @checked(old('formulario') === 'producto' && old('publicado_tienda')) class="size-4 accent-primary">
                     Publicar en la tienda en línea
                 </label>
-                <div class="flex flex-col gap-2 sm:col-span-2">
+                <div data-paso="3" class="flex flex-col gap-2 sm:col-span-2">
                     <label for="foto" class="text-sm font-semibold text-primary">Fotografía del producto (JPEG, PNG o WebP; máximo 2 MB)</label>
                     <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="campo min-h-11 px-3 py-2">
                 </div>
-                <button type="submit" class="min-h-11 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary sm:col-span-2">Guardar producto</button>
+                <button type="submit" data-paso="3" class="min-h-11 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary sm:col-span-2">Guardar producto</button>
+                <x-controles-pasos class="sm:col-span-2" />
             </form>
         </article>
 
-        <div class="flex min-w-0 flex-col gap-6">
-            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
+        <div class="flex min-w-0 max-w-4xl flex-col gap-6 lg:contents">
+            <article data-panel="proveedor" class="tarjeta-bento min-w-0 max-w-4xl p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar proveedor</h2>
                 <form method="POST" action="{{ route('portal.inventario.proveedores.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
@@ -244,7 +258,7 @@
                 </form>
             </article>
 
-            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
+            <article data-panel="entrada" class="tarjeta-bento min-w-0 max-w-4xl p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Entrada de mercancía</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Registra compras de una o varias líneas: cada línea crea un lote y un movimiento auditable de entrada.</p>
                 <div class="mt-4 flex flex-wrap gap-3">
@@ -259,14 +273,14 @@
                 </div>
             </article>
 
-            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
+            <article data-panel="consumo" class="tarjeta-bento min-w-0 max-w-4xl p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar consumo</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">El sistema asigna las unidades de los lotes con caducidad más próxima y no permite salidas superiores a las existencias.</p>
                 <form method="POST" action="{{ route('portal.inventario.consumos.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
                         Producto
-                        <select name="producto_id" required class="campo min-h-11 w-full min-w-0 px-3 font-normal">
+                        <select name="producto_id" data-buscable required class="campo min-h-11 w-full min-w-0 px-3 font-normal">
                             <option value="">Selecciona un producto</option>
                             @foreach ($productosSeleccionables as $producto)
                                 <option value="{{ $producto->id }}">{{ $producto->codigo }} · {{ $producto->nombre }}</option>
@@ -286,4 +300,5 @@
             </article>
         </div>
     </section>
+    </div>
 @endsection

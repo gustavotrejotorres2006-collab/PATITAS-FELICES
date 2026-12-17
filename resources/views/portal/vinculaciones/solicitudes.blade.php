@@ -48,6 +48,8 @@
             Clientes que encontraron una ficha con su correo y pidieron vincularla a su cuenta. Confirma solo si la ficha pertenece a la persona de la cuenta; al rechazar, la ficha no cambia.
         </p>
 
+        <x-buscador :accion="route('portal.vinculaciones.solicitudes')" id="buscador-vinculaciones" etiqueta="Buscar solicitudes" placeholder="Nombre o correo" :valor="$termino" />
+
         @forelse ($solicitudes as $solicitud)
             @php
                 $propietario = $solicitud->propietario;
@@ -180,7 +182,7 @@
                 <span class="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
                     <span class="material-symbols-outlined" aria-hidden="true">group</span>
                 </span>
-                <h2 class="text-lg font-bold text-primary">No hay solicitudes pendientes</h2>
+                <h2 class="text-lg font-bold text-primary">{{ $termino === '' ? 'No hay solicitudes pendientes' : 'Ninguna solicitud coincide con la búsqueda' }}</h2>
                 <p class="max-w-md text-sm leading-6 text-on-surface-variant">Cuando un cliente pida vincular su cuenta con su ficha, aparecerá aquí para que la revises.</p>
             </div>
         @endforelse

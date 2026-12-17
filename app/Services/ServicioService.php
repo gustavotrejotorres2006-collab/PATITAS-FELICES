@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CategoriaServicio;
 use App\Models\Cita;
+use App\Models\CitaServicio;
 use App\Models\Servicio;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -130,5 +131,23 @@ class ServicioService
             ->where('fin', '>', now())
             ->whereHas('servicios', fn (Builder $query) => $query->whereKey($servicio->getKey()))
             ->exists();
+    }
+
+    /**
+     * Servicios que más se han agendado, para ofrecerlos primero al capturar una cita.
+     *
+     * @return list<int>
+     */
+    public function masFrecuentes(int $limite = 8): array
+    {
+        return CitaServicio::query()
+            ->selectRaw('servicio_id, count(*) as total')
+            ->groupBy('servicio_id')
+            ->orderByDesc('total')
+            ->orderBy('servicio_id')
+            ->limit($limite)
+            ->pluck('servicio_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
     }
 }

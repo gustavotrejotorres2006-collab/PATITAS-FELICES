@@ -15,6 +15,7 @@
 @php
     $mensajesPermitidos = [
         'No tienes permisos para acceder a esta sección.',
+        \App\Models\Profesional::MENSAJE_SIN_FICHA_ACTIVA,
         \App\Services\UserService::MENSAJE_ACTOR_NO_AUTORIZADO,
         \App\Services\UserService::MENSAJE_CUENTA_NO_GESTIONABLE,
         \App\Services\UserService::MENSAJE_ROL_NO_ASIGNABLE,

@@ -8,7 +8,7 @@
     ] as $grupo)
         @if ($grupo['opciones'])
             <x-campo-filtro :para="'tienda-'.$grupo['campo']" :etiqueta="$grupo['etiqueta']">
-                <select id="tienda-{{ $grupo['campo'] }}" form="tienda-filtros" name="{{ $grupo['campo'] }}" class="campo min-h-11 w-full px-3 py-2 text-sm">
+                <select id="tienda-{{ $grupo['campo'] }}" @if (count($grupo['opciones']) > 15) data-buscable @endif form="tienda-filtros" name="{{ $grupo['campo'] }}" class="campo min-h-11 w-full px-3 py-2 text-sm">
                     <option value="">{{ $grupo['todas'] }}</option>
                     @foreach ($grupo['opciones'] as $valor => $texto)
                         <option value="{{ $valor }}" @selected((string) request()->query($grupo['campo']) === (string) $valor)>{{ $texto }}</option>

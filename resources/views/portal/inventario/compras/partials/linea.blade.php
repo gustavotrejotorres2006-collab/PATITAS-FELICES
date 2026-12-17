@@ -19,10 +19,10 @@
 <fieldset data-linea class="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-low p-4 sm:grid-cols-2 lg:grid-cols-6">
     <legend class="px-1 text-sm font-bold text-primary">Línea <span data-numero-linea>{{ $numero }}</span></legend>
     <x-campo :name="$campoError('producto_id')" :id="$campoId('producto_id')" :idError="$campoId('producto_id').'-error'" label="Producto" requerido class="min-w-0 sm:col-span-2">
-        <select id="{{ $campoId('producto_id') }}" name="{{ $campoNombre('producto_id') }}" required class="{{ $clase }}" @error($campoError('producto_id')) aria-invalid="true" aria-describedby="{{ $campoId('producto_id') }}-error" @enderror>
+        <select id="{{ $campoId('producto_id') }}" data-buscable name="{{ $campoNombre('producto_id') }}" required class="{{ $clase }}" @error($campoError('producto_id')) aria-invalid="true" aria-describedby="{{ $campoId('producto_id') }}-error" @enderror>
             <option value="">Selecciona un producto</option>
             @foreach ($productos as $producto)
-                <option value="{{ $producto->id }}" @selected($productoSeleccionado === (string) $producto->id)>{{ $producto->codigo }} · {{ $producto->nombre }} ({{ $producto->unidad_base }}){{ $producto->maneja_lote ? ' · requiere lote' : '' }}{{ $producto->maneja_caducidad ? ' · requiere caducidad' : '' }}</option>
+                <option value="{{ $producto->id }}" @if ($producto->codigo_barras) data-buscar="{{ $producto->codigo_barras }}" @endif @selected($productoSeleccionado === (string) $producto->id)>{{ $producto->codigo }} · {{ $producto->nombre }} ({{ $producto->unidad_base }}){{ $producto->maneja_lote ? ' · requiere lote' : '' }}{{ $producto->maneja_caducidad ? ' · requiere caducidad' : '' }}</option>
             @endforeach
         </select>
     </x-campo>

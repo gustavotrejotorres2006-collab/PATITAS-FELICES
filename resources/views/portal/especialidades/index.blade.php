@@ -27,18 +27,6 @@
             <h2 class="text-2xl font-bold text-primary">Especialidades clínicas</h2>
             <p class="mt-1 text-on-surface-variant">Administra las áreas de atención disponibles para el equipo.</p>
         </div>
-        <form method="GET" action="{{ route('portal.especialidades.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
-            <label for="buscar-especialidad" class="sr-only">Buscar especialidades</label>
-            <input id="buscar-especialidad" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre de especialidad" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Buscar
-            </button>
-            @if ($search !== '')
-                <a href="{{ route('portal.especialidades.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
-
         @isset($chips)
             <x-buscador :accion="route('portal.especialidades.index')" id="especialidades" etiqueta="Buscar" placeholder="Nombre de la especialidad" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :ordenes="$ordenes ?? []" :orden="$orden ?? null">
                 <x-slot:filtros>

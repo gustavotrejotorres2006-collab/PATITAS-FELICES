@@ -34,7 +34,7 @@
 <div x-data="selectorDependiente" class="contents">
     <div class="flex min-w-0 flex-col gap-2">
         <label for="{{ $idEspecie }}" class="text-sm font-semibold text-primary">Especie <span aria-hidden="true">*</span></label>
-        <select id="{{ $idEspecie }}" name="{{ $nombreEspecie }}" x-ref="padre" x-on:change="cambiarPadre" required class="{{ $clase }}" @error($errorEspecie) aria-invalid="true" aria-describedby="{{ $idEspecie }}-error" @enderror>
+        <select id="{{ $idEspecie }}" data-buscable name="{{ $nombreEspecie }}" x-ref="padre" x-on:change="cambiarPadre" required class="{{ $clase }}" @error($errorEspecie) aria-invalid="true" aria-describedby="{{ $idEspecie }}-error" @enderror>
             <option value="">Selecciona una especie</option>
             @foreach ($especies as $opcion)
                 <option value="{{ $opcion->clave }}" @selected($especie === $opcion->clave)>{{ $opcion->nombre }}</option>
@@ -44,7 +44,7 @@
     </div>
     <div class="flex min-w-0 flex-col gap-2">
         <label for="{{ $idRaza }}" class="text-sm font-semibold text-primary">Raza</label>
-        <select id="{{ $idRaza }}" name="{{ $nombreRaza }}" x-ref="hijo" x-on:change="revisarLibre" class="{{ $clase }}" @error($errorRaza) aria-invalid="true" aria-describedby="{{ $idRaza }}-error" @enderror>
+        <select id="{{ $idRaza }}" data-buscable name="{{ $nombreRaza }}" x-ref="hijo" x-on:change="revisarLibre" class="{{ $clase }}" @error($errorRaza) aria-invalid="true" aria-describedby="{{ $idRaza }}-error" @enderror>
             <option value="">Sin especificar</option>
             @foreach ($especies as $opcion)
                 <optgroup label="{{ $opcion->nombre }}">

@@ -19,6 +19,9 @@
     @section('sin-acceso', '1')
 @endauth
 
+{{-- La cabecera ya trae su botón de acceso: se omite el del layout para no repetirlo. --}}
+@section('sin-acceso-cabecera', '1')
+
 @section('header-actions')
     @auth
         @php

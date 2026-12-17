@@ -1,1 +1,0 @@
-<a href="{{ $url }}" @if ($elegida) aria-current="true" @endif class="inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors {{ $elegida ? 'border-primary-container bg-primary-container text-on-primary' : 'border-outline-variant text-primary hover:bg-surface-container-low' }}">{{ $texto }}</a>

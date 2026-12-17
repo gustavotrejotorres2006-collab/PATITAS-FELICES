@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\AlergiaRequest;
 use App\Http\Requests\Portal\BuscarExpedientesRequest;
+use App\Http\Requests\Portal\BuscarTextoRequest;
 use App\Models\Alergia;
 use App\Models\Atencion;
 use App\Models\CatalogoVacuna;
 use App\Models\Cita;
 use App\Models\Profesional;
 use App\Models\Propietario;
+use App\Services\BusquedaTexto;
 use App\Services\ClinicaService;
 use App\Services\InventarioService;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,19 +31,28 @@ class AtencionController extends Controller
      */
     public const LIMITE_HISTORIAL = 50;
 
-    public function index(Request $request): View
+    public function index(BuscarTextoRequest $request): View
     {
         $profesional = $this->authenticatedProfessional($request);
-        $citas = Cita::query()
+        $termino = $request->termino();
+        $fecha = $request->fecha();
+        $consulta = Cita::query();
+        BusquedaTexto::aplicar($consulta, [
+            'mascota' => ['nombre'],
+            'propietario' => ['nombre', 'apellido'],
+        ], $termino);
+        $citas = $consulta
+            ->when($fecha !== null, fn (Builder $query) => $query->whereDate('inicio', $fecha))
             ->where('profesional_id', $profesional->id)
             ->whereIn('estado', ['pendiente', 'confirmada'])
             ->whereDoesntHave('atenciones')
             ->with(['mascota:id,nombre,especie', 'propietario:id,nombre', 'servicios:id,nombre'])
             ->orderBy('inicio')
             ->orderBy('id')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('portal.atenciones.index', compact('citas'));
+        return view('portal.atenciones.index', compact('citas', 'termino', 'fecha'));
     }
 
     /**
@@ -353,7 +364,7 @@ class AtencionController extends Controller
     {
         $profesional = $request->user()->profesional;
 
-        abort_unless($profesional instanceof Profesional && $profesional->estado === 'activo', 403);
+        abort_unless($profesional instanceof Profesional && $profesional->estado === 'activo', 403, Profesional::MENSAJE_SIN_FICHA_ACTIVA);
 
         return $profesional;
     }

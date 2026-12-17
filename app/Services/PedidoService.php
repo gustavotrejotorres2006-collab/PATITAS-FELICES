@@ -210,17 +210,35 @@ class PedidoService
      *
      * @return LengthAwarePaginator<int, Pedido>
      */
-    public function pedidosDelCliente(User $cuenta): LengthAwarePaginator
+    public function pedidosDelCliente(User $cuenta, ?string $estado = null): LengthAwarePaginator
     {
         $this->liberarReservasVencidas();
 
         return Pedido::query()
             ->where('user_id', $cuenta->getKey())
+            ->when($estado !== null, fn (Builder $query) => $query->where('estado', $estado))
             ->withCount('detalles')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(self::PEDIDOS_POR_PAGINA)
             ->withQueryString();
+    }
+
+    /**
+     * Número de pedidos de la cuenta por estado.
+     *
+     * @return array<string, int>
+     */
+    public function conteoEstadosDelCliente(User $cuenta): array
+    {
+        return Pedido::query()
+            ->where('user_id', $cuenta->getKey())
+            ->toBase()
+            ->selectRaw('estado, count(*) as total')
+            ->groupBy('estado')
+            ->pluck('total', 'estado')
+            ->map(fn (mixed $total): int => (int) $total)
+            ->all();
     }
 
     /**

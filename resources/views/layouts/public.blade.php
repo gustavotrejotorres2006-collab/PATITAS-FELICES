@@ -62,7 +62,7 @@
             Saltar al contenido
         </a>
 
-        <header class="border-b border-tarjeta-borde bg-lienzo">
+        <header data-vt="cabecera-publica" class="border-b border-tarjeta-borde bg-lienzo lg:sticky lg:top-0 lg:z-40 lg:bg-lienzo/85 lg:backdrop-blur-md">
             {{-- El padding va fuera de `max-w-7xl`, como en las secciones, para alinear los bordes. --}}
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
@@ -72,22 +72,23 @@
                         </span>
                         <span class="min-w-0 leading-tight">
                             <span class="block truncate text-lg font-bold tracking-tight">{{ $nombreClinica }}</span>
-                            <span class="block truncate text-xs font-medium text-on-surface-variant">Cuidado veterinario</span>
+                            <span class="block truncate text-xs font-medium text-on-surface-variant lg:hidden xl:block">Cuidado veterinario</span>
                         </span>
                     </a>
 
                     <nav aria-label="Navegación principal" class="hidden items-center gap-1 lg:flex">
                         @foreach ($seccionesPublicas as $seccion)
-                            <a href="{{ $seccion['href'] }}" class="inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{{ $seccion['label'] }}</a>
+                            <a href="{{ $seccion['href'] }}" class="inline-flex min-h-10 items-center rounded-full px-2 text-sm font-semibold whitespace-nowrap text-on-surface-variant xl:px-3.5 transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{{ $seccion['label'] }}</a>
                         @endforeach
                     </nav>
 
                     <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                         <x-theme-toggle />
-                        @if ($mostrarAcceso)
-                            <a href="{{ route($rutaAcceso) }}" class="hidden min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary lg:inline-flex">
+                        @if ($mostrarAcceso && ! View::hasSection('sin-acceso-cabecera'))
+                            <a href="{{ route($rutaAcceso) }}" title="{{ $etiquetaAcceso }}" class="hidden min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary lg:inline-flex">
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $iconoAcceso }}</span>
-                                {{ $etiquetaAcceso }}
+                                {{-- Entre `lg` y `xl` queda solo el icono para que la cabecera fija no se parta en dos filas. --}}
+                                <span class="lg:sr-only xl:not-sr-only">{{ $etiquetaAcceso }}</span>
                             </a>
                         @endif
                         @yield('header-actions')
@@ -95,7 +96,7 @@
                         @else
                             <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
                                 <span>Contáctanos</span>
-                                <span class="hidden sm:inline-flex" aria-hidden="true"><span class="material-symbols-outlined text-lg">arrow_forward</span></span>
+                                <span class="hidden sm:inline-flex lg:hidden xl:inline-flex" aria-hidden="true"><span class="material-symbols-outlined text-lg">arrow_forward</span></span>
                             </a>
                         @endif
                     </div>
@@ -126,7 +127,7 @@
         </footer>
 
         {{-- Barra inferior flotante del móvil: secciones de la portada y el acceso. --}}
-        <nav aria-label="Navegación móvil" class="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav aria-label="Navegación móvil" data-vt="barra" class="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">
             <ul class="nav-liquido-vidrio flex items-center gap-1 rounded-full p-1.5">
                 @foreach ($seccionesPublicas as $seccion)
                     <li>

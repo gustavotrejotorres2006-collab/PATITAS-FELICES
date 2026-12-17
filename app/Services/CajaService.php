@@ -391,6 +391,8 @@ class CajaService
         $usuarioId = $user->esAdministrador() ? ($filtros['usuario_id'] ?? null) : $user->id;
         $desde = $filtros['desde'] ?? null;
         $hasta = $filtros['hasta'] ?? null;
+        $estado = $filtros['estado'] ?? null;
+        $diferencia = $filtros['diferencia'] ?? null;
 
         return Caja::query()
             ->with('usuario:id,name')
@@ -398,6 +400,9 @@ class CajaService
             ->when($usuarioId !== null, fn (Builder $query) => $query->where('usuario_id', $usuarioId))
             ->when($desde !== null, fn (Builder $query) => $query->where('abierta_at', '>=', $desde->startOfDay()))
             ->when($hasta !== null, fn (Builder $query) => $query->where('abierta_at', '<', $hasta->startOfDay()->addDay()))
+            ->when($estado !== null, fn (Builder $query) => $query->where('estado', $estado))
+            ->when($diferencia === 'con', fn (Builder $query) => $query->where('diferencia', '!=', 0))
+            ->when($diferencia === 'sin', fn (Builder $query) => $query->where('diferencia', 0))
             ->orderByDesc('abierta_at')
             ->orderByDesc('id')
             ->paginate(self::CAJAS_POR_PAGINA)

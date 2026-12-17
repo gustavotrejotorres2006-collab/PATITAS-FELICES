@@ -47,6 +47,14 @@
         <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" enctype="multipart/form-data" class="tarjeta-bento flex min-w-0 flex-col gap-5 p-5 sm:p-7">
             @csrf
             @method('PUT')
+            <nav aria-label="Secciones del producto" class="hidden flex-wrap gap-2 lg:flex">
+                @foreach (['datos' => 'Datos', 'clasificacion' => 'Categoría y clasificación', 'precios' => 'Precios y existencias', 'tienda' => 'Tienda y foto', 'uso' => 'Uso y control'] as $seccion => $titulo)
+                    <a href="#seccion-{{ $seccion }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">{{ $titulo }}</a>
+                @endforeach
+            </nav>
+            <details open id="seccion-datos">
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Datos<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-campo name="codigo" label="Código" requerido class="min-w-0">
                     <input id="codigo" name="codigo" value="{{ old('codigo', $producto->codigo) }}" maxlength="100" required class="{{ $claseCampo }}" @error('codigo') aria-invalid="true" aria-describedby="codigo-error" @enderror>
@@ -58,12 +66,17 @@
             <x-campo name="nombre" label="Nombre" requerido>
                 <input id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" maxlength="255" required class="{{ $claseCampo }}" @error('nombre') aria-invalid="true" aria-describedby="nombre-error" @enderror>
             </x-campo>
+                </div>
+            </details>
+            <details open id="seccion-clasificacion">
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Categoría y clasificación<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <div class="grid gap-5 sm:grid-cols-2">
                 @isset($categoriasJerarquia)
                     <x-selector-categoria :categorias="$categoriasJerarquia" :seleccionada="$categoriaSeleccionada" :clase="$claseCampo" class="sm:col-span-2" />
                 @else
                     <x-campo name="categoria_id" label="Categoría" class="min-w-0">
-                        <select id="categoria_id" name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
+                        <select id="categoria_id" data-buscable name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
                             <option value="">Sin categoría</option>
                             @foreach ($categorias as $categoria)
                                 <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada === (string) $categoria->id)>{{ $categoria->nombre }}{{ $categoria->activo ? '' : ' (inactiva)' }}</option>
@@ -78,6 +91,11 @@
                     @include('portal.inventario.partials.clasificacion')
                 @endisset
             </div>
+                </div>
+            </details>
+            <details open id="seccion-precios">
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Precios y existencias<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-campo name="costo_referencia" label="Costo de referencia" requerido class="min-w-0">
                     <input id="costo_referencia" name="costo_referencia" type="number" min="0" max="99999999.99" step="0.01" value="{{ old('costo_referencia', $producto->costo_referencia) }}" required class="{{ $claseCampo }}" @error('costo_referencia') aria-invalid="true" aria-describedby="costo_referencia-error" @enderror>
@@ -92,6 +110,11 @@
                     <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo', \App\Services\FormatoNumero::cantidadParaCampo($producto->stock_optimo)) }}" @required($producto->vacuna !== null) class="{{ $claseCampo }}" @error('stock_optimo') aria-invalid="true" aria-describedby="stock_optimo-error" @enderror>
                 </x-campo>
             </div>
+                </div>
+            </details>
+            <details open id="seccion-tienda">
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Tienda y foto<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <x-campo name="descripcion" label="Descripción">
                 <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3">{{ old('descripcion', $producto->descripcion) }}</textarea>
             </x-campo>
@@ -109,6 +132,11 @@
             <x-campo name="foto" label="Cambiar fotografía" :ayuda="'JPEG, PNG o WebP; máximo 2 MB.'">
                 <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="{{ $claseCampo }}" @error('foto') aria-invalid="true" aria-describedby="foto-error" @enderror>
             </x-campo>
+                </div>
+            </details>
+            <details open id="seccion-uso">
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Uso y control<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <fieldset class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <legend class="mb-2 text-sm font-semibold text-primary">Uso y control</legend>
                 @foreach ($banderas as $campo => $etiqueta)
@@ -128,6 +156,8 @@
                     <p class="text-sm text-on-surface-variant sm:col-span-2">La unidad base y el control por lote y caducidad no se pueden cambiar porque el producto ya tiene lotes registrados.</p>
                 @endif
             </fieldset>
+                </div>
+            </details>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
                 <a href="{{ route('portal.inventario.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                 <x-boton>Guardar cambios</x-boton>

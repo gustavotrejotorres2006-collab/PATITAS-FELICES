@@ -50,6 +50,17 @@
     $hayFiltros = count($chips) > 0 || $termino !== '' || $categoriaActual !== '';
     $numeroFiltros = collect($chips)->reject(fn (array $chip): bool => in_array($chip['campo'] ?? '', ['buscar', 'categoria', 'categoria_id'], true))->count();
     $enlaceCategoria = fn (?string $slug): string => request()->fullUrlWithQuery([$paramCategoria => $slug, 'page' => null]);
+    // Las categorías con más productos van primero; el resto queda en «Más».
+    $totalDe = fn ($categoria): int => method_exists($categoria, 'getAttributes') ? (int) ($categoria->getAttributes()['total'] ?? 0) : 0;
+    $enlacesCategorias = [
+        ['texto' => 'Todo', 'url' => $enlaceCategoria(null), 'elegida' => $categoriaActual === '', 'conteo' => null],
+        ...$categorias->sortByDesc($totalDe)->values()->map(fn ($raiz): array => [
+            'texto' => $raiz->nombre,
+            'url' => $enlaceCategoria($raiz->slug),
+            'elegida' => $categoriaRaiz?->slug === $raiz->slug,
+            'conteo' => null,
+        ])->all(),
+    ];
 @endphp
 
 @section('content')
@@ -81,17 +92,8 @@
         </div>
 
         @if ($categorias->isNotEmpty())
-            <nav aria-label="Categorías" class="flex min-w-0 flex-col gap-1">
-                <ul class="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] lg:[scrollbar-width:thin]">
-                    <li class="shrink-0">
-                        @include('cliente.tienda.partials.categoria', ['url' => $enlaceCategoria(null), 'texto' => 'Todo', 'elegida' => $categoriaActual === ''])
-                    </li>
-                    @foreach ($categorias as $raiz)
-                        <li class="shrink-0">
-                            @include('cliente.tienda.partials.categoria', ['url' => $enlaceCategoria($raiz->slug), 'texto' => $raiz->nombre, 'elegida' => $categoriaRaiz?->slug === $raiz->slug])
-                        </li>
-                    @endforeach
-                </ul>
+            <div class="flex min-w-0 flex-col gap-1">
+                <x-pildoras-plegables :enlaces="$enlacesCategorias" etiqueta="Categorías" />
                 @if ($categoriaRaiz && $categoriaRaiz->subcategorias->isNotEmpty())
                     <ul class="-mx-1 flex gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] lg:[scrollbar-width:thin]" aria-label="Subcategorías de {{ $categoriaRaiz->nombre }}">
                         @foreach ($categoriaRaiz->subcategorias->filter($conProductos) as $sub)
@@ -101,7 +103,7 @@
                         @endforeach
                     </ul>
                 @endif
-            </nav>
+            </div>
         @endif
 
         <div class="grid min-w-0 gap-4 {{ $hayPanel ? 'lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start' : '' }}">

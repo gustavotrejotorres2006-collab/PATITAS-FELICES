@@ -107,7 +107,7 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="flex flex-col gap-2">
                         <label for="cirujano_id" class="text-sm font-semibold text-primary">Cirujano <span aria-hidden="true">*</span></label>
-                        <select id="cirujano_id" name="cirujano_id" required @error('cirujano_id') aria-invalid="true" aria-describedby="cirujano_id-error" @enderror class="{{ $claseCampo }}">
+                        <select id="cirujano_id" data-buscable name="cirujano_id" required @error('cirujano_id') aria-invalid="true" aria-describedby="cirujano_id-error" @enderror class="{{ $claseCampo }}">
                             <option value="">Selecciona un profesional</option>
                             @foreach ($profesionales as $profesional)
                                 <option value="{{ $profesional->id }}" @selected($cirujanoSeleccionado === (string) $profesional->id)>{{ $nombreCompleto($profesional) }}</option>
@@ -117,7 +117,7 @@
                     </div>
                     <div class="flex flex-col gap-2">
                         <label for="anestesiologo_id" class="text-sm font-semibold text-primary">Anestesiólogo <span aria-hidden="true">*</span></label>
-                        <select id="anestesiologo_id" name="anestesiologo_id" required @error('anestesiologo_id') aria-invalid="true" aria-describedby="anestesiologo_id-error" @enderror class="{{ $claseCampo }}">
+                        <select id="anestesiologo_id" data-buscable name="anestesiologo_id" required @error('anestesiologo_id') aria-invalid="true" aria-describedby="anestesiologo_id-error" @enderror class="{{ $claseCampo }}">
                             <option value="">Selecciona un profesional distinto</option>
                             @foreach ($profesionales as $profesional)
                                 <option value="{{ $profesional->id }}" @selected($anestesiologoSeleccionado === (string) $profesional->id)>{{ $nombreCompleto($profesional) }}</option>

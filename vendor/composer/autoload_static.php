@@ -580,6 +580,7 @@ class ComposerStaticInit6b21441bd205480a86cc0bc1e7170b72
         'App\\Http\\Requests\\Portal\\AlergiaRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Portal/AlergiaRequest.php',
         'App\\Http\\Requests\\Portal\\BloqueoAgendaRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Portal/BloqueoAgendaRequest.php',
         'App\\Http\\Requests\\Portal\\BuscarExpedientesRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Portal/BuscarExpedientesRequest.php',
+        'App\\Http\\Requests\\Portal\\BuscarTextoRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Portal/BuscarTextoRequest.php',
         'App\\Http\\Requests\\Portal\\CambiarEstadoCatalogoRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Portal/CambiarEstadoCatalogoRequest.php',
         'App\\Http\\Requests\\Portal\\CambiarEstadoCuentaClienteRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Portal/CambiarEstadoCuentaClienteRequest.php',
         'App\\Http\\Requests\\Portal\\CambiarEstadoUsuarioRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Portal/CambiarEstadoUsuarioRequest.php',
