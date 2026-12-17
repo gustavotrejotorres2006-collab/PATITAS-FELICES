@@ -29,7 +29,7 @@
         'vigente' => ['Al día', 'bg-secondary-container text-on-secondary-container'],
     ];
 @endphp
-<section id="cartilla" aria-labelledby="cartilla-titulo" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+<section id="cartilla" aria-labelledby="cartilla-titulo" class="tarjeta-bento flex min-w-0 flex-col gap-5 p-5 sm:p-6">
     <div>
         <h2 id="cartilla-titulo" class="text-lg font-bold text-primary">Cartilla de {{ $mascota->nombre }}</h2>
         <p class="mt-1 text-sm text-on-surface-variant">Alergias vigentes, refuerzos pendientes e historial de vacunación.</p>

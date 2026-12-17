@@ -16,6 +16,8 @@ use App\Services\DevolucionService;
 use App\Services\ReporteVentasService;
 use App\Services\VentaService;
 use Carbon\CarbonImmutable;
+use Database\Factories\AnticipoCitaFactory;
+use Database\Factories\CitaFactory;
 use Database\Factories\ServicioFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -102,6 +104,32 @@ it('muestra el reporte al Administrador y lo niega a los demás roles', function
     $this->actingAs(UserFactory::new()->veterinario()->create())->get(route('portal.ventas.reportes'))->assertForbidden();
 });
 
+it('identifica las ventas sin usuario como tienda en línea y desglosa Mercado Pago', function (): void {
+    $admin = UserFactory::new()->administrador()->create();
+    $cita = CitaFactory::new()->confirmada()->create();
+    $anticipo = AnticipoCitaFactory::new()->create([
+        'cita_id' => $cita->id,
+        'monto' => '100.00',
+        'estado' => 'retenido',
+    ]);
+    app(VentaService::class)->registrarCargoAnticipo($anticipo, 'pago-mercado-pago-456');
+
+    $reporte = app(ReporteVentasService::class)->generar(CarbonImmutable::parse('2026-12-03'), CarbonImmutable::parse('2026-12-03'));
+
+    expect($reporte['usuarios'])->toBe([
+        ['nombre' => 'Tienda en línea', 'ventas' => 1, 'vendido' => 10000, 'reembolsado' => 0, 'neto' => 10000],
+    ])
+        ->and($reporte['dias'][0])->toMatchArray(['anticipo' => 0, 'mercado_pago' => 10000])
+        ->and(collect($reporte['metodos'])->firstWhere('metodo', 'mercado_pago'))
+        ->toBe(['metodo' => 'mercado_pago', 'cobrado' => 10000, 'reembolsado' => 0, 'neto' => 10000]);
+
+    $this->actingAs($admin)
+        ->get(route('portal.ventas.reportes', ['desde' => '2026-12-03', 'hasta' => '2026-12-03']))
+        ->assertOk()
+        ->assertSee('Tienda en línea')
+        ->assertSee('Mercado Pago');
+});
+
 it('valida el rango de fechas', function (array $filtros, string $campo): void {
     $admin = UserFactory::new()->administrador()->create();
 
@@ -127,9 +155,9 @@ it('exporta el CSV con una fila por día y los totales', function (): void {
     $lineas = preg_split('/\R/', trim(substr($respuesta->streamedContent(), 3)));
 
     expect($lineas)->toBe([
-        'Fecha,Ventas,Vendido,Efectivo,Tarjeta,Transferencia,Reembolsado,Neto',
-        '2026-12-03,2,350.50,100.00,200.00,50.50,0.00,350.50',
-        '2026-12-04,1,80.00,80.00,0.00,0.00,100.00,-20.00',
-        'Total,3,430.50,180.00,200.00,50.50,100.00,330.50',
+        'Fecha,Ventas,Vendido,Efectivo,Tarjeta,Transferencia,Anticipo,"Mercado Pago",Reembolsado,Neto',
+        '2026-12-03,2,350.50,100.00,200.00,50.50,0.00,0.00,0.00,350.50',
+        '2026-12-04,1,80.00,80.00,0.00,0.00,0.00,0.00,100.00,-20.00',
+        'Total,3,430.50,180.00,200.00,50.50,0.00,0.00,100.00,330.50',
     ]);
 });

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme {
@@ -13,21 +15,27 @@
     --color-on-secondary-container: #474685;
     --color-tertiary: #2a2557;
     --color-tertiary-container: #403c6f;
-    --color-surface: #fbf8ff;
+    --color-surface: #f4f5f7;
     --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f4f2ff;
-    --color-surface-container: #ececff;
-    --color-surface-container-high: #e5e6ff;
-    --color-surface-container-highest: #dee0ff;
+    --color-surface-container-low: #eef0f4;
+    --color-surface-container: #e6e9f0;
+    --color-surface-container-high: #dee2ea;
+    --color-surface-container-highest: #d5dae4;
     --color-on-surface: #111840;
     --color-on-surface-variant: #454651;
     --color-outline: #767683;
-    --color-outline-variant: #c6c5d3;
+    --color-outline-variant: #c9cdd5;
     --color-error: #ba1a1a;
     --color-error-container: #ffdad6;
     --color-on-error: #ffffff;
     --color-on-error-container: #93000a;
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --color-lienzo: var(--color-surface);
+    --color-tarjeta: var(--color-surface-container-lowest);
+    --color-tarjeta-borde: rgb(228 228 231 / 0.7);
+    --color-banner: #111315;
+    --color-esmeralda: #10b981;
+    --color-on-esmeralda: #04130d;
+    --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --spacing-space-xs: 0.25rem;
     --spacing-space-sm: 0.5rem;
@@ -37,6 +45,298 @@
     --radius-control: 0.5rem;
     --radius-card: 1rem;
     --radius-panel: 1.5rem;
+    /*
+     * `lg` en 60rem (960 px) y no en 64rem: el modo «Sitio de escritorio» de
+     * los navegadores móviles ignora el viewport y maqueta a 980 px, y así esa
+     * vista recibe la distribución de escritorio.
+     */
+    --breakpoint-lg: 60rem;
+}
+
+html.dark {
+    color-scheme: dark;
+    --color-primary: #c3ccff;
+    --color-primary-container: #aab7ff;
+    --color-on-primary: #111a49;
+    --color-on-primary-container: #263368;
+    --color-secondary: #c4c0ff;
+    --color-on-secondary: #222052;
+    --color-secondary-container: #49477c;
+    --color-on-secondary-container: #e2dfff;
+    --color-tertiary: #d3cbff;
+    --color-tertiary-container: #504b7e;
+    --color-surface: #0d0f10;
+    --color-surface-container-lowest: #16181b;
+    --color-surface-container-low: #1c1f23;
+    --color-surface-container: #24272c;
+    --color-surface-container-high: #2c3035;
+    --color-surface-container-highest: #363a40;
+    --color-on-surface: #e5e5f2;
+    --color-on-surface-variant: #c4c6d6;
+    --color-outline: #a5a6b8;
+    --color-outline-variant: #6b7079;
+    --color-error: #ffb4ab;
+    --color-error-container: #6b2026;
+    --color-on-error: #690005;
+    --color-on-error-container: #ffdad6;
+    --color-tarjeta-borde: rgb(255 255 255 / 0.1);
+}
+
+/*
+ * Superficies del navegador con la paleta del sitio: selección de texto,
+ * cursor de escritura, controles nativos (checkbox, radio, rango) y barra de
+ * desplazamiento. Cambian solas con el tema porque leen los tokens.
+ */
+@layer base {
+    html {
+        accent-color: var(--color-primary-container);
+        caret-color: var(--color-primary);
+        scrollbar-color: var(--color-outline-variant) transparent;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-secondary-container) 70%, transparent);
+        color: var(--color-on-surface);
+    }
+}
+
+html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td) {
+    transition: background-color 400ms ease, border-color 400ms ease, color 400ms ease;
+}
+
+/*
+ * --p es el avance del tema (0 = oscuro, 1 = claro). Al tocar, mantener o arrastrar el
+ * interruptor se controla desde JS; al soltar vuelve al valor del tema y transiciona con spring.
+ * --ex es el estiramiento del thumb mientras se mantiene presionado.
+ */
+@property --p {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+}
+
+@property --ex {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+.theme-toggle {
+    --p: 1;
+    --c: clamp(0, var(--p), 1);
+    position: relative;
+    isolation: isolate;
+    width: 84px;
+    height: 44px;
+    border: 1px solid color-mix(in srgb, #e7ded0 calc(var(--c) * 100%), #3c4350);
+    background: color-mix(in srgb, #fafaf9 calc(var(--c) * 100%), #18181b);
+    box-shadow: inset 0 2px 7px color-mix(in srgb, rgb(120 89 43 / 0.13) calc(var(--c) * 100%), rgb(0 0 0 / 0.6));
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: --p 400ms cubic-bezier(0.22, 1, 0.36, 1), --ex 150ms ease-out;
+}
+
+html.dark .theme-toggle {
+    --p: 0;
+}
+
+.theme-toggle.is-pressed {
+    --ex: 10px;
+}
+
+.theme-toggle.is-dragging {
+    transition: --ex 150ms ease-out;
+}
+
+.theme-toggle::before,
+.theme-toggle::after {
+    position: absolute;
+    z-index: -1;
+    inset: -26px;
+    border-radius: 9999px;
+    content: '';
+    filter: blur(12px);
+    pointer-events: none;
+}
+
+.theme-toggle::before {
+    background: radial-gradient(ellipse, rgb(251 191 36 / 0.35), transparent 72%);
+    opacity: var(--c);
+}
+
+.theme-toggle::after {
+    background: radial-gradient(ellipse, rgb(56 189 248 / 0.22), transparent 72%);
+    opacity: calc(1 - var(--c));
+}
+
+.theme-toggle__thumb {
+    position: absolute;
+    z-index: 20;
+    top: 3px;
+    left: 3px;
+    display: grid;
+    width: calc(36px + var(--ex));
+    height: 36px;
+    place-items: center;
+    border-radius: 9999px;
+    background: color-mix(in srgb, #fff calc(var(--c) * 100%), #454c58);
+    box-shadow:
+        0 2px 7px color-mix(in srgb, rgb(85 66 40 / 0.24) calc(var(--c) * 100%), rgb(0 0 0 / 0.5)),
+        inset 0 1px color-mix(in srgb, transparent calc(var(--c) * 100%), rgb(255 255 255 / 0.18));
+    transform: translateX(calc(var(--p) * (40px - var(--ex))));
+}
+
+.theme-toggle__thumb svg {
+    position: absolute;
+    width: 21px;
+    height: 21px;
+}
+
+.theme-toggle__moon {
+    color: #e5e7eb;
+    opacity: calc(1 - var(--c));
+    transform: scale(calc(1 - var(--c) * 0.3));
+}
+
+.theme-toggle__sun {
+    color: #f59e0b;
+    opacity: var(--c);
+    transform: scale(calc(0.7 + var(--c) * 0.3));
+}
+
+.theme-toggle__particles {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 300ms ease 150ms;
+}
+
+.theme-toggle__particles--oscuro {
+    opacity: 0;
+    inset: 0 0 0 40px;
+    border-radius: 0 9999px 9999px 0;
+    transition: opacity 150ms ease;
+}
+
+.theme-toggle__particles span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #f59e0b;
+    animation: theme-twinkle 3s ease-in-out infinite alternate;
+}
+
+.theme-toggle__particles--oscuro span {
+    background: #b7c9e6;
+}
+
+.theme-toggle__particles span:nth-child(1) { left: 11px; top: 11px; opacity: 0.7; }
+.theme-toggle__particles span:nth-child(2) { left: 24px; top: 8px; width: 2px; height: 2px; opacity: 0.45; animation-delay: -1s; }
+.theme-toggle__particles span:nth-child(3) { left: 31px; top: 19px; opacity: 0.6; animation-delay: -2s; }
+.theme-toggle__particles span:nth-child(4) { left: 14px; top: 27px; width: 2px; height: 2px; opacity: 0.5; animation-delay: -0.5s; }
+.theme-toggle__particles span:nth-child(5) { left: 25px; top: 31px; width: 4px; height: 4px; opacity: 0.35; animation-delay: -1.5s; }
+.theme-toggle__particles span:nth-child(6) { left: 8px; top: 20px; width: 2px; height: 2px; opacity: 0.4; animation-delay: -2.5s; }
+
+html.dark .theme-toggle__particles--claro {
+    opacity: 0;
+    transition: opacity 150ms ease;
+}
+
+html.dark .theme-toggle__particles--oscuro {
+    opacity: 1;
+    transition: opacity 300ms ease 150ms;
+}
+
+@keyframes theme-twinkle {
+    to { opacity: 0.15; }
+}
+
+/* Recibo animado de pago: tarjeta → círculo → recibo */
+[x-cloak] { display: none !important; }
+
+.recibo-pago-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(0 0 0 / 0.6);
+}
+
+.recibo-pago {
+    --ancho: min(22.5rem, calc(100vw - 2rem));
+    position: relative;
+    overflow: hidden;
+    width: var(--ancho);
+    height: 10.5rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.5rem;
+    background: #121214;
+    transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1), height 500ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.recibo-pago[data-estado='circulo'] { width: 6rem; height: 6rem; border-radius: 9999px; overflow: visible; }
+.recibo-pago[data-estado='recibo'] { height: 29rem; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+
+.recibo-pago__capa {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+}
+
+.recibo-pago__capa--circulo { align-items: center; }
+.recibo-pago__capa--recibo { align-items: center; justify-content: flex-start; }
+.recibo-pago[data-estado='entrada'] .recibo-pago__capa--entrada,
+.recibo-pago[data-estado='circulo'] .recibo-pago__capa--circulo,
+.recibo-pago[data-estado='recibo'] .recibo-pago__capa--recibo { opacity: 1; pointer-events: auto; transition-delay: 150ms; }
+
+.recibo-pago__trazo {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+}
+.recibo-pago[data-estado='circulo'] .recibo-pago__trazo { animation: recibo-trazo 500ms 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+.recibo-pago__onda {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #22c55e;
+    border-radius: 9999px;
+    opacity: 0;
+}
+.recibo-pago[data-estado='circulo'] .recibo-pago__onda { animation: recibo-onda 1100ms 300ms ease-out infinite; }
+.recibo-pago[data-estado='circulo'] .recibo-pago__onda--tardia { animation-delay: 700ms; }
+
+@keyframes recibo-trazo { to { stroke-dashoffset: 0; } }
+@keyframes recibo-onda {
+    from { opacity: 0.6; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recibo-pago, .recibo-pago__capa { transition: none; }
+    .recibo-pago__trazo { stroke-dashoffset: 0; animation: none !important; }
+    .recibo-pago__onda { animation: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-transitioning :where(body, header, footer, main, section, article, aside, nav, div, form, input, select, textarea, table, th, td),
+    .theme-toggle, .theme-toggle::before, .theme-toggle::after, .theme-toggle__thumb, .theme-toggle__thumb svg, .theme-toggle__particles, .theme-toggle__particles span {
+        transition: none;
+        animation: none;
+    }
 }
 
 /*
@@ -59,22 +359,31 @@
     src: url('../fonts/material-symbols-outlined.woff2') format('woff2');
 }
 
-.material-symbols-outlined {
-    font-family: 'Material Symbols Outlined';
-    font-weight: normal;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-feature-settings: 'liga';
-    -webkit-font-smoothing: antialiased;
+/* En la capa base para que utilidades como `hidden` o `sm:inline` puedan cambiar su display. */
+@layer base {
+    .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+    }
 }
 
 @layer base {
+    /* El halo del selector de tema sobresale de la cabecera; se recorta para evitar scroll horizontal. */
+    html,
+    body {
+        overflow-x: clip;
+    }
+
     .material-symbols-outlined {
         font-size: 24px;
     }
@@ -103,7 +412,7 @@
      * indicando con utilidades en cada vista, que prevalecen sobre esta capa.
      */
     .campo {
-        @apply rounded-lg border border-outline bg-surface text-on-surface outline-none transition-colors focus:border-secondary focus:ring-2 focus:ring-secondary/30 aria-invalid:border-error disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant;
+        @apply rounded-xl border border-outline bg-surface-container-lowest text-on-surface outline-none transition-colors focus:border-secondary focus:ring-2 focus:ring-secondary/30 aria-invalid:border-error disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:text-on-surface-variant;
     }
 
     /*
@@ -183,5 +492,568 @@ html.lenis body {
 
     .animaciones [data-animar='banda'] {
         clip-path: inset(8% 5% 8% 5% round 1.5rem);
+    }
+}
+
+/* Barra flotante «Liquid Glass» del portal de clientes (móvil) */
+@layer components {
+    .nav-liquido-vidrio {
+        border: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
+        background: color-mix(in srgb, var(--color-surface-container-lowest) 80%, transparent);
+        box-shadow: 0 8px 32px rgb(17 24 64 / 0.14);
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+    }
+
+    .nav-liquido-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 2.5rem;
+        min-width: 2.5rem;
+        padding-inline: 0.625rem;
+        border-radius: 9999px;
+        color: var(--color-on-surface-variant);
+        transition: padding-right 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms cubic-bezier(0.22, 1, 0.36, 1), color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-liquido-tab:hover { color: var(--color-primary); }
+
+    .nav-liquido-tab[aria-current] {
+        padding-right: 0.875rem;
+        background: var(--color-primary-container);
+        color: var(--color-on-primary);
+    }
+
+    .nav-liquido-etiqueta {
+        max-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        opacity: 0;
+        transition: max-width 300ms cubic-bezier(0.22, 1, 0.36, 1), margin 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+
+    /* Variante del sitio público: icono con su etiqueta siempre visible debajo. */
+    .nav-liquido-apilado {
+        display: inline-flex;
+        min-width: 3.75rem;
+        min-height: 3rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: 9999px;
+        color: var(--color-on-surface-variant);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.1;
+        white-space: nowrap;
+        transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .nav-liquido-apilado:hover { color: var(--color-primary); }
+
+    .nav-liquido-apilado--acceso,
+    .nav-liquido-apilado--acceso:hover {
+        padding-inline: 0.875rem;
+        background: var(--color-primary-container);
+        color: var(--color-on-primary);
+    }
+
+    .nav-liquido-tab[aria-current] .nav-liquido-etiqueta {
+        max-width: 6rem;
+        margin-left: 0.375rem;
+        opacity: 1;
+    }
+}
+
+/*
+ * Panel «Menú» del personal en móvil: <dialog> modal flotante sobre la barra
+ * inferior, con el mismo contenido del sidebar. Sin animación de entrada (la
+ * agrega Animaciones); mientras está abierto la página de fondo no se desplaza.
+ */
+@layer components {
+    .menu-movil {
+        position: fixed;
+        inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)) 0.75rem;
+        width: auto;
+        max-width: 32rem;
+        max-height: min(85dvh, 46rem);
+        margin: 0 auto;
+        padding: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--color-tarjeta-borde);
+        border-radius: 24px;
+        background: var(--color-tarjeta);
+        color: var(--color-on-surface);
+        box-shadow: 0 24px 48px -12px rgb(16 24 40 / 0.35);
+    }
+
+    .menu-movil[open] { display: flex; }
+
+    .menu-movil::backdrop {
+        background: rgb(8 10 12 / 0.5);
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+    }
+
+    html:has(.menu-movil[open]) { overflow: hidden; }
+
+    .menu-movil__boton--activo {
+        background: var(--color-primary-container);
+        color: var(--color-on-primary);
+    }
+}
+
+/* Menú lateral flotante del portal administrativo (escritorio) */
+@layer components {
+    .portal-sidebar {
+        width: 260px;
+        transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-sidebar='colapsado'] .portal-sidebar { width: 76px; }
+
+    @media (min-width: 48rem) {
+        .portal-contenido {
+            padding-left: calc(260px + 2rem);
+            transition: padding-left 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html[data-sidebar='colapsado'] .portal-contenido { padding-left: calc(76px + 2rem); }
+    }
+
+    .portal-item {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        height: 3rem;
+        width: 100%;
+        align-items: center;
+        gap: 0.75rem;
+        padding-inline: 13px;
+        border-radius: 1rem;
+        color: var(--color-on-surface-variant);
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: color 150ms ease;
+    }
+
+    .portal-item:hover { color: var(--color-primary); }
+    .portal-item[aria-current] { color: var(--color-on-primary); }
+
+    .portal-item:focus-visible {
+        outline: 2px solid var(--color-secondary);
+        outline-offset: -2px;
+    }
+
+    .portal-item__texto {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        transition: opacity 200ms ease;
+    }
+
+    html[data-sidebar='colapsado'] .portal-item__texto,
+    html[data-sidebar='colapsado'] .portal-sidebar__marca { opacity: 0; pointer-events: none; }
+
+    .portal-sidebar__marca { transition: opacity 200ms ease; }
+
+    .portal-indicador {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 3rem;
+        border-radius: 1rem;
+        background: var(--color-primary-container);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+            width 350ms cubic-bezier(0.22, 1, 0.36, 1),
+            height 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Grupos plegables del sidebar (<details>): la sección actual abre el suyo. */
+    .portal-grupo > summary { cursor: pointer; list-style: none; }
+    .portal-grupo > summary::-webkit-details-marker { display: none; }
+    .portal-grupo[data-activo] > summary { color: var(--color-primary); }
+
+    /* Con el grupo cerrado, o el menú colapsado, el indicador queda bajo el título del grupo. */
+    .portal-grupo[data-activo]:not([open]) > summary,
+    html[data-sidebar='colapsado'] .portal-grupo[data-activo] > summary { color: var(--color-on-primary); }
+
+    .portal-grupo__flecha { transition: transform 200ms ease, opacity 200ms ease; }
+    .portal-grupo[open] > summary .portal-grupo__flecha { transform: rotate(180deg); }
+    html[data-sidebar='colapsado'] .portal-grupo__flecha { opacity: 0; }
+
+    .portal-grupo__lista {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        margin: 0.125rem 0 0.375rem 1.5rem;
+        padding-left: 0.5rem;
+        border-left: 1px solid color-mix(in srgb, var(--color-outline-variant) 70%, transparent);
+    }
+
+    html[data-sidebar='colapsado'] .portal-grupo__lista { display: none; }
+
+    .portal-item--sub {
+        height: 2.5rem;
+        gap: 0.625rem;
+        padding-inline: 10px;
+        border-radius: 0.875rem;
+        font-size: 0.8125rem;
+    }
+
+    /* Grupos del panel «Menú» del móvil. */
+    .menu-grupo > summary::-webkit-details-marker { display: none; }
+    .menu-grupo__flecha { transition: transform 200ms ease; }
+    .menu-grupo[open] > summary .menu-grupo__flecha { transform: rotate(180deg); }
+
+    .portal-indicador.sin-transicion { transition: none; }
+
+    .portal-toggle svg { transition: transform 300ms ease; }
+    html[data-sidebar='colapsado'] .portal-toggle svg { transform: rotate(180deg); }
+
+    .portal-etiqueta {
+        position: absolute;
+        left: 100%;
+        margin-left: 0.75rem;
+        padding: 0.375rem 0.875rem;
+        border: 1px solid var(--color-outline-variant);
+        border-radius: 9999px;
+        background: var(--color-surface-container-lowest);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.15);
+        color: var(--color-on-surface);
+        font-size: 0.875rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-6px, -50%);
+        transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .portal-etiqueta.visible { opacity: 1; transform: translate(0, -50%); }
+
+    .portal-nav { scrollbar-width: none; }
+    .portal-nav::-webkit-scrollbar { display: none; }
+}
+
+/*
+ * Estética Bento de todo el sitio: tarjetas de 24 px sobre el lienzo gris.
+ * Es el contenedor principal de cualquier vista (portal, /mi-cuenta, login,
+ * errores y sitio público). Los colores salen de los tokens `lienzo`,
+ * `tarjeta` y `tarjeta-borde`, que cambian con el tema claro/oscuro.
+ * Una tarjeta dentro de otra se dibuja como bloque interno (sin sombra,
+ * radio de 16 px y fondo `surface-container-low`): nunca tarjeta sobre tarjeta.
+ *
+ * La tarjeta interactiva solo anima `translate` y `box-shadow` (no
+ * `transition-all`): así no compite con las animaciones de entrada que se
+ * enganchan en `[data-bento-card]` y escriben `transform`/`opacity`.
+ */
+@layer components {
+    .tarjeta-bento {
+        border-radius: 24px;
+        border: 1px solid var(--color-tarjeta-borde);
+        background: var(--color-tarjeta);
+        box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.1);
+    }
+
+    html.dark .tarjeta-bento {
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    }
+
+    .tarjeta-bento .tarjeta-bento {
+        border-radius: 1rem;
+        background: var(--color-surface-container-low);
+        box-shadow: none;
+    }
+
+    .tarjeta-bento-interactiva {
+        transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms ease;
+    }
+
+    @media (hover: hover) {
+        .tarjeta-bento-interactiva:hover {
+            translate: 0 -0.25rem;
+            border-color: color-mix(in srgb, var(--color-tarjeta-borde) 40%, var(--color-outline-variant));
+            box-shadow: 0 2px 4px rgb(16 24 40 / 0.05), 0 20px 40px -16px rgb(16 24 40 / 0.22);
+        }
+
+        html.dark .tarjeta-bento-interactiva:hover {
+            box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 20px 40px -16px rgb(0 0 0 / 0.8);
+        }
+    }
+
+    .tarjeta-bento-interactiva:focus-visible {
+        outline: 2px solid var(--color-secondary);
+        outline-offset: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-liquido-tab, .nav-liquido-etiqueta, .portal-sidebar, .portal-contenido, .portal-indicador, .portal-etiqueta, .portal-toggle svg, .portal-grupo__flecha, .menu-grupo__flecha { transition: none; }
+    .tarjeta-bento-interactiva { transition: box-shadow 150ms ease, border-color 150ms ease; }
+    .tarjeta-bento-interactiva:hover { translate: none; }
+}
+
+/*
+ * Movimiento del panel administrativo (resources/js/movimiento-portal.js). El <head> del
+ * layout marca `html[data-movimiento]`, `[data-preloader]` y `[data-entrada]` antes de pintar.
+ * Cada estado oculto tiene una animación de respaldo que muestra el contenido si el
+ * JavaScript no llega a ejecutarse, para que nada quede invisible.
+ */
+.preloader-portal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    place-items: center;
+    background: #0d0f10;
+}
+
+html[data-preloader] .preloader-portal {
+    display: grid;
+    animation: movimiento-respaldo-salida 0s 3s forwards;
+}
+
+html[data-movimiento] [data-bento-card]:not([data-revelado]) {
+    opacity: 0;
+    animation: movimiento-respaldo-entrada 0s 3s forwards;
+}
+
+html[data-entrada] #contenido {
+    opacity: 0;
+    animation: movimiento-respaldo-entrada 0s 1.5s forwards;
+}
+
+@keyframes movimiento-respaldo-salida { to { visibility: hidden; } }
+@keyframes movimiento-respaldo-entrada { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-preloader] .preloader-portal { display: none; }
+    html[data-movimiento] [data-bento-card]:not([data-revelado]),
+    html[data-entrada] #contenido { opacity: 1; animation: none; }
+}
+
+/*
+ * Pantallas de acceso (components/pantalla-acceso). El script del componente marca
+ * html[data-acceso="entrada"] en la primera llegada (no con prefers-reduced-motion).
+ * Coreografía: la tarjeta sube y se asienta; el panel de marca se descubre de izquierda
+ * a derecha; luego entran los beneficios y, en paralelo, los bloques del formulario.
+ * Solo se anima opacity, transform/translate y clip-path.
+ */
+@keyframes acceso-subir {
+    from { opacity: 0; translate: 0 1rem; scale: 0.985; }
+}
+
+@keyframes acceso-descubrir {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes acceso-beneficio {
+    from { opacity: 0; translate: -0.75rem 0; }
+}
+
+@keyframes acceso-bloque {
+    from { opacity: 0; translate: 0 0.625rem; }
+}
+
+html[data-acceso='entrada'] [data-acceso-tarjeta] {
+    animation: acceso-subir 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* El panel de marca solo existe desde `lg`; fuera de ahí no se anima. */
+@media (min-width: 960px) {
+    html[data-acceso='entrada'] [data-acceso-panel] {
+        animation: acceso-descubrir 800ms 120ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+
+    html[data-acceso='entrada'] [data-acceso-beneficio] {
+        animation: acceso-beneficio 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    html[data-acceso='entrada'] [data-acceso-beneficio]:nth-child(1) { animation-delay: 520ms; }
+    html[data-acceso='entrada'] [data-acceso-beneficio]:nth-child(2) { animation-delay: 600ms; }
+    html[data-acceso='entrada'] [data-acceso-beneficio]:nth-child(3) { animation-delay: 680ms; }
+}
+
+html[data-acceso='entrada'] [data-acceso-formulario] > * {
+    animation: acceso-bloque 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(1) { animation-delay: 180ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(2) { animation-delay: 240ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(3) { animation-delay: 300ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(4) { animation-delay: 360ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(5) { animation-delay: 420ms; }
+html[data-acceso='entrada'] [data-acceso-formulario] > :nth-child(n + 6) { animation-delay: 480ms; }
+
+/*
+ * Cambio entre pantallas de acceso: View Transition entre documentos (el componente
+ * activa `@view-transition` solo en estas páginas). La tarjeta cambia de tamaño con la
+ * curva del sitio, el panel de marca no se mueve y el formulario sale hacia arriba
+ * mientras el nuevo sube con un desenfoque breve.
+ */
+[data-acceso-tarjeta] { view-transition-name: acceso-tarjeta; }
+[data-acceso-panel] { view-transition-name: acceso-panel; }
+[data-acceso-formulario] { view-transition-name: acceso-formulario; }
+
+::view-transition-group(acceso-tarjeta),
+::view-transition-group(acceso-panel),
+::view-transition-group(acceso-formulario) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 200ms;
+}
+
+@keyframes acceso-formulario-salir {
+    to { opacity: 0; translate: 0 -0.5rem; filter: blur(4px); }
+}
+
+@keyframes acceso-formulario-entrar {
+    from { opacity: 0; translate: 0 0.75rem; filter: blur(4px); }
+}
+
+::view-transition-old(acceso-formulario) {
+    animation: acceso-formulario-salir 180ms ease-in both;
+}
+
+::view-transition-new(acceso-formulario) {
+    animation: acceso-formulario-entrar 380ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * Panel «Menú» del personal en móvil (<dialog>): sube desde la barra inferior y el
+ * fondo se oscurece. Son transiciones CSS (no keyframes), así que un toque a mitad de
+ * camino invierte el movimiento desde donde va. `display` y `overlay` con
+ * allow-discrete mantienen el diálogo en la capa superior mientras sale; donde no hay
+ * soporte, abre y cierra sin animación. La salida es más corta que la entrada.
+ */
+.menu-movil {
+    opacity: 0;
+    translate: 0 1.5rem;
+    scale: 0.97;
+    transform-origin: 50% 100%;
+    transition:
+        opacity 160ms ease-in,
+        translate 220ms cubic-bezier(0.4, 0, 1, 1),
+        scale 220ms cubic-bezier(0.4, 0, 1, 1),
+        display 220ms allow-discrete,
+        overlay 220ms allow-discrete;
+}
+
+.menu-movil[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+        opacity 200ms ease-out,
+        translate 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        scale 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 380ms allow-discrete,
+        overlay 380ms allow-discrete;
+}
+
+@starting-style {
+    .menu-movil[open] {
+        opacity: 0;
+        translate: 0 1.5rem;
+        scale: 0.97;
+    }
+}
+
+.menu-movil::backdrop {
+    opacity: 0;
+    transition: opacity 220ms ease-in, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+.menu-movil[open]::backdrop {
+    opacity: 1;
+    transition: opacity 300ms ease-out, display 300ms allow-discrete, overlay 300ms allow-discrete;
+}
+
+@starting-style {
+    .menu-movil[open]::backdrop { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-acceso] [data-acceso-tarjeta],
+    html[data-acceso] [data-acceso-panel],
+    html[data-acceso] [data-acceso-beneficio],
+    html[data-acceso] [data-acceso-formulario] > * { animation: none; }
+
+    .menu-movil,
+    .menu-movil[open],
+    .menu-movil::backdrop,
+    .menu-movil[open]::backdrop { transition: none; }
+}
+
+/*
+ * Panel de filtros (`.panel-filtros`, un <dialog>): desde `lg` forma parte de la
+ * página; en móvil es un panel inferior modal. Se dibuja sobre la misma marca para
+ * no duplicar los campos del formulario.
+ */
+@layer components {
+    .panel-filtros {
+        color: var(--color-on-surface);
+    }
+
+    .panel-filtros::backdrop {
+        background: rgb(0 0 0 / 0.5);
+    }
+
+    @media (width < 60rem) {
+        .panel-filtros[open] {
+            position: fixed;
+            inset: auto 0 0 0;
+            width: 100%;
+            max-width: 100%;
+            max-height: 85dvh;
+            margin: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border: 0;
+            border-radius: 1.5rem 1.5rem 0 0;
+            background: var(--color-surface-container-lowest);
+            padding: 0 1rem calc(1rem + env(safe-area-inset-bottom));
+            transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+
+            @starting-style {
+                translate: 0 100%;
+            }
+        }
+    }
+
+    @media (width >= 60rem) {
+        .panel-filtros {
+            display: block;
+            position: static;
+            width: auto;
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            border: 0;
+            background: transparent;
+            padding: 0;
+            overflow: visible;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel-filtros[open] {
+        transition: none;
     }
 }

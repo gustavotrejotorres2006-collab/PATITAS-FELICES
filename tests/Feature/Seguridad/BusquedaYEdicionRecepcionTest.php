@@ -91,9 +91,9 @@ describe('búsquedas con comodines literales', function (): void {
 
     it('busca los comodines como texto en el listado de mascotas', function (): void {
         $propietarios = seguridadPropietariosConComodines();
-        $deDora = MascotaFactory::new()->conPropietario($propietarios['porcentaje'])->create(['nombre' => 'Firu', 'microchip' => null]);
-        $conGuion = MascotaFactory::new()->conPropietario($propietarios['normal'])->create(['nombre' => 'Rex_2', 'microchip' => null]);
-        MascotaFactory::new()->conPropietario($propietarios['normal'])->create(['nombre' => 'Luna', 'microchip' => null]);
+        $deDora = MascotaFactory::new()->conPropietario($propietarios['porcentaje'])->create(['nombre' => 'Firu']);
+        $conGuion = MascotaFactory::new()->conPropietario($propietarios['normal'])->create(['nombre' => 'Rex_2']);
+        MascotaFactory::new()->conPropietario($propietarios['normal'])->create(['nombre' => 'Luna']);
         $this->actingAs(UserFactory::new()->administrador()->create());
 
         $this->get(route('portal.mascotas.index', ['buscar' => '%%']))

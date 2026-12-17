@@ -15,12 +15,15 @@
  *   transacción. El bloqueo real no es verificable en SQLite en memoria.
  */
 
+use App\Models\AnticipoCita;
 use App\Models\Auditoria;
 use App\Models\Caja;
+use App\Models\Cita;
 use App\Models\LoteInventario;
 use App\Models\MovimientoInventario;
 use App\Models\Pago;
 use App\Models\Producto;
+use App\Models\Servicio;
 use App\Models\User;
 use App\Models\Venta;
 use App\Models\VentaDetalle;
@@ -28,9 +31,11 @@ use App\Models\VentaDetalleLote;
 use App\Services\CajaService;
 use App\Services\VentaService;
 use Carbon\CarbonImmutable;
+use Database\Factories\AnticipoCitaFactory;
 use Database\Factories\AtencionFactory;
 use Database\Factories\CitaFactory;
 use Database\Factories\LoteInventarioFactory;
+use Database\Factories\PedidoFactory;
 use Database\Factories\ProductoFactory;
 use Database\Factories\PropietarioFactory;
 use Database\Factories\ServicioFactory;
@@ -95,6 +100,22 @@ function registroVentaConteos(): array
 }
 
 const REGISTRO_VENTA_SIN_ESCRITURAS = ['ventas' => 0, 'detalles' => 0, 'lotes' => 0, 'salidas' => 0, 'pagos' => 0, 'auditoria' => 0];
+
+/**
+ * Cita (confirmada, o la indicada) con un servicio de 250.00 y un anticipo
+ * de 100.00 en el estado indicado.
+ *
+ * @return array{0: Cita, 1: Servicio, 2: AnticipoCita}
+ */
+function registroVentaCitaConAnticipo(string $estado = 'pagado', ?Cita $cita = null): array
+{
+    $cita ??= CitaFactory::new()->confirmada()->create();
+    $servicio = ServicioFactory::new()->create(['precio' => '250.00']);
+    $cita->servicios()->attach($servicio->id, ['precio' => '250.00', 'duracion_minutos' => 30]);
+    $anticipo = AnticipoCitaFactory::new()->create(['cita_id' => $cita->id, 'monto' => '100.00', 'estado' => $estado]);
+
+    return [$cita, $servicio, $anticipo];
+}
 
 it('registra productos y servicios con precios de la base, pagos exactos y auditoría sin datos personales', function (): void {
     [$cajero, $caja] = registroVentaCajero();
@@ -399,6 +420,69 @@ describe('precio de servicios y referencias', function (): void {
     })->with(['cita_id', 'atencion_id']);
 });
 
+describe('anticipo de la cita', function (): void {
+    it('rechaza cobrar la cita con anticipo pagado sin aplicarlo, también a través de su atención', function (string $referencia): void {
+        [$cajero] = registroVentaCajero();
+        $atencion = AtencionFactory::new()->create();
+        [$cita, $servicio, $anticipo] = registroVentaCitaConAnticipo('pagado', $atencion->cita);
+        $referencias = $referencia === 'cita_id' ? ['cita_id' => $cita->id] : ['atencion_id' => $atencion->id];
+
+        expect(fn () => registroVentaRegistrar($cajero, [
+            ...$referencias,
+            'servicios' => [['servicio_id' => $servicio->id, 'cantidad' => 1]],
+            'pagos' => [['metodo' => 'efectivo', 'monto' => '250.00']],
+        ]))->toThrow(ValidationException::class, 'La cita tiene un anticipo pagado de $100.00. Agrega el método «Anticipo de cita» a los pagos para aplicarlo.');
+
+        expect(registroVentaConteos())->toBe(REGISTRO_VENTA_SIN_ESCRITURAS)
+            ->and($anticipo->fresh()->only(['estado', 'venta_aplicada_id']))->toBe(['estado' => 'pagado', 'venta_aplicada_id' => null]);
+    })->with(['cita_id', 'atencion_id']);
+
+    it('cobra la cita aplicando el anticipo pagado', function (): void {
+        [$cajero] = registroVentaCajero();
+        [$cita, $servicio, $anticipo] = registroVentaCitaConAnticipo();
+
+        $venta = registroVentaRegistrar($cajero, [
+            'cita_id' => $cita->id,
+            'servicios' => [['servicio_id' => $servicio->id, 'cantidad' => 1]],
+            'pagos' => [['metodo' => 'anticipo', 'monto' => '1.00'], ['metodo' => 'efectivo', 'monto' => '150.00']],
+        ]);
+
+        expect($venta->pagos()->orderBy('id')->get(['metodo', 'monto'])->toArray())->toBe([
+            ['metodo' => 'anticipo', 'monto' => '100.00'],
+            ['metodo' => 'efectivo', 'monto' => '150.00'],
+        ])->and($anticipo->fresh()->only(['estado', 'venta_aplicada_id']))->toBe(['estado' => 'aplicado', 'venta_aplicada_id' => $venta->id]);
+    });
+
+    it('cobra la cita sin exigir el anticipo si no está pagado', function (string $estado): void {
+        [$cajero] = registroVentaCajero();
+        [$cita, $servicio, $anticipo] = registroVentaCitaConAnticipo($estado);
+
+        registroVentaRegistrar($cajero, [
+            'cita_id' => $cita->id,
+            'servicios' => [['servicio_id' => $servicio->id, 'cantidad' => 1]],
+            'pagos' => [['metodo' => 'efectivo', 'monto' => '250.00']],
+        ]);
+
+        expect(Venta::query()->count())->toBe(1)
+            ->and($anticipo->fresh()->estado)->toBe($estado);
+    })->with(['pendiente', 'reembolsado']);
+
+    it('rechaza una venta cuyo total es menor que el anticipo', function (): void {
+        [$cajero] = registroVentaCajero();
+        [$cita, , $anticipo] = registroVentaCitaConAnticipo();
+        $producto = registroVentaProducto(10, ['precio_venta' => '40.00']);
+
+        expect(fn () => registroVentaRegistrar($cajero, [
+            'cita_id' => $cita->id,
+            'productos' => [['producto_id' => $producto->id, 'cantidad' => '1']],
+            'pagos' => [['metodo' => 'anticipo', 'monto' => '40.00']],
+        ]))->toThrow(ValidationException::class, 'El total de la venta ($40.00) es menor que el anticipo pagado de la cita ($100.00). Agrega los servicios o productos cobrados para cubrir el anticipo.');
+
+        expect(registroVentaConteos())->toBe(REGISTRO_VENTA_SIN_ESCRITURAS)
+            ->and($anticipo->fresh()->estado)->toBe('pagado');
+    });
+});
+
 it('refleja en el arqueo de la caja la venta en efectivo y separa la tarjeta', function (): void {
     [$cajero, $caja] = registroVentaCajero('100.00');
     $producto = registroVentaProducto();
@@ -415,6 +499,37 @@ it('refleja en el arqueo de la caja la venta en efectivo y separa la tarjeta', f
 });
 
 describe('estado obsoleto', function (): void {
+    it('respeta las reservas vigentes y libera las vencidas para las ventas de mostrador', function (bool $vencida): void {
+        [$cajero] = registroVentaCajero();
+        $producto = registroVentaProducto(5);
+        $pedido = PedidoFactory::new()->create([
+            'reservado_hasta' => $vencida ? now()->subSecond() : now()->addMinutes(10),
+        ]);
+        $pedido->detalles()->create([
+            'producto_id' => $producto->id,
+            'cantidad' => '4.000',
+            'precio_unitario' => '80.00',
+            'total' => '320.00',
+        ]);
+
+        if ($vencida) {
+            $venta = registroVentaRegistrar($cajero, [
+                'productos' => [['producto_id' => $producto->id, 'cantidad' => '2']],
+                'pagos' => [['metodo' => 'efectivo', 'monto' => '160']],
+            ]);
+
+            expect($venta->total)->toBe('160.00');
+        } else {
+            expect(fn () => registroVentaRegistrar($cajero, [
+                'productos' => [['producto_id' => $producto->id, 'cantidad' => '2']],
+                'pagos' => [['metodo' => 'efectivo', 'monto' => '160']],
+            ]))->toThrow(ValidationException::class);
+        }
+    })->with([
+        'reserva vigente' => [false],
+        'reserva vencida' => [true],
+    ]);
+
     it('rechaza la venta si la caja se cerró por otra vía después de cargar el formulario', function (): void {
         [$cajero, $caja] = registroVentaCajero();
         $producto = registroVentaProducto();

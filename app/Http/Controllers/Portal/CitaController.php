@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarCitasRequest;
 use App\Http\Requests\Portal\ReprogramarCitaRequest;
 use App\Http\Requests\Portal\StoreCitaRequest;
 use App\Models\Cita;
@@ -10,6 +11,8 @@ use App\Models\Mascota;
 use App\Models\Profesional;
 use App\Models\Propietario;
 use App\Models\Servicio;
+use App\Services\AnticipoCitaService;
+use App\Services\BusquedaTexto;
 use App\Services\CitaService;
 use App\Services\MascotaService;
 use App\Services\PropietarioService;
@@ -21,7 +24,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CitaController extends Controller
@@ -39,12 +41,11 @@ class CitaController extends Controller
      *
      * Si llegan `fecha` y `periodo` a la vez, prevalece `fecha`.
      */
-    public function index(Request $request): View
+    public function index(FiltrarCitasRequest $request, CitaService $citaService): View
     {
-        $filters = $request->validate([
-            'fecha' => ['nullable', 'date_format:Y-m-d'],
-            'periodo' => ['nullable', Rule::in(['anteriores', 'sin_resolver'])],
-        ]);
+        $citaService->liberarRetencionesVencidas();
+
+        $filters = $request->filtros();
 
         $fecha = $filters['fecha'] ?? null;
         $periodo = $fecha === null ? ($filters['periodo'] ?? null) : null;
@@ -59,6 +60,13 @@ class CitaController extends Controller
                 'servicios:id,nombre',
             ])
             ->withExists('atenciones')
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'citas.folio',
+                'mascota' => ['mascotas.nombre', 'mascotas.codigo'],
+                'propietario' => ['propietarios.nombre', 'propietarios.apellido', 'propietarios.codigo'],
+            ], $filters['buscar']))
+            ->when($filters['estado'], fn (Builder $query, string $estado) => $query->where('citas.estado', $estado))
+            ->when($filters['profesional_id'], fn (Builder $query, int $profesionalId) => $query->where('citas.profesional_id', $profesionalId))
             ->when(
                 $fecha !== null,
                 fn (Builder $query) => $this->whereStartsOnDate($query, $fecha),
@@ -73,10 +81,13 @@ class CitaController extends Controller
             ->orderBy('inicio', $periodo === 'anteriores' ? 'desc' : 'asc')
             ->orderByDesc('urgente')
             ->orderBy('id')
-            ->paginate(15)
+            ->paginate($filters['por_pagina'])
             ->withQueryString();
 
         return view('portal.citas.index', [
+            ...$request->contextoVista(),
+            'estados' => FiltrarCitasRequest::ESTADOS,
+            'profesionales' => Profesional::query()->orderBy('nombre')->orderBy('apellido')->get(['id', 'nombre', 'apellido']),
             'citas' => $citas,
             'fecha' => $fecha ?? '',
             'periodo' => $periodo,
@@ -115,6 +126,7 @@ class CitaController extends Controller
         $propietarioSeleccionado = filter_var($propietarioId, FILTER_VALIDATE_INT) !== false
             ? Propietario::query()
                 ->activo()
+                ->sinFusionar()
                 ->whereKey((int) $propietarioId)
                 ->first(['id', 'codigo', 'nombre', 'apellido', 'telefono'])
             : null;
@@ -156,6 +168,7 @@ class CitaController extends Controller
         ) + [
             'especies' => Mascota::ESPECIES,
             'sexos' => Mascota::SEXOS,
+            'especiesCatalogo' => $mascotaService->especiesCatalogo(),
         ]);
     }
 
@@ -201,12 +214,11 @@ class CitaController extends Controller
     }
 
     /**
-     * Cancela una cita abierta (`CitaService::cancel()`, que registra
-     * `cita_cancelada`).
+     * Cancela una cita abierta y aplica la regla de reembolso del anticipo.
      */
-    public function cancel(Request $request, Cita $cita, CitaService $citaService): RedirectResponse
+    public function cancel(Request $request, Cita $cita, AnticipoCitaService $anticipoCitaService): RedirectResponse
     {
-        $citaService->cancel(
+        $anticipoCitaService->cancelarPorClinica(
             $cita,
             (int) $request->user()->getKey(),
             $request->ip(),
@@ -293,11 +305,11 @@ class CitaController extends Controller
     }
 
     /**
-     * Marca la cita como inasistencia (`CitaService::markNoShow()`).
+     * Marca la inasistencia y retiene el anticipo pagado como cargo.
      */
-    public function markNoShow(Request $request, Cita $cita, CitaService $citaService): RedirectResponse
+    public function markNoShow(Request $request, Cita $cita, AnticipoCitaService $anticipoCitaService): RedirectResponse
     {
-        $citaService->markNoShow(
+        $anticipoCitaService->marcarNoAsistio(
             $cita,
             (int) $request->user()->getKey(),
             $request->ip(),

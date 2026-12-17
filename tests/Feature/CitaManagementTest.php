@@ -201,7 +201,7 @@ class CitaManagementTest extends TestCase
 
         $this->get(route('portal.citas.create'))
             ->assertOk()
-            ->assertSee('Programar una cita')
+            ->assertSee('Agendar una cita')
             ->assertSee('datetime-local')
             ->assertSee('Urgencia (prioridad máxima)');
 

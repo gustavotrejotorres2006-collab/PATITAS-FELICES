@@ -24,9 +24,10 @@ class BladeLayoutsTest extends TestCase
             ->assertOk()
             ->assertSee('Cuidado veterinario')
             ->assertSee('Servicios')
-            ->assertSee('Portal del personal')
+            ->assertSee('Iniciar sesión')
+            ->assertDontSee('Portal del personal')
             ->assertSee('Saltar al contenido')
-            ->assertSee('plus-jakarta-sans-400-normal');
+            ->assertSee('nunito-sans-400-normal');
     }
 
     public function test_private_dashboard_renders_the_portal_layout(): void
@@ -37,6 +38,22 @@ class BladeLayoutsTest extends TestCase
             ->assertSee('Pacientes activos')
             ->assertDontSee('Cerrar sesión')
             ->assertDontSee('action="'.route('logout').'"', false);
+    }
+
+    public function test_main_layouts_initialize_the_theme_before_loading_assets_and_render_the_switch(): void
+    {
+        Vite::useHotFile(storage_path('framework/testing/hot-inexistente'));
+
+        foreach (['layouts.public', 'layouts.portal', 'layouts.cliente'] as $layout) {
+            $this->view($layout)
+                ->assertSeeInOrder([
+                    '<html lang="es" class="dark">',
+                    "localStorage.getItem('theme')",
+                    'rel="stylesheet"',
+                    'role="switch"',
+                    'aria-label="Modo oscuro"',
+                ], false);
+        }
     }
 
     public function test_authenticated_portal_shows_the_account_and_logout_in_the_sidebar_and_on_mobile(): void
@@ -60,6 +77,23 @@ class BladeLayoutsTest extends TestCase
             ->assertDontSee('Cuenta del portal');
 
         $this->assertSame(2, substr_count($html, 'action="'.route('logout').'"'));
+    }
+
+    public function test_portal_sidebar_is_collapsible_and_mobile_has_the_staff_bar_with_the_menu_instead_of_the_cart(): void
+    {
+        $usuario = User::factory()->make(['name' => 'Marta Gómez']);
+        $usuario->setRelation('role', new Role(['nombre' => 'Administrador']));
+
+        $this->actingAs($usuario)
+            ->view('portal.dashboard', $this->datosDelResumen())
+            ->assertSee('x-data="sidebarPortal"', false)
+            ->assertSee('portal-sidebar', false)
+            ->assertSee('data-etiqueta="Cerrar sesión"', false)
+            ->assertSee('x-data="menuMovil"', false)
+            ->assertSee('nav-liquido-vidrio', false)
+            ->assertSee('aria-controls="menu-movil"', false)
+            ->assertDontSee('Secciones del portal" class="flex gap-2 overflow-x-auto', false)
+            ->assertDontSee('href="'.route('cliente.carrito.index').'"', false);
     }
 
     /**

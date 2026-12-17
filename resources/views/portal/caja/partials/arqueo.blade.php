@@ -21,7 +21,7 @@
         'Otros métodos' => $arqueo['ventas_otros'] ?: null,
     ], fn (?int $valor): bool => $valor !== null);
 @endphp
-<section aria-labelledby="arqueo-titulo-{{ $caja->id }}" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm">
+<section aria-labelledby="arqueo-titulo-{{ $caja->id }}" class="tarjeta-bento min-w-0 p-5">
     <h3 id="arqueo-titulo-{{ $caja->id }}" class="font-bold text-primary">{{ $cerrada ? 'Arqueo del turno' : 'Arqueo en curso' }}</h3>
     <dl class="mt-4 flex flex-col divide-y divide-outline-variant/40 text-sm">
         @foreach ($desglose as [$concepto, $centavos, $signo])
@@ -39,7 +39,7 @@
         @php
             $diferencia = Dinero::aCentavos((string) $caja->diferencia);
         @endphp
-        <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <dl class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <div class="min-w-0 rounded-xl bg-surface-container-low p-3">
                 <dt class="text-xs text-on-surface-variant">Esperado al cierre</dt>
                 <dd class="mt-1 font-bold text-primary">{{ Dinero::formatear(Dinero::aCentavos((string) $caja->monto_esperado)) }}</dd>

@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Reprogramar cita')
-@section('portal-section', 'Atención médica')
 @section('page-heading', 'Reprogramar una cita')
 @section('meta-description', 'Cambia la fecha, la hora o el profesional de una cita de la agenda veterinaria.')
 
@@ -18,7 +17,7 @@
         $claseCampo = 'campo min-h-12 w-full px-4 py-3';
         $claseLeyenda = 'flex items-center gap-3 text-base font-bold text-primary';
         $clasePaso = 'flex min-w-0 flex-col gap-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5';
-        $claseBotonSecundario = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+        $claseBotonSecundario = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
 
         $referenciaCita = $cita->folio ?: "de {$cita->mascota->nombre} del {$cita->inicio->format('d/m/Y H:i')}";
         $profesionalSeleccionado = (string) old('profesional_id', $cita->profesional_id);
@@ -28,7 +27,7 @@
         $duracionActual = (int) $cita->servicios->sum(fn ($servicio) => (int) $servicio->pivot->duracion_minutos);
     @endphp
 
-    <div class="flex max-w-4xl flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+    <div class="tarjeta-bento flex max-w-4xl flex-col gap-6 p-5 sm:p-8">
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
                 <ul class="list-inside list-disc">
@@ -44,7 +43,7 @@
             <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Folio</dt>
-                    <dd class="font-semibold text-on-surface">{{ $cita->folio }}</dd>
+                    <dd class="min-w-0 font-semibold text-on-surface"><x-codigo :valor="$cita->folio" /></dd>
                 </div>
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Estado</dt>
@@ -151,7 +150,7 @@
                 </fieldset>
 
                 <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
+                    <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
                         Reprogramar cita
                     </button>

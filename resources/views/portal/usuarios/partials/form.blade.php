@@ -33,7 +33,7 @@
                     <dd class="text-on-surface">{{ $rolActual !== '' ? $rolActual : 'Sin rol' }}</dd>
                 </div>
             </dl>
-            <a href="{{ route('portal.profesionales.edit', $usuario->profesional) }}" class="inline-flex min-h-10 w-fit items-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container">
+            <a href="{{ route('portal.profesionales.edit', $usuario->profesional) }}" class="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                 Editar ficha del profesional
             </a>

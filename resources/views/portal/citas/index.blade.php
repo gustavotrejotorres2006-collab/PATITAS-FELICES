@@ -1,12 +1,11 @@
 @extends('layouts.portal')
 
 @section('title', 'Agenda de citas')
-@section('portal-section', 'Atención médica')
 @section('page-heading', 'Agenda de citas')
 @section('meta-description', 'Consulta, programa y administra las citas de la clínica veterinaria.')
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
         <span>Nueva cita</span>
     </a>
@@ -45,7 +44,7 @@
                             <a href="{{ $urlPeriodo }}"
                                 @if ($periodoActivo === $opcionPeriodo) aria-current="page" @endif
                                 @class([
-                                    'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
+                                    'inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
                                     'bg-primary-container text-on-primary' => $periodoActivo === $opcionPeriodo,
                                     'text-primary hover:bg-surface-container-low' => $periodoActivo !== $opcionPeriodo,
                                 ])>
@@ -55,22 +54,27 @@
                     @endforeach
                 </ul>
             </nav>
-            <form method="GET" action="{{ route('portal.citas.index') }}" class="flex flex-wrap items-end gap-3">
-                <div class="flex flex-col gap-2">
-                    <label for="fecha" class="text-sm font-semibold text-primary">Filtrar por fecha</label>
-                    <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="campo min-h-11 px-3 text-sm">
-                </div>
-                <button type="submit" class="min-h-11 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                    Aplicar
-                </button>
-                @if ($fecha !== '')
-                    <a href="{{ route('portal.citas.index') }}" class="min-h-11 content-center rounded-lg px-3 text-sm font-semibold text-secondary underline">Quitar filtro</a>
-                @endif
-            </form>
         </div>
     </section>
 
-    <section aria-label="Citas programadas" class="mt-6 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+    <x-buscador :accion="route('portal.citas.index')" id="citas" etiqueta="Buscar citas" placeholder="Folio, mascota o propietario" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$fecha !== '' || count($chips ?? []) > 0" class="mt-4">
+        @if (in_array($periodoActivo, ['anteriores', 'sin_resolver'], true))
+            <x-slot:conservar>
+                <input type="hidden" name="periodo" value="{{ $periodoActivo }}">
+            </x-slot:conservar>
+        @endif
+        <x-slot:filtros>
+            @if (isset($estados, $profesionales))
+                <x-filtro-select campo="estado" etiqueta="Estado" :opciones="collect($estados)->mapWithKeys(fn (string $estado): array => [$estado => str($estado)->replace('_', ' ')->ucfirst()->toString()])" />
+                <x-filtro-select campo="profesional_id" etiqueta="Profesional" :opciones="$profesionales->mapWithKeys(fn ($profesional): array => [$profesional->id => trim($profesional->nombre.' '.$profesional->apellido)])" />
+            @endif
+            <x-campo-filtro para="fecha" etiqueta="Fecha">
+                <input id="fecha" name="fecha" type="date" value="{{ $fecha }}" class="campo min-h-12 w-full bg-surface-container-lowest px-4 py-3">
+            </x-campo-filtro>
+        </x-slot:filtros>
+    </x-buscador>
+
+    <section aria-label="Citas programadas" class="tarjeta-bento mt-6 overflow-hidden">
         @if ($citas->isEmpty())
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>

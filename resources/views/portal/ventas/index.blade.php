@@ -1,19 +1,18 @@
 @extends('layouts.portal')
 
 @section('title', 'Ventas')
-@section('portal-section', 'Ventas')
 @section('page-heading', 'Ventas')
 
 @section('portal-header-actions')
     @if (auth()->user()->esAdministrador())
-        <a href="{{ route('portal.ventas.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+        <a href="{{ route('portal.ventas.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
             <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
             Reportes
         </a>
     @endif
-    <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-        Registrar venta
+        Cobrar una venta
     </a>
 @endsection
 
@@ -31,36 +30,33 @@
             <p class="mt-1 text-on-surface-variant">Consulta las ventas por fecha y abre cada una para ver sus líneas, lotes y pagos.</p>
         </div>
 
-        <form method="GET" action="{{ route('portal.ventas.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 {{ $esAdministrador ? 'lg:grid-cols-[2fr_1fr_1fr_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]' }} lg:items-end">
-            @if ($esAdministrador)
-                <div class="flex min-w-0 flex-col gap-2">
-                    <label for="filtro-usuario" class="text-sm font-semibold text-primary">Usuario</label>
-                    <select id="filtro-usuario" name="usuario_id" class="{{ $claseFiltro }}">
-                        <option value="">Todos los usuarios</option>
-                        @foreach ($usuarios as $usuario)
-                            <option value="{{ $usuario->id }}" @selected($usuarioId === $usuario->id)>{{ $usuario->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            @endif
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="desde" class="text-sm font-semibold text-primary">Desde</label>
-                <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
-            </div>
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
-                <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
-            </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Filtrar
-            </button>
-            @if ($hayFiltros)
-                <a href="{{ route('portal.ventas.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.ventas.index')" id="ventas" etiqueta="Buscar ventas" placeholder="Folio, cliente o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$ventas->total()">
+            <x-slot:filtros>
+                @foreach (['estado' => ['Estado', $estados ?? []], 'canal' => ['Canal', $canales ?? []]] as $campo => [$titulo, $valores])
+                    @if ($valores)
+                        <x-filtro-select :campo="$campo" :etiqueta="$titulo" :opciones="collect($valores)->mapWithKeys(fn (string $valor): array => [$valor => str($valor)->replace('_', ' ')->ucfirst()->toString()])" />
+                    @endif
+                @endforeach
+                @if ($esAdministrador)
+                    <x-campo-filtro para="filtro-usuario" etiqueta="Usuario">
+                        <select id="filtro-usuario" name="usuario_id" class="{{ $claseFiltro }}">
+                            <option value="">Todos los usuarios</option>
+                            @foreach ($usuarios as $usuario)
+                                <option value="{{ $usuario->id }}" @selected($usuarioId === $usuario->id)>{{ $usuario->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-campo-filtro>
+                @endif
+                <x-campo-filtro para="desde" etiqueta="Desde">
+                    <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+                <x-campo-filtro para="hasta" etiqueta="Hasta">
+                    <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+            </x-slot:filtros>
+        </x-buscador>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($ventas->isEmpty())
                 <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay ventas con esos filtros.' : 'Aún no hay ventas registradas.' }}</p>
             @else
@@ -81,7 +77,7 @@
                             @foreach ($ventas as $venta)
                                 <tr>
                                     <td class="px-5 py-3 whitespace-nowrap text-on-surface-variant">{{ $venta->fecha?->format('d/m/Y H:i') }}</td>
-                                    <td class="px-5 py-3 font-semibold break-all text-on-surface">{{ $venta->folio }}</td>
+                                    <td class="px-5 py-3 font-semibold text-on-surface"><x-codigo :valor="$venta->folio" class="w-44" /></td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $venta->propietario ? trim($venta->propietario->nombre.' '.$venta->propietario->apellido) : 'Mostrador' }}</td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $venta->usuario?->name ?? '—' }}</td>
                                     <td class="px-5 py-3 text-right text-on-surface-variant">{{ $venta->detalles_count }}</td>
@@ -92,7 +88,7 @@
                                         @endif
                                     </td>
                                     <td class="px-5 py-3 text-right">
-                                        <a href="{{ route('portal.ventas.show', $venta) }}" class="inline-flex min-h-10 items-center rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la venta {{ $venta->folio }}">Ver</a>
+                                        <a href="{{ route('portal.ventas.show', $venta) }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la venta {{ $venta->folio }}">Ver</a>
                                     </td>
                                 </tr>
                             @endforeach

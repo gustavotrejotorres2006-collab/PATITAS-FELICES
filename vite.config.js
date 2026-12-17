@@ -6,11 +6,11 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/sitio-publico.js'],
+            input: ['resources/css/app.css', 'resources/js/sitio-publico.js', 'resources/js/theme.js'],
             refresh: true,
             fonts: [
-                bunny('Plus Jakarta Sans', {
-                    alias: 'plus-jakarta-sans',
+                bunny('Nunito Sans', {
+                    alias: 'nunito-sans',
                     weights: [400, 500, 600, 700],
                 }),
             ],

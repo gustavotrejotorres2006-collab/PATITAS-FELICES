@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Editar profesional')
-@section('portal-section', 'Equipo')
 @section('page-heading', 'Editar profesional')
 
 @section('breadcrumbs')
@@ -22,7 +21,7 @@
             <h2 class="text-2xl font-bold text-primary">Editar perfil y horario</h2>
             <p class="mt-1 text-on-surface-variant">Los días desactivados no estarán disponibles para agendar citas.</p>
         </div>
-        <form method="POST" action="{{ route('portal.profesionales.update', $profesional) }}" class="flex flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.profesionales.update', $profesional) }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-7">
             @csrf
             @method('PUT')
             @include('portal.profesionales.partials.form')
@@ -68,7 +67,7 @@
             </fieldset>
 
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.profesionales.show', $profesional) }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <a href="{{ route('portal.profesionales.show', $profesional) }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                 <x-boton class="justify-center gap-2">Guardar cambios</x-boton>
             </div>
         </form>

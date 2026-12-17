@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Expedientes clínicos')
-@section('portal-section', 'Módulo médico')
 @section('page-heading', 'Expedientes clínicos')
 @section('meta-description', 'Busca y consulta los expedientes clínicos de las atenciones que registraste.')
 
@@ -64,22 +63,22 @@
                 <input id="filtro-hasta" name="hasta" type="date" value="{{ $filtros['hasta']?->format('Y-m-d') }}" class="{{ $claseFiltro }}">
             </div>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <button type="submit" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+                <button type="submit" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                     <span class="material-symbols-outlined" aria-hidden="true">search</span>
                     Buscar
                 </button>
                 @if ($hayFiltros)
-                    <a href="{{ route('portal.atenciones.expedientes') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                    <a href="{{ route('portal.atenciones.expedientes') }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
                 @endif
             </div>
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento overflow-hidden">
             @forelse ($atenciones as $atencion)
                 <article class="flex flex-col gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex flex-col gap-1">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">{{ $atencion->folio }} · Cita {{ $atencion->cita?->folio ?? 'sin cita' }}</p>
-                        <h3 class="font-bold text-primary">{{ $atencion->mascota->nombre }} <span class="font-normal text-on-surface-variant">({{ $atencion->mascota->codigo }})</span></h3>
+                        <p class="text-sm text-on-surface-variant"><x-codigo :valor="$atencion->folio" /> · Cita @if ($atencion->cita)<x-codigo :valor="$atencion->cita->folio" />@else sin cita @endif</p>
+                        <h3 class="font-bold text-primary">{{ $atencion->mascota->nombre }} <x-codigo :valor="$atencion->mascota->codigo" chip class="ml-1 align-middle font-normal" /></h3>
                         <p class="text-sm text-on-surface-variant">
                             {{ ucfirst($atencion->mascota->especie) }} ·
                             {{ $atencion->propietario ? trim($atencion->propietario->nombre.' '.$atencion->propietario->apellido) : 'Sin propietario' }}
@@ -92,7 +91,7 @@
                         @else
                             <span class="inline-flex rounded-full bg-secondary-container px-2.5 py-1 text-xs font-semibold text-on-secondary-container">Abierta</span>
                         @endif
-                        <a href="{{ route('portal.atenciones.show', $atencion) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.atenciones.show', $atencion) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             Ver expediente
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                         </a>

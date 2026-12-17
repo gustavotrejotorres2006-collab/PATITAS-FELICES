@@ -17,7 +17,6 @@ use App\Models\Propietario;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\VinculacionPropietario;
-use App\Services\AuthService;
 use App\Services\VinculacionPropietarioService;
 use Database\Factories\MascotaFactory;
 use Database\Factories\PropietarioFactory;
@@ -349,7 +348,7 @@ describe('cuentas y fichas', function (): void {
         'cuenta inactiva' => [fn (): User => UserFactory::new()->conRol('Propietario')->inactivo()->create(['email' => 'cuenta@example.com'])],
         'rol Propietario inactivo' => [fn (): User => UserFactory::new()->create([
             'email' => 'cuenta@example.com',
-            'role_id' => Role::query()->create(['nombre' => 'Propietario', 'activo' => false])->id,
+            'role_id' => Role::query()->updateOrCreate(['nombre' => 'Propietario'], ['activo' => false])->id,
         ])],
     ]);
 
@@ -409,6 +408,35 @@ describe('cuentas y fichas', function (): void {
             ->assertSee('name="user_id" value="'.$candidata->id.'"', false)
             ->assertSee('name="user_id" value="'.$candidataMayusculas->id.'"', false)
             ->assertDontSee(route('portal.vinculaciones.revertir', 1));
+    });
+});
+
+describe('fichas fusionadas', function (): void {
+    it('rechaza vincular una ficha fusionada aunque conserve el estado activo', function (): void {
+        $conservada = PropietarioFactory::new()->create();
+        $fusionada = PropietarioFactory::new()->create([
+            'email' => 'fusionada@example.com',
+            'fusionado_en_id' => $conservada->id,
+            'fusionado_at' => now(),
+        ]);
+        $cuenta = vinculacionCuentaCliente(['email' => 'fusionada@example.com']);
+
+        $this->actingAs($this->administrador)
+            ->post(route('portal.propietarios.vinculaciones.store', $fusionada), vinculacionDatosCorreo($cuenta))
+            ->assertSessionHasErrors(['propietario' => 'La ficha se fusionó en otra; no se puede vincular.']);
+
+        expect(fn () => app(VinculacionPropietarioService::class)->vincular(
+            $fusionada,
+            $cuenta,
+            VinculacionPropietario::METODO_PRESENCIAL,
+            'INE terminación 1234',
+            $this->administrador,
+            null,
+            null,
+        ))->toThrow(ValidationException::class, 'La ficha se fusionó en otra; no se puede vincular.');
+
+        vinculacionAfirmarSinCambios($fusionada);
+        expect(VinculacionPropietario::query()->exists())->toBeFalse();
     });
 });
 
@@ -540,14 +568,14 @@ describe('asignación masiva de la cuenta', function (): void {
 });
 
 describe('inicio de sesión de cuentas cliente', function (): void {
-    it('informa que la cuenta de cliente no tiene acceso tras validar la contraseña', function (): void {
+    it('inicia la sesión de la cuenta de cliente con contraseña y la lleva a mi-cuenta', function (): void {
         $cuenta = vinculacionCuentaCliente();
 
         $this->post(route('login.store'), ['email' => $cuenta->email, 'password' => 'password'])
-            ->assertSessionHasErrors(['email' => AuthService::MENSAJE_CUENTA_CLIENTE]);
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('cliente.inicio'));
 
-        expect(AuthService::MENSAJE_CUENTA_CLIENTE)->toBe('Tu cuenta de cliente todavía no tiene acceso a este portal.');
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($cuenta);
     });
 
     it('devuelve el mensaje genérico sin revelar que es una cuenta de cliente', function (Closure $crearCuenta, string $contrasena): void {
@@ -560,7 +588,7 @@ describe('inicio de sesión de cuentas cliente', function (): void {
     })->with([
         'contraseña incorrecta' => [fn (): User => vinculacionCuentaCliente(), 'incorrecta'],
         'rol Propietario inactivo' => [fn (): User => UserFactory::new()->create([
-            'role_id' => Role::query()->create(['nombre' => 'Propietario', 'activo' => false])->id,
+            'role_id' => Role::query()->updateOrCreate(['nombre' => 'Propietario'], ['activo' => false])->id,
         ]), 'password'],
     ]);
 });

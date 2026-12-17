@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Propietarios')
-@section('portal-section', 'Directorio')
 @section('page-heading', 'Propietarios')
 @section('breadcrumbs')
     <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-on-surface-variant">
@@ -12,7 +11,7 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.propietarios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.propietarios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
         Nuevo propietario
     </a>
@@ -25,19 +24,15 @@
             <p class="text-on-surface-variant">{{ ($puedeEditar ?? false) ? 'Busca y administra los datos de contacto de tus clientes.' : 'Busca o registra clientes y consulta sus mascotas.' }}</p>
         </div>
 
-        <form method="GET" action="{{ route('portal.propietarios.index') }}" role="search" class="flex flex-col gap-3 sm:flex-row">
-            <label for="buscar" class="sr-only">Buscar propietarios</label>
-            <input id="buscar" name="buscar" type="search" value="{{ $search }}" maxlength="100" placeholder="Nombre, correo, teléfono o código" class="campo min-h-12 flex-1 bg-surface-container-lowest px-4 py-3">
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Buscar
-            </button>
-            @if ($search !== '')
-                <a href="{{ route('portal.propietarios.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary hover:bg-surface-container-low">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.propietarios.index')" id="propietarios" etiqueta="Buscar propietarios" placeholder="Nombre, correo, teléfono o código" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$propietarios->total()">
+            <x-slot:filtros>
+                @isset($ordenes)
+                    <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                @endisset
+            </x-slot:filtros>
+        </x-buscador>
 
-        <div class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento overflow-hidden">
             <div class="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] gap-4 border-b border-outline-variant/50 bg-surface-container-low px-5 py-3 text-xs font-bold uppercase tracking-wide text-on-surface-variant md:grid">
                 <span>Propietario</span>
                 <span>Contacto</span>
@@ -47,9 +42,9 @@
 
             @forelse ($propietarios as $propietario)
                 <article class="grid gap-3 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] md:items-center md:gap-4">
-                    <div class="flex flex-col gap-1">
-                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="font-bold text-primary hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
-                        <span class="text-xs text-on-surface-variant">{{ $propietario->codigo }}</span>
+                    <div class="flex min-w-0 flex-col gap-1">
+                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="break-words font-bold text-primary hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
+                        <x-codigo :valor="$propietario->codigo" class="text-xs text-on-surface-variant" />
                     </div>
                     <div class="flex flex-col gap-1 text-sm text-on-surface-variant">
                         <span>{{ $propietario->telefono ?: 'Sin teléfono' }}</span>
@@ -57,12 +52,12 @@
                     </div>
                     <p class="text-sm text-on-surface-variant">{{ $propietario->mascotas_count }} {{ $propietario->mascotas_count === 1 ? 'mascota' : 'mascotas' }}</p>
                     @if ($puedeEditar ?? false)
-                        <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                             Editar
                         </a>
                     @else
-                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                        <a href="{{ route('portal.propietarios.show', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                             Ver ficha
                         </a>

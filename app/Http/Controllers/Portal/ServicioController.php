@@ -3,16 +3,15 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarServiciosRequest;
 use App\Http\Requests\Portal\ServicioRequest;
 use App\Models\CategoriaServicio;
-use App\Models\Propietario;
 use App\Models\Servicio;
+use App\Services\BusquedaTexto;
 use App\Services\ServicioService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -29,41 +28,39 @@ class ServicioController extends Controller
     public function __construct(private ServicioService $servicioService) {}
 
     /**
-     * Listado paginado con búsqueda literal por código o nombre y filtros por
-     * categoría y estado. Muestra en cuántas citas se usó cada servicio.
+     * Catálogo de servicios con búsqueda por código o nombre, filtros por
+     * categoría y estado, orden (nombre, precio, recientes) y paginación.
      */
-    public function index(Request $request): View
+    public function index(FiltrarServiciosRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-            'categoria_id' => ['nullable', 'integer'],
-            'estado' => ['nullable', Rule::in(self::ESTADOS)],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
-        $categoriaId = isset($filters['categoria_id']) ? (int) $filters['categoria_id'] : null;
-        $estado = $filters['estado'] ?? 'todos';
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
+        $categoriaId = $filtros['categoria_id'];
+        $estado = $filtros['estado'] ?? 'todos';
 
         $servicios = Servicio::query()
             ->with('categoria:id,nombre')
             ->withCount('detallesCita')
-            ->when($search !== '', function (Builder $query) use ($search): void {
-                $patron = '%'.Propietario::escaparLike($search).'%';
-
-                $query->where(fn (Builder $query) => $query
-                    ->whereRaw('servicios.codigo LIKE ? ESCAPE ?', [$patron, '\\'])
-                    ->orWhereRaw('servicios.nombre LIKE ? ESCAPE ?', [$patron, '\\']));
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, ['servicios.codigo', 'servicios.nombre'], $search))
+            ->when($categoriaId !== null, fn (Builder $query) => $query->where('servicios.categoria_id', $categoriaId))
+            ->when($estado === 'activos', fn (Builder $query) => $query->where('servicios.activo', true))
+            ->when($estado === 'inactivos', fn (Builder $query) => $query->where('servicios.activo', false))
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'precio_asc' => $query->orderBy('servicios.precio'),
+                'precio_desc' => $query->orderByDesc('servicios.precio'),
+                'recientes' => $query->orderByDesc('servicios.created_at'),
+                default => $query->orderBy('servicios.nombre'),
             })
-            ->when($categoriaId !== null, fn (Builder $query) => $query->where('categoria_id', $categoriaId))
-            ->when($estado === 'activos', fn (Builder $query) => $query->where('activo', true))
-            ->when($estado === 'inactivos', fn (Builder $query) => $query->where('activo', false))
-            ->orderBy('nombre')
-            ->orderBy('id')
-            ->paginate(15)
+            ->orderBy('servicios.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
         $categorias = CategoriaServicio::query()->orderBy('nombre')->get(['id', 'nombre']);
 
-        return view('portal.servicios.index', compact('servicios', 'categorias', 'search', 'categoriaId', 'estado'));
+        return view('portal.servicios.index', [
+            ...$request->contextoVista(),
+            ...compact('servicios', 'categorias', 'search', 'categoriaId', 'estado'),
+        ]);
     }
 
     public function create(): View

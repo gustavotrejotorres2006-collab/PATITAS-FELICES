@@ -29,6 +29,7 @@ class CompraController extends Controller
         $filtros = $request->filtros();
 
         return view('portal.inventario.compras.index', [
+            ...$request->contextoVista(),
             'compras' => $this->compraService->listar($filtros),
             'proveedores' => Proveedor::withTrashed()->orderBy('nombre')->get(['id', 'nombre', 'estado', 'deleted_at']),
             'proveedorId' => $filtros['proveedor_id'],

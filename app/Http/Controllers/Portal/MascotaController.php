@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarMascotasRequest;
 use App\Http\Requests\Portal\MascotaRequest;
+use App\Models\Especie;
 use App\Models\Mascota;
 use App\Models\Propietario;
+use App\Models\Raza;
+use App\Services\BusquedaTexto;
 use App\Services\MascotaService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,68 +21,111 @@ class MascotaController extends Controller
 {
     public function __construct(private MascotaService $mascotaService) {}
 
-    public function index(Request $request): View
+    /**
+     * Listado de mascotas sin fusionar con búsqueda (código, nombre, especie,
+     * raza o propietario activo), filtros por especie, raza y sexo, orden y
+     * paginación. Recibe además el contexto común de listados (`contextoVista()`).
+     */
+    public function index(FiltrarMascotasRequest $request): View
     {
-        $filters = $request->validate([
-            'buscar' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['buscar'] ?? '');
+        $filtros = $request->filtros();
+        $search = $filtros['buscar'];
 
         $mascotas = Mascota::query()
+            ->sinFusionar()
             ->with([
                 'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
             ])
-            ->when($search !== '', function (Builder $query) use ($search): void {
-                $patron = '%'.Propietario::escaparLike($search).'%';
-
-                $query->where(function (Builder $query) use ($patron): void {
-                    foreach (['codigo', 'nombre', 'especie', 'microchip'] as $columna) {
-                        $query->orWhereRaw("mascotas.{$columna} LIKE ? ESCAPE ?", [$patron, '\\']);
-                    }
-
-                    $query->orWhereHas('propietarios', function (Builder $query) use ($patron): void {
-                        $query->where('mascota_propietario.estado', 'activo')
-                            ->where(function (Builder $query) use ($patron): void {
-                                $query->whereRaw('propietarios.nombre LIKE ? ESCAPE ?', [$patron, '\\'])
-                                    ->orWhereRaw('propietarios.apellido LIKE ? ESCAPE ?', [$patron, '\\']);
-                            });
-                    });
-                });
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'mascotas.codigo',
+                'mascotas.nombre',
+                'mascotas.especie',
+                'mascotas.raza',
+                'propietarios' => [
+                    '__restriccion' => fn (Builder $relacion) => $relacion->where('mascota_propietario.estado', 'activo'),
+                    'propietarios.nombre',
+                    'propietarios.apellido',
+                ],
+            ], $search))
+            ->when($filtros['especie'], fn (Builder $query, string $especie) => $query->where('mascotas.especie', $especie))
+            ->when($filtros['raza'], fn (Builder $query, string $raza) => BusquedaTexto::aplicar($query, ['mascotas.raza'], $raza))
+            ->when($filtros['sexo'], fn (Builder $query, string $sexo) => $query->where('mascotas.sexo', $sexo))
+            ->tap(fn (Builder $query) => match ($filtros['orden']) {
+                'nombre_desc' => $query->orderByDesc('mascotas.nombre'),
+                'recientes' => $query->orderByDesc('mascotas.created_at'),
+                'codigo' => $query->orderBy('mascotas.codigo'),
+                default => $query->orderBy('mascotas.nombre'),
             })
-            ->orderBy('nombre')
-            ->paginate(15)
+            ->orderBy('mascotas.id')
+            ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
-        $puedeEditar = $this->puedeEditar($request);
-
-        return view('portal.mascotas.index', compact('mascotas', 'search', 'puedeEditar'));
+        return view('portal.mascotas.index', [
+            ...$request->contextoVista(),
+            'mascotas' => $mascotas,
+            'search' => $search,
+            'puedeEditar' => $this->puedeEditar($request),
+            'especies' => Especie::query()->activas()->ordenadas()->pluck('nombre', 'clave')->all(),
+            'razas' => $filtros['especie'] === null ? [] : Raza::query()
+                ->activas()
+                ->ordenadas()
+                ->whereHas('especie', fn (Builder $especie) => $especie->where('clave', $filtros['especie']))
+                ->pluck('nombre', 'nombre')
+                ->all(),
+            'sexos' => Mascota::SEXOS,
+        ]);
     }
 
     /**
      * Ficha de la mascota con su cartilla (vacunaciones y alergias activas,
      * `Mascota::cargarCartilla()`); no muestra atenciones ni notas clínicas.
      * El detalle clínico de la cartilla (reacción y observaciones de alergias,
-     * lote de vacunas) solo se muestra con `$verDetalleClinico`.
+     * lote de vacunas) solo se muestra con `$verDetalleClinico`. Una mascota
+     * ya fusionada redirige a la ficha de la conservada.
      */
-    public function show(Request $request, Mascota $mascota): View
+    public function show(Request $request, Mascota $mascota): View|RedirectResponse
     {
+        if ($mascota->estaFusionada()) {
+            $conservada = Mascota::withTrashed()->find($mascota->fusionado_en_id, ['id', 'codigo', 'nombre']);
+            $nombre = $conservada === null ? 'otra mascota' : "{$conservada->codigo} · {$conservada->nombre}";
+
+            return redirect()
+                ->route('portal.mascotas.show', $mascota->fusionado_en_id)
+                ->with('success', "Este registro se fusionó en {$nombre}.");
+        }
+
         $mascota->load([
             'propietarios' => fn (BelongsToMany $query) => $query->wherePivot('estado', 'activo'),
+            'validador:id,name',
         ]);
         $mascota->cargarCartilla();
         $puedeEditar = $this->puedeEditar($request);
         $verDetalleClinico = $this->verDetalleClinico($request);
+        $puedeValidar = $this->puedeValidar($request);
 
-        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico'));
+        return view('portal.mascotas.show', compact('mascota', 'puedeEditar', 'verDetalleClinico', 'puedeValidar'));
     }
 
+    /**
+     * Formulario de edición; 404 si la mascota ya fue fusionada.
+     */
     public function edit(Mascota $mascota): View
     {
-        return view('portal.mascotas.edit', compact('mascota'));
+        abort_if($mascota->estaFusionada(), 404);
+
+        return view('portal.mascotas.edit', [
+            'mascota' => $mascota,
+            'especiesCatalogo' => $this->mascotaService->especiesCatalogo(),
+        ]);
     }
 
+    /**
+     * Actualiza los datos de la mascota; 404 si ya fue fusionada.
+     */
     public function update(MascotaRequest $request, Mascota $mascota): RedirectResponse
     {
+        abort_if($mascota->estaFusionada(), 404);
+
         $this->mascotaService->update(
             $mascota,
             $request->datosMascota(),
@@ -92,11 +139,39 @@ class MascotaController extends Controller
             ->with('success', 'Los datos de la mascota se actualizaron correctamente.');
     }
 
+    /**
+     * Marca como validada una mascota registrada por el cliente desde su
+     * portal (Administrador y Recepcionista); 404 si ya fue fusionada. Las
+     * mascotas registradas por la clínica no requieren validación.
+     */
+    public function validar(Request $request, Mascota $mascota): RedirectResponse
+    {
+        abort_if($mascota->estaFusionada(), 404);
+
+        $validada = $this->mascotaService->validar(
+            $mascota,
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return redirect()
+            ->route('portal.mascotas.show', $mascota)
+            ->with('success', match (true) {
+                $validada => 'La mascota quedó validada.',
+                $mascota->origen !== Mascota::ORIGEN_PORTAL => 'La mascota la registró la clínica; no requiere validación.',
+                default => 'La mascota ya estaba validada.',
+            });
+    }
+
     public function create(Propietario $propietario): View
     {
         abort_if($propietario->estado !== 'activo', 404);
 
-        return view('portal.mascotas.create', compact('propietario'));
+        return view('portal.mascotas.create', [
+            'propietario' => $propietario,
+            'especiesCatalogo' => $this->mascotaService->especiesCatalogo(),
+        ]);
     }
 
     /**
@@ -132,6 +207,19 @@ class MascotaController extends Controller
     private function puedeEditar(Request $request): bool
     {
         return $request->user()?->esAdministrador() ?? false;
+    }
+
+    /**
+     * Indica si el usuario autenticado puede validar mascotas registradas sin
+     * validar: Administrador y Recepcionista (los roles de la ruta
+     * `portal.mascotas.validar`).
+     */
+    private function puedeValidar(Request $request): bool
+    {
+        $usuario = $request->user();
+
+        return $usuario !== null
+            && ($usuario->esAdministrador() || strtolower($usuario->role?->nombre ?? '') === 'recepcionista');
     }
 
     /**

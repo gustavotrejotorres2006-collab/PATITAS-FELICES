@@ -153,7 +153,7 @@ it('agenda una cita bloqueando profesional y mascota antes de leer', function ()
         $usuarioId,
     ));
 
-    bloqueoLecturaEsperarCandados($sentencias, ['profesionales', 'mascotas']);
+    bloqueoLecturaEsperarCandados($sentencias, ['citas', 'profesionales', 'mascotas']);
 });
 
 it('registra una cita con propietario y mascota existentes bloqueando profesional y mascota antes de leer', function (): void {

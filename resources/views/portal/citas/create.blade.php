@@ -1,8 +1,7 @@
 @extends('layouts.portal')
 
 @section('title', 'Nueva cita')
-@section('portal-section', 'Atención médica')
-@section('page-heading', 'Programar una cita')
+@section('page-heading', 'Agendar una cita')
 @section('meta-description', 'Registra una cita en la agenda veterinaria.')
 
 @section('breadcrumbs')
@@ -69,7 +68,7 @@
             ? ($nombreMascotaNueva !== '' ? "{$nombreMascotaNueva} (mascota nueva)" : 'Mascota nueva (sin nombre)')
             : ($mascotasDelPropietario->firstWhere('id', (int) old('mascota_id'))?->nombre ?? 'Sin seleccionar');
 
-        $claseBotonSecundario = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+        $claseBotonSecundario = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
         $claseOpcionModo = 'flex min-h-12 items-start gap-3 rounded-lg border border-outline-variant/50 px-3 py-3 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:ring-2 has-focus-visible:ring-secondary/40';
         $resumenProfesional = $profesionales->firstWhere('id', (int) old('profesional_id'));
         $resumenServicios = $servicios->filter(fn ($servicio): bool => in_array((string) $servicio->id, $serviciosSeleccionados, true));
@@ -78,7 +77,7 @@
             : null;
     @endphp
 
-    <div class="flex max-w-4xl flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+    <div class="tarjeta-bento flex max-w-4xl flex-col gap-6 p-5 sm:p-8">
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
                 <ul class="list-inside list-disc">
@@ -133,7 +132,7 @@
                             aria-controls="resultados-propietario"
                             class="{{ $claseCampo }} sm:flex-1"
                         >
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-secondary-container px-5 py-2 text-sm font-semibold text-on-secondary-container transition-colors hover:bg-secondary hover:text-on-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-secondary-container px-5 py-2 text-sm font-semibold text-on-secondary-container transition-colors hover:bg-secondary hover:text-on-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
                             Buscar
                         </button>
@@ -302,7 +301,7 @@
                 <p id="ayuda-servicios" class="text-sm leading-5 text-on-surface-variant">El horario se calcula con la duración de los servicios. Cirugía requiere 90 minutos de separación; los demás servicios, 30 minutos.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @forelse ($servicios as $servicio)
-                        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-focus-visible:ring-2 has-focus-visible:ring-secondary/40">
+                        <label class="flex min-h-12 items-center gap-3 rounded-full border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low has-checked:border-primary has-checked:bg-surface-container-low has-focus-visible:ring-2 has-focus-visible:ring-secondary/40">
                             <input type="checkbox" name="servicios[]" value="{{ $servicio->id }}" data-nombre="{{ $servicio->nombre }}" @checked(in_array((string) $servicio->id, $serviciosSeleccionados, true)) class="size-4 accent-primary">
                             <span class="min-w-0 flex-1">
                                 <span class="block font-semibold">{{ $servicio->nombre }}</span>
@@ -377,7 +376,7 @@
                     <span><span class="sr-only">Paso 6: </span>Motivo, observaciones y urgencia</span>
                 </legend>
 
-                <label class="flex min-h-12 items-center gap-3 rounded-lg bg-error-container/50 px-4 py-3 text-sm font-semibold text-on-error-container has-focus-visible:ring-2 has-focus-visible:ring-error/40">
+                <label class="flex min-h-12 items-center gap-3 rounded-full bg-error-container/50 px-4 py-3 text-sm font-semibold text-on-error-container has-focus-visible:ring-2 has-focus-visible:ring-error/40">
                     <input type="checkbox" id="urgente" name="urgente" value="1" @checked(old('urgente')) @error('urgente') aria-invalid="true" aria-describedby="urgente-error" @enderror class="size-4 accent-error">
                     Urgencia (prioridad máxima)
                 </label>
@@ -434,7 +433,7 @@
                 </dl>
 
                 <div class="flex flex-wrap gap-3 border-t border-outline-variant/40 pt-4">
-                    <button id="confirmar-cita" type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
+                    <button id="confirmar-cita" type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
                         <span data-texto-boton>Confirmar cita</span>
                     </button>

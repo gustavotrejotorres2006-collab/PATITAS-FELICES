@@ -1,7 +1,8 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Detalle de compra')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Detalle de compra')
 
 @section('breadcrumbs')
@@ -23,21 +24,21 @@
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Proveedor</dt>
                 <dd class="mt-1 font-bold break-words text-primary">{{ $compra->proveedor?->nombre ?? 'Sin proveedor' }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Folio del proveedor</dt>
                 <dd class="mt-1 font-bold break-words text-primary">{{ $compra->folio_proveedor ?? '—' }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Líneas</dt>
                 <dd class="mt-1 font-bold text-primary">{{ $compra->detalles->count() }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Total</dt>
-                <dd class="mt-1 text-xl font-bold text-primary">${{ number_format((float) $compra->total, 2) }}</dd>
+                <dd class="mt-1 text-xl font-bold text-primary">{{ FormatoNumero::moneda((float) $compra->total) }}</dd>
             </div>
         </dl>
 
@@ -45,7 +46,7 @@
             <p class="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 text-sm break-words text-on-surface-variant">{{ $compra->observaciones }}</p>
         @endif
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[48rem] border-collapse text-left text-sm">
                     <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
@@ -65,9 +66,9 @@
                                     <p class="font-semibold break-words text-on-surface">{{ $detalle->producto?->nombre ?? 'Producto eliminado' }}</p>
                                     <p class="mt-1 text-xs text-on-surface-variant">{{ $detalle->producto?->codigo }}</p>
                                 </td>
-                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ number_format((float) $detalle->cantidad, 3) }} {{ $detalle->producto?->unidad_base }}</td>
-                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface-variant">${{ number_format((float) $detalle->costo_unitario, 4) }}</td>
-                                <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">${{ number_format((float) $detalle->subtotal, 2) }}</td>
+                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface">{{ FormatoNumero::cantidad((float) $detalle->cantidad) }} {{ $detalle->producto?->unidad_base }}</td>
+                                <td class="px-5 py-3 text-right whitespace-nowrap text-on-surface-variant">{{ FormatoNumero::moneda((float) $detalle->costo_unitario, 4) }}</td>
+                                <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ FormatoNumero::moneda((float) $detalle->subtotal) }}</td>
                                 <td class="px-5 py-3 break-words text-on-surface-variant">{{ $detalle->lote?->numero_lote ?? '—' }}</td>
                                 <td class="px-5 py-3 whitespace-nowrap text-on-surface-variant">{{ $detalle->lote?->fecha_caducidad?->format('d/m/Y') ?? '—' }}</td>
                             </tr>

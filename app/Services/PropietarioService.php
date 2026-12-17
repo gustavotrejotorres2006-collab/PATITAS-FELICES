@@ -2,11 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\Atencion;
+use App\Models\Cirugia;
+use App\Models\Cita;
 use App\Models\Propietario;
+use App\Models\Venta;
+use App\Models\VinculacionPropietario;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PropietarioService
 {
@@ -16,20 +22,14 @@ class PropietarioService
     public const MENSAJE_POSIBLE_DUPLICADO = 'Ya existe un propietario registrado con el mismo teléfono o correo. Revisa las coincidencias: selecciona el existente o confirma que se trata de otra persona.';
 
     /**
+     * Acción de auditoría del borrado definitivo de un propietario sin historial.
+     */
+    public const ACCION_ELIMINADO_DEFINITIVAMENTE = 'propietario_eliminado_definitivamente';
+
+    /**
      * Número máximo de coincidencias que devuelve `posiblesDuplicados()`.
      */
     private const LIMITE_DUPLICADOS = 10;
-
-    /**
-     * Número mínimo de dígitos para comparar teléfonos.
-     */
-    private const MINIMO_DIGITOS_TELEFONO = 7;
-
-    /**
-     * Expresión SQL portable (SQLite/MariaDB) que reduce el teléfono
-     * almacenado a sus dígitos, quitando los separadores admitidos.
-     */
-    private const TELEFONO_NORMALIZADO_SQL = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(telefono, ' ', ''), '-', ''), '(', ''), ')', ''), '.', ''), '+', '')";
 
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
 
@@ -72,31 +72,33 @@ class PropietarioService
     }
 
     /**
-     * Propietarios (activos o inactivos, no eliminados) que comparten el
-     * teléfono —comparando solo dígitos— o el correo —sin distinguir
-     * mayúsculas— con los datos indicados. Nunca compara por nombre.
+     * Propietarios (activos o inactivos, no eliminados ni fusionados) que
+     * comparten el teléfono —comparando `telefono_normalizado`, es decir, los
+     * últimos 10 dígitos según `Propietario::normalizarTelefono()`— o el
+     * correo —sin distinguir mayúsculas— con los datos indicados. Nunca
+     * compara por nombre.
      *
      * @return Collection<int, Propietario>
      */
     public function posiblesDuplicados(?string $telefono, ?string $email, ?int $excluirId = null): Collection
     {
-        $digitos = $this->soloDigitos($telefono);
-        $compararTelefono = strlen($digitos) >= self::MINIMO_DIGITOS_TELEFONO;
+        $telefonoNormalizado = Propietario::normalizarTelefono($telefono);
         $correo = Str::lower(trim((string) $email));
         $compararCorreo = $correo !== '';
 
-        if (! $compararTelefono && ! $compararCorreo) {
+        if ($telefonoNormalizado === null && ! $compararCorreo) {
             return new Collection;
         }
 
         return Propietario::query()
-            ->where(function (Builder $query) use ($compararTelefono, $digitos, $compararCorreo, $correo): void {
-                if ($compararTelefono) {
-                    $query->orWhereRaw(self::TELEFONO_NORMALIZADO_SQL.' = ?', [$digitos]);
+            ->sinFusionar()
+            ->where(function (Builder $query) use ($telefonoNormalizado, $compararCorreo, $correo): void {
+                if ($telefonoNormalizado !== null) {
+                    $query->orWhere('propietarios.telefono_normalizado', $telefonoNormalizado);
                 }
 
                 if ($compararCorreo) {
-                    $query->orWhereRaw('LOWER(email) = ?', [$correo]);
+                    $query->orWhereRaw('LOWER(propietarios.email) = ?', [$correo]);
                 }
             })
             ->when($excluirId !== null, fn (Builder $query) => $query->whereKeyNot($excluirId))
@@ -104,6 +106,18 @@ class PropietarioService
             ->orderBy('apellido')
             ->limit(self::LIMITE_DUPLICADOS)
             ->get(['id', 'codigo', 'nombre', 'apellido', 'telefono', 'email', 'estado']);
+    }
+
+    /**
+     * Posibles duplicados de un propietario ya registrado (mismo teléfono
+     * normalizado o mismo correo), excluyéndolo a él mismo, a los fusionados
+     * y a los eliminados lógicamente. Lo usan la ficha y la pantalla de fusión.
+     *
+     * @return Collection<int, Propietario>
+     */
+    public function posiblesDuplicadosDe(Propietario $propietario): Collection
+    {
+        return $this->posiblesDuplicados($propietario->telefono, $propietario->email, $propietario->getKey());
     }
 
     /**
@@ -128,7 +142,7 @@ class PropietarioService
     }
 
     /**
-     * Busca propietarios activos por código, nombre, apellido, teléfono o
+     * Busca propietarios activos y no fusionados por código, nombre, apellido, teléfono o
      * correo, ordenados por nombre y limitados a `$limite` resultados.
      *
      * @return Collection<int, Propietario>
@@ -137,6 +151,7 @@ class PropietarioService
     {
         return Propietario::query()
             ->activo()
+            ->sinFusionar()
             ->buscar($termino)
             ->orderBy('nombre')
             ->orderBy('apellido')
@@ -184,13 +199,13 @@ class PropietarioService
      */
     public function resumenDuplicados(Collection $duplicados, array $datos): array
     {
-        $digitos = $this->soloDigitos($datos['telefono'] ?? null);
+        $telefono = Propietario::normalizarTelefono($datos['telefono'] ?? null);
         $correo = Str::lower(trim((string) ($datos['email'] ?? '')));
 
-        return $duplicados->map(function (Propietario $duplicado) use ($digitos, $correo): array {
+        return $duplicados->map(function (Propietario $duplicado) use ($telefono, $correo): array {
             $coincidePor = [];
 
-            if ($digitos !== '' && $this->soloDigitos($duplicado->telefono) === $digitos) {
+            if ($telefono !== null && Propietario::normalizarTelefono($duplicado->telefono) === $telefono) {
                 $coincidePor[] = 'telefono';
             }
 
@@ -208,5 +223,118 @@ class PropietarioService
                 'coincide_por' => $coincidePor,
             ];
         })->values()->all();
+    }
+
+    /**
+     * Elimina físicamente (`forceDelete`) un propietario que no tenga historial y
+     * registra la operación en la auditoría sin copiar sus datos personales.
+     *
+     * Bloquea la fila del propietario (incluso si ya estaba dado de baja con
+     * soft delete) para que nadie le agregue historial entre la verificación y
+     * el borrado.
+     *
+     * @throws ValidationException Si el propietario conserva historial.
+     */
+    public function eliminarDefinitivamente(
+        Propietario $propietario,
+        ?int $userId = null,
+        ?string $ip = null,
+        ?string $userAgent = null,
+    ): void {
+        DB::transaction(function () use ($propietario, $userId, $ip, $userAgent): void {
+            $bloqueado = Propietario::withTrashed()
+                ->whereKey($propietario->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->asegurarEliminacionDefinitivaPermitida($bloqueado);
+
+            $bloqueado->forceDelete();
+
+            $this->auditoriaService->registrar(
+                self::ACCION_ELIMINADO_DEFINITIVAMENTE,
+                'propietario',
+                $bloqueado->id,
+                ['codigo' => $bloqueado->codigo],
+                null,
+                $userId,
+                $ip,
+                $userAgent,
+            );
+        }, attempts: 3);
+    }
+
+    /**
+     * Guard reutilizable: lanza una excepción con un mensaje claro si el
+     * propietario tiene historial y, por tanto, no admite el borrado definitivo.
+     *
+     * Lo invocan `eliminarDefinitivamente()` y el evento `forceDeleting` del
+     * modelo `Propietario`, de modo que también protege un `forceDelete()`
+     * directo sobre el modelo.
+     *
+     * @throws ValidationException
+     */
+    public function asegurarEliminacionDefinitivaPermitida(Propietario $propietario): void
+    {
+        $motivos = $this->motivosHistorial($propietario);
+
+        if ($motivos === []) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'propietario' => sprintf(
+                'No se puede eliminar definitivamente al propietario %s porque conserva historial (%s). Desactívalo en lugar de eliminarlo.',
+                $propietario->codigo,
+                implode(', ', $motivos),
+            ),
+        ]);
+    }
+
+    /**
+     * Indica si el propietario tiene historial que impide su borrado definitivo.
+     */
+    public function tieneHistorial(Propietario $propietario): bool
+    {
+        return $this->motivosHistorial($propietario) !== [];
+    }
+
+    /**
+     * Describe el historial que conserva el propietario. Una lista vacía
+     * significa que puede eliminarse definitivamente.
+     *
+     * Se considera historial:
+     * - Cualquier vínculo con mascotas, activo o inactivo e incluidas las
+     *   mascotas dadas de baja con soft delete (sus citas, atenciones y ventas
+     *   dependen de ese vínculo).
+     * - Citas, atenciones, ventas o cirugías registradas a su nombre.
+     * - Una cuenta de usuario vinculada o cualquier registro en la bitácora de
+     *   vinculaciones.
+     *
+     * @return list<string>
+     */
+    public function motivosHistorial(Propietario $propietario): array
+    {
+        $id = $propietario->getKey();
+
+        $verificaciones = [
+            'mascotas vinculadas' => fn (): bool => DB::table('mascota_propietario')->where('propietario_id', $id)->exists(),
+            'citas' => fn (): bool => Cita::query()->where('propietario_id', $id)->exists(),
+            'atenciones' => fn (): bool => Atencion::query()->where('propietario_id', $id)->exists(),
+            'ventas' => fn (): bool => Venta::query()->where('propietario_id', $id)->exists(),
+            'cirugías' => fn (): bool => Cirugia::query()->where('propietario_id', $id)->exists(),
+            'cuenta de usuario vinculada' => fn (): bool => $propietario->user_id !== null
+                || VinculacionPropietario::query()->where('propietario_id', $id)->exists(),
+        ];
+
+        $motivos = [];
+
+        foreach ($verificaciones as $motivo => $verificar) {
+            if ($verificar()) {
+                $motivos[] = $motivo;
+            }
+        }
+
+        return $motivos;
     }
 }

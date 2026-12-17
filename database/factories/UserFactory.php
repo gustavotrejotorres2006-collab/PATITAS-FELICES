@@ -96,6 +96,28 @@ class UserFactory extends Factory
     }
 
     /**
+     * Cuenta de cliente con rol Propietario.
+     *
+     * No vincula ninguna ficha de `propietarios`; para ello crea el
+     * propietario con `PropietarioFactory` y asigna su `user_id`.
+     */
+    public function propietario(): static
+    {
+        return $this->conRol('Propietario');
+    }
+
+    /**
+     * Cuenta vinculada a Google: `google_id` único y foto de perfil.
+     */
+    public function conGoogle(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'google_id' => (string) fake()->unique()->numerify('1####################'),
+            'avatar_url' => 'https://lh3.googleusercontent.com/a/'.Str::random(32),
+        ]);
+    }
+
+    /**
      * Usuario inactivo: `RoleMiddleware` y `AuthService` le niegan el acceso.
      */
     public function inactivo(): static

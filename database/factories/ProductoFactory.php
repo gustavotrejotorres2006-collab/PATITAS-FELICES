@@ -29,7 +29,7 @@ class ProductoFactory extends Factory
      *
      * El prefijo `PRD-` es propio de la factory: producción recibe el código desde el formulario.
      *
-     * @return array{categoria_id: null, codigo: string, codigo_barras: null, nombre: string, descripcion: null, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: null, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool, estado: string}
+     * @return array{categoria_id: null, codigo: string, codigo_barras: null, nombre: string, descripcion: null, unidad_base: string, costo_referencia: string, precio_venta: string, stock_minimo: string, stock_optimo: null, venta_publico: bool, uso_interno: bool, maneja_lote: bool, maneja_caducidad: bool, estado: string, publicado_tienda: bool, descripcion_tienda: null, foto_path: null}
      */
     public function definition(): array
     {
@@ -49,6 +49,9 @@ class ProductoFactory extends Factory
             'maneja_lote' => false,
             'maneja_caducidad' => false,
             'estado' => 'activo',
+            'publicado_tienda' => false,
+            'descripcion_tienda' => null,
+            'foto_path' => null,
         ];
     }
 

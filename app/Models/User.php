@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,8 +14,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+/**
+ * Cuenta de acceso del personal o de un cliente (rol Propietario).
+ *
+ * Implementa `MustVerifyEmail` para las cuentas de cliente registradas con
+ * correo: el middleware `verified` solo se aplica a `mi-cuenta`, de modo que
+ * las cuentas del personal no dependen de la verificación.
+ */
+#[Hidden(['password', 'remember_token', 'google_id'])]
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -59,7 +67,9 @@ class User extends Authenticatable
      * Atributos asignables en masa. `role_id` y `estado` se excluyen a
      * propósito: definen el acceso al portal y solo se asignan de forma
      * explícita (`forceFill`) desde `UserService`, el comando
-     * `app:create-administrator` y los seeders.
+     * `app:create-administrator` y los seeders. Por el mismo motivo quedan
+     * fuera `google_id` y `avatar_url`: identifican la cuenta de Google del
+     * propietario y solo los asignan los servicios del portal de clientes.
      *
      * @var list<string>
      */
@@ -87,6 +97,7 @@ class User extends Authenticatable
         return match (strtolower($this->role?->nombre ?? '')) {
             'recepcionista' => 'portal.citas.index',
             'veterinario' => 'portal.atenciones.index',
+            self::ROL_PROPIETARIO => 'cliente.inicio',
             default => 'portal.dashboard',
         };
     }

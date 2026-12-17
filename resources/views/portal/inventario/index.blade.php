@@ -1,16 +1,22 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+@use('App\Services\Dinero')
+
 @section('title', 'Control de inventario')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Control de inventario')
 @section('meta-description', 'Administra productos, compras, salidas y existencias de la clínica.')
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        Registrar entrada
+    </a>
+    <a href="{{ route('portal.inventario.proveedores.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
         Proveedores
     </a>
-    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+    <a href="{{ route('portal.inventario.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
         Reporte oficial
     </a>
@@ -38,7 +44,24 @@
         </section>
     @endif
 
-    <section aria-label="Existencias actuales" class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+    {{-- Aparece cuando el controlador entrega el contexto de búsqueda. --}}
+    @isset($chips)
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.index')" id="inventario" etiqueta="Buscar productos" placeholder="Nombre, código o código de barras" :chips="$chips" :url-limpiar="$urlLimpiar ?? null" :total="$productos->total()" class="mb-5">
+            <x-slot:filtros>
+                {{-- Son demasiadas categorías para píldoras: van en una lista. --}}
+                @isset($filtroCategorias)
+                    <x-filtro-select campo="categoria_id" etiqueta="Categoría" :opciones="$filtroCategorias" todas="Todas las categorías" />
+                @endisset
+                <x-filtro-select campo="estado" etiqueta="Estado" :opciones="['activo' => 'Activos', 'inactivo' => 'Inactivos']" todas="Activos e inactivos" />
+                @isset($existenciasDisponibles)
+                    <x-filtro-select campo="existencias" etiqueta="Existencias" :opciones="$existenciasDisponibles" todas="Cualquier existencia" />
+                @endisset
+                <x-filtro-select campo="tienda" etiqueta="Tienda en línea" :opciones="['publicado' => 'Publicado', 'no_publicado' => 'No publicado']" />
+            </x-slot:filtros>
+        </x-buscador>
+    @endisset
+
+    <section aria-label="Existencias actuales" class="tarjeta-bento overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40 px-5 py-4 sm:px-6">
             <div>
                 <h2 class="font-bold text-primary">Existencias actuales</h2>
@@ -50,13 +73,14 @@
             <p class="px-5 py-10 text-center text-sm text-on-surface-variant">Todavía no hay productos registrados.</p>
         @else
             <div class="relative overflow-x-auto">
-                <table class="w-full min-w-[56rem] border-collapse text-left text-sm">
+                <table class="w-full min-w-[62rem] border-collapse text-left text-sm">
                     <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-semibold">Producto</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Código</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Existencia</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Mínimo</th>
+                            <th scope="col" class="px-5 py-3 text-right font-semibold">Precio de venta</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Estado</th>
                             <th scope="col" class="px-5 py-3 font-semibold"><span class="sr-only">Acciones</span></th>
                         </tr>
@@ -71,8 +95,9 @@
                                     <p class="mt-1 text-xs text-on-surface-variant">{{ $producto->vacuna?->nombre ?? $producto->categoria?->nombre ?? 'Sin categoría' }}</p>
                                 </td>
                                 <td class="px-5 py-4 text-on-surface-variant">{{ $producto->codigo }}</td>
-                                <td class="px-5 py-4 font-semibold text-on-surface">{{ number_format($stockActual, 3) }} {{ $producto->unidad_base }}</td>
-                                <td class="px-5 py-4 text-on-surface-variant">{{ number_format((float) $producto->stock_minimo, 3) }} {{ $producto->unidad_base }}</td>
+                                <td class="px-5 py-4 font-semibold text-on-surface">{{ FormatoNumero::cantidad($stockActual) }} {{ $producto->unidad_base }}</td>
+                                <td class="px-5 py-4 text-on-surface-variant">{{ FormatoNumero::cantidad((float) $producto->stock_minimo) }} {{ $producto->unidad_base }}</td>
+                                <td class="px-5 py-4 text-right whitespace-nowrap text-on-surface">{{ $producto->precio_venta !== null ? Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) : '—' }}</td>
                                 <td class="px-5 py-4">
                                     @if ($producto->estado !== 'activo')
                                         <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">Inactivo</span>
@@ -86,11 +111,11 @@
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex justify-end gap-2">
-                                        <a href="{{ route('portal.inventario.productos.edit', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Editar {{ $producto->nombre }}">
+                                        <a href="{{ route('portal.inventario.productos.edit', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Editar {{ $producto->nombre }}">
                                             <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                                             Editar
                                         </a>
-                                        <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Kardex de {{ $producto->nombre }}">
+                                        <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-10 items-center gap-1 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Kardex de {{ $producto->nombre }}">
                                             <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
                                             Kardex
                                         </a>
@@ -106,10 +131,10 @@
     </section>
 
     <section class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Registrar producto</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Vincula las vacunas clínicas con su producto de inventario para descontar existencias al aplicarlas.</p>
-            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ route('portal.inventario.productos.store') }}" enctype="multipart/form-data" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @csrf
                 <input type="hidden" name="formulario" value="producto">
                 <div class="flex flex-col gap-2">
@@ -120,19 +145,26 @@
                     <label for="nombre" class="text-sm font-semibold text-primary">Nombre</label>
                     <input id="nombre" name="nombre" value="{{ old('formulario') === 'producto' ? old('nombre') : '' }}" required maxlength="255" class="campo min-h-11 px-3">
                 </div>
-                <div class="flex flex-col gap-2">
-                    <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
-                    <select id="categoria_id" name="categoria_id" class="campo min-h-11 w-full min-w-0 px-3">
-                        <option value="">Sin categoría</option>
-                        @foreach ($categorias as $categoria)
-                            <option value="{{ $categoria->id }}" @selected(old('categoria_id') == $categoria->id)>{{ $categoria->nombre }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                @isset($categoriasJerarquia)
+                    <x-selector-categoria :categorias="$categoriasJerarquia" :seleccionada="old('categoria_id')" class="sm:col-span-2" />
+                @else
+                    <div class="flex flex-col gap-2">
+                        <label for="categoria_id" class="text-sm font-semibold text-primary">Categoría</label>
+                        <select id="categoria_id" name="categoria_id" class="campo min-h-11 w-full min-w-0 px-3">
+                            <option value="">Sin categoría</option>
+                            @foreach ($categorias as $categoria)
+                                <option value="{{ $categoria->id }}" @selected(old('categoria_id') == $categoria->id)>{{ $categoria->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endisset
                 <div class="flex flex-col gap-2">
                     <label for="unidad_base" class="text-sm font-semibold text-primary">Unidad base</label>
                     <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', 'pieza') }}" required maxlength="50" class="campo min-h-11 px-3">
                 </div>
+                @isset($marcasProducto)
+                    @include('portal.inventario.partials.clasificacion')
+                @endisset
                 <div class="flex flex-col gap-2">
                     <label for="costo_referencia" class="text-sm font-semibold text-primary">Costo de referencia</label>
                     <input id="costo_referencia" name="costo_referencia" type="number" min="0" step="0.01" value="{{ old('costo_referencia', '0.00') }}" required class="campo min-h-11 px-3">
@@ -173,12 +205,25 @@
                         </label>
                     @endforeach
                 </div>
+                <div class="flex flex-col gap-2 sm:col-span-2">
+                    <label for="descripcion_tienda" class="text-sm font-semibold text-primary">Descripción para la tienda</label>
+                    <textarea id="descripcion_tienda" name="descripcion_tienda" rows="3" maxlength="2000" class="campo min-h-24 px-3 py-2">{{ old('formulario') === 'producto' ? old('descripcion_tienda') : '' }}</textarea>
+                </div>
+                <label class="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface sm:col-span-2">
+                    <input type="hidden" name="publicado_tienda" value="0">
+                    <input type="checkbox" name="publicado_tienda" value="1" @checked(old('formulario') === 'producto' && old('publicado_tienda')) class="size-4 accent-primary">
+                    Publicar en la tienda en línea
+                </label>
+                <div class="flex flex-col gap-2 sm:col-span-2">
+                    <label for="foto" class="text-sm font-semibold text-primary">Fotografía del producto (JPEG, PNG o WebP; máximo 2 MB)</label>
+                    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="campo min-h-11 px-3 py-2">
+                </div>
                 <button type="submit" class="min-h-11 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary sm:col-span-2">Guardar producto</button>
             </form>
         </article>
 
         <div class="flex min-w-0 flex-col gap-6">
-            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar proveedor</h2>
                 <form method="POST" action="{{ route('portal.inventario.proveedores.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
@@ -199,22 +244,22 @@
                 </form>
             </article>
 
-            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
-                <h2 class="text-lg font-bold text-primary">Recibir compra</h2>
+            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-primary">Entrada de mercancía</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">Registra compras de una o varias líneas: cada línea crea un lote y un movimiento auditable de entrada.</p>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+                    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-                        Registrar compra
+                        Registrar entrada
                     </a>
-                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
+                    <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
                         Ver compras
                     </a>
                 </div>
             </article>
 
-            <article class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <article class="tarjeta-bento min-w-0 p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar consumo</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">El sistema asigna las unidades de los lotes con caducidad más próxima y no permite salidas superiores a las existencias.</p>
                 <form method="POST" action="{{ route('portal.inventario.consumos.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

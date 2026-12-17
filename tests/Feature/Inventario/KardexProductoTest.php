@@ -66,9 +66,9 @@ it('muestra los movimientos del producto con lote, usuario, existencia y sin mov
     $this->actingAs($administrador)
         ->get(route('portal.inventario.productos.kardex', $producto))
         ->assertOk()
-        ->assertSeeInOrder(['Existencia actual', '7.000 pieza', 'Saldo inicial del periodo', '0.000 pieza'])
-        ->assertSeeInOrder(['01/11/2026 09:00', 'Entrada', '+10.000', 'LOTE-KX-1', 'Recepción de compra', 'Ana Administradora'])
-        ->assertSeeInOrder(['02/11/2026 10:00', 'Salida', '3.000', 'Consumo interno', 'Sistema'])
+        ->assertSeeInOrder(['Existencia actual', '7 pieza', 'Saldo inicial del periodo', '0 pieza'])
+        ->assertSeeInOrder(['01/11/2026 09:00', 'Entrada', '+10', 'LOTE-KX-1', 'Recepción de compra', 'Ana Administradora'])
+        ->assertSeeInOrder(['02/11/2026 10:00', 'Salida', '3', 'Consumo interno', 'Sistema'])
         ->assertDontSee('Movimiento ajeno');
 });
 
@@ -88,7 +88,7 @@ it('filtra por un rango semiabierto que incluye todo el día final y calcula el 
         ->assertDontSee('Antes del periodo')
         ->assertDontSee('Salida previa')
         ->assertDontSee('Día siguiente')
-        ->assertSeeInOrder(['Saldo inicial del periodo', '15.000']);
+        ->assertSeeInOrder(['Saldo inicial del periodo', '15']);
 
     expect($respuesta->viewData('saldoInicial'))->toBe(15.0)
         ->and($respuesta->viewData('movimientos')->total())->toBe(2);

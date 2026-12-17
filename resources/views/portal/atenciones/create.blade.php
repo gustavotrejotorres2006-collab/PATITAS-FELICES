@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Registrar atención')
-@section('portal-section', 'Módulo médico')
 @section('page-heading', 'Expediente clínico')
 @section('meta-description', 'Registra el diagnóstico, signos vitales y nota clínica de la consulta.')
 
@@ -14,8 +13,8 @@
 @endsection
 
 @section('content')
-    <section class="mb-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
-        <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Cita {{ $cita->folio }}</p>
+    <section class="tarjeta-bento mb-6 p-5 sm:p-6">
+        <p class="text-sm text-on-surface-variant">Cita <x-codigo :valor="$cita->folio" /></p>
         <h2 class="mt-2 text-xl font-bold text-primary">{{ $cita->mascota->nombre }}</h2>
         <p class="mt-1 text-sm text-on-surface-variant">
             {{ ucfirst($cita->mascota->especie) }} · {{ $cita->propietario?->nombre ?? 'Sin propietario' }} · {{ $cita->inicio->format('d/m/Y H:i') }}
@@ -26,7 +25,7 @@
         @include('portal.atenciones.partials.aviso-alergias', ['alergias' => $cita->mascota->alergiasActivas])
     </section>
 
-    <form method="POST" action="{{ route('portal.atenciones.store', $cita) }}" class="max-w-4xl rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+    <form method="POST" action="{{ route('portal.atenciones.store', $cita) }}" class="tarjeta-bento max-w-4xl p-5 sm:p-8">
         @csrf
 
         @if ($errors->any())
@@ -103,7 +102,7 @@
                 <p class="text-sm leading-5 text-on-surface-variant">Solo se muestran las vacunas para {{ $cita->mascota->especie }} o para todas las especies. Las que marques se registran como aplicadas en la fecha de la atención y, si la vacuna define un intervalo de refuerzo, se programa su próxima dosis.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @forelse ($vacunas as $vacuna)
-                        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low">
+                        <label class="flex min-h-12 items-center gap-3 rounded-full border border-outline-variant/50 px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low">
                             <input type="checkbox" name="vacunas_aplicadas[]" value="{{ $vacuna->id }}" @checked(in_array((string) $vacuna->id, array_map('strval', old('vacunas_aplicadas', [])), true)) class="size-4 accent-primary">
                             <span>
                                 <span class="block font-semibold">{{ $vacuna->nombre }}</span>

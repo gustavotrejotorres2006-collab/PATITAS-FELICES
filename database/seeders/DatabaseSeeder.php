@@ -7,10 +7,11 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Prepara una base nueva con los catálogos de la clínica. Los datos de
+     * ejemplo se cargan aparte con `datos-ejemplo:cargar`.
      */
     public function run(): void
     {
-        $this->call(DemoDataSeeder::class);
+        $this->call(CatalogoInicialSeeder::class);
     }
 }

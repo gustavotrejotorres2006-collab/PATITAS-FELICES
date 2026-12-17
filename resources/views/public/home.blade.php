@@ -4,7 +4,7 @@
 @section('meta-description', 'Conoce '.(config('clinica.nombre') ?: 'Patitas Felices').': atención veterinaria cercana para el bienestar de tus mascotas.')
 
 @php
-    $destinoAgendar = app(\App\Services\ConfiguracionClinicaService::class)->destinoParaAgendar();
+    $destinoAgendar = app(\App\Services\ConfiguracionClinicaService::class)->destinoParaAgendar(auth()->user());
 @endphp
 
 @push('head')
@@ -30,26 +30,12 @@
     @vite('resources/js/sitio-publico.js')
 @endpush
 
-@section('public-navigation')
-    <a href="#servicios" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Servicios</a>
-    <a href="#equipo" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Nuestro cuidado</a>
-    <a href="#contacto" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Contacto</a>
-    <a href="{{ route('login') }}" class="rounded-md text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">Portal del personal</a>
-@endsection
-
-@section('mobile-navigation')
-    <a href="#servicios" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Servicios</a>
-    <a href="#equipo" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Nuestro cuidado</a>
-    <a href="#contacto" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Contacto</a>
-    <a href="{{ route('login') }}" class="shrink-0 rounded-full bg-surface-container px-4 py-2 text-sm font-semibold text-primary">Portal del personal</a>
-@endsection
-
 @section('header-actions')
     {{-- En móvil se acorta la etiqueta para que la cabecera no desborde. --}}
-    <a href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
+    <a href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
         <span class="sm:hidden">Agendar</span>
         <span class="hidden sm:inline">Agenda una consulta</span>
-        <span class="material-symbols-outlined hidden text-lg sm:inline" aria-hidden="true">arrow_forward</span>
+        <span class="hidden sm:inline-flex" aria-hidden="true"><span class="material-symbols-outlined text-lg">arrow_forward</span></span>
         @if ($destinoAgendar['externo'])<span class="sr-only"> (se abre en una pestaña nueva)</span>@endif
     </a>
 @endsection
@@ -69,14 +55,14 @@
                     Un espacio pensado para cuidar la salud de tus mascotas con atención profesional, amable y clara.
                 </p>
                 <div data-animar="apoyo" class="flex flex-wrap gap-3">
-                    <a data-magnetico href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a data-magnetico href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         <span data-magnetico-contenido class="inline-flex items-center gap-2">
                             Solicitar una cita
                             <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
                         </span>
                         @if ($destinoAgendar['externo'])<span class="sr-only"> (se abre en una pestaña nueva)</span>@endif
                     </a>
-                    <a href="#servicios" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <a href="#servicios" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Conocer los servicios
                     </a>
                 </div>
@@ -94,12 +80,11 @@
                         data-animar="foto"
                         src="{{ asset('images/hero/perro-consulta-800.webp') }}"
                         srcset="{{ asset('images/hero/perro-consulta-800.webp') }} 800w, {{ asset('images/hero/perro-consulta-1400.webp') }} 1400w"
-                        sizes="(min-width: 1024px) 40vw, 100vw"
+                        sizes="(min-width: 960px) 40vw, 100vw"
                         width="800"
                         height="1000"
                         alt="Chihuahua de pie sobre la mesa de consulta mientras una veterinaria lo sostiene con suavidad"
                         fetchpriority="high"
-                        decoding="async"
                         class="absolute inset-0 size-full object-cover object-[50%_35%]"
                     >
                     {{-- Rastro de huellas sobre la pared clara de la foto (decorativo). --}}
@@ -134,7 +119,6 @@
     <section id="servicios" class="bg-surface-container-low px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div class="mx-auto max-w-7xl">
             <div data-animar="seccion" class="mb-8 flex flex-col gap-3">
-                <p class="text-sm font-bold uppercase tracking-widest text-secondary">Nuestros servicios</p>
                 <h2 class="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Atención para una vida más saludable</h2>
                 <p class="max-w-2xl leading-7 text-on-surface-variant">Acompañamos la salud de tu mascota en cada etapa, desde la prevención hasta la atención de sus necesidades.</p>
             </div>
@@ -145,7 +129,7 @@
                     ['icon' => 'vaccines', 'title' => 'Prevención y vacunas', 'description' => 'Seguimiento preventivo adaptado a cada etapa de vida.'],
                     ['icon' => 'health_metrics', 'title' => 'Bienestar integral', 'description' => 'Atención cercana y recomendaciones para su cuidado diario.'],
                 ] as $service)
-                    <article class="group flex flex-col gap-space-md rounded-card border border-outline-variant/50 bg-surface-container-lowest p-space-lg shadow-sm">
+                    <article class="tarjeta-bento group flex flex-col gap-space-md p-space-lg">
                         <span class="grid size-12 place-items-center rounded-xl bg-surface-container text-primary transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:-rotate-6 motion-reduce:transition-none">
                             <span class="material-symbols-outlined text-2xl" aria-hidden="true">{{ $service['icon'] }}</span>
                         </span>
@@ -160,11 +144,10 @@
     <section id="equipo" class="px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div data-animar="banda" class="mx-auto flex max-w-7xl flex-col gap-5 rounded-3xl bg-primary-container px-6 py-10 text-on-primary sm:px-10 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex max-w-2xl flex-col gap-3">
-                <p class="text-sm font-bold uppercase tracking-widest text-on-primary-container">Nuestro compromiso</p>
                 <h2 class="text-3xl font-bold tracking-tight">Atención profesional, trato amable.</h2>
                 <p class="leading-7 text-on-primary/80">Nuestro equipo veterinario atiende a cada paciente con dedicación y explica con claridad cada paso de su cuidado.</p>
             </div>
-            <a href="#contacto" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary lg:self-auto">
+            <a href="#contacto" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary lg:self-auto">
                 Contáctanos
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
             </a>

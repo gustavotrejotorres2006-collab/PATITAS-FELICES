@@ -1,7 +1,8 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Kardex de producto')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Kardex de producto')
 
 @section('breadcrumbs')
@@ -28,17 +29,17 @@
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Existencia actual</dt>
-                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($existenciaActual, 3) }} {{ $unidad }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ FormatoNumero::cantidad($existenciaActual) }} {{ $unidad }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Existencia vigente (sin caducados)</dt>
-                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($existenciaVigente, 3) }} {{ $unidad }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ FormatoNumero::cantidad($existenciaVigente) }} {{ $unidad }}</dd>
             </div>
-            <div class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-4 shadow-sm">
+            <div class="tarjeta-bento min-w-0 p-4">
                 <dt class="text-sm text-on-surface-variant">Saldo inicial del periodo</dt>
-                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ number_format($saldoInicial, 3) }} {{ $unidad }}</dd>
+                <dd class="mt-1 text-xl font-bold break-words text-primary">{{ FormatoNumero::cantidad($saldoInicial) }} {{ $unidad }}</dd>
             </div>
         </dl>
 
@@ -51,16 +52,16 @@
                 <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
                 <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
             </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 Filtrar
             </button>
             @if ($hayFiltros)
-                <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
+                <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
             @endif
         </form>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($movimientos->isEmpty())
                 <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay movimientos en el periodo seleccionado.' : 'Este producto aún no tiene movimientos.' }}</p>
             @else
@@ -84,7 +85,7 @@
                                     <td class="px-5 py-3">
                                         <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $esEntrada ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant' }}">{{ $esEntrada ? 'Entrada' : 'Salida' }}</span>
                                     </td>
-                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ $esEntrada ? '+' : '−' }}{{ number_format((float) $movimiento->cantidad, 3) }}</td>
+                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ $esEntrada ? '+' : '−' }}{{ FormatoNumero::cantidad((float) $movimiento->cantidad) }}</td>
                                     <td class="px-5 py-3 text-on-surface-variant">{{ $movimiento->lote?->numero_lote ?? '—' }}</td>
                                     <td class="max-w-xs px-5 py-3 break-words text-on-surface-variant">{{ $movimiento->motivo ?? '—' }}</td>
                                     <td class="px-5 py-3 text-on-surface-variant">{{ $movimiento->usuario?->name ?? 'Sistema' }}</td>

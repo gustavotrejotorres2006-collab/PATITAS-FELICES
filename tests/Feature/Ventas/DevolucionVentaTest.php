@@ -14,6 +14,7 @@
  *   intentos fallidos se auditan y se limitan.
  */
 
+use App\Models\AnticipoCita;
 use App\Models\Auditoria;
 use App\Models\Devolucion;
 use App\Models\LoteInventario;
@@ -26,6 +27,8 @@ use App\Services\CajaService;
 use App\Services\DevolucionService;
 use App\Services\VentaService;
 use Carbon\CarbonImmutable;
+use Database\Factories\AnticipoCitaFactory;
+use Database\Factories\CitaFactory;
 use Database\Factories\ProductoFactory;
 use Database\Factories\ServicioFactory;
 use Database\Factories\UserFactory;
@@ -198,6 +201,93 @@ it('rechaza la devolución fuera del plazo configurado', function (): void {
     expect(app(DevolucionService::class)->admiteDevolucion($venta))->toBeFalse()
         ->and(fn () => devolucionRegistrar($venta, [$servicio->id => ['1']], $admin))
         ->toThrow(ValidationException::class, 'El plazo de 7 días');
+});
+
+it('rechaza devolver ventas en línea y no crea devoluciones ni reembolsos', function (): void {
+    $admin = devolucionCajero();
+    $cita = CitaFactory::new()->confirmada()->create();
+    $anticipo = AnticipoCitaFactory::new()->create([
+        'cita_id' => $cita->id,
+        'monto' => '100.00',
+        'estado' => 'retenido',
+    ]);
+    $venta = app(VentaService::class)->registrarCargoAnticipo($anticipo, 'pago-mercado-pago-123');
+    $linea = $venta->detalles()->sole();
+
+    expect(app(DevolucionService::class)->admiteDevolucion($venta))->toBeFalse()
+        ->and(fn () => devolucionRegistrar($venta, [$linea->id => ['1']], $admin))
+        ->toThrow(ValidationException::class, 'No se admiten devoluciones de ventas en línea');
+
+    expect(Devolucion::query()->exists())->toBeFalse()
+        ->and(Reembolso::query()->exists())->toBeFalse()
+        ->and($venta->fresh()->estado)->toBe(VentaService::ESTADO_PAGADA);
+});
+
+/**
+ * Venta de una cita (servicio de 150.00) y un producto (3 piezas a 10.01),
+ * pagada con un anticipo en línea de 100.00 y 80.03 en efectivo.
+ *
+ * @return array{venta: Venta, anticipo: AnticipoCita}
+ */
+function devolucionVentaConAnticipo(User $usuario): array
+{
+    $cita = CitaFactory::new()->confirmada()->create();
+    $servicio = ServicioFactory::new()->create(['precio' => '150.00']);
+    $cita->servicios()->attach($servicio->id, ['precio' => '150.00', 'duracion_minutos' => 30]);
+    $producto = ProductoFactory::new()->conStock(10)->create(['precio_venta' => '10.01']);
+    $anticipo = AnticipoCitaFactory::new()->create([
+        'cita_id' => $cita->id,
+        'monto' => '100.00',
+        'estado' => 'pagado',
+    ]);
+    $venta = app(VentaService::class)->registrar([
+        'cita_id' => $cita->id,
+        'productos' => [['producto_id' => $producto->id, 'cantidad' => '3']],
+        'servicios' => [['servicio_id' => $servicio->id, 'cantidad' => 1]],
+        'pagos' => [
+            ['metodo' => 'anticipo', 'monto' => '1.00'],
+            ['metodo' => 'efectivo', 'monto' => '80.03'],
+        ],
+    ], $usuario);
+
+    return ['venta' => $venta, 'anticipo' => $anticipo];
+}
+
+describe('venta pagada en parte con anticipo', function (): void {
+    it('reembolsa solo lo cobrado en mostrador y deja intacto el anticipo', function (): void {
+        $admin = devolucionCajero();
+        ['venta' => $venta, 'anticipo' => $anticipo] = devolucionVentaConAnticipo($admin);
+        $producto = $venta->detalles()->where('tipo', 'producto')->sole();
+
+        $devolucion = devolucionRegistrar($venta, [$producto->id => ['3', DevolucionService::DESTINO_REINGRESO]], $admin);
+
+        expect($devolucion->total)->toBe('30.03')
+            ->and(Reembolso::query()->get(['metodo', 'monto'])->toArray())->toBe([['metodo' => 'efectivo', 'monto' => '30.03']])
+            ->and($venta->fresh()->estado)->toBe(VentaService::ESTADO_DEVUELTA_PARCIAL)
+            ->and($anticipo->fresh()->only(['estado', 'venta_aplicada_id']))->toBe(['estado' => 'aplicado', 'venta_aplicada_id' => $venta->id]);
+    });
+
+    it('rechaza la devolución que excede lo reembolsable en mostrador', function (): void {
+        $admin = devolucionCajero();
+        ['venta' => $venta, 'anticipo' => $anticipo] = devolucionVentaConAnticipo($admin);
+        [$producto, $servicio] = $venta->detalles()->orderBy('id')->get()->all();
+
+        expect(fn () => devolucionRegistrar($venta, [
+            $producto->id => ['3', DevolucionService::DESTINO_REINGRESO],
+            $servicio->id => ['1'],
+        ], $admin))->toThrow(ValidationException::class, 'Solo puedes reembolsar hasta $80.03 y la devolución solicitada es de $180.03.');
+
+        devolucionRegistrar($venta, [$producto->id => ['3', DevolucionService::DESTINO_REINGRESO]], $admin);
+
+        expect(fn () => devolucionRegistrar($venta, [$servicio->id => ['1']], $admin))
+            ->toThrow(ValidationException::class, 'Solo puedes reembolsar hasta $50.00 y la devolución solicitada es de $150.00.');
+
+        expect(Devolucion::query()->count())->toBe(1)
+            ->and(Reembolso::query()->where('metodo', 'anticipo')->exists())->toBeFalse()
+            ->and($venta->fresh()->estado)->toBe(VentaService::ESTADO_DEVUELTA_PARCIAL)
+            ->and($anticipo->fresh()->only(['estado', 'venta_aplicada_id']))->toBe(['estado' => 'aplicado', 'venta_aplicada_id' => $venta->id])
+            ->and(Auditoria::query()->where('accion', 'anticipo_reembolsado')->exists())->toBeFalse();
+    });
 });
 
 it('exige caja abierta y efectivo suficiente para el reembolso', function (): void {

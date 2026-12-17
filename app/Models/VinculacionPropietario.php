@@ -30,8 +30,29 @@ class VinculacionPropietario extends Model
 
     public const METODO_PRESENCIAL = 'presencial';
 
+    /**
+     * Vinculación trasladada desde un propietario duplicado al fusionarlo.
+     */
+    public const METODO_FUSION = 'fusion';
+
+    /**
+     * Ficha creada por el propio cliente desde el portal: queda vinculada a la
+     * cuenta que la registró. No forma parte de los métodos que el
+     * Administrador puede elegir (`VinculacionPropietarioService::METODOS`).
+     */
+    public const METODO_ALTA_PORTAL = 'alta_portal';
+
     protected $table = 'vinculaciones_propietario';
 
+    /**
+     * Atributos asignables masivamente. Se conservan todos (incluidos
+     * `estado`, `verificada_por` y `metodo_verificacion`) porque esta tabla es
+     * una bitácora que solo escribe `VinculacionPropietarioService`, que crea
+     * cada registro con `create()` a partir de valores fijados en el servidor
+     * y nunca con datos de la petición; los cierres usan `forceFill()`.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'propietario_id',
         'user_id',
@@ -108,5 +129,14 @@ class VinculacionPropietario extends Model
     protected function activa(Builder $query): void
     {
         $query->where('vinculaciones_propietario.estado', self::ESTADO_ACTIVA);
+    }
+
+    /**
+     * Limita la consulta a las solicitudes de vinculación pendientes de revisión.
+     */
+    #[Scope]
+    protected function pendiente(Builder $query): void
+    {
+        $query->where('vinculaciones_propietario.estado', self::ESTADO_PENDIENTE);
     }
 }

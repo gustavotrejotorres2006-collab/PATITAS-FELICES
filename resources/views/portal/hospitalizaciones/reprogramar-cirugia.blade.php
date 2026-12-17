@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Reprogramar cirugía')
-@section('portal-section', 'Atención clínica')
 @section('page-heading', 'Reprogramar una cirugía')
 @section('meta-description', 'Cambia el horario, el quirófano o los profesionales de una cirugía programada.')
 
@@ -28,7 +27,7 @@
         $nombreCompleto = fn ($persona): string => $persona ? trim($persona->nombre.' '.$persona->apellido) : 'Sin asignar';
     @endphp
 
-    <div class="flex max-w-4xl flex-col gap-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-8">
+    <div class="tarjeta-bento flex max-w-4xl flex-col gap-6 p-5 sm:p-8">
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
                 <ul class="list-inside list-disc">
@@ -44,7 +43,7 @@
             <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Folio</dt>
-                    <dd class="font-semibold text-on-surface">{{ $cirugia->folio }}</dd>
+                    <dd class="min-w-0 font-semibold text-on-surface"><x-codigo :valor="$cirugia->folio" /></dd>
                 </div>
                 <div class="min-w-0">
                     <dt class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Mascota</dt>
@@ -139,7 +138,7 @@
             </fieldset>
 
             <div class="flex flex-wrap gap-3">
-                <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
+                <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
                     <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
                     Reprogramar cirugía
                 </button>

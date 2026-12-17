@@ -41,6 +41,9 @@ class VentaController extends Controller
         $esAdministrador = $request->user()->esAdministrador();
 
         return view('portal.ventas.index', [
+            ...$request->contextoVista(),
+            'estados' => FiltrarVentasRequest::ESTADOS,
+            'canales' => FiltrarVentasRequest::CANALES,
             'ventas' => $this->ventaService->listar($filtros, $request->user()),
             'esAdministrador' => $esAdministrador,
             'usuarios' => $esAdministrador

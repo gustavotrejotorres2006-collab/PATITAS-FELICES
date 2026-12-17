@@ -8,8 +8,9 @@
  *   mascotas, profesionales, bloqueos de agenda, especialidades, servicios,
  *   categorías de servicio y usuarios del personal): solo Administrador.
  * - Registro de clientes en recepción (listado, alta y ficha de propietarios,
- *   alta de mascotas para un propietario, listado y ficha de mascotas):
- *   Administrador y Recepcionista.
+ *   alta de mascotas para un propietario, listado y ficha de mascotas, y la
+ *   fusión de propietarios y de mascotas duplicados: elegir el duplicado, vista
+ *   previa y confirmación): Administrador y Recepcionista.
  * - Citas (index, create, store, cancelar, confirmar, reprogramar, no asistió
  *   y los endpoints JSON de búsqueda de propietarios, de sus mascotas y de
  *   horarios disponibles): Administrador y Recepcionista.
@@ -32,6 +33,7 @@ use App\Models\CategoriaServicio;
 use App\Models\Cirugia;
 use App\Models\Especialidad;
 use App\Models\Hospitalizacion;
+use App\Models\Mascota;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Venta;
@@ -121,6 +123,22 @@ function matrizCategoriaServicio(): CategoriaServicio
     ]);
 }
 
+/**
+ * Crea dos mascotas activas de la misma especie con el mismo propietario activo,
+ * el par válido para la fusión de mascotas: `[conservada, duplicada]`.
+ *
+ * @return array{0: Mascota, 1: Mascota}
+ */
+function matrizMascotasDuplicadas(): array
+{
+    $propietario = PropietarioFactory::new()->create();
+
+    return [
+        MascotaFactory::new()->conPropietario($propietario)->create(),
+        MascotaFactory::new()->conPropietario($propietario)->create(),
+    ];
+}
+
 dataset('rutas administrativas', [
     'dashboard' => [fn (): array => ['get', route('portal.dashboard')]],
     'inventario.index' => [fn (): array => ['get', route('portal.inventario.index')]],
@@ -196,6 +214,12 @@ dataset('rutas de clientes en recepción', [
     'propietarios.mascotas.store' => [fn (): array => ['post', route('portal.propietarios.mascotas.store', PropietarioFactory::new()->create())]],
     'mascotas.index' => [fn (): array => ['get', route('portal.mascotas.index')]],
     'mascotas.show' => [fn (): array => ['get', route('portal.mascotas.show', MascotaFactory::new()->conPropietario()->create())]],
+    'propietarios.fusion.create' => [fn (): array => ['get', route('portal.propietarios.fusion.create', PropietarioFactory::new()->create())]],
+    'propietarios.fusion.preview' => [fn (): array => ['get', route('portal.propietarios.fusion.preview', PropietarioFactory::new()->count(2)->create()->all())]],
+    'propietarios.fusion.store' => [fn (): array => ['post', route('portal.propietarios.fusion.store', PropietarioFactory::new()->count(2)->create()->all())]],
+    'mascotas.fusion.create' => [fn (): array => ['get', route('portal.mascotas.fusion.create', MascotaFactory::new()->conPropietario()->create())]],
+    'mascotas.fusion.preview' => [fn (): array => ['get', route('portal.mascotas.fusion.preview', matrizMascotasDuplicadas())]],
+    'mascotas.fusion.store' => [fn (): array => ['post', route('portal.mascotas.fusion.store', matrizMascotasDuplicadas())]],
 ]);
 
 dataset('rutas de citas', [
@@ -437,6 +461,31 @@ describe('clientes en recepción', function (): void {
     })->with([
         'propietarios.store' => [fn (): string => route('portal.propietarios.store'), 'nombre'],
         'propietarios.mascotas.store' => [fn (): string => route('portal.propietarios.mascotas.store', PropietarioFactory::new()->create()), 'nombre'],
+    ]);
+
+    it('permite abrir la elección del duplicado y la vista previa de la fusión', function (string $rol, string $url): void {
+        $this->actingAs(matrizUsuario($rol))
+            ->get($url)
+            ->assertOk();
+    })->with(['Administrador', 'Recepcionista'])->with([
+        'propietarios.fusion.create' => [fn (): string => route('portal.propietarios.fusion.create', PropietarioFactory::new()->create())],
+        'propietarios.fusion.preview' => [fn (): string => route('portal.propietarios.fusion.preview', PropietarioFactory::new()->count(2)->create()->all())],
+        'mascotas.fusion.create' => [fn (): string => route('portal.mascotas.fusion.create', MascotaFactory::new()->conPropietario()->create())],
+        'mascotas.fusion.preview' => [fn (): string => route('portal.mascotas.fusion.preview', matrizMascotasDuplicadas())],
+    ]);
+
+    it('deja pasar hasta la validación la confirmación de la fusión sin fusionar', function (string $rol, string $nombreRuta, array $par): void {
+        [$conservado, $duplicado] = $par;
+
+        $this->actingAs(matrizUsuario($rol))
+            ->post(route($nombreRuta, [$conservado, $duplicado]))
+            ->assertRedirect()
+            ->assertSessionHasErrors(['confirmacion', 'palabra_confirmacion', 'huella']);
+
+        expect($duplicado->fresh()->fusionado_en_id)->toBeNull();
+    })->with(['Administrador', 'Recepcionista'])->with([
+        'propietarios.fusion.store' => ['portal.propietarios.fusion.store', fn (): array => PropietarioFactory::new()->count(2)->create()->all()],
+        'mascotas.fusion.store' => ['portal.mascotas.fusion.store', fn (): array => matrizMascotasDuplicadas()],
     ]);
 });
 

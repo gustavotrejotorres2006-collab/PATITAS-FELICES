@@ -86,9 +86,14 @@ class ServicioRequest extends FormRequest
             'codigo.unique' => 'Ya existe un servicio con ese código (incluidos los dados de baja).',
             'nombre.required' => 'El nombre del servicio es obligatorio.',
             'categoria_id.exists' => 'La categoría seleccionada no existe o está inactiva.',
-            'duracion_minutos.between' => 'La duración debe estar entre 5 y 480 minutos.',
-            'duracion_minutos.multiple_of' => 'La duración debe ser múltiplo de 5 minutos.',
+            'duracion_minutos.required' => 'Indica la duración del servicio en minutos.',
+            'duracion_minutos.integer' => 'La duración debe ser un número entero de minutos, sin decimales.',
+            'duracion_minutos.between' => 'La duración debe estar entre 5 y 480 minutos (8 horas).',
+            'duracion_minutos.multiple_of' => 'La duración debe ser múltiplo de 5 minutos (por ejemplo, 15, 30 o 45).',
+            'precio.required' => 'Indica el precio del servicio; usa 0 si no tiene costo.',
+            'precio.numeric' => 'El precio debe ser un número, sin el signo de pesos ni separadores de miles.',
             'precio.min' => 'El precio no puede ser negativo.',
+            'precio.max' => 'El precio no puede ser mayor que $99,999,999.99.',
             'precio.decimal' => 'El precio admite como máximo dos decimales.',
         ];
     }

@@ -59,7 +59,6 @@ function clienteNuevoDatos(Profesional $profesional, Servicio $servicio, array $
             'especie' => 'perro',
             'raza' => 'Beagle',
             'sexo' => 'hembra',
-            'microchip' => 'CHIP-CITA-NUEVA-1',
             'esterilizado' => '1',
         ],
         'profesional_id' => $profesional->id,
@@ -109,7 +108,7 @@ describe('registro con propietario y mascota nuevos', function (): void {
             ->and($propietario->telefono)->toBe('55 4321 8765')
             ->and($propietario->estado)->toBe('activo')
             ->and($mascota->nombre)->toBe('Canela')
-            ->and($mascota->microchip)->toBe('CHIP-CITA-NUEVA-1')
+            ->and($mascota->raza)->toBe('Beagle')
             ->and($mascota->esterilizado)->toBeTrue()
             ->and($cita->propietario_id)->toBe($propietario->id)
             ->and($cita->mascota_id)->toBe($mascota->id)
@@ -269,20 +268,6 @@ describe('validación', function (): void {
             ->assertSessionHasErrors('propietario_nuevo.telefono');
 
         $this->assertDatabaseCount('propietarios', 0);
-    });
-
-    it('rechaza un microchip ya registrado en la mascota nueva sin crear nada', function (): void {
-        MascotaFactory::new()->conPropietario()->create(['microchip' => 'CHIP-CITA-NUEVA-1']);
-        [$profesional, $servicio] = clienteNuevoAgenda();
-
-        $this->actingAs(clienteNuevoRecepcionista())
-            ->post(route('portal.citas.store'), clienteNuevoDatos($profesional, $servicio))
-            ->assertSessionHasErrors(['mascota_nueva.microchip' => 'Ya existe una mascota registrada con ese microchip.']);
-
-        $this->assertDatabaseCount('propietarios', 1);
-        $this->assertDatabaseCount('mascotas', 1);
-        $this->assertDatabaseCount('citas', 0);
-        $this->assertDatabaseCount('auditoria', 0);
     });
 
     it('exige nombre y especie válida de la mascota nueva', function (): void {
@@ -478,7 +463,7 @@ describe('formulario de nueva cita', function (): void {
             ->assertSee('value="Rosa Conservada"', false)
             ->assertSee('value="rosa.medina@example.test"', false)
             ->assertSee('value="Canela Conservada"', false)
-            ->assertSee('value="CHIP-CITA-NUEVA-1"', false)
+            ->assertSee('value="Beagle"', false)
             ->assertSee('id="propietario_modo" name="propietario_modo" value="nuevo"', false)
             ->getContent();
 

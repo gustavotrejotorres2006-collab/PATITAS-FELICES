@@ -27,6 +27,9 @@ use Symfony\Component\HttpFoundation\Response;
  *   ejecuta. Los estilos en línea sí se permiten (atributos `style` y la
  *   página de error 500 autónoma). No se envía mientras corre el servidor de
  *   desarrollo de Vite, que sirve los recursos desde otro origen.
+ *   `form-action` admite además Mercado Pago: los navegadores aplican esa
+ *   directiva a las redirecciones que siguen al envío de un formulario, y
+ *   «Pagar» responde con una redirección al Checkout Pro.
  */
 class SecurityHeaders
 {
@@ -34,6 +37,12 @@ class SecurityHeaders
      * Duración de HSTS: un año, en segundos.
      */
     private const HSTS_MAX_AGE = 31536000;
+
+    /**
+     * Destinos de pago a los que puede redirigir el envío de un formulario
+     * (Checkout Pro y sus pasos de autenticación).
+     */
+    private const DESTINOS_DE_PAGO = 'https://*.mercadopago.com.mx https://*.mercadopago.com https://*.mercadolibre.com';
 
     /**
      * Agrega las cabeceras de seguridad a la respuesta.
@@ -76,7 +85,7 @@ class SecurityHeaders
             "connect-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            "form-action 'self' ".self::DESTINOS_DE_PAGO,
             "frame-ancestors 'self'",
         ]);
     }

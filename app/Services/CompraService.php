@@ -63,7 +63,11 @@ class CompraService
      * semiabierto `[desde, hasta + 1 día)`, que funciona igual con la columna
      * `date` de MariaDB que con el texto `Y-m-d 00:00:00` de SQLite.
      *
-     * @param  array{proveedor_id?: ?int, desde?: ?CarbonImmutable, hasta?: ?CarbonImmutable}  $filtros
+     * También admite `buscar` (folio, folio del proveedor o nombre del
+     * proveedor, sin acentos), `orden` (recientes, antiguas, total_desc) y
+     * `por_pagina`.
+     *
+     * @param  array{proveedor_id?: ?int, desde?: ?CarbonImmutable, hasta?: ?CarbonImmutable, buscar?: string, orden?: ?string, por_pagina?: int}  $filtros
      * @return LengthAwarePaginator<int, Compra>
      */
     public function listar(array $filtros): LengthAwarePaginator
@@ -75,12 +79,24 @@ class CompraService
         return Compra::query()
             ->with(['proveedor' => fn (BelongsTo $query) => $query->withTrashed()->select(['id', 'nombre', 'estado'])])
             ->withCount('detalles')
+            ->tap(fn (Builder $query) => BusquedaTexto::aplicar($query, [
+                'compras.folio',
+                'compras.folio_proveedor',
+                'proveedor' => [
+                    '__restriccion' => fn (Builder $proveedor) => $proveedor->withTrashed(),
+                    'proveedores.nombre',
+                ],
+            ], $filtros['buscar'] ?? ''))
             ->when($proveedorId !== null, fn (Builder $query) => $query->where('proveedor_id', $proveedorId))
             ->when($desde !== null, fn (Builder $query) => $query->where('fecha', '>=', $desde->toDateString()))
             ->when($hasta !== null, fn (Builder $query) => $query->where('fecha', '<', $hasta->addDay()->toDateString()))
-            ->orderByDesc('fecha')
+            ->tap(fn (Builder $query) => match ($filtros['orden'] ?? null) {
+                'antiguas' => $query->orderBy('fecha')->orderBy('id'),
+                'total_desc' => $query->orderByDesc('total'),
+                default => $query->orderByDesc('fecha'),
+            })
             ->orderByDesc('id')
-            ->paginate(self::COMPRAS_POR_PAGINA)
+            ->paginate($filtros['por_pagina'] ?? self::COMPRAS_POR_PAGINA)
             ->withQueryString();
     }
 

@@ -50,7 +50,7 @@ function atomicidadCitaDatos(Profesional $profesional, Servicio $servicio, array
         'propietario_modo' => 'nuevo',
         'propietario_nuevo' => ['nombre' => 'Elena', 'telefono' => '55 7777 1212'],
         'mascota_modo' => 'nueva',
-        'mascota_nueva' => ['nombre' => 'Nube', 'especie' => 'gato', 'microchip' => 'CHIP-ATOMICO-1'],
+        'mascota_nueva' => ['nombre' => 'Nube', 'especie' => 'gato'],
         'profesional_id' => $profesional->id,
         'servicios' => [$servicio->id],
         'inicio' => '2026-12-01T10:00',
@@ -76,7 +76,7 @@ it('no deja propietario, mascota, vínculo ni auditoría si la agenda rechaza la
 
     expect(atomicidadCitaConteos())->toBe($antes);
     $this->assertDatabaseMissing('propietarios', ['telefono' => '55 7777 1212']);
-    $this->assertDatabaseMissing('mascotas', ['microchip' => 'CHIP-ATOMICO-1']);
+    $this->assertDatabaseMissing('mascotas', ['nombre' => 'Nube']);
 })->with([
     'horario del profesional ocupado' => [
         function (): array {

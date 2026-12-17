@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Especie;
 use App\Models\Mascota;
 use App\Models\Propietario;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -13,6 +16,22 @@ use Illuminate\Validation\ValidationException;
 class MascotaService
 {
     public function __construct(private AuditoriaService $auditoriaService = new AuditoriaService) {}
+
+    /**
+     * Especies activas en orden, con sus razas activas, para el select de raza
+     * dependiente de la especie en los formularios de mascota. La raza de tipo
+     * `otra` («Otra raza») indica que se escriba la raza como texto libre.
+     *
+     * @return Collection<int, Especie>
+     */
+    public function especiesCatalogo(): Collection
+    {
+        return Especie::query()
+            ->activas()
+            ->ordenadas()
+            ->with(['razas' => fn (HasMany $query) => $query->activas()->ordenadas()->select(['id', 'especie_id', 'nombre', 'tipo', 'orden'])])
+            ->get(['id', 'clave', 'nombre', 'orden']);
+    }
 
     /**
      * @param  array<string, mixed>  $data
@@ -38,8 +57,8 @@ class MascotaService
     }
 
     /**
-     * Mascotas activas con vínculo activo con el propietario, ordenadas por
-     * nombre, con las columnas necesarias para agendar una cita.
+     * Mascotas activas y no fusionadas con vínculo activo con el propietario,
+     * ordenadas por nombre, con las columnas necesarias para agendar una cita.
      *
      * @return Collection<int, Mascota>
      */
@@ -47,6 +66,7 @@ class MascotaService
     {
         return Mascota::query()
             ->activaDePropietario($propietario->id)
+            ->sinFusionar()
             ->orderBy('nombre')
             ->get(['id', 'nombre', 'especie', 'raza']);
     }
@@ -147,6 +167,48 @@ class MascotaService
                 ...$atributos,
                 'fecha_inicio' => today()->toDateString(),
             ]);
+        }, attempts: 3);
+    }
+
+    /**
+     * Marca como validada una mascota registrada por el cliente desde su
+     * portal (origen `portal`). Bloquea la fila; si la mascota es de origen
+     * `clinica` (no requiere validación) o si otra petición ya la validó, no
+     * cambia nada y devuelve `false`. `validado_por` y
+     * `validado_at` no son asignables en masa, por eso se usa `forceFill()`.
+     * La auditoría solo guarda ids.
+     *
+     * @return bool `true` si la mascota se validó en esta llamada.
+     */
+    public function validar(Mascota $mascota, User $actor, ?string $ip, ?string $userAgent): bool
+    {
+        return DB::transaction(function () use ($mascota, $actor, $ip, $userAgent): bool {
+            $bloqueada = Mascota::query()
+                ->whereKey($mascota->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $bloqueada->estaPendienteDeValidar()) {
+                return false;
+            }
+
+            $bloqueada->forceFill([
+                'validado_por' => $actor->getKey(),
+                'validado_at' => now(),
+            ])->save();
+
+            $this->auditoriaService->registrar(
+                'mascota_validada',
+                'mascota',
+                $bloqueada->id,
+                null,
+                ['validado_por' => $actor->getKey()],
+                (int) $actor->getKey(),
+                $ip,
+                $userAgent,
+            );
+
+            return true;
         }, attempts: 3);
     }
 

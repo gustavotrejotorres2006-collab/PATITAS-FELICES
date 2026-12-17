@@ -29,12 +29,12 @@
             <option value="">Selecciona {{ $esProducto ? 'un producto' : 'un servicio' }}</option>
             @foreach ($catalogo as $articulo)
                 @php($precio = Dinero::aCentavos((string) ($esProducto ? $articulo->precio_venta : $articulo->precio)))
-                <option value="{{ $articulo->id }}" data-precio="{{ $precio }}" @selected($seleccionado === (string) $articulo->id)>{{ $articulo->codigo }} · {{ $articulo->nombre }} · {{ Dinero::formatear($precio) }}@if ($esProducto) · existencia {{ number_format((float) ($articulo->existencia ?? 0), 3) }} {{ $articulo->unidad_base }}@endif</option>
+                <option value="{{ $articulo->id }}" data-precio="{{ $precio }}" @selected($seleccionado === (string) $articulo->id)>{{ $articulo->codigo }} · {{ $articulo->nombre }} · {{ Dinero::formatear($precio) }}@if ($esProducto) · existencia {{ \App\Services\FormatoNumero::cantidad((float) ($articulo->existencia ?? 0)) }} {{ $articulo->unidad_base }}@endif</option>
             @endforeach
         </select>
     </x-campo>
     <x-campo :name="$campoError('cantidad')" :id="$campoId('cantidad')" :idError="$campoId('cantidad').'-error'" label="Cantidad" class="min-w-0">
         <input id="{{ $campoId('cantidad') }}" name="{{ $campoNombre('cantidad') }}" type="number" inputmode="decimal" min="{{ $esProducto ? '0.001' : '1' }}" max="{{ $esProducto ? \App\Services\VentaService::CANTIDAD_MAXIMA : '99' }}" step="{{ $esProducto ? '0.001' : '1' }}" value="{{ $linea['cantidad'] ?? '1' }}" data-cantidad class="{{ $clase }}" @error($campoError('cantidad')) aria-invalid="true" aria-describedby="{{ $campoId('cantidad') }}-error" @enderror>
     </x-campo>
-    <button type="button" data-quitar-linea hidden class="inline-flex min-h-11 items-center justify-center rounded-lg border border-error/40 px-3 text-sm font-semibold text-error hover:bg-error/10">Quitar</button>
+    <button type="button" data-quitar-linea hidden class="inline-flex min-h-11 items-center justify-center rounded-full border border-error/40 px-3 text-sm font-semibold text-error hover:bg-error/10">Quitar</button>
 </fieldset>

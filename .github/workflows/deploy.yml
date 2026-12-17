@@ -10,7 +10,10 @@
 #      composer.json/composer.lock no declaran dependencias de desarrollo.
 #   4. La confirma como un commit normal sobre la rama `deploy` (sin force push).
 #   5. Espera a que Hostinger la despliegue y ejecuta `migrate --force` y
-#      `optimize` en el servidor mediante una llave SSH restringida.
+#      `optimize` en el servidor mediante una llave SSH restringida. Este paso
+#      se ejecuta siempre, aunque la rama `deploy` no haya cambiado (reintentos
+#      y ejecuciones manuales), reintenta los fallos de conexión SSH y solo
+#      termina en verde si el servidor confirma que lo completó.
 #
 # El sitio clinicaveterinaria.uptex.com.mx despliega la rama `deploy` con la
 # integración de GitHub de hPanel. El .env y los datos de storage/ del servidor
@@ -33,11 +36,11 @@ concurrency:
 jobs:
   compilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Obtener el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Preparar PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -46,10 +49,10 @@ jobs:
           extensions: mbstring, intl, pdo_sqlite, bcmath
           coverage: none
 
-      - name: Preparar Node.js 22
-        uses: actions/setup-node@v4
+      - name: Preparar Node.js 24
+        uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
 
       - name: Instalar dependencias de PHP (con desarrollo, para las pruebas)
@@ -127,12 +130,14 @@ jobs:
           git add -A
 
           if git diff --cached --quiet; then
-            echo "La copia de producción no cambió; no se publica nada."
-            exit 0
+            echo "La copia de producción no cambió; se conserva el commit actual de deploy."
+          else
+            git commit -m "chore: desplegar ${GITHUB_SHA::7} desde main"
+            git push origin deploy
           fi
 
-          git commit -m "chore: desplegar ${GITHUB_SHA::7} desde main"
-          git push origin deploy
+          # Se informa siempre el SHA: si un intento anterior publicó pero no
+          # pudo migrar, el reintento no cambia la rama y aun así debe migrar.
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # La llave de HOSTINGER_SSH_KEY está restringida en el servidor a un
@@ -140,9 +145,12 @@ jobs:
       # que Hostinger despliegue este commit y ejecutar migraciones y cachés en
       # clinicaveterinaria.uptex.com.mx. Host, puerto, usuario y huella del
       # servidor también son secretos para no publicarlos en el repositorio.
+      # El post-deploy es idempotente (`migrate --force` y `optimize` se pueden
+      # repetir y el servidor usa un bloqueo para no ejecutarlo dos veces a la
+      # vez), así que se corre en todas las ejecuciones y se reintenta si falla
+      # la conexión (código 255 de ssh).
       - name: Ejecutar migraciones y cachés en Hostinger
-        if: steps.publicar.outputs.sha != ''
-        timeout-minutes: 15
+        timeout-minutes: 30
         env:
           SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
           SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
@@ -152,17 +160,49 @@ jobs:
           SHA_DEPLOY: ${{ steps.publicar.outputs.sha }}
         run: |
           if [ -z "$SSH_KEY" ]; then
-            echo "::warning::Faltan los secretos HOSTINGER_*: ejecuta migrate y optimize a mano en el servidor."
-            exit 0
+            echo "::error::Faltan los secretos HOSTINGER_*: no se ejecutaron las migraciones. Ejecuta el post-deploy a mano en el servidor."
+            exit 1
+          fi
+
+          if [ -z "$SHA_DEPLOY" ]; then
+            echo "::error::No se obtuvo el SHA de la rama deploy: no se ejecutaron las migraciones."
+            exit 1
           fi
 
           install -m 700 -d ~/.ssh
+          trap 'rm -f ~/.ssh/hostinger' EXIT
           printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger
           chmod 600 ~/.ssh/hostinger
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-          ssh -i ~/.ssh/hostinger -p "$SSH_PORT" \
-            -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "$SSH_USER@$SSH_HOST" "$SHA_DEPLOY"
+          INTENTOS=5
+          ESPERA=15
+          REGISTRO="$RUNNER_TEMP/post-deploy.log"
 
-          rm -f ~/.ssh/hostinger
+          for intento in $(seq 1 "$INTENTOS"); do
+            codigo=0
+            ssh -i ~/.ssh/hostinger -p "$SSH_PORT" \
+              -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+              "$SSH_USER@$SSH_HOST" "$SHA_DEPLOY" 2>&1 | tee "$REGISTRO" || codigo=${PIPESTATUS[0]}
+
+            if [ "$codigo" -eq 0 ]; then
+              break
+            fi
+
+            # Solo se reintenta la conexión; un error del propio post-deploy
+            # (migración fallida, commit no desplegado) se informa tal cual.
+            if [ "$codigo" -ne 255 ] || [ "$intento" -eq "$INTENTOS" ]; then
+              echo "::error::El post-deploy falló (código $codigo, intento $intento de $INTENTOS). Comprueba las migraciones en el servidor."
+              exit 1
+            fi
+
+            echo "::warning::Falló la conexión SSH (intento $intento de $INTENTOS); se reintenta en $ESPERA s."
+            sleep "$ESPERA"
+            ESPERA=$((ESPERA * 2))
+          done
+
+          if ! grep -q "Post-despliegue completado." "$REGISTRO"; then
+            echo "::error::El servidor no confirmó el post-deploy: no se dan por aplicadas las migraciones."
+            exit 1
+          fi

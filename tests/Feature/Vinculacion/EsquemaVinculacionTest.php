@@ -11,6 +11,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
@@ -40,7 +41,15 @@ it('registra una solicitud pendiente por defecto', function (): void {
 it('impide eliminar físicamente un propietario con vinculaciones', function (): void {
     $vinculacion = VinculacionPropietarioFactory::new()->create();
 
-    expect(fn () => $vinculacion->propietario->forceDelete())->toThrow(QueryException::class);
+    expect(fn () => $vinculacion->propietario->forceDeleteQuietly())->toThrow(QueryException::class);
+
+    $this->assertModelExists($vinculacion->propietario);
+});
+
+it('detiene en el modelo la eliminación definitiva de un propietario con vinculaciones', function (): void {
+    $vinculacion = VinculacionPropietarioFactory::new()->create();
+
+    expect(fn () => $vinculacion->propietario->forceDelete())->toThrow(ValidationException::class);
 
     $this->assertModelExists($vinculacion->propietario);
 });

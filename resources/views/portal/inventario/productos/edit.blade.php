@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Editar producto')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Editar producto')
 
 @section('breadcrumbs')
@@ -28,7 +27,7 @@
     @endphp
     <section class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6">
         <x-alerta-exito />
-        <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion']" />
+        <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion', 'publicado_tienda', 'descripcion_tienda', 'foto', 'contenido', 'marca_id', 'etapa_vida', 'tamano_mascota', 'especies.*']" />
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <h2 class="text-2xl font-bold break-words text-primary">{{ $producto->nombre }}</h2>
@@ -45,7 +44,7 @@
                 'mensajeActivar' => "¿Activar el producto {$producto->nombre}? Volverá a estar disponible para compras y salidas.",
             ])
         </div>
-        <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <form method="POST" action="{{ route('portal.inventario.productos.update', $producto) }}" enctype="multipart/form-data" class="tarjeta-bento flex min-w-0 flex-col gap-5 p-5 sm:p-7">
             @csrf
             @method('PUT')
             <div class="grid gap-5 sm:grid-cols-2">
@@ -60,17 +59,24 @@
                 <input id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" maxlength="255" required class="{{ $claseCampo }}" @error('nombre') aria-invalid="true" aria-describedby="nombre-error" @enderror>
             </x-campo>
             <div class="grid gap-5 sm:grid-cols-2">
-                <x-campo name="categoria_id" label="Categoría" class="min-w-0">
-                    <select id="categoria_id" name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
-                        <option value="">Sin categoría</option>
-                        @foreach ($categorias as $categoria)
-                            <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada === (string) $categoria->id)>{{ $categoria->nombre }}{{ $categoria->activo ? '' : ' (inactiva)' }}</option>
-                        @endforeach
-                    </select>
-                </x-campo>
+                @isset($categoriasJerarquia)
+                    <x-selector-categoria :categorias="$categoriasJerarquia" :seleccionada="$categoriaSeleccionada" :clase="$claseCampo" class="sm:col-span-2" />
+                @else
+                    <x-campo name="categoria_id" label="Categoría" class="min-w-0">
+                        <select id="categoria_id" name="categoria_id" class="{{ $claseCampo }}" @error('categoria_id') aria-invalid="true" aria-describedby="categoria_id-error" @enderror>
+                            <option value="">Sin categoría</option>
+                            @foreach ($categorias as $categoria)
+                                <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada === (string) $categoria->id)>{{ $categoria->nombre }}{{ $categoria->activo ? '' : ' (inactiva)' }}</option>
+                            @endforeach
+                        </select>
+                    </x-campo>
+                @endisset
                 <x-campo name="unidad_base" label="Unidad base" requerido class="min-w-0" :ayuda="$tieneLotes ? 'No se puede cambiar: el producto ya tiene lotes registrados.' : null">
                     <input id="unidad_base" name="unidad_base" value="{{ old('unidad_base', $producto->unidad_base) }}" maxlength="50" required @readonly($tieneLotes) class="{{ $claseCampo }} read-only:bg-surface-container-low read-only:text-on-surface-variant" @error('unidad_base') aria-invalid="true" @enderror @if ($describeUnidad !== '') aria-describedby="{{ $describeUnidad }}" @endif>
                 </x-campo>
+                @isset($marcasProducto)
+                    @include('portal.inventario.partials.clasificacion')
+                @endisset
             </div>
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-campo name="costo_referencia" label="Costo de referencia" requerido class="min-w-0">
@@ -80,14 +86,28 @@
                     <input id="precio_venta" name="precio_venta" type="number" min="0" max="99999999.99" step="0.01" value="{{ old('precio_venta', $producto->precio_venta) }}" required class="{{ $claseCampo }}" @error('precio_venta') aria-invalid="true" aria-describedby="precio_venta-error" @enderror>
                 </x-campo>
                 <x-campo name="stock_minimo" label="Stock mínimo" requerido class="min-w-0">
-                    <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', $producto->stock_minimo) }}" required class="{{ $claseCampo }}" @error('stock_minimo') aria-invalid="true" aria-describedby="stock_minimo-error" @enderror>
+                    <input id="stock_minimo" name="stock_minimo" type="number" min="0" step="0.001" value="{{ old('stock_minimo', \App\Services\FormatoNumero::cantidadParaCampo($producto->stock_minimo)) }}" required class="{{ $claseCampo }}" @error('stock_minimo') aria-invalid="true" aria-describedby="stock_minimo-error" @enderror>
                 </x-campo>
                 <x-campo name="stock_optimo" label="Capacidad óptima" :requerido="$producto->vacuna !== null" class="min-w-0" :ayuda="$producto->vacuna ? 'Obligatoria para las vacunas: activa la alerta al 15 %.' : null">
-                    <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo', $producto->stock_optimo) }}" @required($producto->vacuna !== null) class="{{ $claseCampo }}" @error('stock_optimo') aria-invalid="true" aria-describedby="stock_optimo-error" @enderror>
+                    <input id="stock_optimo" name="stock_optimo" type="number" min="0.001" step="0.001" value="{{ old('stock_optimo', \App\Services\FormatoNumero::cantidadParaCampo($producto->stock_optimo)) }}" @required($producto->vacuna !== null) class="{{ $claseCampo }}" @error('stock_optimo') aria-invalid="true" aria-describedby="stock_optimo-error" @enderror>
                 </x-campo>
             </div>
             <x-campo name="descripcion" label="Descripción">
                 <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3">{{ old('descripcion', $producto->descripcion) }}</textarea>
+            </x-campo>
+            <x-campo name="descripcion_tienda" label="Descripción para la tienda" :ayuda="'Obligatoria para publicar el producto.'">
+                <textarea id="descripcion_tienda" name="descripcion_tienda" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3" @error('descripcion_tienda') aria-invalid="true" aria-describedby="descripcion_tienda-error" @enderror>{{ old('descripcion_tienda', $producto->descripcion_tienda) }}</textarea>
+            </x-campo>
+            <label class="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface">
+                <input type="hidden" name="publicado_tienda" value="0">
+                <input type="checkbox" name="publicado_tienda" value="1" @checked((bool) old('publicado_tienda', $producto->publicado_tienda)) class="size-4 accent-primary">
+                Publicar en la tienda en línea
+            </label>
+            @if ($producto->foto_path)
+                <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="Fotografía actual de {{ $producto->nombre }}" class="max-h-56 w-fit max-w-full rounded-xl object-contain">
+            @endif
+            <x-campo name="foto" label="Cambiar fotografía" :ayuda="'JPEG, PNG o WebP; máximo 2 MB.'">
+                <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="{{ $claseCampo }}" @error('foto') aria-invalid="true" aria-describedby="foto-error" @enderror>
             </x-campo>
             <fieldset class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <legend class="mb-2 text-sm font-semibold text-primary">Uso y control</legend>
@@ -109,7 +129,7 @@
                 @endif
             </fieldset>
             <div class="flex flex-wrap justify-end gap-3 border-t border-outline-variant/40 pt-5">
-                <a href="{{ route('portal.inventario.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
+                <a href="{{ route('portal.inventario.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary hover:bg-surface-container-low">Cancelar</a>
                 <x-boton>Guardar cambios</x-boton>
             </div>
         </form>

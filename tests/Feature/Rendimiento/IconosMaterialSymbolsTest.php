@@ -157,6 +157,20 @@ function iconosUsadosEnVistas(): array
         }
     }
 
+    /*
+     * Los menús del portal y de /mi-cuenta declaran sus iconos en NavegacionService
+     * (cuarto argumento de `enlace()` y tercero de `grupo()`), no en una vista.
+     */
+    preg_match_all(
+        "/->(?:enlace\\('[^']+', '[^']+', '[^']+'|grupo\\('[^']+', '[^']+'), '([a-z0-9_]+)'/",
+        File::get(app_path('Services/NavegacionService.php')),
+        $enlaces,
+    );
+
+    foreach ($enlaces[1] as $icono) {
+        $iconos[$icono][] = 'NavegacionService.php';
+    }
+
     ksort($iconos);
 
     return ['iconos' => $iconos, 'sinResolver' => $sinResolver];

@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Expediente clínico')
-@section('portal-section', 'Módulo médico')
 @section('page-heading', 'Expediente clínico')
 @section('meta-description', 'Consulta el expediente médico, las notas y el historial de la mascota.')
 
@@ -9,7 +8,7 @@
     <nav aria-label="Ruta de navegación" class="mb-6 flex items-center gap-2 text-sm text-on-surface-variant">
         <a href="{{ route('portal.atenciones.expedientes') }}" class="font-semibold text-primary underline">Expedientes</a>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ $atencion->folio }}</span>
+        <span aria-current="page" class="min-w-0"><x-codigo :valor="$atencion->folio" /></span>
     </nav>
 @endsection
 
@@ -25,10 +24,10 @@
         </div>
     @endif
 
-    <section class="flex flex-col gap-5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+    <section class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-7">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">{{ $atencion->folio }} · Cita {{ $atencion->cita?->folio ?? 'sin cita' }}</p>
+                <p class="text-sm text-on-surface-variant"><x-codigo :valor="$atencion->folio" /> · Cita @if ($atencion->cita)<x-codigo :valor="$atencion->cita->folio" />@else sin cita @endif</p>
                 <h2 class="mt-2 text-2xl font-bold text-primary">{{ $atencion->mascota->nombre }}</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">
                     {{ ucfirst($atencion->mascota->especie) }} · {{ $atencion->propietario?->nombre ?? 'Sin propietario' }} · {{ $atencion->fecha_atencion->format('d/m/Y H:i') }}
@@ -80,7 +79,7 @@
                 @else
                     <form method="POST" action="{{ route('portal.atenciones.cerrar', $atencion) }}" data-confirmacion="¿Cerrar la atención {{ $atencion->folio }}? El expediente ya no admitirá nuevos registros y no se podrá reabrir.">
                         @csrf
-                        <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
                             Cerrar atención
                         </button>
@@ -100,7 +99,7 @@
     </section>
 
     <section class="mt-6 grid gap-6 xl:grid-cols-2">
-        <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Signos vitales</h2>
             @forelse ($atencion->signosVitales as $signos)
                 <dl class="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
@@ -128,7 +127,7 @@
             @endforelse
         </article>
 
-        <article class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article class="tarjeta-bento p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Vacunas aplicadas</h2>
             @forelse ($atencion->vacunaciones as $vacunacion)
                 <div class="mt-3 flex items-start justify-between gap-3 rounded-xl bg-surface-container-low p-3">
@@ -151,7 +150,7 @@
             'verDetalleClinico' => true,
         ])
 
-        <article id="registrar-alergia" class="min-w-0 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article id="registrar-alergia" class="tarjeta-bento min-w-0 p-5 sm:p-6">
             <h2 class="text-lg font-bold text-primary">Registrar alergia</h2>
             @if ($atencion->estado === 'abierta')
                 <p class="mt-1 text-sm text-on-surface-variant">La alergia queda en la cartilla de {{ $atencion->mascota->nombre }} y se avisa en sus próximas atenciones.</p>
@@ -186,7 +185,7 @@
         </article>
     </section>
 
-    <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="tarjeta-bento mt-6 p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 class="text-lg font-bold text-primary">Notas clínicas</h2>
@@ -230,7 +229,7 @@
         @endif
     </section>
 
-    <section class="mt-6 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="tarjeta-bento mt-6 p-5 sm:p-6">
         <h2 class="text-lg font-bold text-primary">Historial clínico de {{ $atencion->mascota->nombre }}</h2>
         @if ($hayMasHistorial)
             <p class="mt-2 text-sm text-on-surface-variant">Se muestran las {{ $historial->count() }} atenciones anteriores más recientes; hay registros más antiguos que no se muestran.</p>
@@ -238,7 +237,7 @@
         @forelse ($historial as $registro)
             <article class="mt-3 rounded-xl bg-surface-container-low p-4">
                 <div class="flex flex-wrap justify-between gap-2">
-                    <p class="font-semibold text-on-surface">{{ $registro->fecha_atencion->format('d/m/Y H:i') }} · {{ $registro->folio }}</p>
+                    <p class="font-semibold text-on-surface">{{ $registro->fecha_atencion->format('d/m/Y H:i') }} · <x-codigo :valor="$registro->folio" /></p>
                     @if ($registro->hospitalizacion_recomendada)
                         <span class="text-xs font-semibold text-error">Hospitalización recomendada</span>
                     @endif

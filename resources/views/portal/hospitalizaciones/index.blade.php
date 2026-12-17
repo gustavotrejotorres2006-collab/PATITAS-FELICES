@@ -1,7 +1,6 @@
 @extends('layouts.portal')
 
 @section('title', 'Quirófano y hospitalización')
-@section('portal-section', 'Atención clínica')
 @section('page-heading', 'Quirófano y hospitalización')
 @section('meta-description', 'Programa cirugías, administra hospitalizaciones y controla monitoreos clínicos.')
 
@@ -49,7 +48,7 @@
             </div>
             <div class="flex shrink-0 flex-wrap gap-3">
                 @if ($pestanaActiva !== 'hospitalizacion')
-                    <a href="{{ route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']) }}" class="inline-flex min-h-11 items-center rounded-lg border border-error/40 px-4 py-2 text-sm font-bold text-on-error-container hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <a href="{{ route('portal.hospitalizaciones.index', ['pestana' => 'hospitalizacion']) }}" class="inline-flex min-h-11 items-center rounded-full border border-error/40 px-4 py-2 text-sm font-bold text-on-error-container hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         Ver pacientes hospitalizados
                     </a>
                 @endif

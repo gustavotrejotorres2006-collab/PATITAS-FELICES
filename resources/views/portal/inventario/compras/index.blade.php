@@ -1,7 +1,8 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Compras')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Compras')
 
 @section('breadcrumbs')
@@ -13,9 +14,9 @@
 @endsection
 
 @section('portal-header-actions')
-    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
+    <a href="{{ route('portal.inventario.compras.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
-        Registrar compra
+        Registrar entrada
     </a>
 @endsection
 
@@ -32,34 +33,26 @@
             <p class="mt-1 text-on-surface-variant">Consulta las compras por proveedor y fecha. Cada compra muestra sus líneas y los lotes que generó.</p>
         </div>
 
-        <form method="GET" action="{{ route('portal.inventario.compras.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto_auto] lg:items-end">
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="filtro-proveedor" class="text-sm font-semibold text-primary">Proveedor</label>
-                <select id="filtro-proveedor" name="proveedor_id" class="{{ $claseFiltro }}">
-                    <option value="">Todos los proveedores</option>
-                    @foreach ($proveedores as $proveedor)
-                        <option value="{{ $proveedor->id }}" @selected($proveedorId === $proveedor->id)>{{ $proveedor->nombre }}{{ $proveedor->trashed() ? ' (eliminado)' : ($proveedor->estado !== 'activo' ? ' (inactivo)' : '') }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="desde" class="text-sm font-semibold text-primary">Desde</label>
-                <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
-            </div>
-            <div class="flex min-w-0 flex-col gap-2">
-                <label for="hasta" class="text-sm font-semibold text-primary">Hasta</label>
-                <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
-            </div>
-            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                Filtrar
-            </button>
-            @if ($hayFiltros)
-                <a href="{{ route('portal.inventario.compras.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-outline-variant px-4 py-3 font-semibold text-primary">Limpiar</a>
-            @endif
-        </form>
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.compras.index')" id="compras" etiqueta="Buscar compras" placeholder="Folio, proveedor o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$compras->total()">
+            <x-slot:filtros>
+                <x-campo-filtro para="filtro-proveedor" etiqueta="Proveedor">
+                    <select id="filtro-proveedor" name="proveedor_id" class="{{ $claseFiltro }}">
+                        <option value="">Todos los proveedores</option>
+                        @foreach ($proveedores as $proveedor)
+                            <option value="{{ $proveedor->id }}" @selected($proveedorId === $proveedor->id)>{{ $proveedor->nombre }}{{ $proveedor->trashed() ? ' (eliminado)' : ($proveedor->estado !== 'activo' ? ' (inactivo)' : '') }}</option>
+                        @endforeach
+                    </select>
+                </x-campo-filtro>
+                <x-campo-filtro para="desde" etiqueta="Desde">
+                    <input id="desde" name="desde" type="date" value="{{ $desde }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+                <x-campo-filtro para="hasta" etiqueta="Hasta">
+                    <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
+                </x-campo-filtro>
+            </x-slot:filtros>
+        </x-buscador>
 
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+        <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($compras->isEmpty())
                 <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay compras con esos filtros.' : 'Aún no se han recibido compras.' }}</p>
             @else
@@ -79,12 +72,12 @@
                             @foreach ($compras as $compra)
                                 <tr>
                                     <td class="px-5 py-3 whitespace-nowrap text-on-surface-variant">{{ $compra->fecha?->format('d/m/Y') }}</td>
-                                    <td class="px-5 py-3 font-semibold break-all text-on-surface">{{ $compra->folio }}</td>
+                                    <td class="px-5 py-3 font-semibold text-on-surface"><x-codigo :valor="$compra->folio" class="w-44" /></td>
                                     <td class="px-5 py-3 break-words text-on-surface-variant">{{ $compra->proveedor?->nombre ?? 'Sin proveedor' }}</td>
                                     <td class="px-5 py-3 text-right text-on-surface-variant">{{ $compra->detalles_count }}</td>
-                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">${{ number_format((float) $compra->total, 2) }}</td>
+                                    <td class="px-5 py-3 text-right font-semibold whitespace-nowrap text-on-surface">{{ FormatoNumero::moneda((float) $compra->total) }}</td>
                                     <td class="px-5 py-3 text-right">
-                                        <a href="{{ route('portal.inventario.compras.show', $compra) }}" class="inline-flex min-h-10 items-center rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la compra {{ $compra->folio }}">Ver</a>
+                                        <a href="{{ route('portal.inventario.compras.show', $compra) }}" class="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low" aria-label="Ver la compra {{ $compra->folio }}">Ver</a>
                                     </td>
                                 </tr>
                             @endforeach

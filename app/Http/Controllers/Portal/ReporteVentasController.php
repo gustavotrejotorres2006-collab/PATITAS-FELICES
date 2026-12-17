@@ -45,7 +45,7 @@ class ReporteVentasController extends Controller
         return response()->streamDownload(function () use ($reporte, $importe): void {
             $salida = fopen('php://output', 'wb');
             fwrite($salida, "\xEF\xBB\xBF");
-            fputcsv($salida, ['Fecha', 'Ventas', 'Vendido', 'Efectivo', 'Tarjeta', 'Transferencia', 'Reembolsado', 'Neto'], escape: '');
+            fputcsv($salida, ['Fecha', 'Ventas', 'Vendido', 'Efectivo', 'Tarjeta', 'Transferencia', 'Anticipo', 'Mercado Pago', 'Reembolsado', 'Neto'], escape: '');
 
             foreach ($reporte['dias'] as $dia) {
                 fputcsv($salida, [
@@ -55,6 +55,8 @@ class ReporteVentasController extends Controller
                     $importe($dia['efectivo']),
                     $importe($dia['tarjeta']),
                     $importe($dia['transferencia']),
+                    $importe($dia['anticipo']),
+                    $importe($dia['mercado_pago']),
                     $importe($dia['reembolsado']),
                     $importe($dia['neto']),
                 ], escape: '');
@@ -67,6 +69,8 @@ class ReporteVentasController extends Controller
                 $importe(array_sum(array_column($reporte['dias'], 'efectivo'))),
                 $importe(array_sum(array_column($reporte['dias'], 'tarjeta'))),
                 $importe(array_sum(array_column($reporte['dias'], 'transferencia'))),
+                $importe(array_sum(array_column($reporte['dias'], 'anticipo'))),
+                $importe(array_sum(array_column($reporte['dias'], 'mercado_pago'))),
                 $importe($reporte['resumen']['reembolsado']),
                 $importe($reporte['resumen']['neto']),
             ], escape: '');

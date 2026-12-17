@@ -1,7 +1,8 @@
 @extends('layouts.portal')
 
+@use('App\Services\FormatoNumero')
+
 @section('title', 'Reporte de inventario')
-@section('portal-section', 'Administración')
 @section('page-heading', 'Reporte oficial de inventario')
 @section('meta-description', 'Existencias y alertas de inventario emitidas para revisión administrativa.')
 
@@ -14,7 +15,7 @@
 @endsection
 
 @section('content')
-    <section class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+    <section class="tarjeta-bento mb-6 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
         <div>
             <h2 class="text-lg font-bold text-primary">Existencias al {{ now()->format('d/m/Y H:i') }}</h2>
             <p class="mt-1 text-sm text-on-surface-variant">Reporte consultado y registrado en la bitácora administrativa.</p>
@@ -29,7 +30,7 @@
         </section>
     @endif
 
-    <section class="overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-sm">
+    <section class="tarjeta-bento overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
                 <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
@@ -48,9 +49,9 @@
                             <td class="px-5 py-4 font-semibold text-on-surface">{{ $producto->nombre }}</td>
                             <td class="px-5 py-4 text-on-surface-variant">{{ $producto->codigo }}</td>
                             <td class="px-5 py-4 text-on-surface-variant">{{ $producto->vacuna?->nombre ?? $producto->categoria?->nombre ?? 'Sin categoría' }}</td>
-                            <td class="px-5 py-4 font-semibold text-on-surface">{{ number_format((float) ($producto->stock_actual ?? 0), 3) }} {{ $producto->unidad_base }}</td>
-                            <td class="px-5 py-4 text-on-surface-variant">{{ number_format((float) $producto->stock_minimo, 3) }}</td>
-                            <td class="px-5 py-4 text-on-surface-variant">{{ $producto->stock_optimo !== null ? number_format((float) $producto->stock_optimo, 3) : '—' }}</td>
+                            <td class="px-5 py-4 font-semibold text-on-surface">{{ FormatoNumero::cantidad((float) ($producto->stock_actual ?? 0)) }} {{ $producto->unidad_base }}</td>
+                            <td class="px-5 py-4 text-on-surface-variant">{{ FormatoNumero::cantidad((float) $producto->stock_minimo) }}</td>
+                            <td class="px-5 py-4 text-on-surface-variant">{{ $producto->stock_optimo !== null ? FormatoNumero::cantidad((float) $producto->stock_optimo) : '—' }}</td>
                         </tr>
                     @empty
                         <tr>

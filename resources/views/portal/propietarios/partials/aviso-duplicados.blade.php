@@ -23,7 +23,7 @@
                     ->map(fn (string $criterio): string => $etiquetasCoincidencia[$criterio] ?? $criterio)
                     ->implode(' y ');
             @endphp
-            <li class="flex flex-col gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 text-on-surface sm:flex-row sm:items-center sm:justify-between">
+            <li class="tarjeta-bento flex flex-col gap-3 px-4 py-3 text-on-surface sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex min-w-0 flex-col gap-1">
                     <p class="flex flex-wrap items-center gap-2 font-bold text-primary">
                         {{ $duplicado['nombre_completo'] }}
@@ -37,7 +37,7 @@
                         <p class="text-xs font-semibold text-on-surface-variant">Coincide por: {{ $coincidencias }}</p>
                     @endif
                 </div>
-                <a href="{{ $usarEnCita ? route('portal.citas.create', ['propietario_id' => $duplicado['id']]) : route('portal.propietarios.show', $duplicado['id']) }}" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <a href="{{ $usarEnCita ? route('portal.citas.create', ['propietario_id' => $duplicado['id']]) : route('portal.propietarios.show', $duplicado['id']) }}" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                     Usar este propietario<span class="sr-only"> {{ $duplicado['nombre_completo'] }}</span>
                 </a>

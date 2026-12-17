@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\FiltrarInventarioRequest;
 use App\Http\Requests\Portal\ProductoRequest;
 use App\Http\Requests\Portal\ProveedorRequest;
 use App\Models\Auditoria;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class InventarioController extends Controller
 {
@@ -28,16 +30,9 @@ class InventarioController extends Controller
      * activos, que son los únicos que acepta la validación. Las compras se
      * reciben desde `CompraController::create()`.
      */
-    public function index(InventarioService $inventarioService): View
+    public function index(FiltrarInventarioRequest $request, InventarioService $inventarioService): View
     {
-        $productos = Producto::query()
-            ->with(['categoria:id,nombre', 'vacuna:id,nombre'])
-            ->withSum([
-                'lotes as stock_actual' => fn (Builder $query) => $query
-                    ->vigente(),
-            ], 'cantidad_disponible')
-            ->orderBy('nombre')
-            ->paginate(15);
+        $productos = $inventarioService->listarProductos($request->filtros());
         $productosSeleccionables = Producto::query()
             ->where('estado', 'activo')
             ->orderBy('nombre')
@@ -50,23 +45,44 @@ class InventarioController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        return view('portal.inventario.index', compact(
-            'productos',
-            'productosSeleccionables',
-            'productosCriticos',
-            'categorias',
-            'vacunas',
-        ));
+        return view('portal.inventario.index', [
+            ...$request->contextoVista(),
+            'existenciasDisponibles' => FiltrarInventarioRequest::EXISTENCIAS,
+            'filtroCategorias' => CategoriaProducto::query()->orderBy('nombre')->pluck('nombre', 'id')->all(),
+            ...$inventarioService->opcionesFormularioProducto(),
+            ...compact(
+                'productos',
+                'productosSeleccionables',
+                'productosCriticos',
+                'categorias',
+                'vacunas',
+            ),
+        ]);
     }
 
     public function storeProduct(ProductoRequest $request): RedirectResponse
     {
         $data = $request->datosProducto();
         $vacunaId = $request->vacunaId();
+        $especieIds = $request->especieIds();
         $data['estado'] = 'activo';
 
-        DB::transaction(function () use ($data, $vacunaId): void {
+        if ($request->hasFile('foto')) {
+            $fotoPath = $request->file('foto')->storePublicly('productos', 'public');
+
+            if (! is_string($fotoPath)) {
+                throw new RuntimeException('No se pudo guardar la fotografía del producto.');
+            }
+
+            $data['foto_path'] = $fotoPath;
+        }
+
+        DB::transaction(function () use ($data, $vacunaId, $especieIds): void {
             $producto = Producto::query()->create($data);
+
+            if ($especieIds !== null) {
+                $producto->especies()->sync($especieIds);
+            }
 
             if ($vacunaId !== null) {
                 $linked = CatalogoVacuna::query()

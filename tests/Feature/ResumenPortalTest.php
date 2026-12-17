@@ -93,6 +93,26 @@ it('cuenta las citas no canceladas que inician dentro del día de hoy', function
     expect(app(ResumenPortalService::class)->citasDeHoy())->toBe(3);
 });
 
+it('excluye de las citas de hoy las expiradas y las retenciones de pago vencidas', function (): void {
+    CitaFactory::new()->programadaPara(today()->setTime(9, 0))->create();
+    CitaFactory::new()->noAsistio()->programadaPara(today()->setTime(9, 30))->create();
+    CitaFactory::new()->programadaPara(today()->setTime(10, 0))->create([
+        'estado' => 'pendiente_pago',
+        'retenida_hasta' => now()->addMinutes(15),
+    ]);
+    CitaFactory::new()->programadaPara(today()->setTime(11, 0))->create([
+        'estado' => 'pendiente_pago',
+        'retenida_hasta' => now()->subMinute(),
+    ]);
+    CitaFactory::new()->programadaPara(today()->setTime(12, 0))->create(['estado' => 'expirada']);
+
+    $servicio = app(ResumenPortalService::class);
+
+    expect($servicio->citasDeHoy())->toBe(3)
+        ->and($servicio->agendaDeHoy()->map(fn ($cita): string => $cita->inicio->format('H:i'))->all())
+        ->toBe(['09:00', '09:30', '10:00']);
+});
+
 it('cuenta solo las hospitalizaciones internadas, no las dadas de alta', function (): void {
     resumenHospitalizacion('internada');
     resumenHospitalizacion('alta');
@@ -193,4 +213,24 @@ it('ya no muestra textos de plantilla ni el indicador vacío en el resumen ni en
             ->assertDontSee('Personaliza')
             ->assertDontSee('—');
     }
+});
+
+it('pinta los valores finales de los contadores y el preloader sin depender del JavaScript', function (): void {
+    MascotaFactory::new()->count(2)->create();
+
+    $respuesta = $this->actingAs(UserFactory::new()->administrador()->create())
+        ->get(route('portal.dashboard'))
+        ->assertOk()
+        ->assertSee('data-preloader-portal', false)
+        ->assertSee('x-cascada', false)
+        ->assertSee('x-contador data-contador="2"', false);
+
+    // El script del <head> que decide el preloader lleva el nonce de la CSP (sin depender
+    // de la sangría ni de los saltos de línea del layout).
+    preg_match("/'nonce-([A-Za-z0-9]+)'/", $respuesta->headers->get('Content-Security-Policy'), $nonce);
+    preg_match('/<script\b([^>]*)>(?:(?!<\/script>).)*?portal-preloader/s', $respuesta->getContent(), $scriptDelPreloader);
+
+    expect($respuesta->getContent())->toMatch('/<p\s[^>]*data-contador="2"[^>]*>\s*2\s*<\/p>/')
+        ->and($scriptDelPreloader)->not->toBeEmpty()
+        ->and($scriptDelPreloader[1])->toContain('nonce="'.$nonce[1].'"');
 });
