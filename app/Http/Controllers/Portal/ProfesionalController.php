@@ -77,6 +77,7 @@ class ProfesionalController extends Controller
             'profesionales' => $profesionales,
             'search' => $search,
             'especialidades' => Especialidad::query()->orderBy('nombre')->pluck('nombre', 'id')->all(),
+            'conteoEspecialidades' => Especialidad::query()->withCount('profesionales')->pluck('profesionales_count', 'id')->all(),
         ]);
     }
 

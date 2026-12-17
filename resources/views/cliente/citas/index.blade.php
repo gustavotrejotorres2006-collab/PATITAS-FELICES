@@ -33,6 +33,17 @@
 
     <section aria-labelledby="historial-titulo" class="flex flex-col gap-4">
         <h2 id="historial-titulo" class="text-xl font-bold text-primary">Historial</h2>
+        @if (count($conteoEstados) > 1)
+            <x-pildoras-filtro campo="estado" etiqueta="Estado de la cita" todas="Todas" :conteos="$conteoEstados" :opciones="[
+                'completada' => 'Completada',
+                'confirmada' => 'Confirmada',
+                'pendiente' => 'Pendiente',
+                'pendiente_pago' => 'Pendiente de pago',
+                'cancelada' => 'Cancelada',
+                'no_asistio' => 'No asistió',
+                'expirada' => 'Expirada',
+            ]" />
+        @endif
         @forelse ($historial as $cita)
             @include('cliente.partials.cita', ['cita' => $cita, 'mostrarAnio' => true])
         @empty

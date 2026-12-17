@@ -35,7 +35,7 @@
         </div>
         <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.servicios.index')" id="servicios" etiqueta="Buscar servicios" placeholder="Código o nombre del servicio" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$servicios->total()">
             <x-slot:categorias>
-                <x-pildoras-filtro campo="categoria_id" :opciones="$categorias->pluck('nombre', 'id')" etiqueta="Categorías de servicio" />
+                <x-pildoras-filtro campo="categoria_id" :opciones="$categorias->pluck('nombre', 'id')" :conteos="$categorias->pluck('servicios_count', 'id')" etiqueta="Categorías de servicio" />
             </x-slot:categorias>
             <x-slot:conservar>
                 <input type="hidden" name="categoria_id" value="{{ $categoriaId }}">

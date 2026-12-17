@@ -25,11 +25,11 @@
 <fieldset data-linea data-tipo="{{ $tipo }}" class="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-low p-4 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
     <legend class="px-1 text-sm font-bold text-primary">{{ $esProducto ? 'Producto' : 'Servicio' }} <span data-numero-linea>{{ $numero }}</span></legend>
     <x-campo :name="$campoError($llave)" :id="$campoId($llave)" :idError="$campoId($llave).'-error'" :label="$esProducto ? 'Producto' : 'Servicio'" class="min-w-0">
-        <select id="{{ $campoId($llave) }}" name="{{ $campoNombre($llave) }}" data-articulo class="{{ $clase }}" @error($campoError($llave)) aria-invalid="true" aria-describedby="{{ $campoId($llave) }}-error" @enderror>
+        <select id="{{ $campoId($llave) }}" name="{{ $campoNombre($llave) }}" data-articulo data-buscable class="{{ $clase }}" @error($campoError($llave)) aria-invalid="true" aria-describedby="{{ $campoId($llave) }}-error" @enderror>
             <option value="">Selecciona {{ $esProducto ? 'un producto' : 'un servicio' }}</option>
             @foreach ($catalogo as $articulo)
                 @php($precio = Dinero::aCentavos((string) ($esProducto ? $articulo->precio_venta : $articulo->precio)))
-                <option value="{{ $articulo->id }}" data-precio="{{ $precio }}" @selected($seleccionado === (string) $articulo->id)>{{ $articulo->codigo }} · {{ $articulo->nombre }} · {{ Dinero::formatear($precio) }}@if ($esProducto) · existencia {{ \App\Services\FormatoNumero::cantidad((float) ($articulo->existencia ?? 0)) }} {{ $articulo->unidad_base }}@endif</option>
+                <option value="{{ $articulo->id }}" data-precio="{{ $precio }}" @if ($esProducto && $articulo->codigo_barras) data-buscar="{{ $articulo->codigo_barras }}" @endif @selected($seleccionado === (string) $articulo->id)>{{ $articulo->codigo }} · {{ $articulo->nombre }} · {{ Dinero::formatear($precio) }}@if ($esProducto) · existencia {{ \App\Services\FormatoNumero::cantidad((float) ($articulo->existencia ?? 0)) }} {{ $articulo->unidad_base }}@endif</option>
             @endforeach
         </select>
     </x-campo>

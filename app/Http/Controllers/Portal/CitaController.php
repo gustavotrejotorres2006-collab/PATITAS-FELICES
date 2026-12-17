@@ -17,6 +17,7 @@ use App\Services\CitaService;
 use App\Services\MascotaService;
 use App\Services\PropietarioService;
 use App\Services\RegistroCitaService;
+use App\Services\ServicioService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -169,6 +170,7 @@ class CitaController extends Controller
             'especies' => Mascota::ESPECIES,
             'sexos' => Mascota::SEXOS,
             'especiesCatalogo' => $mascotaService->especiesCatalogo(),
+            'serviciosFrecuentes' => app(ServicioService::class)->masFrecuentes(),
         ]);
     }
 

@@ -55,7 +55,7 @@ class ServicioController extends Controller
             ->paginate($filtros['por_pagina'])
             ->withQueryString();
 
-        $categorias = CategoriaServicio::query()->orderBy('nombre')->get(['id', 'nombre']);
+        $categorias = CategoriaServicio::query()->withCount('servicios')->orderBy('nombre')->get(['id', 'nombre']);
 
         return view('portal.servicios.index', [
             ...$request->contextoVista(),

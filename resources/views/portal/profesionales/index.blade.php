@@ -30,7 +30,7 @@
             <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.profesionales.index')" id="profesionales" etiqueta="Buscar profesionales" placeholder="Nombre, cédula o teléfono" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$profesionales->total()" class="flex-1 basis-full">
                 @isset($especialidades)
                     <x-slot:categorias>
-                        <x-pildoras-filtro campo="especialidad_id" :opciones="$especialidades" etiqueta="Especialidades" />
+                        <x-pildoras-filtro campo="especialidad_id" :opciones="$especialidades" :conteos="$conteoEspecialidades ?? null" etiqueta="Especialidades" />
                     </x-slot:categorias>
                     <x-slot:conservar>
                         <input type="hidden" name="especialidad_id" value="{{ request()->query('especialidad_id') }}">

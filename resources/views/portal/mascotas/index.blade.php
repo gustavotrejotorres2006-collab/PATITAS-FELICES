@@ -20,7 +20,7 @@
         <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.mascotas.index')" id="mascotas" etiqueta="Buscar mascotas" placeholder="Nombre, código, raza o propietario" :valor="$search" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :total="$mascotas->total()">
             @isset($especies)
                 <x-slot:categorias>
-                    <x-pildoras-filtro campo="especie" :opciones="$especies" etiqueta="Especies" />
+                    <x-pildoras-filtro campo="especie" :opciones="$especies" :conteos="$conteoEspecies ?? null" etiqueta="Especies" />
                 </x-slot:categorias>
                 <x-slot:conservar>
                     <input type="hidden" name="especie" value="{{ request()->query('especie') }}">

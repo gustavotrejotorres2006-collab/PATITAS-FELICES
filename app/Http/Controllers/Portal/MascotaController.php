@@ -73,6 +73,7 @@ class MascotaController extends Controller
                 ->pluck('nombre', 'nombre')
                 ->all(),
             'sexos' => Mascota::SEXOS,
+            'conteoEspecies' => Mascota::query()->sinFusionar()->toBase()->selectRaw('especie, count(*) as total')->groupBy('especie')->pluck('total', 'especie')->all(),
         ]);
     }
 
