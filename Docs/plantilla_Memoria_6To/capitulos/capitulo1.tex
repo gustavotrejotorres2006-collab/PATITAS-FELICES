@@ -35,6 +35,8 @@ Desarrollar e implementar un sistema web para la gestión integral de una clíni
 
     \item \textbf{Integrar} herramientas de consulta y generación de reportes que faciliten la supervisión de las actividades y la administración de la información de la clínica veterinaria.
 
+    \item \textbf{Desarrollar} un portal para los propietarios con registro de mascotas, reservación de citas con anticipo en línea y una tienda con pedidos para recoger en la clínica.
+
     \item \textbf{Realizar} pruebas funcionales para verificar el correcto funcionamiento de los módulos y la integración de los componentes del sistema.
 \end{enumerate}
 
@@ -57,6 +59,7 @@ El proyecto comprende el desarrollo de un sistema web para apoyar la gestión de
     \item Gestionar citas, disponibilidad de horarios y seguimiento de los pacientes.
     \item Registrar consultas, atenciones veterinarias, expedientes clínicos y esquemas de vacunación.
     \item Administrar insumos e inventarios, así como las operaciones de compras, ventas y pagos contempladas para la clínica.
+    \item Ofrecer a los propietarios un portal para reservar citas con anticipo y comprar en la tienda en línea de la clínica.
     \item Generar reportes para apoyar la supervisión de las actividades y los recursos.
     \item Proporcionar funciones y permisos de acuerdo con los roles de administrador, recepción, médico veterinario y propietario.
 \end{itemize}
@@ -67,7 +70,7 @@ El proyecto comprende el desarrollo de un sistema web para apoyar la gestión de
     \item El sistema se limita a los procesos y funciones definidos para el proyecto; no sustituye el diagnóstico, las decisiones clínicas ni la atención profesional de un médico veterinario.
     \item La consulta y actualización de la información dependen de que los usuarios registren datos completos y correctos.
     \item La disponibilidad de la plataforma depende de la infraestructura donde se instale, así como del acceso a la red y del funcionamiento del servidor y la base de datos.
-    \item Las integraciones con servicios externos, como laboratorios, pasarelas de pago o sistemas de mensajería, quedan fuera del alcance salvo que se implementen expresamente como parte del proyecto.
+    \item Los cobros en línea con Mercado Pago operan en modo de prueba. Las integraciones con laboratorios y sistemas de mensajería quedan fuera del alcance.
 \end{itemize}
 
 
@@ -78,7 +81,7 @@ En el municipio de Texcoco, Estado de México, existen diversas clínicas, hospi
 
 \subsection{Hospital Veterinario Universo Animal}
 
-El \textbf{Hospital Veterinario Universo Animal}, ubicado en Calle Arteaga #211, Colonia Centro, C.P. 56100, Texcoco de Mora, Estado de México, es uno de los centros médicos veterinarios más completos de la región, especializado en la atención de perros y gatos\cite{universo_animal_texcoco}. Entre sus principales servicios se encuentran la atención de urgencias veterinarias las 24 horas (los 365 días del año), consulta médica general y de especialidades como cardiología, cirugía, hospitalización, laboratorio clínico, radiografía digital, ultrasonido, fisioterapia veterinaria y medicina preventiva.
+El \textbf{Hospital Veterinario Universo Animal}, ubicado en Calle Arteaga \#211, Colonia Centro, C.P. 56100, Texcoco de Mora, Estado de México, es uno de los centros médicos veterinarios más completos de la región, especializado en la atención de perros y gatos\cite{universo_animal_texcoco}. Entre sus principales servicios se encuentran la atención de urgencias veterinarias las 24 horas (los 365 días del año), consulta médica general y de especialidades como cardiología, cirugía, hospitalización, laboratorio clínico, radiografía digital, ultrasonido, fisioterapia veterinaria y medicina preventiva.
 
 En el ámbito digital, cuenta con un sitio web informativo propio (\url{https://universoanimalvet.com/}) que presenta sus secciones de \textit{Emergencias 24/7}, \textit{Servicios}, \textit{Quiénes somos}, \textit{Contacto}, \textit{Aviso de privacidad} y \textit{Blog}, además de enlaces directos a WhatsApp y redes sociales para solicitar orientación o coordinar citas (véase la Figura~\ref{fig:estado_arte_universo_animal}). Sin embargo, no dispone de un portal web autenticado donde los propietarios puedan agendar citas de forma automatizada en horarios disponibles ni consultar el expediente clínico o historial de vacunación de sus mascotas.
 
@@ -91,7 +94,7 @@ En el ámbito digital, cuenta con un sitio web informativo propio (\url{https://
 
 \subsection{Centro Veterinario de Texcoco}
 
-El \textbf{Centro Veterinario de Texcoco}, localizado en Av. Juárez Sur #344, Local 1, Colonia San Lorenzo, C.P. 56150, Texcoco de Mora, Estado de México, cuenta con más de 33 años de trayectoria en el cuidado de mascotas\cite{centro_vet_texcoco}. Su cartera de servicios abarca consulta médica general y de especialidades, medicina preventiva (vacunación y desparasitación), análisis clínicos, radiografía digital, ecografía, cirugía general y ortopédica, medicina alternativa (electroacupuntura y ozonoterapia), reproducción asistida, profilaxis dental y estética canina y felina.
+El \textbf{Centro Veterinario de Texcoco}, localizado en Av. Juárez Sur \#344, Local 1, Colonia San Lorenzo, C.P. 56150, Texcoco de Mora, Estado de México, cuenta con más de 33 años de trayectoria en el cuidado de mascotas\cite{centro_vet_texcoco}. Su cartera de servicios abarca consulta médica general y de especialidades, medicina preventiva (vacunación y desparasitación), análisis clínicos, radiografía digital, ecografía, cirugía general y ortopédica, medicina alternativa (electroacupuntura y ozonoterapia), reproducción asistida, profilaxis dental y estética canina y felina.
 
 Como herramienta digital, opera mediante un sitio web informativo (\url{https://centroveterinariodetexcoco.com/}) enfocado en mostrar sus áreas de atención y datos de contacto telefónico (+52 595 954 5303), tal como se observa en la Figura~\ref{fig:estado_arte_centro_vet_texcoco}. La gestión de citas y el seguimiento médico continúan realizándose por vía telefónica y de forma interna, careciendo de una plataforma web para reservas en línea, expedientes digitales compartidos o seguimiento automatizado de vacunas.
 
@@ -104,7 +107,7 @@ Como herramienta digital, opera mediante un sitio web informativo (\url{https://
 
 \subsection{Arias Pet Hospital Texcoco}
 
-\textbf{Arias Pet Hospital Texcoco}, ubicado en Calle Granada #12, Colonia San Martín, C.P. 56140, Texcoco de Mora, Estado de México, es un hospital veterinario orientado a subespecialidades para perros, gatos y animales de compañía\cite{arias_pet_texcoco}. Ofrece consulta general, especialidades como dermatología, alergología, cardiología, oftalmología, traumatología y medicina interna, así como cirugía de tejidos blandos y ortopédica, laboratorio clínico de emergencia, imagenología (radiografía digital, ultrasonido Doppler y endoscopía), urgencias y servicio de estética (\textit{Grooming \& Spa}).
+\textbf{Arias Pet Hospital Texcoco}, ubicado en Calle Granada \#12, Colonia San Martín, C.P. 56140, Texcoco de Mora, Estado de México, es un hospital veterinario orientado a subespecialidades para perros, gatos y animales de compañía\cite{arias_pet_texcoco}. Ofrece consulta general, especialidades como dermatología, alergología, cardiología, oftalmología, traumatología y medicina interna, así como cirugía de tejidos blandos y ortopédica, laboratorio clínico de emergencia, imagenología (radiografía digital, ultrasonido Doppler y endoscopía), urgencias y servicio de estética (\textit{Grooming \& Spa}).
 
 En cuanto a su presencia tecnológica, no cuenta con un sistema web propio activo para la administración de citas o historiales médicos accesibles por el cliente; su visibilidad digital se concentra en redes sociales y fichas en directorios veterinarios en línea con datos de contacto telefónico (+52 595 132 5252), horarios y reseñas de usuarios (véase la Figura~\ref{fig:estado_arte_arias_pet_hospital}).
 
@@ -117,7 +120,7 @@ En cuanto a su presencia tecnológica, no cuenta con un sistema web propio activ
 
 \subsection{Clínica y Estética Veterinaria Texcoco}
 
-La \textbf{Clínica y Estética Veterinaria Texcoco}, situada en Calle Leandro Valle #230, Colonia San Pedro, C.P. 56105, Texcoco de Mora, Estado de México, brinda servicios de medicina veterinaria general, cirugías y estética para mascotas en un horario habitual de lunes a sábado de 9:00 a 19:30 horas\cite{clinica_estetica_texcoco,petify_texcoco}.
+La \textbf{Clínica y Estética Veterinaria Texcoco}, situada en Calle Leandro Valle \#230, Colonia San Pedro, C.P. 56105, Texcoco de Mora, Estado de México, brinda servicios de medicina veterinaria general, cirugías y estética para mascotas en un horario de lunes a sábado de 9:00 a 19:30 horas y los domingos de 9:00 a 14:30 horas\cite{clinica_estetica_texcoco,petify_texcoco}.
 
 Su presencia en internet se apoya en perfiles dentro de plataformas de directorios veterinarios y de servicios para mascotas como \textit{Busco Veterinaria} y \textit{Petify}, donde se muestran su ubicación en mapa, horarios y números de contacto para solicitar atención vía telefónica o mensajería (Figura~\ref{fig:estado_arte_clinica_estetica_texcoco}). No obstante, carece de un sistema web propio para gestionar agenda de citas en tiempo real, expedientes clínicos o control de inventario.
 
@@ -130,7 +133,7 @@ Su presencia en internet se apoya en perfiles dentro de plataformas de directori
 
 \subsection{Clínica Veterinaria Pequeñas Mascotas}
 
-La \textbf{Clínica Veterinaria Pequeñas Mascotas}, ubicada en Calle Higuerilla #3, Colonia Las Vegas, C.P. 56150, Texcoco de Mora, Estado de México, atiende consultas médicas generales, medicina preventiva y cuidados básicos para perros, gatos y pequeñas especies en horario de 10:00 a 18:00 horas\cite{pequenas_mascotas_texcoco}.
+La \textbf{Clínica Veterinaria Pequeñas Mascotas}, ubicada en Calle Higuerilla \#3, Colonia Las Vegas, C.P. 56150, Texcoco de Mora, Estado de México, atiende consultas médicas generales, medicina preventiva y cuidados básicos para perros, gatos y pequeñas especies en horario de lunes a viernes de 10:00 a 18:00 horas, sábados hasta las 16:00 y domingos hasta las 14:00\cite{pequenas_mascotas_texcoco}.
 
 Al igual que otros consultorios locales de la región, su presencia digital se limita a directorios geográficos en línea con teléfono de contacto (+52 595 955 1105), ubicación y valoraciones de clientes (Figura~\ref{fig:estado_arte_pequenas_mascotas_texcoco}), operando el control de citas, historiales y recursos internos sin una plataforma web integral.
 
@@ -143,7 +146,7 @@ Al igual que otros consultorios locales de la región, su presencia digital se l
 
 \subsection{Plataforma Digital Busco Veterinaria (Cobertura en Texcoco)}
 
-Además de las clínicas particulares, en la localidad operan directorios digitales especializados como \textbf{Busco Veterinaria}, cuya sección regional agrupa más de 60 establecimientos veterinarios en Texcoco de Mora y comunidades aledañas (entre ellos \textit{Los Gatitos}, \textit{Laboratorio Veterinario Caster}, \textit{Grupo Veterinario Montiel} y \textit{Veterinaria Blanquita})\cite{buscovet_texcoco}. Esta plataforma ofrece búsqueda por localidad, mapa interactivo, filtros, horarios y reseñas de usuarios (Figura~\ref{fig:estado_arte_buscovet_texcoco}).
+Además de las clínicas particulares, en la localidad operan directorios digitales especializados como \textbf{Busco Veterinaria}, cuya sección regional agrupa más de 60 establecimientos veterinarios en Texcoco de Mora y comunidades aledañas (entre ellos \textit{Los Gatitos})\cite{buscovet_texcoco}. Esta plataforma ofrece búsqueda por localidad, mapa interactivo, filtros, horarios y reseñas de usuarios (Figura~\ref{fig:estado_arte_buscovet_texcoco}).
 
 Sin embargo, este tipo de portales cumple únicamente una función de directorio informativo y geolocalización; no proporciona módulos internos para la gestión operativa de cada clínica, como administración de expedientes clínicos, control de esquemas de vacunación, inventario de insumos, ventas o roles diferenciados para personal médico, recepción y propietarios.
 
@@ -160,7 +163,7 @@ El análisis del entorno local evidencia que, si bien diversas clínicas en Texc
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
     \begin{table}[H]
     \centering
-    \resizebox{\textwidth}{!}{
+    \resizebox{0.84\textwidth}{!}{
     \begin{tabular}{|L{3.1cm}|L{2.8cm}|L{3.2cm}|L{3.7cm}|L{4.7cm}|}
     \hline
     \textbf{Clínica / Plataforma} & \textbf{Ubicación (Texcoco)} & \textbf{Servicios principales} & \textbf{Herramientas digitales actuales} & \textbf{Limitaciones detectadas frente a PatitasFelices} \\

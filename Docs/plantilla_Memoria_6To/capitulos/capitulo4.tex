@@ -1,59 +1,112 @@
-
 \chapter{Resultados}
-Para sustentar la experiencia reportada en el desarrollo del Sistema de Digitalización y Clasificación Documental en PyQt5, se presentan las siguientes evidencias, organizadas de manera cronológica y en congruencia con las etapas del proyecto. 
+Para sustentar la experiencia reportada en el desarrollo del sistema web \textit{PatitasFelices}, se presentan las siguientes evidencias, en congruencia con las etapas del proyecto.
 
 \section{Documentación Oficial}
-
-Registro y documentación del desarrollo del software, incluyendo requerimientos funcionales y no funcionales. 
-
-Evidencia del vínculo del alumno con el proyecto, ya sea mediante acuerdos institucionales, informes de avance o respaldos de comunicación con asesores y colaboradores. 
+El desarrollo quedó registrado en el repositorio del proyecto (historial de versiones en Git y GitHub), junto con la auditoría técnica, el diseño del portal de propietarios y la presentación de las reglas de negocio. Los requerimientos funcionales se reflejan en los módulos de la Tabla~\ref{tab:modulos}; entre los no funcionales destacan la seguridad, el acceso por roles, el diseño adaptable a teléfonos y la disponibilidad en línea.
 
 \section{Marco Legal y Normativo}
-
-Las decisiones tomadas en el desarrollo del sistema están alineadas con normativas legales vigentes relacionadas con la gestión y protección de datos personales, tales como: 
-
-Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados (LGPDPPSO), aplicable en la digitalización de documentos con información sensible. 
-
-Normas técnicas de digitalización de documentos oficiales, garantizando la calidad y autenticidad de la conversión de documentos físicos a formatos digitales. 
+El sistema trata datos personales de clientes y del personal, por lo que se orienta por la Ley Federal de Protección de Datos Personales en Posesión de los Particulares\cite{fiscalito_LFPDPPP2025}. Incorpora aviso de privacidad, términos y condiciones, control de acceso por roles, contraseñas almacenadas como \textit{hash}, protección CSRF, cabeceras de seguridad\cite{owasp_headers} y bitácora de auditoría. Estas medidas no sustituyen una revisión legal.
 
 \section{Desarrollo del Proyecto}
 
 \subsection{Croquis y Bocetos}
-
-Se incluyeron esquemas iniciales sobre la arquitectura del sistema, la organización de la interfaz de usuario y la estructura de la base de datos. 
-Diagramas UML que representan los módulos del sistema, como el flujo de digitalización, clasificación y almacenamiento de documentos. 
+Los \textit{wireframes}, el diagrama de bloques, el diagrama de clases y el modelo de datos se presentan en el Capítulo de Desarrollo.
 
 \subsection{Proceso Constructivo}
-
 \begin{itemize}
-    \item Fase de planificación: Identificación de requerimientos y selección de herramientas de desarrollo (PyQt5, SQLite, Tesseract OCR).
-    \item Fase de diseño: Creación de wireframes y prototipos de la interfaz gráfica.
-    \item Fase de implementación: Desarrollo del código en módulos y pruebas de integración.
-    \item Fase de pruebas y validación: Evaluación del rendimiento del OCR y la eficacia en la clasificación de documentos.
+    \item \textbf{Planificación:} identificación de requerimientos y organización del trabajo con Kanban.
+    \item \textbf{Diseño:} arquitectura en capas, base de datos e interfaz.
+    \item \textbf{Implementación:} desarrollo por módulos con Laravel, PHP, Tailwind CSS y MariaDB.
+    \item \textbf{Pruebas y validación:} pruebas automatizadas, revisiones de seguridad y recorridos en el navegador.
+    \item \textbf{Despliegue:} publicación en Hostinger con GitHub Actions.
 \end{itemize}
 
-\section{Autorización para la Difusión de Información}
+\subsection{Módulos implementados}
 
-Si el proyecto fue desarrollado en colaboración con una institución o empresa, se obtuvo la autorización correspondiente para la presentación de evidencias en este informe. 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{4cm}|p{10cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Módulo} & \textbf{Funcionalidades} \\
+\hline
+Acceso y usuarios & Inicio de sesión, registro de clientes con correo o Google, roles de Superadministrador, Administrador, Recepcionista, Veterinario y Propietario. \\
+\hline
+Propietarios y mascotas & Registro, búsqueda, catálogo de especies y razas, y fusión de registros duplicados. \\
+\hline
+Agenda & Citas con confirmación, reprogramación y cancelación, horarios disponibles y bloqueos de agenda. \\
+\hline
+Clínica & Atenciones, expediente con notas, cartilla de vacunación, alergias, cirugías y hospitalización. \\
+\hline
+Inventario & Productos, proveedores, compras, lotes con caducidad, consumo FEFO y kardex. \\
+\hline
+Ventas y caja & Caja por usuario con arqueo, ventas, devoluciones y reportes exportables. \\
+\hline
+Portal del propietario & Mascotas, citas con anticipo en línea, tienda, carrito y pedidos para recoger en la clínica. \\
+\hline
+Administración & Servicios y categorías, profesionales, especialidades, usuarios y datos de la clínica. \\
+\hline
+\end{tabular}
+\caption{Módulos implementados.}
+\label{tab:modulos}
+\end{table}
+
+\subsection{Pruebas}
+La calidad del sistema se verificó con pruebas automatizadas escritas con Pest\cite{pest_docs}, que cubren reglas de negocio, permisos por rol, validaciones, pagos, inventario e integridad de los datos. La suite del repositorio, con más de 2,700 pruebas, se ejecuta en cada publicación y el sistema solo se publica si todas pasan; así ocurrió en la última publicación previa a este documento. Queda pendiente realizar pruebas de aceptación formales con el personal de una clínica.
+
+\section{Autorización para la Difusión de Información}
+El proyecto se presenta como trabajo académico. Las evidencias usan datos ficticios y no incluyen información de clientes reales. Cuando se cuente con la autorización escrita del asesor empresarial, deberá anexarse en este apartado.
 
 \section{Catálogo de Planos y Esquemáticos}
-
-Diagramas de arquitectura del software. 
-Esquemas de interacción entre el usuario y la base de datos. 
-Plano general de la estructura del sistema, con claves de identificación de cada módulo. 
+\begin{itemize}
+    \item E-01. Diagrama de bloques (Figura~\ref{fig:diagrama_bloques}).
+    \item E-02. Diagrama de clases UML (Figura~\ref{fig:diagrama_uml}).
+    \item E-03. Relaciones de la base de datos (Tabla~\ref{tab:relaciones}).
+    \item E-04. Diagrama de flujo (Figura~\ref{fig:diagrama_flujo}).
+    \item E-05. Diagrama de navegación (Figura~\ref{fig:diagrama_navegacion}).
+\end{itemize}
 
 \section{Memoria Fotográfica del Proyecto}
+Capturas del sistema en funcionamiento, obtenidas con datos ficticios.
 
-Capturas de pantalla de las diferentes versiones de la interfaz de usuario. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-inventario.png}
+    \caption{Inventario de productos.}
+    \label{fig:res_inventario}
+\end{figure}
 
-Evidencia visual de pruebas realizadas con distintos tipos de documentos para validar la funcionalidad del OCR. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-propietarios.png}
+    \caption{Consulta de propietarios.}
+    \label{fig:res_propietarios}
+\end{figure}
 
-Fotografías del sistema en funcionamiento con ejemplos de documentos digitalizados y clasificados. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-mi-cuenta.png}
+    \caption{Inicio de la cuenta del propietario.}
+    \label{fig:res_mi_cuenta}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-tienda.png}
+    \caption{Tienda en línea.}
+    \label{fig:res_tienda}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=11cm, keepaspectratio]{imagenes/pf-movil.png}
+    \caption{Cuenta del propietario en un teléfono móvil.}
+    \label{fig:res_movil}
+\end{figure}
 
 \section{Otros Documentos Relevantes}
-
 \begin{itemize}
-    \item Manual de usuario con instrucciones detalladas sobre el uso del sistema.
-    \item Manual técnico para la instalación, configuración y mantenimiento del software.
-    \item Registros de pruebas y mejoras aplicadas durante el proceso de desarrollo.
+    \item Manual de usuario y manual técnico (Anexo III).
+    \item El sistema está publicado en \url{https://clinicaveterinaria.uptex.com.mx}.
+    \item Al cierre del documento, Mercado Pago opera en modo de prueba y falta configurar el buzón de correo para la verificación y recuperación de cuentas; el catálogo y los precios son de referencia.
 \end{itemize}

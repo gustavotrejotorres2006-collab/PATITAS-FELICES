@@ -4,7 +4,55 @@ En la Figura~\ref{fig:diagrama_bloques} se presenta la estructura funcional del 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=10cm, keepaspectratio]{imagenes/diagrama-bloques-patitas-felices.jpeg}
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[n/.style={draw, rounded corners, fill=blue!6, align=center, font=\small, minimum width=2.6cm, minimum height=1cm}, fl/.style={-{Stealth}}]
+        \node[n] (u) at (0,0) {Usuarios del sistema};
+        \node[n] (r0) at (-6,-1.8) {Administrador};
+        \draw[fl] (u.south) -- ++(0,-0.3) -| (r0.north);
+        \draw (r0.south) |- (0,-2.8);
+        \node[n] (r1) at (-2,-1.8) {Recepción};
+        \draw[fl] (u.south) -- ++(0,-0.3) -| (r1.north);
+        \draw (r1.south) |- (0,-2.8);
+        \node[n] (r2) at (2,-1.8) {Médico\\veterinario};
+        \draw[fl] (u.south) -- ++(0,-0.3) -| (r2.north);
+        \draw (r2.south) |- (0,-2.8);
+        \node[n] (r3) at (6,-1.8) {Propietario};
+        \draw[fl] (u.south) -- ++(0,-0.3) -| (r3.north);
+        \draw (r3.south) |- (0,-2.8);
+        \node[n] (s) at (0,-3.6) {Sistema Web Patitas Felices};
+        \node[n] (a) at (0,-5.1) {Autenticación y control de acceso};
+        \node[n] (m) at (0,-6.6) {Módulos del sistema};
+        \draw[fl] (0,-2.8) -- (s);
+        \draw[fl] (s) -- (a);
+        \draw[fl] (a) -- (m);
+        \node[n] (m0) at (-9,-8.8) {Propietarios\\y mascotas};
+        \draw[fl] (m.south) -- ++(0,-0.4) -| (m0.north);
+        \draw (m0.south) |- (0,-10);
+        \node[n] (m1) at (-6,-8.8) {Agenda y\\disponibilidad};
+        \draw[fl] (m.south) -- ++(0,-0.4) -| (m1.north);
+        \draw (m1.south) |- (0,-10);
+        \node[n] (m2) at (-3,-8.8) {Consultas y\\expedientes};
+        \draw[fl] (m.south) -- ++(0,-0.4) -| (m2.north);
+        \draw (m2.south) |- (0,-10);
+        \node[n] (m3) at (0,-8.8) {Vacunación y\\seguimientos};
+        \draw[fl] (m.south) -- ++(0,-0.4) -| (m3.north);
+        \draw (m3.south) |- (0,-10);
+        \node[n] (m4) at (3,-8.8) {Insumos e\\inventario};
+        \draw[fl] (m.south) -- ++(0,-0.4) -| (m4.north);
+        \draw (m4.south) |- (0,-10);
+        \node[n] (m5) at (6,-8.8) {Cirugía y\\hospitalización};
+        \draw[fl] (m.south) -- ++(0,-0.4) -| (m5.north);
+        \draw (m5.south) |- (0,-10);
+        \node[n] (m6) at (9,-8.8) {Reportes y\\administración};
+        \draw[fl] (m.south) -- ++(0,-0.4) -| (m6.north);
+        \draw (m6.south) |- (0,-10);
+        \node[n] (pr) at (0,-10.9) {Procesamiento: Laravel y PHP};
+        \node[n] (bd) at (0,-12.5) {Base de datos MariaDB};
+        \node[n] (w) at (0,-14.1) {Resultados en la interfaz web};
+        \draw[fl] (0,-10) -- (pr);
+        \draw[{Stealth}-{Stealth}] (pr) -- (bd);
+        \draw[fl] (pr.east) -- ++(2,0) |- (w.east);
+    \end{tikzpicture}}
     \caption{Diagrama de bloques del Sistema Web Patitas Felices.}
     \label{fig:diagrama_bloques}
     
@@ -35,7 +83,7 @@ El diagrama integra siete módulos funcionales:
 
     \item \textbf{Insumos e inventario:} administra existencias, movimientos y disponibilidad de medicamentos, materiales e insumos utilizados en la atención veterinaria.
 
-    \item \textbf{Hospitalización y autorizaciones:} registra la estancia de las mascotas que requieren hospitalización y gestiona las autorizaciones asociadas a los procedimientos o tratamientos.
+    \item \textbf{Cirugía y hospitalización:} registra las cirugías, la estancia de las mascotas que requieren hospitalización y sus monitoreos.
 
     \item \textbf{Reportes y administración:} genera información consolidada sobre las operaciones del sistema y permite realizar tareas administrativas.
 \end{itemize}
@@ -48,614 +96,456 @@ Los módulos envían la información al bloque de procesamiento, donde se aplica
 
 Finalmente, el sistema procesa las solicitudes y devuelve los resultados a través de la interfaz web. Esta interfaz presenta a los usuarios la agenda, expedientes, vacunas, inventario, registros de hospitalización, reportes y demás datos relacionados con sus funciones.
 
-\section{Metodología SCRUM}
-En la Figura~\ref{fig:metodologia_scrum} se muestra la metodología Scrum representada de forma circular, destacando sus elementos clave. En el centro se encuentra la palabra ``SCRUM'', rodeada por un anillo que ilustra el ciclo de trabajo iterativo. Este ciclo incluye etapas como el Sprint, el Scrum Diario (Daily Scrum), la Revisión del Sprint (Sprint Review) y la Retrospectiva del Sprint (Sprint Retrospective). También se menciona la Planificación del Sprint (Sprint Planning) como parte del proceso.
+\section{Metodología Kanban}
+El desarrollo se organizó con la metodología Kanban\cite{kanban_atlassian}, descrita en el marco teórico. El trabajo se dividió en tarjetas pequeñas y verificables (un módulo, una corrección o una mejora) que avanzan por las columnas de un tablero, limitando las tareas simultáneas para terminar cada funcionalidad antes de iniciar la siguiente.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=7cm, keepaspectratio]{imagenes/SCRUM.png}
-    \caption{Metodología Scrum.}
-    \label{fig:metodologia_scrum}
-    
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[cab/.style={draw, fill=gray!20, font=\bfseries\small, minimum width=3cm, minimum height=0.8cm}, tar/.style={draw, rounded corners, font=\small, align=center, minimum width=3cm, minimum height=1.2cm}]
+        \node[cab] at (0.0,0) {Pendiente};
+        \node[tar] at (0.0,-1.4) {Requisito o\\mejora detectada};
+        \node[cab] at (3.4,0) {Análisis y diseño};
+        \node[tar] at (3.4,-1.4) {Reglas de negocio\\y modelo de datos};
+        \draw[-{Stealth}] (1.5,-1.4) -- (1.9,-1.4);
+        \node[cab] at (6.8,0) {En desarrollo};
+        \node[tar] at (6.8,-1.4) {Rama de Git\\por funcionalidad};
+        \draw[-{Stealth}] (4.9,-1.4) -- (5.3,-1.4);
+        \node[cab] at (10.2,0) {En pruebas};
+        \node[tar] at (10.2,-1.4) {Pruebas Pest y\\revisión de seguridad};
+        \draw[-{Stealth}] (8.3,-1.4) -- (8.7,-1.4);
+        \node[cab] at (13.6,0) {Completado};
+        \node[tar] at (13.6,-1.4) {Fusión y\\despliegue};
+        \draw[-{Stealth}] (11.7,-1.4) -- (12.1,-1.4);
+    \end{tikzpicture}}
+    \caption{Tablero Kanban del proyecto.}
+    \label{fig:kanban}
 \end{figure}
 
-\subsection{Fases de Scrum} 
-
-\subsubsection{Planificación del Sprint (Sprint Planning)}
-
+\subsection{Etapas del desarrollo}
 \begin{itemize}
-    \item Descripción:
-
-Al inicio de cada sprint, el equipo se reúne para planificar el trabajo que se realizará. Se seleccionan elementos del backlog del producto (por ejemplo, funcionalidades de digitalización, clasificación, interfaz y seguridad) y se definen las tareas necesarias para completarlos. 
-
-\item Actividades: 
-
-Selección de elementos del backlog del producto relacionados con la digitalización y clasificación. 
-
-Definición del objetivo del sprint (por ejemplo, implementar el módulo OCR o mejorar la interfaz). 
-
-\item Creación del backlog del sprint: elaboración de una lista detallada de tareas a realizar durante el sprint. 
-\end{itemize}
-\subsubsection{Sprint} 
-\begin{itemize}
-\item Descripción: 
-Un sprint es un período de tiempo fijo (generalmente de 2 a 4 semanas) en el que se desarrolla un incremento funcional del sistema. Durante este tiempo, el equipo se centra en completar las tareas planificadas. 
-
-\item Actividades: 
-
-Desarrollo de nuevas funcionalidades (p.ej., integración de OCR, clasificación automatizada, conversión de documentos). 
-
-Realización de pruebas unitarias, de integración y funcionales para garantizar la calidad del software. 
-
-Documentación y revisión de código para asegurar que el incremento cumpla con la definición de terminado. 
-\end{itemize}
-\subsubsection{Scrum Diario (Daily Scrum)} 
-\begin{itemize}
-\item  Descripción: 
-Una reunión breve de 15 minutos que se realiza cada día durante el sprint, en la que el equipo revisa el progreso, planifica el siguiente día y discute cualquier impedimento. 
-
-\item Actividades: 
-
-Cada miembro responde a: 
-
-¿Qué hice ayer? 
-
-¿Qué haré hoy? 
-
-¿Existe algún impedimento que esté afectando mi trabajo? 
-
-Ajuste rápido de las tareas y coordinación entre los miembros del equipo. 
-\end{itemize}
-\subsubsection{Revisión del Sprint (Sprint Review)} 
-\begin{itemize}
-\item Descripción: 
-Al final de cada sprint, el equipo se reúne con los stakeholders para revisar el trabajo completado y demostrar el incremento del producto. Se recoge feedback y se ajusta el backlog del producto según las nuevas prioridades. 
-
-\item Actividades: 
-
-Demostración de las nuevas funcionalidades implementadas (por ejemplo, mostrar el proceso de digitalización y clasificación de documentos). 
-
-Recopilación de feedback de los usuarios y stakeholders. 
-
-Actualización del backlog del producto, incluyendo nuevas historias de usuario o cambios en las prioridades. 
-\end{itemize}
-\subsubsection{Retrospectiva del Sprint (Sprint Retrospective)} 
-\begin{itemize}
-\item Descripción: 
-Después de la revisión del sprint, el equipo se reúne para analizar lo que funcionó bien y lo que se puede mejorar. Se desarrollan planes de acción para optimizar el proceso en el próximo sprint. 
-
-\item Actividades: 
-
-Identificación de aspectos positivos y negativos del sprint. 
-
-Discusión sobre problemas, desafíos y obstáculos encontrados. 
-
-Desarrollo de un plan de mejora continua para el próximo sprint. 
-\end{itemize}
-\subsection{Roles en Scrum} 
-
-\subsubsection{Product Owner (Propietario del Producto)}
-\begin{itemize}
-\item Responsabilidades: 
-
-Definir y gestionar el backlog del producto. 
-
-Priorizar los elementos del backlog basándose en el valor para la organización. 
-
-Asegurar que el equipo entienda los requisitos y objetivos del sistema de digitalización y clasificación. 
-\end{itemize}
-\subsubsection{Scrum Master} 
-\begin{itemize}
-\item Responsabilidades: 
-
-Facilitar las reuniones de Scrum (planificación, Daily Scrum, revisión y retrospectiva). 
-
-Eliminar impedimentos que afecten al equipo. 
-
-Guiar y ayudar al equipo a seguir las prácticas ágiles y mejorar continuamente. 
+    \item \textbf{Base del sistema:} arquitectura en capas (controlador, servicio y modelo), autenticación, roles y módulos iniciales.
+    \item \textbf{Estabilización:} auditoría técnica del código y corrección de errores de agenda, expedientes e integridad de datos.
+    \item \textbf{Ciclo clínico y comercial:} atenciones, cartilla de vacunación, inventario por lotes, compras, caja, ventas, devoluciones y reportes.
+    \item \textbf{Portal de propietarios:} inicio de sesión con Google, registro con correo, citas con anticipo, tienda en línea y pedidos.
+    \item \textbf{Despliegue y mejoras:} publicación en producción, integración continua, catálogo, buscadores y ajustes de diseño.
 \end{itemize}
 
-\subsubsection{Equipo de Desarrollo} 
-\begin{itemize}
-\item Responsabilidades: 
-
-Desarrollar y entregar incrementos funcionales del sistema. 
-
-Autogestionarse y organizarse para cumplir con los objetivos del sprint. 
-
-Colaborar efectivamente y comunicarse constantemente para garantizar la calidad del producto. 
-\end{itemize}
-\subsection{Artefactos en Scrum} 
-
-\subsubsection{Backlog del Producto (Product Backlog)}
-\begin{itemize}
-\item Descripción: 
-Una lista priorizada de todas las funcionalidades, mejoras y correcciones necesarias para el sistema. 
-
-\item Características: 
-
-Evoluciona continuamente a medida que se agregan nuevos requerimientos. 
-
-Contiene historias de usuario, tareas, y cambios basados en el feedback. 
-\end{itemize}
-\subsubsection{Backlog del Sprint (Sprint Backlog)}
-
-\begin{itemize}
-\item Descripción: 
-La lista de tareas que el equipo se compromete a completar durante el sprint, seleccionadas del Product Backlog. 
-
-\item Características: 
-
-Detallado y ajustable a diario durante el Daily Scrum. 
-
-Permite visualizar el progreso y el trabajo pendiente. 
-\end{itemize}
-\subsubsection{Incremento}
-\begin{itemize}
-\item Descripción: 
-La suma de todos los elementos del Product Backlog completados durante el sprint y los sprints anteriores, que deben estar en un estado utilizable y cumplir con la definición de terminado (Definition of Done). 
-
-\item Características: 
-
-Funcional y listo para ser presentado a los stakeholders. 
-
-Representa un avance tangible hacia la visión final del producto. 
-
-\end{itemize}
-\section{Metodología XP}
-La Figura~\ref{fig:metodologia_xp} representa la metodología XP aplicada al desarrollo de un Sistema de Digitalización y Clasificación Documental. El proceso se estructura en fases de planificación, diseño, codificación, programación en pares, integración continua y revisión, permitiendo una mejora constante mediante retroalimentación y optimización. Además, se destacan actividades específicas como el desarrollo de módulos de escaneo, OCR y clasificación de documentos, así como la implementación de la interfaz gráfica y el almacenamiento de datos.
+\section{Wireframes}
+En la Figura~\ref{fig:wireframes} se muestra la distribución de los elementos de las cuatro pantallas principales: inicio de sesión, registro, portal de gestión y tienda en línea.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/Metodologia xp.png}
-    \caption{Metodología XP.}
-    \label{fig:metodologia_xp}
-    
-\end{figure}
-
-\subsection{Fases de la Metodología XP} 
-
- 
-
-\subsubsection{Planeación (Planning Game)}
-
-\begin{itemize}
-\item Descripción: En esta fase se definen los requerimientos del sistema en conjunto con los stakeholders. Se priorizan las funcionalidades según su importancia y complejidad. 
-
-\item Actividades: 
-
-Identificación de requerimientos del usuario. 
-
-Creación de historias de usuario para definir funcionalidades. 
-
-Estimación del tiempo y esfuerzo requerido por cada funcionalidad. 
-
-Priorización de tareas para el primer ciclo de desarrollo. 
-
-\end{itemize}
-
-\subsubsection{Diseño Simplificado (Simple Design)}
-
-\begin{itemize}
-\item Descripción: Se enfoca en diseñar soluciones simples y funcionales que se puedan mejorar conforme avanza el desarrollo. 
-
-\item Actividades: 
-
-Creación de diagramas de arquitectura del sistema. 
-
-Definición de clases y estructuras de datos necesarias. 
-
-Diseño modular para facilitar cambios futuros. 
-
-Implementación de pruebas unitarias para cada módulo. 
-
-\end{itemize}
-
-\subsubsection{Desarrollo Iterativo con Pruebas (Test-Driven Development - TDD)}
-\begin{itemize}
-\item Descripción: Se utiliza un enfoque de desarrollo guiado por pruebas (TDD), donde primero se escriben las pruebas antes del código funcional. 
-
-\item Actividades: 
-
-Creación de pruebas unitarias antes de implementar funcionalidades. 
-
-Desarrollo de código hasta que las pruebas se pasen exitosamente. 
-
-Refactorización del código para mejorar eficiencia y legibilidad. 
-
-Integración continua del código en el repositorio. 
-\end{itemize}
- 
-
-\subsubsection{Programación en Pares (Pair Programming)}
-
- 
-\begin{itemize}
-\item Descripción: Dos desarrolladores trabajan juntos en una misma tarea: uno escribe el código mientras el otro revisa y sugiere mejoras. 
-
-\item Actividades: 
-
-Asignación de tareas en parejas para mejorar la calidad del código. 
-
-Revisión constante para detectar errores tempranos. 
-
-Alternancia de roles entre desarrolladores para mejorar la colaboración. 
-
-\end{itemize}
-
-\subsubsection{Integración Continua (Continuous Integration - CI)}
- 
-\begin{itemize}
-\item Descripción: El código desarrollado se integra con el sistema varias veces al día para evitar errores acumulativos. 
-
-\item Actividades: 
-
-Implementación de un sistema de control de versiones (Git). 
-
-Ejecución automática de pruebas al integrar código nuevo. 
-
-Resolución rápida de conflictos entre desarrolladores. 
-
-\end{itemize} 
-
-\subsubsection{Revisión y Retroalimentación (Customer Feedback \& Iteration)} 
-
-\begin{itemize}
-\item Descripción: Al finalizar cada iteración, los usuarios prueban el sistema y brindan retroalimentación para realizar mejoras. 
-
-\item Actividades: 
-
-Presentación de las nuevas funcionalidades a los usuarios. 
-
-Recopilación de comentarios sobre el uso del sistema. 
-
-Ajustes y mejoras en función de la retroalimentación. 
-
-Planificación de nuevas iteraciones. 
-\end{itemize}
-\section{Wireframes} 
-En la Figura~\ref{fig:wireframes} se da a conocer la creación de los wireframes del sistema, los cuales representan el diseño visual y la distribución de los elementos en la interfaz de usuario. 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/wirwframes.png}
-    \caption{Wireframes.}
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[]
+        \draw[rounded corners, thick] (0,0) rectangle ++(6,-5.2);
+        \node[font=\bfseries] at (3,-0.4) {Inicio de sesión};
+        \draw[rounded corners] (1.80,-0.80) rectangle ++(2.40,-0.80);
+        \node[font=\small] at (3.00,-1.20) {Logotipo};
+        \draw[rounded corners] (0.80,-1.90) rectangle ++(4.40,-0.55);
+        \node[font=\small] at (3.00,-2.17) {Correo electrónico};
+        \draw[rounded corners] (0.80,-2.65) rectangle ++(4.40,-0.55);
+        \node[font=\small] at (3.00,-2.92) {Contraseña};
+        \draw[rounded corners] (1.50,-3.40) rectangle ++(3.00,-0.55);
+        \node[font=\small] at (3.00,-3.67) {Entrar};
+        \draw[rounded corners] (1.50,-4.15) rectangle ++(3.00,-0.55);
+        \node[font=\small] at (3.00,-4.43) {Continuar con Google};
+        \draw[rounded corners, thick] (7,0) rectangle ++(6,-5.2);
+        \node[font=\bfseries] at (10,-0.4) {Registro};
+        \draw[rounded corners] (7.80,-0.80) rectangle ++(4.40,-0.55);
+        \node[font=\small] at (10.00,-1.08) {Nombre completo};
+        \draw[rounded corners] (7.80,-1.50) rectangle ++(4.40,-0.55);
+        \node[font=\small] at (10.00,-1.77) {Correo electrónico};
+        \draw[rounded corners] (7.80,-2.20) rectangle ++(4.40,-0.55);
+        \node[font=\small] at (10.00,-2.48) {Contraseña};
+        \draw[rounded corners] (7.80,-2.90) rectangle ++(4.40,-0.55);
+        \node[font=\small] at (10.00,-3.17) {Confirmar contraseña};
+        \draw[rounded corners] (7.80,-3.60) rectangle ++(4.40,-0.55);
+        \node[font=\small] at (10.00,-3.88) {Aceptar aviso y términos};
+        \draw[rounded corners] (8.50,-4.35) rectangle ++(3.00,-0.55);
+        \node[font=\small] at (10.00,-4.62) {Crear cuenta};
+        \draw[rounded corners, thick] (0,-6) rectangle ++(6,-5.2);
+        \node[font=\bfseries] at (3,-6.4) {Portal de gestión};
+        \draw[rounded corners] (0.20,-6.80) rectangle ++(1.50,-4.20);
+        \node[font=\small] at (0.95,-8.90) {Menú};
+        \draw[rounded corners] (1.90,-6.80) rectangle ++(3.90,-0.60);
+        \node[font=\small] at (3.85,-7.10) {Título y acciones};
+        \draw[rounded corners] (1.90,-7.60) rectangle ++(1.20,-1.10);
+        \node[font=\small] at (2.50,-8.15) {Citas};
+        \draw[rounded corners] (3.25,-7.60) rectangle ++(1.20,-1.10);
+        \node[font=\small] at (3.85,-8.15) {Pacientes};
+        \draw[rounded corners] (4.60,-7.60) rectangle ++(1.20,-1.10);
+        \node[font=\small] at (5.20,-8.15) {Alertas};
+        \draw[rounded corners] (1.90,-8.90) rectangle ++(3.90,-2.10);
+        \node[font=\small] at (3.85,-9.95) {Agenda del día};
+        \draw[rounded corners, thick] (7,-6) rectangle ++(6,-5.2);
+        \node[font=\bfseries] at (10,-6.4) {Tienda en línea};
+        \draw[rounded corners] (7.20,-6.80) rectangle ++(5.60,-0.55);
+        \node[font=\small] at (10.00,-7.08) {Buscador y carrito};
+        \draw[rounded corners] (7.20,-7.50) rectangle ++(5.60,-0.50);
+        \node[font=\small] at (10.00,-7.75) {Categorías};
+        \draw[rounded corners] (7.20,-8.20) rectangle ++(1.60,-2.80);
+        \node[font=\small] at (8.00,-9.60) {Filtros};
+        \draw[rounded corners] (9.00,-8.20) rectangle ++(1.80,-2.80);
+        \node[font=\small] at (9.90,-9.60) {Producto};
+        \draw[rounded corners] (11.00,-8.20) rectangle ++(1.80,-2.80);
+        \node[font=\small] at (11.90,-9.60) {Producto};
+    \end{tikzpicture}}
+    \caption{Wireframes del sistema.}
     \label{fig:wireframes}
-    
 \end{figure}
 
-\subsection{Estructura de los Wireframes}
-
-\begin{itemize}
-    \item Pantalla de Inicio de Sesión y Registro
-
-A la izquierda, se muestra el wireframe de la pantalla de Login, donde el usuario puede ingresar su correo y contraseña, además de contar con un botón para registrarse. 
-
-A la derecha, se encuentra el wireframe de la pantalla de Registro, que permite ingresar un nuevo usuario, una contraseña y un botón para completar el proceso de registro. 
-
-\item Interfaz del Sistema 
-
-En la parte inferior, se muestra la interfaz principal del sistema, que incluye un botón para cargar documentos, una sección para visualizar los archivos y un campo de búsqueda para localizar documentos de manera rápida y eficiente finalmente una tabla que muestra registros. 
-
-El diseño utiliza contornos y formas geométricas para representar los diferentes componentes de la interfaz, proporcionando una guía clara sobre la organización y funcionalidad del sistema. 
-\end{itemize}
-
-\section{Mockups}
-Los mockups presentados en la Figura~\ref{fig:mockups} representan el diseño visual del sistema de digitalización y clasificación de documentos. Estos incluyen tres pantallas principales con un estilo visual basado en un fondo azul y elementos gráficos distintivos, como el logo institucional y una mascota representativa.
+\section{Diseño de la interfaz}
+Las siguientes figuras muestran la interfaz final del sistema. Las capturas se obtuvieron en un entorno local con datos ficticios.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/Mockups.png}
-    \caption{Mockups.}
-    \label{fig:mockups}
-    
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-inicio-publico.png}
+    \caption{Página de inicio del sitio público.}
+    \label{fig:diseno_inicio}
 \end{figure}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-login.png}
+    \caption{Inicio de sesión.}
+    \label{fig:diseno_login}
+\end{figure}
 
-\subsection{Pantalla de Inicio de Sesión (Login)} 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-registro.png}
+    \caption{Registro de clientes.}
+    \label{fig:diseno_registro}
+\end{figure}
 
- 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-dashboard.png}
+    \caption{Resumen del portal de gestión.}
+    \label{fig:diseno_dashboard}
+\end{figure}
 
-\begin{itemize}
-    \item Contiene un encabezado con el título: "Bienvenido al sistema de digitalización y clasificación de documentos".
-
-Se muestra el logo de la institución en la parte superior izquierda y una imagen de una mascota en el centro. 
-
-\item Incluye tres botones: "Ingresa tu correo", "Contraseña" y "Registrarse", los cuales permiten al usuario iniciar sesión o dirigirse a la sección de registro. 
-\end{itemize}
-
-\subsection{Pantalla de Registro de Usuarios} 
-
-\begin{itemize}
-    \item Tiene un fondo azul con textura similar al de la pantalla de inicio de sesión.
-
-
-\item La imagen de la mascota está ubicada en el lado derecho de la pantalla. 
-
-\item Presenta tres campos de interacción: "Nuevo Usuario", "Contraseña" y "Registrar", permitiendo la creación de una nueva cuenta en el sistema. 
-\end{itemize}
-\subsection{Pantalla Principal del Sistema}
-\begin{itemize}
-    \item Diseñada para la gestión de documentos dentro del sistema. 
-
-\item En la parte superior, se encuentra un botón "Cargar Documento", indicando la funcionalidad principal de subida de archivos. 
-
-\item Debajo, se visualizan áreas dedicadas a la gestión de documentos y un campo de búsqueda para encontrar archivos almacenados y una tabla de los registros. 
-
-\item El diseño mantiene la coherencia visual con los demás mockups, utilizando un fondo azul con textura y botones enmarcados en tonos oscuros. 
-\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=9cm, keepaspectratio]{imagenes/pf-citas.png}
+    \caption{Agenda de citas.}
+    \label{fig:diseno_citas}
+\end{figure}
 
 \section{Diagrama UML}
-El diagrama UML presentado en la Figura~\ref{fig:diagrama_uml} muestra el modelo relacional de una base de datos que gestiona usuarios y documentos dentro del sistema de digitalización y clasificación. 
+La Figura~\ref{fig:diagrama_uml} presenta un diagrama de clases simplificado con las entidades principales del sistema.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/UML.png}
-    \caption{Diagrama UML.}
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[clase/.style={draw, rectangle split, rectangle split parts=2, align=center, font=\small, minimum width=3.2cm}]
+        \node[clase] (role) at (0,0) {\textbf{Role}\nodepart{two}nombre\\activo};
+        \node[clase] (user) at (4.5,0) {\textbf{User}\nodepart{two}name, email\\estado, google\_id};
+        \node[clase] (prop) at (9,0) {\textbf{Propietario}\nodepart{two}codigo, nombre\\telefono, email};
+        \node[clase] (masc) at (13.5,0) {\textbf{Mascota}\nodepart{two}nombre, especie\\fecha\_nacimiento};
+        \node[clase] (prof) at (4.5,-3) {\textbf{Profesional}\nodepart{two}nombre\\cedula\_profesional};
+        \node[clase] (cita) at (9,-3) {\textbf{Cita}\nodepart{two}folio, inicio, fin\\estado};
+        \node[clase] (aten) at (13.5,-3) {\textbf{Atencion}\nodepart{two}folio, motivo\\estado};
+        \node[clase] (serv) at (9,-6) {\textbf{Servicio}\nodepart{two}nombre, precio\\duracion\_minutos};
+        \node[clase] (pedi) at (0,-3) {\textbf{Pedido}\nodepart{two}folio, total\\estado};
+        \node[clase] (vent) at (0,-6) {\textbf{Venta}\nodepart{two}folio, total\\estado};
+        \node[clase] (prod) at (4.5,-6) {\textbf{Producto}\nodepart{two}nombre\\precio\_venta};
+        \draw (role) -- node[very near start, above, font=\scriptsize]{1} node[very near end, above, font=\scriptsize]{*} (user);
+        \draw (user) -- node[very near start, above, font=\scriptsize]{0..1} node[very near end, above, font=\scriptsize]{*} (prop);
+        \draw (prop) -- node[very near start, above, font=\scriptsize]{*} node[very near end, above, font=\scriptsize]{*} (masc);
+        \draw (prof) -- node[very near start, above, font=\scriptsize]{1} node[very near end, above, font=\scriptsize]{*} (cita);
+        \draw (masc) -- node[very near start, above, font=\scriptsize]{1} node[very near end, above, font=\scriptsize]{*} (cita);
+        \draw (cita) -- node[very near start, above, font=\scriptsize]{0..1} node[very near end, above, font=\scriptsize]{0..1} (aten);
+        \draw (cita) -- node[very near start, above, font=\scriptsize]{*} node[very near end, above, font=\scriptsize]{*} (serv);
+        \draw (pedi) -- node[very near start, above, font=\scriptsize]{0..1} node[very near end, above, font=\scriptsize]{0..1} (vent);
+        \draw (vent) -- node[very near start, above, font=\scriptsize]{*} node[very near end, above, font=\scriptsize]{*} (prod);
+        \draw (user.south west) -- node[midway, above, font=\scriptsize]{1 a *} (pedi.north east);
+    \end{tikzpicture}}
+    \caption{Diagrama de clases UML.}
     \label{fig:diagrama_uml}
-    
 \end{figure}
-
-\subsection{Descripción del Diagrama UML de la Base de Datos} 
-
-Se identifican dos entidades principales:
-
-
-\subsubsection{Tabla usuarios} 
-
-Esta tabla almacena la información de los usuarios registrados en el sistema. Contiene los siguientes campos: 
-
-id (int(11)): Identificador único del usuario. 
-
-usuario (varchar(255)): Nombre de usuario o correo electrónico utilizado para iniciar sesión. 
-
-contraseña (blob): Almacena la contraseña en un formato encriptado o seguro. 
-
-\subsubsection{Tabla documentos}
-
-Esta tabla registra los documentos almacenados en el sistema, permitiendo su categorización y acceso. Contiene los siguientes campos: 
-
-id (int(11)): Identificador único del documento. 
-
-nombre (text): Nombre o título del documento. 
-
-categoria (text): Clasificación del documento (ejemplo: INE, CURP, Acta de Nacimiento, etc.). 
-
-\texttt{ruta\_imagen} (text): Ruta donde se almacena la imagen original del documento. 
-
-\texttt{ruta\_pdf} (text): Ruta donde se guarda el PDF generado a partir de la imagen. 
-
-texto (text): Texto extraído del documento mediante OCR, lo que permite realizar búsquedas dentro del contenido. 
 
 \section{Diagrama Relacional}
-El diagrama relacional presentado en la Figura~\ref{fig:diagrama_relacional} representa la estructura de la base de datos del sistema de digitalización y clasificación de documentos, enfocándose en la relación entre usuarios y documentos. 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/relacional.png}
-    \caption{Diagrama relacional.}
-    \label{fig:diagrama_relacional}
-    
-\end{figure}
- 
+La base de datos cuenta con 77 tablas. La Tabla~\ref{tab:relaciones} resume las relaciones principales entre ellas mediante sus claves foráneas.
 
-\subsection{Entidad Usuario} 
-
-Contiene los atributos:  
-
-\texttt{id\_usuario} (PK) $\rightarrow$ Identificador único. 
-
-usuario $\rightarrow$ Nombre o correo del usuario. 
-
-contraseña $\rightarrow$ Credenciales de acceso. 
-
-Se puede registrar un nuevo usuario ingresando su nombre y contraseña. 
-
-Un usuario puede navegar en el sistema y cargar documentos. 
-
-
-\subsection{Entidad Documentos}
-
-Contiene los atributos:  
-id.documentos $\rightarrow$ Identificador único del documento. 
-nombre $\rightarrow$ Nombre del documento. 
-categoría $\rightarrow$ Clasificación del documento. 
-ruta.imagen $\rightarrow$ Ubicación del archivo de imagen. 
-ruta.pdf $\rightarrow$ Ubicación del archivo PDF generado. 
-Está relacionada con la entidad Usuario, lo que indica que un usuario puede cargar documentos en el sistema. 
-
-Este modelo refleja la estructura de la base de datos y las acciones principales dentro del sistema. 
-
-\section{Diccionario de datos}
-El diccionario de datos presentado en la Tabla~\ref{tab:diccionario_datos} define la estructura de dos tablas dentro de una base de datos relacional: Usuarios y Documentos. Contiene información clave sobre cada atributo, incluyendo su tipo de dato, restricciones y una breve descripción de su función en el sistema. 
-\renewcommand{\arraystretch}{1.0}
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{|>{\columncolor{gray!20}}m{2.8cm}|m{2.3cm}|m{4.2cm}|m{5.3cm}|}
+\begin{tabular}{|p{3.8cm}|p{3.8cm}|p{6.2cm}|}
 \hline
-\multicolumn{4}{|c|}{\textbf{Diccionario de datos}} \\
+\rowcolor{gray!20}\textbf{Tabla} & \textbf{Clave foránea} & \textbf{Relación} \\
 \hline
-\textbf{Atributo} & \textbf{Tipo} & \textbf{Restricción} & \textbf{Descripción} \\
+\texttt{users} & \texttt{role\_id $\rightarrow$ roles} & Cada usuario tiene un rol. \\
 \hline
-\textbf{Id (Usuario)} & \texttt{Int(11)} & PRIMARY KEY, NOT NULL, AUTO\_INCREMENT & Identificador único de usuario \\
+\texttt{propietarios} & \texttt{user\_id $\rightarrow$ users} & Cuenta de cliente del propietario (opcional). \\
 \hline
-\rowcolor{gray!30}
-\textbf{Usuarios} & \texttt{Varchar(255)} & UNIQUE, NOT NULL & Nombre de usuario único para autentificación \\
+\texttt{mascota\_propietario} & \texttt{mascota\_id, propietario\_id} & Una mascota puede tener varios propietarios. \\
 \hline
-\textbf{contraseña} & Blob & NOT NULL & Almacena la contraseña cifrada del usuario \\
+\texttt{citas} & \texttt{mascota\_id, propietario\_id, profesional\_id} & Quién asiste, quién solicita y quién atiende. \\
 \hline
-\textbf{Id (Documento)} & \texttt{Int(11)} & PRIMARY KEY, NOT NULL, AUTO\_INCREMENT & Identificador único del documento \\
+\texttt{cita\_servicios} & \texttt{cita\_id, servicio\_id} & Servicios incluidos en la cita, con su precio. \\
 \hline
-\textbf{Nombre} & text & NOT NULL & Nombre del documento \\
+\texttt{atenciones} & \texttt{cita\_id $\rightarrow$ citas} & Consulta derivada de una cita. \\
 \hline
-\rowcolor{gray!10}
-\textbf{Categoria} & text & NOT NULL & Categoría a la que pertenece el documento \\
+\texttt{vacunaciones} & \texttt{mascota\_id, vacuna\_id} & Cartilla de vacunación. \\
 \hline
-\textbf{Ruta\_Imagen} & text & NOT NULL & Ruta de almacenamiento de la imagen escaneada del documento \\
+\texttt{lotes\_inventario} & \texttt{producto\_id $\rightarrow$ productos} & Existencias por lote y caducidad. \\
 \hline
-\rowcolor{gray!10}
-\textbf{Ruta\_pdf} & text & NOT NULL & Ruta de almacenamiento del documento en formato PDF \\
+\texttt{movimientos\_inventario} & \texttt{producto\_id, lote\_id} & Historial de entradas y salidas (kardex). \\
 \hline
-\textbf{texto} & text & NULL & Contenido extraído mediante OCR \\
+\texttt{ventas} & \texttt{caja\_id, propietario\_id, cita\_id} & Cobro registrado en una caja. \\
+\hline
+\texttt{venta\_detalles} & \texttt{venta\_id, producto\_id, servicio\_id} & Partidas de la venta. \\
+\hline
+\texttt{pagos} & \texttt{venta\_id $\rightarrow$ ventas} & Formas de pago de la venta. \\
+\hline
+\texttt{pedidos} & \texttt{propietario\_id, venta\_id} & Compra en línea para recoger en clínica. \\
 \hline
 \end{tabular}
-\caption{Diccionario de datos: Usuarios y Documentos}
-\label{tab:diccionario_datos}
+\caption{Relaciones principales de la base de datos.}
+\label{tab:relaciones}
 \end{table}
 
+\section{Diccionario de datos}
+A continuación se describen las tablas centrales del sistema. Todas incluyen además las columnas de control \texttt{created\_at} y \texttt{updated\_at}.
 
-\subsection{Tabla: Usuarios} 
-Esta tabla almacena información de los usuarios del sistema, con los siguientes atributos: 
-\textbf{id:} Identificador único del usuario, definido como clave primaria (PRMARY KEY), no nulo (NOT NULL) y con incremento automático (AUTO.INCREMENT). 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
+\hline
+\texttt{id} & Entero & Clave primaria. \\
+\hline
+\texttt{name} & Texto & Nombre de la persona usuaria. \\
+\hline
+\texttt{email} & Texto & Correo para iniciar sesión. \\
+\hline
+\texttt{password} & Texto & Contraseña almacenada como \textit{hash}. \\
+\hline
+\texttt{role\_id} & Entero & Rol asignado. \\
+\hline
+\texttt{estado} & Texto & Estado de la cuenta. \\
+\hline
+\texttt{google\_id} & Texto & Identificador de la cuenta de Google, si se usa. \\
+\hline
+\end{tabular}
+\caption{Diccionario de datos: tabla \texttt{users}.}
+\label{tab:dic_users}
+\end{table}
 
-\textbf{usuario:} Nombre de usuario utilizado para autenticación, restringido como único (UNIQUE) y no nulo (NOT NULL). 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
+\hline
+\texttt{id} & Entero & Clave primaria. \\
+\hline
+\texttt{codigo} & Texto & Código único del propietario. \\
+\hline
+\texttt{nombre, apellido} & Texto & Nombre completo. \\
+\hline
+\texttt{telefono, email} & Texto & Datos de contacto. \\
+\hline
+\texttt{user\_id} & Entero & Cuenta de cliente vinculada (opcional). \\
+\hline
+\texttt{estado} & Texto & Activo o inactivo. \\
+\hline
+\texttt{fusionado\_en\_id} & Entero & Registro que lo sustituyó al fusionar duplicados. \\
+\hline
+\end{tabular}
+\caption{Diccionario de datos: tabla \texttt{propietarios}.}
+\label{tab:dic_propietarios}
+\end{table}
 
-\textbf{contraseña:} Almacena la contraseña del usuario en formato cifrado, no permitiendo valores nulos (NOT NULL). 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
+\hline
+\texttt{id} & Entero & Clave primaria. \\
+\hline
+\texttt{codigo} & Texto & Código único de la mascota. \\
+\hline
+\texttt{nombre} & Texto & Nombre. \\
+\hline
+\texttt{especie\_id, raza\_id} & Entero & Especie y raza del catálogo. \\
+\hline
+\texttt{sexo} & Texto & Sexo. \\
+\hline
+\texttt{fecha\_nacimiento} & Fecha & Fecha de nacimiento. \\
+\hline
+\texttt{esterilizado} & Booleano & Indica si está esterilizada. \\
+\hline
+\texttt{estado} & Texto & Estado del registro. \\
+\hline
+\end{tabular}
+\caption{Diccionario de datos: tabla \texttt{mascotas}.}
+\label{tab:dic_mascotas}
+\end{table}
 
-\subsection{Tabla: Documentos} 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
+\hline
+\texttt{id} & Entero & Clave primaria. \\
+\hline
+\texttt{folio} & Texto & Folio de la cita. \\
+\hline
+\texttt{mascota\_id} & Entero & Paciente. \\
+\hline
+\texttt{propietario\_id} & Entero & Persona que solicita. \\
+\hline
+\texttt{profesional\_id} & Entero & Profesional responsable. \\
+\hline
+\texttt{inicio, fin} & Fecha y hora & Horario reservado. \\
+\hline
+\texttt{estado} & Texto & Situación de la cita (por ejemplo, pendiente o confirmada). \\
+\hline
+\texttt{retenida\_hasta} & Fecha y hora & Plazo para pagar el anticipo en línea. \\
+\hline
+\end{tabular}
+\caption{Diccionario de datos: tabla \texttt{citas}.}
+\label{tab:dic_citas}
+\end{table}
 
-Esta tabla gestiona la información de los documentos digitalizados dentro del sistema. Sus atributos son: 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
+\hline
+\texttt{id} & Entero & Clave primaria. \\
+\hline
+\texttt{codigo} & Texto & Código del producto. \\
+\hline
+\texttt{nombre} & Texto & Nombre comercial. \\
+\hline
+\texttt{categoria\_id, marca\_id} & Entero & Clasificación. \\
+\hline
+\texttt{precio\_venta} & Decimal & Precio al público. \\
+\hline
+\texttt{stock\_minimo} & Decimal & Existencia que activa la alerta. \\
+\hline
+\texttt{publicado\_tienda} & Booleano & Visible en la tienda en línea. \\
+\hline
+\end{tabular}
+\caption{Diccionario de datos: tabla \texttt{productos}.}
+\label{tab:dic_productos}
+\end{table}
 
-id: Identificador único de cada documento, con las mismas restricciones que el ID de la tabla Usuarios (PRIMARY KEY, NOT NULL, AUTO\_INCREMENT). 
-
-nombre: Nombre del documento, obligatorio (NOT NULL). 
-
-categoria: Define la categoría a la que pertenece el documento, también obligatorio (NOT NULL). 
-
-ruta.imagen: Guarda la ruta de almacenamiento de la imagen escaneada del documento, sin permitir valores nulos (NOT NULL). 
-
-ruta.pdf: Contiene la ruta de almacenamiento del documento en formato PDF, también obligatorio (NOT NULL). 
-
-texto: Almacena el contenido extraído del documento mediante tecnología OCR, permitiendo valores nulos (NULL). 
-
-Consideraciones Generales: 
-
-Ambas tablas poseen un identificador único (id) como clave primaria. 
-
-La tabla Usuarios tiene un campo único para el nombre de usuario, evitando duplicados. 
-
-La tabla Documentos maneja rutas de almacenamiento para imágenes y PDFs, lo que sugiere una integración con un sistema de gestión documental. 
-
-Se implementa tecnología OCR para extraer texto de documentos digitalizados. 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
+\hline
+\texttt{id} & Entero & Clave primaria. \\
+\hline
+\texttt{folio} & Texto & Folio de la venta. \\
+\hline
+\texttt{caja\_id, usuario\_id} & Entero & Caja y persona que cobra. \\
+\hline
+\texttt{propietario\_id} & Entero & Cliente (opcional). \\
+\hline
+\texttt{subtotal, descuento, total} & Decimal & Importes. \\
+\hline
+\texttt{canal} & Texto & Origen de la venta. \\
+\hline
+\texttt{estado} & Texto & Situación de la venta. \\
+\hline
+\end{tabular}
+\caption{Diccionario de datos: tabla \texttt{ventas}.}
+\label{tab:dic_ventas}
+\end{table}
 
 \section{Diagrama de Flujo}
-El diagrama de flujo presentado en la Figura~\ref{fig:diagrama_flujo} representa el funcionamiento del sistema de digitalización y clasificación de documentos, desde el inicio de sesión hasta la gestión de documentos en la base de datos.
+La Figura~\ref{fig:diagrama_flujo} representa el acceso al sistema y la reservación en línea de una cita.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/flujo.png}
-    \caption{Diagrama de flujo.}
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[ini/.style={draw, rounded corners=10pt, minimum width=3cm, minimum height=0.9cm, align=center}, pro/.style={draw, minimum width=3.4cm, minimum height=1cm, align=center}, dec/.style={draw, diamond, aspect=2, align=center, inner sep=1pt}, fl/.style={-{Stealth}}]
+        \node[ini] (a) at (0,0) {Inicio};
+        \node[dec] (b) at (0,-2) {¿Tiene\\cuenta?};
+        \node[pro] (r) at (5,-2) {Registro con correo\\o con Google};
+        \node[pro] (l) at (0,-4) {Inicio de sesión};
+        \node[dec] (c) at (0,-6) {¿Datos\\válidos?};
+        \node[pro] (e) at (-5,-6) {Mensaje de error};
+        \node[dec] (d) at (0,-8.3) {¿Rol del\\usuario?};
+        \node[pro] (p) at (-5,-8.3) {Portal de gestión};
+        \node[pro] (m) at (5,-8.3) {Mi cuenta:\\agendar cita};
+        \node[pro] (mp) at (5,-10.4) {Pago del anticipo\\en Mercado Pago};
+        \node[dec] (ok) at (5,-12.6) {¿Pago\\aprobado?};
+        \node[ini] (si) at (0,-12.6) {Cita apartada};
+        \node[ini] (no) at (10,-12.6) {El horario se libera};
+        \draw[fl] (a) -- (b);
+        \draw[fl] (b) -- node[above]{No} (r);
+        \draw[fl] (b) -- node[right]{Sí} (l);
+        \draw[fl] (r) |- (l);
+        \draw[fl] (l) -- (c);
+        \draw[fl] (c) -- node[above]{No} (e);
+        \draw[fl] (e) |- (l);
+        \draw[fl] (c) -- node[right]{Sí} (d);
+        \draw[fl] (d) -- node[above]{Personal} (p);
+        \draw[fl] (d) -- node[above]{Cliente} (m);
+        \draw[fl] (m) -- (mp);
+        \draw[fl] (mp) -- (ok);
+        \draw[fl] (ok) -- node[above]{Sí} (si);
+        \draw[fl] (ok) -- node[above]{No} (no);
+    \end{tikzpicture}}
+    \caption{Diagrama de flujo de acceso y reservación.}
     \label{fig:diagrama_flujo}
-    
 \end{figure}
- 
 
-\subsection{Inicio de Sesión y Registro}
+\section{Diagrama de Navegación}
+La Figura~\ref{fig:diagrama_navegacion} muestra las secciones a las que se llega desde el sitio público. El menú del portal de gestión varía según el rol.
 
-Si el usuario tiene cuenta, ingresa su usuario y contraseña. 
-
-Si las credenciales son incorrectas, se muestra un error y se solicita nuevamente. 
-
-Si son correctas, se accede a la pantalla principal. 
-
-Si el usuario no tiene cuenta, se redirige a la ventana de registro para crear una. 
-
- 
-
-\subsection{Gestión de Documentos} 
-
-El usuario puede cargar un documento. 
-
-Se extrae el texto con OCR y se clasifica automáticamente. 
-
-Se genera un PDF y se guarda en la base de datos. 
-
- 
-
-\subsection{Búsqueda de Documentos}
-
-Si se busca un documento, se ingresa un ID. 
-
-Si el documento existe en la base de datos, se muestra. 
-
-Si no existe, se muestra un error. 
- 
-
-\section{Diagrama de Navegación} 
-El Diagrama de Navegación presentado en la Figura~\ref{fig:diagrama_navegacion} representa el flujo de un sistema de digitalización y clasificación de documentos con autenticación de usuarios. Se compone de tres secciones principales: Inicio de Sesión, Registro de Usuario y Dashboard (panel principal).
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=8cm, keepaspectratio]{imagenes/navegacion.png}
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[n/.style={draw, rounded corners, minimum width=3.6cm, minimum height=0.8cm}]
+        \node[n] (i) at (0,0) {Sitio público};
+        \node[n] (l) at (-4,-1.8) {Iniciar sesión};
+        \node[n] (r) at (4,-1.8) {Crear cuenta};
+        \node[n] (pg) at (-4,-3.6) {Portal de gestión};
+        \node[n] (mc) at (4,-3.6) {Mi cuenta};
+        \draw (i) -- (l); \draw (i) -- (r); \draw (l) -- (pg); \draw (l) -- (mc); \draw (r) -- (mc);
+        \node[n] (pg0) at (-3,-5.2) {Resumen};
+        \draw (pg.west) -| (-5.6,-5.2) -- (pg0.west);
+        \node[n] (pg1) at (-3,-6.3) {Agenda y clínica};
+        \draw (pg.west) -| (-5.6,-6.3) -- (pg1.west);
+        \node[n] (pg2) at (-3,-7.4) {Clientes y mascotas};
+        \draw (pg.west) -| (-5.6,-7.4) -- (pg2.west);
+        \node[n] (pg3) at (-3,-8.5) {Ventas y caja};
+        \draw (pg.west) -| (-5.6,-8.5) -- (pg3.west);
+        \node[n] (pg4) at (-3,-9.6) {Inventario};
+        \draw (pg.west) -| (-5.6,-9.6) -- (pg4.west);
+        \node[n] (pg5) at (-3,-10.7) {Administración};
+        \draw (pg.west) -| (-5.6,-10.7) -- (pg5.west);
+        \node[n] (mc0) at (5,-5.2) {Inicio};
+        \draw (mc.west) -| (2.4,-5.2) -- (mc0.west);
+        \node[n] (mc1) at (5,-6.3) {Mis mascotas};
+        \draw (mc.west) -| (2.4,-6.3) -- (mc1.west);
+        \node[n] (mc2) at (5,-7.4) {Mis citas};
+        \draw (mc.west) -| (2.4,-7.4) -- (mc2.west);
+        \node[n] (mc3) at (5,-8.5) {Tienda y carrito};
+        \draw (mc.west) -| (2.4,-8.5) -- (mc3.west);
+        \node[n] (mc4) at (5,-9.6) {Mis pedidos};
+        \draw (mc.west) -| (2.4,-9.6) -- (mc4.west);
+    \end{tikzpicture}}
     \caption{Diagrama de navegación.}
     \label{fig:diagrama_navegacion}
-    
 \end{figure}
 
-
-\subsection{Inicio de Sesión}
-
-Los usuarios ingresan sus credenciales. 
-
-Se validan en la base de datos (BD). 
-
-Si las credenciales son incorrectas, el acceso es denegado y se muestra la opción de registro. 
-
-Si las credenciales son correctas, el acceso es concedido y se redirige al Dashboard. 
-
-\subsection{Registro de Usuario} 
-
-Se permite el ingreso de un nuevo usuario y contraseña. 
-
-Se guarda la información en la BD con hash de la contraseña. 
-
-Si el usuario ya existe, se muestra un error. 
-
-Si el registro es exitoso, se permite el acceso al sistema. 
-
-\subsection{Dashboard (Panel Principal)}
-
-Permite cargar documentos. 
-
-Utiliza OCR para extraer texto de los documentos. 
-
-Clasifica automáticamente los documentos en categorías. 
-
-Genera y guarda los documentos en formato PDF. 
-
-Permite buscar palabras clave dentro de los documentos. 
-
-Muestra los documentos almacenados por medio de la imagen y permite editar los PDFS de los documentos y guardar los cambios que requiera el usuario. 
-
- 
-
-\section{Diseño}
-
-En el siguiente apartado de Diseño presentado en las Figuras~\ref{fig:diseno_login}, \ref{fig:diseno_registro} y \ref{fig:diseno_dashboard} se muestran los mockups en el lado izquierdo y la visualización final del sistema en el lado derecho. 
-
-\subsection{Login}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, height=6cm, keepaspectratio]{imagenes/Login.png}
-    \caption{Diseño inicio de sesión.}
-    \label{fig:diseno_login}
-    
-\end{figure}
-
-\subsection{Registro} 
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, height=5cm, keepaspectratio]{imagenes/registro.png}
-    \caption{Diseño registro.}
-    \label{fig:diseno_registro}
-    
-\end{figure}
-
-\subsection{Dashboard} 
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, height=10cm, keepaspectratio]{imagenes/dashboard.png}
-    \caption{Dashboard.}
-    \label{fig:diseno_dashboard}
-    
-\end{figure}

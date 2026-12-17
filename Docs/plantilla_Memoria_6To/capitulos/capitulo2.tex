@@ -107,7 +107,7 @@ Para agilizar el acceso de los propietarios de mascotas, el sistema integra inic
 
 \subsection{Pasarela de Pagos en Línea (Mercado Pago Checkout Pro y Webhooks)}
 
-\textit{PatitasFelices} integra \textbf{Mercado Pago Checkout Pro} para gestionar el cobro de anticipos de citas agendadas en línea y pedidos de la tienda veterinaria\cite{mercadopago_webhooks}. El flujo comprende la generación de preferencias de pago, la retención temporal del horario mientras se completa la transacción y la recepción asíncrona de notificaciones mediante \textbf{Webhooks}. En el servidor, un controlador dedicado verifica la firma criptográfica de cada notificación (\texttt{FirmaWebhookMercadoPago}) y garantiza la idempotencia para evitar procesar un mismo pago más de una vez.
+\textit{PatitasFelices} integra \textbf{Mercado Pago Checkout Pro} para gestionar el cobro de anticipos de citas agendadas en línea y pedidos de la tienda veterinaria\cite{mercadopago_webhooks}. El flujo comprende la creación de órdenes de pago mediante la API de Orders, la retención temporal del horario mientras se completa la transacción y la recepción asíncrona de notificaciones mediante \textbf{Webhooks}. En el servidor, un controlador dedicado verifica la firma criptográfica de cada notificación (\texttt{FirmaWebhookMercadoPago}) y garantiza la idempotencia para evitar procesar un mismo pago más de una vez.
 
 \subsection{Seguridad Web y Protección de Datos Personales}
 
