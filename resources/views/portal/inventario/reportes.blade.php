@@ -31,7 +31,7 @@
     @endif
 
     <section class="tarjeta-bento overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="relative overflow-x-auto">
             <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
                 <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                     <tr>

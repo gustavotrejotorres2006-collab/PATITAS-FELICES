@@ -65,7 +65,7 @@
             @if ($movimientos->isEmpty())
                 <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay movimientos en el periodo seleccionado.' : 'Este producto aún no tiene movimientos.' }}</p>
             @else
-                <div class="overflow-x-auto">
+                <div class="relative overflow-x-auto">
                     <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
                         <thead class="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
                             <tr>
