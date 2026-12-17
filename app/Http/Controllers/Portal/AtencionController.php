@@ -353,7 +353,7 @@ class AtencionController extends Controller
     {
         $profesional = $request->user()->profesional;
 
-        abort_unless($profesional instanceof Profesional && $profesional->estado === 'activo', 403);
+        abort_unless($profesional instanceof Profesional && $profesional->estado === 'activo', 403, Profesional::MENSAJE_SIN_FICHA_ACTIVA);
 
         return $profesional;
     }

@@ -46,7 +46,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                         <div class="min-w-0">
                             <h3 class="break-words text-lg font-bold text-primary">
-                                <a href="{{ route('portal.mascotas.show', $mascota) }}" class="hover:underline">{{ $mascota->nombre }}</a>
+                                <a href="{{ route('portal.mascotas.show', $mascota) }}" class="area-tactil hover:underline">{{ $mascota->nombre }}</a>
                             </h3>
                             <p class="text-sm capitalize text-on-surface-variant">{{ $mascota->especie }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</p>
                         </div>
@@ -57,7 +57,7 @@
                             <dt class="text-on-surface-variant">Propietarios</dt>
                             <dd class="flex flex-col gap-1 font-medium text-primary">
                                 @forelse ($mascota->propietarios as $propietario)
-                                    <a href="{{ route('portal.propietarios.show', $propietario) }}" class="hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
+                                    <a href="{{ route('portal.propietarios.show', $propietario) }}" class="area-tactil hover:underline">{{ $propietario->nombre }} {{ $propietario->apellido }}</a>
                                 @empty
                                     <span class="text-on-surface-variant">Sin propietario asociado</span>
                                 @endforelse

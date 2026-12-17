@@ -56,7 +56,7 @@
             @forelse ($profesionales as $profesional)
                 <article class="grid gap-4 border-b border-outline-variant/40 px-5 py-4 last:border-b-0 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_auto] md:items-center">
                     <div class="flex flex-col gap-1">
-                        <a href="{{ route('portal.profesionales.show', $profesional) }}" class="font-bold text-primary hover:underline">{{ $profesional->nombre }} {{ $profesional->apellido }}</a>
+                        <a href="{{ route('portal.profesionales.show', $profesional) }}" class="area-tactil font-bold text-primary hover:underline">{{ $profesional->nombre }} {{ $profesional->apellido }}</a>
                         <span class="text-sm text-on-surface-variant">{{ $profesional->cedula_profesional ?: 'Sin cédula registrada' }}</span>
                     </div>
                     <div class="flex flex-col gap-2">

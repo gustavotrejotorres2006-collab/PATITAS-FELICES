@@ -18,7 +18,7 @@
 <fieldset class="grid min-w-0 gap-4 sm:col-span-2 sm:grid-cols-2">
     <legend class="mb-3 text-sm font-bold text-primary">Clasificación para la tienda</legend>
     <x-campo name="contenido" label="Contenido" class="min-w-0">
-        <input id="contenido" name="contenido" value="{{ old('contenido', $productoActual?->getAttribute('contenido')) }}" maxlength="60" placeholder="Por ejemplo, 4 kg" class="{{ $claseCampo }}">
+        <input id="contenido_producto" name="contenido" value="{{ old('contenido', $productoActual?->getAttribute('contenido')) }}" maxlength="60" placeholder="Por ejemplo, 4 kg" class="{{ $claseCampo }}">
     </x-campo>
     @foreach ($listas as $campo => [$titulo, $vacio, $opciones])
         <x-campo :name="$campo" :label="$titulo" class="min-w-0">
