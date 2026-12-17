@@ -7,6 +7,7 @@ use App\Models\Auditoria;
 use App\Models\Caja;
 use App\Models\CatalogoVacuna;
 use App\Models\CategoriaProducto;
+use App\Models\Cirugia;
 use App\Models\Cita;
 use App\Models\EspacioClinico;
 use App\Models\Especialidad;
@@ -315,13 +316,15 @@ class DatosDemostracionService
 
     /**
      * Cuenta que opera la caja (Recepcionista o, si no hay, Administrador)
-     * sin caja abierta, y un Administrador para las demás operaciones.
+     * sin caja abierta, y un Administrador para las demás operaciones. La
+     * cuenta principal (Superadministrador) solo se usa si no hay otra.
      *
      * @return array{administrador: User, cajero: User}
      */
     private function resolverActores(): array
     {
         $usuarios = User::query()->with('role')->where('estado', 'activo')->orderBy('id')->get();
+        $usuarios = $usuarios->sortBy(fn (User $usuario): int => $usuario->esSuperadministrador() ? 1 : 0)->values();
         $administrador = $usuarios->first(fn (User $usuario): bool => $usuario->esAdministrador());
 
         if ($administrador === null) {
@@ -955,18 +958,23 @@ class DatosDemostracionService
 
         $this->resumen['citas_pasadas']++;
         $atencion = $this->atender($cita, $plan, false, $actores['administrador']);
-        [$cirujano, $anestesiologo] = $this->parQuirurgico($cita);
-        $programada = $this->diaHabil($dia->addDays(2))->setTime(9, 0);
+        $cirugia = $this->programarCirugiaEnHuecoLibre(
+            $atencion,
+            $this->profesionalDe($cita),
+            $espacios['quirofano'],
+            $dia->addDays(2)->setTime(9, 0),
+            $this->hoy->subDay(),
+            'Orquiectomía electiva con anestesia inhalada.',
+            $actores['administrador'],
+        );
 
-        $cirugia = $this->hospitalizacionService->scheduleSurgery([
-            'atencion_id' => $atencion->id,
-            'espacio_id' => $espacios['quirofano']->id,
-            'cirujano_id' => $cirujano->id,
-            'anestesiologo_id' => $anestesiologo->id,
-            'programada_at' => $programada->toDateTimeString(),
-            'duracion_minutos' => 90,
-            'observaciones' => 'Orquiectomía electiva con anestesia inhalada.',
-        ], $actores['administrador']);
+        if ($cirugia === null) {
+            $this->clinicaService->closeAttention($atencion, $this->profesionalDe($cita), $this->usuarioClinico($cita, $actores['administrador']));
+
+            return;
+        }
+
+        $programada = CarbonImmutable::instance($cirugia->programada_at);
 
         $this->viajarA($programada->addMinutes(100));
         $this->hospitalizacionService->completeSurgery($cirugia, [
@@ -1010,7 +1018,6 @@ class DatosDemostracionService
     private function registrarHospitalizaciones(array $actores, array $espacios): void
     {
         $plan = ['servicios' => ['SRV-CON-001'], 'desenlace' => 'hospitalizacion'];
-        $espacio = $espacios['hospitalizacion'][0];
 
         $dia = $this->diaHabil($this->hoy->subDays(16));
         $cita = $this->agendar(13, $plan['servicios'], $dia, 2, $actores['administrador']);
@@ -1021,7 +1028,15 @@ class DatosDemostracionService
             $usuario = $this->usuarioClinico($cita, $actores['administrador']);
             $ingreso = CarbonImmutable::instance($cita->fin)->addMinutes(15);
             $this->viajarA($ingreso);
-            $hospitalizacion = $this->hospitalizacionService->admit($atencion, $espacio->fresh(), $usuario);
+            $espacio = $this->espacioHospitalizacionLibre();
+
+            if ($espacio === null) {
+                $this->clinicaService->closeAttention($atencion, $this->profesionalDe($cita), $usuario);
+
+                return;
+            }
+
+            $hospitalizacion = $this->hospitalizacionService->admit($atencion, $espacio, $usuario);
 
             foreach ([[6, 39.4, 'Fluidoterapia con solución Hartmann y antiemético.', 'Sin vómito desde el ingreso; tolera agua.'], [22, 38.7, 'Continúa fluidoterapia; se inicia dieta blanda.', 'Hidratación recuperada, heces de consistencia normal.']] as [$horas, $temperatura, $tratamiento, $progreso]) {
                 $this->viajarA($ingreso->addHours($horas));
@@ -1072,7 +1087,15 @@ class DatosDemostracionService
         $this->resumen['citas_pasadas']++;
         $atencion = $this->atender($actual, $plan, true, $actores['administrador']);
         $this->viajarA(CarbonImmutable::instance($actual->fin)->addMinutes(15));
-        $hospitalizacion = $this->hospitalizacionService->admit($atencion, $espacio->fresh(), $this->usuarioClinico($actual, $actores['administrador']));
+        $espacio = $this->espacioHospitalizacionLibre();
+
+        if ($espacio === null) {
+            $this->clinicaService->closeAttention($atencion, $this->profesionalDe($actual), $this->usuarioClinico($actual, $actores['administrador']));
+
+            return;
+        }
+
+        $hospitalizacion = $this->hospitalizacionService->admit($atencion, $espacio, $this->usuarioClinico($actual, $actores['administrador']));
         $this->viajarA(CarbonImmutable::instance($actual->fin)->addHours(5));
         $this->hospitalizacionService->recordMonitoring($hospitalizacion, [
             'temperatura_c' => 39.1,
@@ -1085,16 +1108,76 @@ class DatosDemostracionService
     }
 
     /**
-     * Cirujano (el profesional de la cita) y anestesiólogo (otro activo).
-     *
-     * @return array{0: Profesional, 1: Profesional}
+     * Programa la cirugía en el primer hueco libre entre `$desde` y `$hasta`
+     * (de 09:00 a 15:30, cada 30 minutos, sin domingos), probando primero al
+     * profesional de la cita como cirujano y después a los demás, con
+     * cualquier otro profesional como anestesiólogo. La disponibilidad la
+     * decide `HospitalizacionService::scheduleSurgery()` (horarios, bloqueos,
+     * citas y otras cirugías); un intento rechazado se deshace en su propio
+     * punto de guardado. Devuelve null si no hay hueco en el periodo.
      */
-    private function parQuirurgico(Cita $cita): array
-    {
-        $cirujano = $this->profesionalDe($cita);
-        $anestesiologo = collect($this->profesionales)->first(fn (Profesional $profesional): bool => $profesional->id !== $cirujano->id);
+    private function programarCirugiaEnHuecoLibre(
+        Atencion $atencion,
+        Profesional $preferido,
+        EspacioClinico $quirofano,
+        CarbonImmutable $desde,
+        CarbonImmutable $hasta,
+        string $observaciones,
+        User $actor,
+    ): ?Cirugia {
+        $duracion = 90;
+        $cirujanos = collect($this->profesionales)
+            ->sortBy(fn (Profesional $profesional): int => $profesional->id === $preferido->id ? 0 : 1)
+            ->values();
 
-        return [$cirujano, $anestesiologo];
+        for ($dia = $desde->startOfDay(); $dia->lte($hasta); $dia = $dia->addDay()) {
+            if ($dia->isSunday()) {
+                continue;
+            }
+
+            for ($inicio = $dia->setTime(9, 0); $inicio->lte($dia->setTime(15, 30)); $inicio = $inicio->addMinutes(30)) {
+                if ($inicio->lt($desde) || $inicio->addMinutes($duracion)->gt($hasta)) {
+                    continue;
+                }
+
+                foreach ($cirujanos as $cirujano) {
+                    foreach ($cirujanos as $anestesiologo) {
+                        if ($anestesiologo->id === $cirujano->id) {
+                            continue;
+                        }
+
+                        try {
+                            return $this->hospitalizacionService->scheduleSurgery([
+                                'atencion_id' => $atencion->id,
+                                'espacio_id' => $quirofano->id,
+                                'cirujano_id' => $cirujano->id,
+                                'anestesiologo_id' => $anestesiologo->id,
+                                'programada_at' => $inicio->toDateTimeString(),
+                                'duracion_minutos' => $duracion,
+                                'observaciones' => $observaciones,
+                            ], $actor);
+                        } catch (ValidationException) {
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Primer espacio de hospitalización activo y disponible en este momento.
+     */
+    private function espacioHospitalizacionLibre(): ?EspacioClinico
+    {
+        return EspacioClinico::query()
+            ->where('tipo', 'hospitalizacion')
+            ->where('activo', true)
+            ->where('estado', 'disponible')
+            ->orderBy('id')
+            ->first();
     }
 
     /**
@@ -1143,17 +1226,24 @@ class DatosDemostracionService
 
         $plan = ['servicios' => ['SRV-CON-001'], 'desenlace' => 'cirugia'];
         $atencion = $this->atender($cita, $plan, false, $administrador);
-        [$cirujano, $anestesiologo] = $this->parQuirurgico($cita);
+        $desde = $this->diaHabil($this->hoy->addDays(6))->setTime(9, 0);
+        $cirugia = $this->programarCirugiaEnHuecoLibre(
+            $atencion,
+            $this->profesionalDe($cita),
+            $espacios['quirofano'],
+            $desde,
+            $desde->addDays(14),
+            'Esterilización electiva; ayuno de 8 horas.',
+            $administrador,
+        );
 
-        $this->hospitalizacionService->scheduleSurgery([
-            'atencion_id' => $atencion->id,
-            'espacio_id' => $espacios['quirofano']->id,
-            'cirujano_id' => $cirujano->id,
-            'anestesiologo_id' => $anestesiologo->id,
-            'programada_at' => $this->diaHabil($this->hoy->addDays(6))->setTime(9, 0)->toDateTimeString(),
-            'duracion_minutos' => 90,
-            'observaciones' => 'Esterilización electiva; ayuno de 8 horas.',
-        ], $administrador);
+        if ($cirugia === null) {
+            $this->clinicaService->closeAttention($atencion, $this->profesionalDe($cita), $this->usuarioClinico($cita, $administrador));
+            $this->resumen['citas_pasadas']++;
+
+            return;
+        }
+
         $this->resumen['cirugias']++;
         $this->resumen['citas_pasadas']++;
     }
