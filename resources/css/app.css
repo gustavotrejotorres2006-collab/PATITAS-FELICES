@@ -432,6 +432,27 @@ html.dark .theme-toggle__particles--oscuro {
 }
 
 /*
+ * Área táctil ampliada para enlaces de texto cortos (migas y nombres de las listas):
+ * crece el área que responde al dedo sin cambiar el aspecto.
+ */
+@media (pointer: coarse) {
+    nav[aria-label='Ruta de navegación'] a,
+    .area-tactil { position: relative; }
+
+    nav[aria-label='Ruta de navegación'] a::after,
+    .area-tactil::after {
+        content: '';
+        position: absolute;
+        inset: -0.75rem -0.375rem;
+    }
+}
+
+/* La cabecera fija no debe tapar los anclajes ni el campo que recibe el foco. */
+@media (min-width: 60rem) {
+    html { scroll-padding-top: 6rem; }
+}
+
+/*
  * Movimiento del sitio público (ver resources/js/sitio-publico.js).
  *
  * Los estados iniciales solo se aplican con `html.animaciones`, que el script en
@@ -651,10 +672,14 @@ html.lenis body {
         outline-offset: -2px;
     }
 
+    /* Hasta dos líneas: «Quirófano y hospitalización» no cabe en una. */
     .portal-item__texto {
+        display: -webkit-box;
+        min-width: 0;
         overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-height: 1.15;
         transition: opacity 200ms ease;
     }
 
