@@ -2,9 +2,6 @@
 
 @php
     $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
-    $porcentajeAnticipo = (int) config('clinica.anticipo.porcentaje', 30);
-    $minimoAnticipo = \App\Services\Dinero::formatear(\App\Services\Dinero::aCentavos((string) config('clinica.anticipo.minimo', '100.00')));
-    $horasReembolso = (int) config('clinica.anticipo.horas_reembolso', 24);
     $minutosRetencion = (int) config('mercadopago.minutos_retencion', 30);
 @endphp
 
@@ -12,7 +9,7 @@
 @section('meta-description', 'Términos y condiciones de uso del sitio, las citas en línea y la tienda de '.$nombreClinica.'.')
 
 @section('content')
-    <x-pagina-legal titulo="Términos y condiciones" actualizado="10 de diciembre de 2026">
+    <x-pagina-legal titulo="Términos y condiciones" actualizado="17 de diciembre de 2026">
         <p>
             Estos términos regulan el uso del sitio de <strong>{{ $nombreClinica }}</strong>, de tu cuenta en línea,
             del agendado de citas y de la tienda. Al usar el sitio aceptas estos términos y nuestro
@@ -26,13 +23,11 @@
             <li>Podemos suspender cuentas usadas de forma indebida o fraudulenta.</li>
         </ul>
 
-        <h2>Citas en línea y anticipo</h2>
+        <h2>Citas en línea</h2>
         <ul>
-            <li>Para apartar un horario se paga un anticipo del {{ $porcentajeAnticipo }} % del precio de los servicios, con un mínimo de {{ $minimoAnticipo }}.</li>
-            <li>El horario se aparta durante {{ $minutosRetencion }} minutos mientras se completa el pago; si no se paga, se libera.</li>
-            <li>El anticipo se descuenta del total cuando se cobra la consulta en la clínica.</li>
-            <li>Si cancelas con al menos {{ $horasReembolso }} horas de anticipación, te reembolsamos el anticipo completo. Si cancelas con menos tiempo o no te presentas, el anticipo no es reembolsable.</li>
-            <li>Si la clínica cancela tu cita, te reembolsamos el anticipo completo.</li>
+            <li>Agendar una cita en línea no tiene costo ni requiere anticipo. Los servicios se pagan en la clínica.</li>
+            <li>La cita queda pendiente hasta que la clínica la confirma.</li>
+            <li>Puedes cancelar tu cita desde tu cuenta antes de la hora de inicio.</li>
         </ul>
 
         <h2>Tienda en línea</h2>

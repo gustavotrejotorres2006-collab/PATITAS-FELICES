@@ -142,9 +142,6 @@ Route::middleware(['auth', 'role:Propietario', 'verified'])
 
         Route::middleware('throttle:cliente-pago')->group(function (): void {
             Route::post('citas', [ClienteCitaController::class, 'store'])->name('citas.store');
-            Route::post('citas/{cita}/pago', [ClienteCitaController::class, 'pagar'])
-                ->whereNumber('cita')
-                ->name('citas.pago');
             Route::patch('citas/{cita}/cancelar', [ClienteCitaController::class, 'cancelar'])
                 ->whereNumber('cita')
                 ->name('citas.cancelar');
