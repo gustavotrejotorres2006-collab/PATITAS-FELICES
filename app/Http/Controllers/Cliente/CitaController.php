@@ -5,11 +5,9 @@ namespace App\Http\Controllers\Cliente;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cliente\StoreCitaOnlineRequest;
 use App\Models\AnticipoCita;
-use App\Models\PagoEnLinea;
 use App\Models\Pedido;
 use App\Services\AnticipoCitaService;
 use App\Services\CitaService;
-use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
 use App\Services\PedidoService;
 use App\Services\PortalClienteService;
@@ -26,7 +24,8 @@ use LogicException;
 use UnexpectedValueException;
 
 /**
- * Citas y pagos en línea del cliente.
+ * Citas del cliente. Agendar no requiere pago; el retorno de Mercado Pago
+ * atiende los pedidos de la tienda y los anticipos registrados antes.
  */
 class CitaController extends Controller
 {
@@ -88,7 +87,6 @@ class CitaController extends Controller
             'profesionales' => $this->anticipoCitaService->profesionalesActivos(),
             'servicios' => $this->anticipoCitaService->serviciosAgendables(),
             'serviciosFrecuentes' => app(ServicioService::class)->masFrecuentes(),
-            'pagosDisponibles' => MercadoPagoClient::habilitado(),
             'mascotaSeleccionada' => $mascotaId,
             'profesionalSeleccionado' => $profesionalId,
             'serviciosSeleccionados' => $servicioIds,
@@ -122,7 +120,7 @@ class CitaController extends Controller
     }
 
     /**
-     * Retiene el horario y redirige al Checkout Pro.
+     * Agenda la cita sin anticipo ni pago y muestra su detalle.
      */
     public function store(StoreCitaOnlineRequest $request): RedirectResponse
     {
@@ -135,19 +133,9 @@ class CitaController extends Controller
             $datos['inicio'],
         );
 
-        return $this->redirigirACheckout(
-            $this->anticipoCitaService->iniciarPago($request->user(), $cita->id),
-        );
-    }
-
-    /**
-     * Reintenta iniciar el pago de una retención propia.
-     */
-    public function pagar(Request $request, int $cita): RedirectResponse
-    {
-        return $this->redirigirACheckout(
-            $this->anticipoCitaService->iniciarPago($request->user(), $cita),
-        );
+        return redirect()
+            ->route('cliente.citas.show', $cita->id)
+            ->with('success', 'Tu cita quedó agendada. La clínica la confirmará.');
     }
 
     /**
@@ -245,18 +233,6 @@ class CitaController extends Controller
         return view('cliente.citas.show', [
             'cita' => $citaPropia,
             'anticipo' => $this->anticipoCitaService->anticipoDeCliente($request->user(), $cita),
-            'pagosDisponibles' => MercadoPagoClient::habilitado(),
         ]);
-    }
-
-    private function redirigirACheckout(PagoEnLinea $pago): RedirectResponse
-    {
-        $urlCheckout = $pago->urlCheckout();
-
-        if ($urlCheckout === null) {
-            throw new LogicException('El pago no tiene una URL de Checkout válida.');
-        }
-
-        return redirect()->away($urlCheckout);
     }
 }

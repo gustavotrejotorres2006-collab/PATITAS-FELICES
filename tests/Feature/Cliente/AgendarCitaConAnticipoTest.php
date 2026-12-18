@@ -22,6 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
@@ -32,20 +33,12 @@ beforeEach(function (): void {
     Vite::useHotFile(storage_path('framework/testing/hot-inexistente'));
 });
 
-it('muestra la disponibilidad de pago y los controles de la cita en el portal', function (): void {
-    $escenario = citaOnlineEscenario();
-
+it('el formulario agenda sin anticipo ni aviso de pagos y el detalle no ofrece pagar', function (): void {
     config([
         'mercadopago.access_token' => null,
         'mercadopago.webhook_secret' => null,
     ]);
-
-    $this->actingAs($escenario['cuenta'])
-        ->get(route('cliente.citas.create'))
-        ->assertOk()
-        ->assertSee('Pagos en línea no disponibles');
-
-    citaOnlineHabilitarPagos();
+    $escenario = citaOnlineEscenario();
 
     $this->actingAs($escenario['cuenta'])
         ->get(route('cliente.citas.create', [
@@ -56,64 +49,24 @@ it('muestra la disponibilidad de pago y los controles de la cita en el portal', 
         ]))
         ->assertOk()
         ->assertSee($escenario['servicio']->nombre)
-        ->assertSee('Continuar al pago');
+        ->assertSee('Agendar cita')
+        ->assertDontSee('Continuar al pago')
+        ->assertDontSee('Pagos en línea no disponibles')
+        ->assertDontSee('anticipo');
 
     $cita = citaOnlineAgendar($escenario);
 
     $this->actingAs($escenario['cuenta'])
         ->get(route('cliente.citas.show', $cita))
         ->assertOk()
-        ->assertSee('Anticipo de la cita')
-        ->assertSee('Pagar anticipo')
+        ->assertDontSee('Anticipo')
+        ->assertDontSee('Pagar anticipo')
         ->assertSee('Cancelar cita');
+
+    expect(Route::has('cliente.citas.pago'))->toBeFalse();
 });
 
-it('retiene el horario y cobra el anticipo antes de redirigir a Checkout Pro', function (): void {
-    citaOnlineHabilitarPagos();
-    $escenario = citaOnlineEscenario();
-
-    Http::preventStrayRequests();
-    Http::fake([
-        'api.mercadopago.com/v1/orders' => Http::response([
-            'id' => 'ORD01CITA123',
-            'status' => 'created',
-            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA123',
-        ], 201),
-    ]);
-
-    $this->actingAs($escenario['cuenta'])
-        ->post(route('cliente.citas.store'), citaOnlineDatos($escenario))
-        ->assertRedirect('https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA123');
-
-    $cita = Cita::query()->sole();
-    $anticipo = AnticipoCita::query()->sole();
-    $pago = PagoEnLinea::query()->sole();
-
-    expect($cita->estado)->toBe('pendiente_pago')
-        ->and($cita->retenida_hasta->toDateTimeString())->toBe('2026-12-07 07:30:00')
-        ->and($anticipo->monto)->toBe('150.00')
-        ->and($anticipo->estado)->toBe('pendiente')
-        ->and($pago->monto)->toBe(15000)
-        ->and($pago->mp_order_id)->toBe('ORD01CITA123')
-        ->and($pago->preference_id)->toBeNull();
-
-    Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://api.mercadopago.com/v1/orders'
-        && $request->hasHeader('X-Idempotency-Key', $pago->idempotency_key)
-        && $request->data()['type'] === 'online'
-        && $request->data()['processing_mode'] === 'manual'
-        && $request->data()['total_amount'] === '150.00'
-        && $request->data()['external_reference'] === $pago->external_reference
-        && $request->data()['payer'] === ['email' => $escenario['cuenta']->email]
-        && $request->data()['items'][0]['unit_price'] === '150.00'
-        && $request->data()['items'][0]['quantity'] === 1
-        && $request->data()['expiration_time'] === PagoEnLineaService::vigenciaHasta($cita->retenida_hasta, $pago->created_at)
-        && $request->data()['config']['online']['success_url'] === route('cliente.pagos.retorno', ['external_reference' => $pago->external_reference])
-        && $request->data()['config']['online']['auto_return'] === 'approved'
-        && $request->data()['config']['payment_method']['not_allowed_types'] === ['ticket', 'atm']
-        && ! array_key_exists('notification_url', $request->data()));
-});
-
-it('no registra citas si los pagos en línea están deshabilitados', function (): void {
+it('agenda la cita como pendiente sin anticipo ni pago, aunque Mercado Pago no esté configurado', function (): void {
     config([
         'mercadopago.access_token' => null,
         'mercadopago.webhook_secret' => null,
@@ -123,74 +76,44 @@ it('no registra citas si los pagos en línea están deshabilitados', function ()
 
     $this->actingAs($escenario['cuenta'])
         ->post(route('cliente.citas.store'), citaOnlineDatos($escenario))
-        ->assertServiceUnavailable();
+        ->assertRedirect(route('cliente.citas.show', Cita::query()->sole()->id))
+        ->assertSessionHas('success');
 
-    $this->assertDatabaseCount('citas', 0);
+    $cita = Cita::query()->sole();
+
+    expect($cita->estado)->toBe('pendiente')
+        ->and($cita->retenida_hasta)->toBeNull()
+        ->and($cita->inicio->toDateTimeString())->toBe('2026-12-07 10:00:00');
+
     $this->assertDatabaseCount('anticipo_citas', 0);
     $this->assertDatabaseCount('pagos_en_linea', 0);
+    $this->assertDatabaseHas('auditoria', ['accion' => 'cita_agendada_en_linea', 'entidad_id' => $cita->id]);
     Http::assertNothingSent();
 });
 
-it('calcula el 30 por ciento con mínimo de 100 pesos sin superar el precio total', function (string $precio, string $anticipoEsperado): void {
-    citaOnlineHabilitarPagos();
-    $escenario = citaOnlineEscenario();
-    $escenario['servicio']->update(['precio' => $precio]);
-
-    $cita = citaOnlineAgendar($escenario);
-
-    expect($cita->anticipo()->firstOrFail()->monto)->toBe($anticipoEsperado);
-})->with([
-    'aplica el mínimo' => ['200.00', '100.00'],
-    'no supera el precio' => ['50.00', '50.00'],
-    'calcula el porcentaje' => ['500.00', '150.00'],
-]);
-
-it('limita a una retención activa por cuenta aunque se elija otra mascota y horario', function (): void {
-    citaOnlineHabilitarPagos();
+it('permite agendar otra cita para otra mascota sin esperar un pago', function (): void {
     $escenario = citaOnlineEscenario(cantidadMascotas: 2);
-
-    Http::fake([
-        'api.mercadopago.com/v1/orders' => Http::response([
-            'id' => 'ORD01CITA456',
-            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA456',
-        ], 201),
-    ]);
 
     $this->actingAs($escenario['cuenta'])
         ->post(route('cliente.citas.store'), citaOnlineDatos($escenario))
-        ->assertRedirect();
+        ->assertSessionHasNoErrors();
 
     $this->actingAs($escenario['cuenta'])
-        ->from(route('cliente.citas.create'))
-        ->post(route('cliente.citas.store'), citaOnlineDatos(
-            $escenario,
-            mascotaIndice: 1,
-            inicio: '2026-12-07T11:00',
-        ))
-        ->assertSessionHasErrors('cita');
+        ->post(route('cliente.citas.store'), citaOnlineDatos($escenario, mascotaIndice: 1, inicio: '2026-12-07T11:00'))
+        ->assertSessionHasNoErrors();
 
-    $this->assertDatabaseCount('citas', 1);
-    $this->assertDatabaseCount('anticipo_citas', 1);
-    Http::assertSentCount(1);
+    expect(Cita::query()->pluck('estado')->all())->toBe(['pendiente', 'pendiente']);
 });
 
 it('permite que solo uno de dos clientes conserve el mismo horario', function (): void {
-    citaOnlineHabilitarPagos();
     $primerEscenario = citaOnlineEscenario();
     $segundoEscenario = citaOnlineEscenario();
     $segundoEscenario['profesional'] = $primerEscenario['profesional'];
     $segundoEscenario['servicio'] = $primerEscenario['servicio'];
 
-    Http::fake([
-        'api.mercadopago.com/v1/orders' => Http::response([
-            'id' => 'ORD01CITA789',
-            'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CITA789',
-        ], 201),
-    ]);
-
     $this->actingAs($primerEscenario['cuenta'])
         ->post(route('cliente.citas.store'), citaOnlineDatos($primerEscenario))
-        ->assertRedirect();
+        ->assertSessionHasNoErrors();
 
     $this->actingAs($segundoEscenario['cuenta'])
         ->from(route('cliente.citas.create'))
@@ -198,8 +121,7 @@ it('permite que solo uno de dos clientes conserve el mismo horario', function ()
         ->assertSessionHasErrors('inicio');
 
     $this->assertDatabaseCount('citas', 1);
-    $this->assertDatabaseCount('anticipo_citas', 1);
-    Http::assertSentCount(1);
+    $this->assertDatabaseCount('anticipo_citas', 0);
 });
 
 it('impide consultar horarios de mascotas vinculadas a otra cuenta', function (): void {
@@ -218,10 +140,10 @@ it('impide consultar horarios de mascotas vinculadas a otra cuenta', function ()
     $this->assertDatabaseCount('citas', 0);
 });
 
-it('libera una retención vencida y vuelve a ofrecer el horario', function (): void {
+it('libera una retención vencida registrada antes y vuelve a ofrecer el horario', function (): void {
     citaOnlineHabilitarPagos();
     $escenario = citaOnlineEscenario();
-    $cita = citaOnlineAgendar($escenario);
+    $cita = citaOnlineConAnticipoPrevio($escenario);
 
     $this->travelTo(CarbonImmutable::parse('2026-12-07 07:31:00'));
 
@@ -244,13 +166,13 @@ it('agenda sobre un horario con retención vencida y libera esa retención', fun
     $segundoEscenario = citaOnlineEscenario();
     $segundoEscenario['profesional'] = $primerEscenario['profesional'];
     $segundoEscenario['servicio'] = $primerEscenario['servicio'];
-    $vencida = citaOnlineAgendar($primerEscenario);
+    $vencida = citaOnlineConAnticipoPrevio($primerEscenario);
 
     $this->travelTo(CarbonImmutable::parse('2026-12-07 07:31:00'));
 
     $nueva = citaOnlineAgendar($segundoEscenario);
 
-    expect($nueva->estado)->toBe('pendiente_pago')
+    expect($nueva->estado)->toBe('pendiente')
         ->and($vencida->fresh()->estado)->toBe('expirada')
         ->and($vencida->fresh()->retenida_hasta)->toBeNull();
 });
@@ -258,7 +180,7 @@ it('agenda sobre un horario con retención vencida y libera esa retención', fun
 it('difiere la liberación de retenciones hasta el commit de la transacción externa', function (): void {
     $primerEscenario = citaOnlineEscenario();
     $segundoEscenario = citaOnlineEscenario();
-    $vencida = citaOnlineAgendar($primerEscenario);
+    $vencida = citaOnlineConAnticipoPrevio($primerEscenario);
 
     $this->travelTo(CarbonImmutable::parse('2026-12-07 07:31:00'));
 
@@ -274,7 +196,7 @@ it('difiere la liberación de retenciones hasta el commit de la transacción ext
 it('confirma la cita al validar el pago aprobado en el webhook', function (): void {
     citaOnlineHabilitarPagos();
     $escenario = citaOnlineEscenario();
-    $cita = citaOnlineAgendar($escenario);
+    $cita = citaOnlineConAnticipoPrevio($escenario);
     $anticipo = $cita->anticipo()->firstOrFail();
     $pago = $anticipo->pagoEnLinea()->firstOrFail();
     $paymentId = '123456789';
@@ -313,7 +235,7 @@ it('reembolsa un pago aprobado tarde cuando otro cliente ya ocupa el horario', f
     $segundoEscenario = citaOnlineEscenario();
     $segundoEscenario['profesional'] = $primerEscenario['profesional'];
     $segundoEscenario['servicio'] = $primerEscenario['servicio'];
-    $citaExpirada = citaOnlineAgendar($primerEscenario);
+    $citaExpirada = citaOnlineConAnticipoPrevio($primerEscenario);
     $pago = $citaExpirada->anticipo()->firstOrFail()->pagoEnLinea()->firstOrFail();
     // Pago heredado de Preferences: el único que recibe avisos `payment`.
     $pago->forceFill(['preference_id' => 'preferencia-heredada-'.$pago->id])->save();
@@ -348,14 +270,14 @@ it('reembolsa un pago aprobado tarde cuando otro cliente ya ocupa el horario', f
 
     expect($citaExpirada->fresh()->estado)->toBe('expirada')
         ->and($citaExpirada->anticipo()->firstOrFail()->estado)->toBe('reembolsado')
-        ->and($citaNueva->fresh()->estado)->toBe('pendiente_pago')
+        ->and($citaNueva->fresh()->estado)->toBe('pendiente')
         ->and($pago->fresh()->estado_mp)->toBe('refunded');
 });
 
 it('reembolsa el anticipo si la cancelación ocurre con 24 horas de anticipación', function (): void {
     citaOnlineHabilitarPagos();
     $escenario = citaOnlineEscenario();
-    $cita = citaOnlineAgendar($escenario, CarbonImmutable::parse('2026-12-08 10:00:00'));
+    $cita = citaOnlineConAnticipoPrevio($escenario, CarbonImmutable::parse('2026-12-08 10:00:00'));
     $pago = citaOnlineMarcarPagado($cita);
 
     $this->travelTo(CarbonImmutable::parse('2026-12-07 10:00:00'));
@@ -382,7 +304,7 @@ it('reembolsa el anticipo si la cancelación ocurre con 24 horas de anticipació
 it('reembolsa el anticipo cuando la clínica cancela la cita', function (): void {
     citaOnlineHabilitarPagos();
     $escenario = citaOnlineEscenario();
-    $cita = citaOnlineAgendar($escenario);
+    $cita = citaOnlineConAnticipoPrevio($escenario);
     citaOnlineMarcarPagado($cita);
 
     Http::fake([
@@ -403,7 +325,7 @@ it('reembolsa el anticipo cuando la clínica cancela la cita', function (): void
 it('retiene el anticipo y registra un cargo si la cancelación ocurre con menos de 24 horas', function (): void {
     citaOnlineHabilitarPagos();
     $escenario = citaOnlineEscenario();
-    $cita = citaOnlineAgendar($escenario);
+    $cita = citaOnlineConAnticipoPrevio($escenario);
     citaOnlineMarcarPagado($cita);
     $cita->update(['estado' => 'confirmada', 'retenida_hasta' => null]);
     Http::preventStrayRequests();
@@ -432,7 +354,7 @@ it('retiene el anticipo y registra un cargo si la cancelación ocurre con menos 
 it('retiene el anticipo y registra el cargo cuando la cita queda como inasistencia', function (): void {
     citaOnlineHabilitarPagos();
     $escenario = citaOnlineEscenario();
-    $cita = citaOnlineAgendar($escenario);
+    $cita = citaOnlineConAnticipoPrevio($escenario);
     citaOnlineMarcarPagado($cita);
     $cita->update(['estado' => 'confirmada', 'retenida_hasta' => null]);
     $this->travelTo(CarbonImmutable::parse('2026-12-07 10:30:00'));
@@ -526,8 +448,6 @@ function citaOnlineDatos(array $escenario, int $mascotaIndice = 0, string $inici
  */
 function citaOnlineAgendar(array $escenario, ?CarbonImmutable $inicio = null): Cita
 {
-    citaOnlineHabilitarPagos();
-
     return app(AnticipoCitaService::class)->agendar(
         $escenario['cuenta'],
         $escenario['mascotas'][0]->id,
@@ -535,6 +455,48 @@ function citaOnlineAgendar(array $escenario, ?CarbonImmutable $inicio = null): C
         [$escenario['servicio']->id],
         $inicio ?? CarbonImmutable::parse('2026-12-07 10:00:00'),
     );
+}
+
+/**
+ * Reproduce una cita agendada con el flujo anterior (retención de 30 minutos
+ * y anticipo de 150 pesos pendiente de pago) para probar los datos ya
+ * registrados: aviso de pago, reembolsos, retención e inasistencia.
+ *
+ * @param  array{
+ *     cuenta: User,
+ *     propietario: Propietario,
+ *     mascotas: list<Mascota>,
+ *     profesional: Profesional,
+ *     servicio: Servicio
+ * }  $escenario
+ */
+function citaOnlineConAnticipoPrevio(array $escenario, ?CarbonImmutable $inicio = null): Cita
+{
+    citaOnlineHabilitarPagos();
+
+    return DB::transaction(function () use ($escenario, $inicio): Cita {
+        $cita = app(CitaService::class)->schedule(
+            $escenario['mascotas'][0],
+            $escenario['propietario'],
+            $escenario['profesional'],
+            Servicio::query()->whereKey($escenario['servicio']->id)->get(),
+            $inicio ?? CarbonImmutable::parse('2026-12-07 10:00:00'),
+            false,
+            null,
+            (int) $escenario['cuenta']->getKey(),
+            null,
+            'pendiente_pago',
+            CarbonImmutable::now()->addMinutes(30),
+        );
+        $anticipo = AnticipoCita::query()->create([
+            'cita_id' => $cita->id,
+            'monto' => '150.00',
+            'estado' => 'pendiente',
+        ]);
+        app(PagoEnLineaService::class)->registrarPago($anticipo, 15000);
+
+        return $cita;
+    });
 }
 
 function citaOnlineMarcarPagado(Cita $cita): PagoEnLinea

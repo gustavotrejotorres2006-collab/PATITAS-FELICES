@@ -9,8 +9,6 @@ use App\Models\Profesional;
 use App\Models\Servicio;
 use App\Models\User;
 use App\Services\Pagos\AnticipoCitaPagoProcessor;
-use App\Services\Pagos\MercadoPagoClient;
-use App\Services\Pagos\PagoEnLineaService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -19,12 +17,18 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 
+/**
+ * Citas que agenda el cliente desde su portal y anticipos ya registrados.
+ *
+ * Las citas nuevas no llevan anticipo. Los anticipos pagados antes de ese
+ * cambio conservan sus reglas: confirmación por aviso de Mercado Pago,
+ * reembolso o retención al cancelar e inasistencia.
+ */
 class AnticipoCitaService
 {
     public function __construct(
         private PortalClienteService $portalCliente,
         private CitaService $citaService,
-        private PagoEnLineaService $pagoEnLineaService,
         private AnticipoCitaPagoProcessor $procesador,
         private VentaService $ventaService,
         private AuditoriaService $auditoriaService,
@@ -90,8 +94,8 @@ class AnticipoCitaService
     }
 
     /**
-     * Retiene un horario y registra en la misma transacción el anticipo y el
-     * pago local. La orden externa de Mercado Pago se crea después de liberar los locks.
+     * Agenda una cita en línea para una mascota propia. No requiere anticipo
+     * ni pago: la cita queda `pendiente`, igual que las que agenda el personal.
      *
      * @param  list<int|string>  $servicioIds
      */
@@ -102,39 +106,17 @@ class AnticipoCitaService
         array $servicioIds,
         CarbonImmutable $inicio,
     ): Cita {
-        if (! MercadoPagoClient::habilitado()) {
-            abort(503, 'Pagos en línea no disponibles.');
-        }
-
         if ($inicio->lte(now())) {
             throw ValidationException::withMessages([
                 'inicio' => 'Selecciona un horario futuro disponible.',
             ]);
         }
 
-        $minutosRetencion = (int) config('mercadopago.minutos_retencion', 30);
-
-        if ($minutosRetencion < 1) {
-            throw new LogicException('La retención de Mercado Pago debe ser de al menos un minuto.');
-        }
-
-        return DB::transaction(function () use ($cuenta, $mascotaId, $profesionalId, $servicioIds, $inicio, $minutosRetencion): Cita {
+        return DB::transaction(function () use ($cuenta, $mascotaId, $profesionalId, $servicioIds, $inicio): Cita {
             $cuentaBloqueada = User::query()
                 ->whereKey($cuenta->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
-
-            $retencionActiva = Cita::query()
-                ->where('estado', 'pendiente_pago')
-                ->where('retenida_hasta', '>', now())
-                ->whereHas('propietario', fn (Builder $query) => $query->where('user_id', $cuentaBloqueada->getKey()))
-                ->exists();
-
-            if ($retencionActiva) {
-                throw ValidationException::withMessages([
-                    'cita' => 'Ya tienes un horario retenido. Completa o cancela ese pago antes de agendar otra cita.',
-                ]);
-            }
 
             $mascota = $this->portalCliente->mascota($cuentaBloqueada, $mascotaId);
             $propietario = $this->portalCliente->propietarioDeMascota($cuentaBloqueada, $mascotaId);
@@ -143,7 +125,6 @@ class AnticipoCitaService
                 ->whereKey($profesionalId)
                 ->firstOrFail();
             $servicios = $this->buscarServiciosAgendables($servicioIds, bloquear: true);
-            $retenidaHasta = CarbonImmutable::now()->addMinutes($minutosRetencion);
 
             $cita = $this->citaService->schedule(
                 $mascota,
@@ -154,33 +135,14 @@ class AnticipoCitaService
                 false,
                 null,
                 (int) $cuentaBloqueada->getKey(),
-                null,
-                'pendiente_pago',
-                $retenidaHasta,
             );
-
-            $totalCentavos = $cita->servicios->sum(
-                fn (Servicio $servicio): int => Dinero::aCentavos((string) $servicio->pivot->precio),
-            );
-            $montoAnticipo = $this->calcularMontoAnticipo($totalCentavos);
-            $anticipo = AnticipoCita::query()->create([
-                'cita_id' => $cita->id,
-                'monto' => Dinero::deCentavos($montoAnticipo),
-                'estado' => 'pendiente',
-            ]);
-
-            $this->pagoEnLineaService->registrarPago($anticipo, $montoAnticipo);
 
             $this->auditoriaService->registrar(
                 'cita_agendada_en_linea',
                 'cita',
                 $cita->id,
                 null,
-                [
-                    'estado' => 'pendiente_pago',
-                    'monto_anticipo' => Dinero::deCentavos($montoAnticipo),
-                    'retenida_hasta' => $retenidaHasta->toDateTimeString(),
-                ],
+                ['estado' => $cita->estado],
                 (int) $cuentaBloqueada->getKey(),
                 null,
                 null,
@@ -188,53 +150,6 @@ class AnticipoCitaService
 
             return $cita;
         }, attempts: 3);
-    }
-
-    /**
-     * Crea o recupera la orden de Checkout Pro del anticipo de una cita propia.
-     */
-    public function iniciarPago(User $cuenta, int $citaId): PagoEnLinea
-    {
-        $cita = $this->portalCliente->cita($cuenta, $citaId);
-        $anticipo = AnticipoCita::query()
-            ->where('cita_id', $cita->id)
-            ->with('pagoEnLinea')
-            ->firstOrFail();
-
-        if (
-            $anticipo->estado !== 'pendiente'
-            || $cita->estado !== 'pendiente_pago'
-            || $cita->retenida_hasta === null
-            || $cita->retenida_hasta->lte(now())
-        ) {
-            $this->citaService->liberarRetencionesVencidas();
-
-            throw ValidationException::withMessages([
-                'cita' => 'La retención de este horario venció. Elige otro horario para continuar.',
-            ]);
-        }
-
-        $pago = $anticipo->pagoEnLinea;
-
-        if ($pago === null) {
-            throw new LogicException('El anticipo no tiene un pago en línea asociado.');
-        }
-
-        $urlRetorno = route('cliente.pagos.retorno', [
-            'external_reference' => $pago->external_reference,
-        ]);
-
-        return $this->pagoEnLineaService->crearOrden($pago, [
-            'payer' => ['email' => $cuenta->email],
-            'items' => [[
-                'external_code' => 'anticipo-cita-'.$cita->id,
-                'title' => 'Anticipo para cita '.$cita->folio,
-                'quantity' => 1,
-                'unit_price' => Dinero::deCentavos(Dinero::aCentavos((string) $anticipo->monto)),
-            ]],
-            'expiration_time' => PagoEnLineaService::vigenciaHasta($cita->retenida_hasta, $pago->created_at),
-            'config' => PagoEnLineaService::configuracionCheckout($urlRetorno),
-        ]);
     }
 
     /**
@@ -523,26 +438,6 @@ class AnticipoCitaService
         }
 
         return $servicios;
-    }
-
-    private function calcularMontoAnticipo(int $totalCentavos): int
-    {
-        $porcentaje = (int) config('clinica.anticipo.porcentaje', 30);
-        $minimoCentavos = Dinero::aCentavos((string) config('clinica.anticipo.minimo', '100.00'));
-
-        if ($porcentaje < 1 || $porcentaje > 100 || $minimoCentavos < 0) {
-            throw new LogicException('La configuración del anticipo de citas no es válida.');
-        }
-
-        if ($totalCentavos <= 0) {
-            throw ValidationException::withMessages([
-                'servicios' => 'El total de los servicios debe ser mayor que cero.',
-            ]);
-        }
-
-        $porcentajeCentavos = intdiv($totalCentavos * $porcentaje + 50, 100);
-
-        return min($totalCentavos, max($minimoCentavos, $porcentajeCentavos));
     }
 
     private function horasReembolso(): int
