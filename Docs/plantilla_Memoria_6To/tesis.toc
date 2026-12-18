@@ -1,0 +1,99 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{IV}{Doc-Start}%
+\contentsline {chapter}{Abstract}{V}{section*.1}%
+\contentsline {chapter}{Índice de figuras}{X}{chapter*.3}%
+\contentsline {chapter}{Índice de tablas}{XI}{chapter*.4}%
+\contentsline {chapter}{\numberline {1}Introducción}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Objetivo General}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objetivos Específicos}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Justificación}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Alcance y Limitaciones}{4}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Alcance}{4}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Limitaciones}{5}{subsection.1.4.2}%
+\contentsline {section}{\numberline {1.5}Estado del Arte}{5}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Hospital Veterinario Universo Animal}{5}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Centro Veterinario de Texcoco}{6}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Arias Pet Hospital Texcoco}{7}{subsection.1.5.3}%
+\contentsline {subsection}{\numberline {1.5.4}Clínica y Estética Veterinaria Texcoco}{8}{subsection.1.5.4}%
+\contentsline {subsection}{\numberline {1.5.5}Clínica Veterinaria Pequeñas Mascotas}{9}{subsection.1.5.5}%
+\contentsline {subsection}{\numberline {1.5.6}Plataforma Digital Busco Veterinaria (Cobertura en Texcoco)}{10}{subsection.1.5.6}%
+\contentsline {section}{\numberline {1.6}Resumen del Estado del Arte}{12}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Planteamiento del Problema}{13}{section.1.7}%
+\contentsline {chapter}{\numberline {2}Marco Teórico}{14}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Gestión Digital en Clínicas Veterinarias}{14}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Expediente Clínico Electrónico Veterinario}{14}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Agenda Clínica, Quirófano y Hospitalización}{15}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Control de Inventarios por Lotes (FEFO), Kardex y Punto de Venta}{15}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Arquitectura Web y Patrón Modelo-Vista-Controlador (MVC)}{15}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Patrón Modelo-Vista-Controlador (MVC) y Capa de Servicios}{16}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Control de Acceso Basado en Roles (RBAC)}{16}{subsection.2.2.2}%
+\contentsline {section}{\numberline {2.3}Tecnologías y Lenguajes del Backend}{17}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}PHP 8}{17}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Laravel 13}{17}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.4}Tecnologías y Herramientas del Frontend}{18}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}HTML5, CSS3 y JavaScript Modular}{18}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Tailwind CSS v4}{18}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Alpine.js (Compilación CSP), GSAP y Lenis}{18}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}Vite y Node.js}{19}{subsection.2.4.4}%
+\contentsline {section}{\numberline {2.5}Bases de Datos Relacionales y Gestión de Transacciones}{19}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Bases de Datos Relacionales y Lenguaje SQL}{19}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}MariaDB y SQLite}{19}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Propiedades ACID y Control de Concurrencia}{20}{subsection.2.5.3}%
+\contentsline {section}{\numberline {2.6}Integraciones Externas y Seguridad Informática Web}{20}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Autenticación Federada OAuth 2.0 con Google (Laravel Socialite)}{20}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Pasarela de Pagos en Línea (Mercado Pago Checkout Pro y Webhooks)}{21}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Seguridad Web y Protección de Datos Personales}{21}{subsection.2.6.3}%
+\contentsline {section}{\numberline {2.7}Metodología de Desarrollo, Herramientas de Ingeniería y Despliegue}{22}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Metodología Kanban}{22}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Entorno de Desarrollo, Control de Versiones y Contenedores}{22}{subsection.2.7.2}%
+\contentsline {subsection}{\numberline {2.7.3}Calidad de Código, Pruebas Automatizadas y CI/CD}{22}{subsection.2.7.3}%
+\contentsline {section}{\numberline {2.8}Herramientas de Análisis y Diseño del Sistema}{23}{section.2.8}%
+\contentsline {chapter}{\numberline {3}Desarrollo}{25}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Diagrama de Bloques}{25}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Descripción de los Bloques}{26}{subsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.1.1}Usuarios del sistema}{26}{subsubsection.3.1.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.1.2}Sistema Web Patitas Felices y autenticación}{26}{subsubsection.3.1.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.1.3}Módulos del sistema}{27}{subsubsection.3.1.1.3}%
+\contentsline {subsubsection}{\numberline {3.1.1.4}Procesamiento y almacenamiento de información}{27}{subsubsection.3.1.1.4}%
+\contentsline {subsubsection}{\numberline {3.1.1.5}Presentación de resultados}{28}{subsubsection.3.1.1.5}%
+\contentsline {section}{\numberline {3.2}Metodología Kanban}{28}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Etapas del desarrollo}{28}{subsection.3.2.1}%
+\contentsline {section}{\numberline {3.3}Wireframes}{29}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Diseño de la interfaz}{29}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Diagrama UML}{32}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Diagrama Relacional}{33}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Diccionario de datos}{35}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Diagrama de Flujo}{37}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Diagrama de Navegación}{38}{section.3.9}%
+\contentsline {chapter}{\numberline {4}Resultados}{40}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Documentación Oficial}{40}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Marco Legal y Normativo}{40}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Desarrollo del Proyecto}{41}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Croquis y Bocetos}{41}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Proceso Constructivo}{41}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Módulos implementados}{42}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Pruebas}{42}{subsection.4.3.4}%
+\contentsline {section}{\numberline {4.4}Autorización para la Difusión de Información}{43}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Catálogo de Planos y Esquemáticos}{43}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Memoria Fotográfica del Proyecto}{43}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Otros Documentos Relevantes}{46}{section.4.7}%
+\contentsline {chapter}{\numberline {5}Conclusiones}{47}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Conclusiones y recomendaciones}{47}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Recomendaciones}{47}{subsection.5.1.1}%
+\contentsline {section}{\numberline {5.2}Trabajo a futuro}{48}{section.5.2}%
+\contentsline {chapter}{\numberline {6}Anexos}{49}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Anexo I. Cronograma de actividades}{49}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Anexo II. Normativas}{49}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Anexo III. Manuales}{50}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Manual Técnico}{50}{subsection.6.3.1}%
+\contentsline {subsubsection}{\numberline {6.3.1.1}Requisitos}{50}{subsubsection.6.3.1.1}%
+\contentsline {subsubsection}{\numberline {6.3.1.2}Instalación}{50}{subsubsection.6.3.1.2}%
+\contentsline {subsubsection}{\numberline {6.3.1.3}Estructura del código}{50}{subsubsection.6.3.1.3}%
+\contentsline {subsubsection}{\numberline {6.3.1.4}Pruebas}{51}{subsubsection.6.3.1.4}%
+\contentsline {subsection}{\numberline {6.3.2}Manual de Usuario}{51}{subsection.6.3.2}%
+\contentsline {subsubsection}{\numberline {6.3.2.1}Propietario}{51}{subsubsection.6.3.2.1}%
+\contentsline {subsubsection}{\numberline {6.3.2.2}Recepcionista}{51}{subsubsection.6.3.2.2}%
+\contentsline {subsubsection}{\numberline {6.3.2.3}Veterinario}{51}{subsubsection.6.3.2.3}%
+\contentsline {subsubsection}{\numberline {6.3.2.4}Administrador}{52}{subsubsection.6.3.2.4}%
+\contentsline {section}{\numberline {6.4}Anexo IV. Partes del código}{52}{section.6.4}%
+\contentsline {chapter}{Referencias}{53}{chapter*.38}%

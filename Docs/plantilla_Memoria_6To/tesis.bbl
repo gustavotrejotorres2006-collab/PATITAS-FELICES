@@ -1,0 +1,897 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{universo_animal_texcoco}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=b8fea4239358c9b6bef0525312533892}{%
+           family={{Hospital Veterinario Universo Animal}},
+           familyi={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{b8fea4239358c9b6bef0525312533892}
+      \strng{fullhash}{b8fea4239358c9b6bef0525312533892}
+      \strng{fullhashraw}{b8fea4239358c9b6bef0525312533892}
+      \strng{bibnamehash}{b8fea4239358c9b6bef0525312533892}
+      \strng{authorbibnamehash}{b8fea4239358c9b6bef0525312533892}
+      \strng{authornamehash}{b8fea4239358c9b6bef0525312533892}
+      \strng{authorfullhash}{b8fea4239358c9b6bef0525312533892}
+      \strng{authorfullhashraw}{b8fea4239358c9b6bef0525312533892}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Servicios y atención de emergencias veterinarias 24/7 en Texcoco}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://universoanimalvet.com/
+      \endverb
+      \verb{url}
+      \verb https://universoanimalvet.com/
+      \endverb
+    \endentry
+    \entry{centro_vet_texcoco}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=28ec2ee5923d1c03a68559c5e6de7630}{%
+           family={{Centro Veterinario de Texcoco}},
+           familyi={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{28ec2ee5923d1c03a68559c5e6de7630}
+      \strng{fullhash}{28ec2ee5923d1c03a68559c5e6de7630}
+      \strng{fullhashraw}{28ec2ee5923d1c03a68559c5e6de7630}
+      \strng{bibnamehash}{28ec2ee5923d1c03a68559c5e6de7630}
+      \strng{authorbibnamehash}{28ec2ee5923d1c03a68559c5e6de7630}
+      \strng{authornamehash}{28ec2ee5923d1c03a68559c5e6de7630}
+      \strng{authorfullhash}{28ec2ee5923d1c03a68559c5e6de7630}
+      \strng{authorfullhashraw}{28ec2ee5923d1c03a68559c5e6de7630}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Portal oficial de servicios médicos y especialidades veterinarias}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://centroveterinariodetexcoco.com/
+      \endverb
+      \verb{url}
+      \verb https://centroveterinariodetexcoco.com/
+      \endverb
+    \endentry
+    \entry{arias_pet_texcoco}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=9a2a08174dda1e07d4f5237510a699c2}{%
+           family={{Busco Veterinaria}},
+           familyi={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{bibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorbibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authornamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \field{extraname}{1}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Arias Pet Hospital Texcoco}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/arias-pet-hospital-texcoco/
+      \endverb
+      \verb{url}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/arias-pet-hospital-texcoco/
+      \endverb
+    \endentry
+    \entry{clinica_estetica_texcoco}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=9a2a08174dda1e07d4f5237510a699c2}{%
+           family={{Busco Veterinaria}},
+           familyi={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{bibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorbibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authornamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \field{extraname}{2}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Clínica y Estética Veterinaria Texcoco}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/clinica-y-estetica-veterinaria-texcoco/
+      \endverb
+      \verb{url}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/clinica-y-estetica-veterinaria-texcoco/
+      \endverb
+    \endentry
+    \entry{petify_texcoco}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=accc43ca4ea5175f4cdd52edcf2fd347}{%
+           family={{Petify México}},
+           familyi={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \strng{fullhash}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \strng{fullhashraw}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \strng{bibnamehash}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \strng{authorbibnamehash}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \strng{authornamehash}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \strng{authorfullhash}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \strng{authorfullhashraw}{accc43ca4ea5175f4cdd52edcf2fd347}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Directorio de servicios veterinarios y estética en México}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://petify.com.mx/
+      \endverb
+      \verb{url}
+      \verb https://petify.com.mx/
+      \endverb
+    \endentry
+    \entry{pequenas_mascotas_texcoco}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=9a2a08174dda1e07d4f5237510a699c2}{%
+           family={{Busco Veterinaria}},
+           familyi={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{bibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorbibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authornamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \field{extraname}{3}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Clínica Veterinaria Pequeñas Mascotas en Texcoco}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/clinica-veterinaria-peque%C3%B1as-mascotas/
+      \endverb
+      \verb{url}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/clinica-veterinaria-peque%C3%B1as-mascotas/
+      \endverb
+    \endentry
+    \entry{buscovet_texcoco}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=9a2a08174dda1e07d4f5237510a699c2}{%
+           family={{Busco Veterinaria}},
+           familyi={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{fullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{bibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorbibnamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authornamehash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhash}{9a2a08174dda1e07d4f5237510a699c2}
+      \strng{authorfullhashraw}{9a2a08174dda1e07d4f5237510a699c2}
+      \field{extraname}{4}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Directorio de veterinarias en Texcoco, Estado de México}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/
+      \endverb
+      \verb{url}
+      \verb https://buscoveterinaria.com.mx/estado-de-mexico/texcoco/
+      \endverb
+    \endentry
+    \entry{laravel13_docs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=784eb70e168b62a831c6884055ed28c0}{%
+           family={{Laravel LLC}},
+           familyi={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{fullhash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{fullhashraw}{784eb70e168b62a831c6884055ed28c0}
+      \strng{bibnamehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authorbibnamehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authornamehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authorfullhash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authorfullhashraw}{784eb70e168b62a831c6884055ed28c0}
+      \field{extraname}{1}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Laravel 13.x Documentation}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://laravel.com/docs/13.x
+      \endverb
+      \verb{url}
+      \verb https://laravel.com/docs/13.x
+      \endverb
+    \endentry
+    \entry{php_docs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=8891c29d42d5f739b253244425090885}{%
+           family={{The PHP Group}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{8891c29d42d5f739b253244425090885}
+      \strng{fullhash}{8891c29d42d5f739b253244425090885}
+      \strng{fullhashraw}{8891c29d42d5f739b253244425090885}
+      \strng{bibnamehash}{8891c29d42d5f739b253244425090885}
+      \strng{authorbibnamehash}{8891c29d42d5f739b253244425090885}
+      \strng{authornamehash}{8891c29d42d5f739b253244425090885}
+      \strng{authorfullhash}{8891c29d42d5f739b253244425090885}
+      \strng{authorfullhashraw}{8891c29d42d5f739b253244425090885}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{PHP Manual: Language Reference and Features}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://www.php.net/manual/es/
+      \endverb
+      \verb{url}
+      \verb https://www.php.net/manual/es/
+      \endverb
+    \endentry
+    \entry{tailwindcss_v4}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=115eb058b42d5a622d39c9383748c476}{%
+           family={{Tailwind Labs}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{fullhash}{115eb058b42d5a622d39c9383748c476}
+      \strng{fullhashraw}{115eb058b42d5a622d39c9383748c476}
+      \strng{bibnamehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authorbibnamehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authornamehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authorfullhash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authorfullhashraw}{115eb058b42d5a622d39c9383748c476}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Tailwind CSS v4.0: Installing Tailwind CSS with Vite}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://tailwindcss.com/docs/installation/using-vite
+      \endverb
+      \verb{url}
+      \verb https://tailwindcss.com/docs/installation/using-vite
+      \endverb
+    \endentry
+    \entry{alpinejs_csp}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=2a262165b434c573df6dae6cd4e452d8}{%
+           family={{Alpine.js}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{2a262165b434c573df6dae6cd4e452d8}
+      \strng{fullhash}{2a262165b434c573df6dae6cd4e452d8}
+      \strng{fullhashraw}{2a262165b434c573df6dae6cd4e452d8}
+      \strng{bibnamehash}{2a262165b434c573df6dae6cd4e452d8}
+      \strng{authorbibnamehash}{2a262165b434c573df6dae6cd4e452d8}
+      \strng{authornamehash}{2a262165b434c573df6dae6cd4e452d8}
+      \strng{authorfullhash}{2a262165b434c573df6dae6cd4e452d8}
+      \strng{authorfullhashraw}{2a262165b434c573df6dae6cd4e452d8}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Content Security Policy (CSP) Build Documentation}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://alpinejs.dev/advanced/csp
+      \endverb
+      \verb{url}
+      \verb https://alpinejs.dev/advanced/csp
+      \endverb
+    \endentry
+    \entry{vite_docs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=948fdbd75d483dd696a917c9360e6260}{%
+           family={{VoidZero Inc. and Vite Contributors}},
+           familyi={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{948fdbd75d483dd696a917c9360e6260}
+      \strng{fullhash}{948fdbd75d483dd696a917c9360e6260}
+      \strng{fullhashraw}{948fdbd75d483dd696a917c9360e6260}
+      \strng{bibnamehash}{948fdbd75d483dd696a917c9360e6260}
+      \strng{authorbibnamehash}{948fdbd75d483dd696a917c9360e6260}
+      \strng{authornamehash}{948fdbd75d483dd696a917c9360e6260}
+      \strng{authorfullhash}{948fdbd75d483dd696a917c9360e6260}
+      \strng{authorfullhashraw}{948fdbd75d483dd696a917c9360e6260}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Vite: Next Generation Frontend Tooling}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://vite.dev/guide/
+      \endverb
+      \verb{url}
+      \verb https://vite.dev/guide/
+      \endverb
+    \endentry
+    \entry{oracle2025}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=92666505ce75444ee14be2ebc2f10a60}{%
+           family={{S.N}},
+           familyi={S\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{fullhash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{fullhashraw}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{bibnamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorbibnamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authornamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorfullhash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorfullhashraw}{92666505ce75444ee14be2ebc2f10a60}
+      \field{extraname}{1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://www.oracle.com/mx/database/what-is-database/}}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es una base de datos?}
+      \field{year}{2025}
+    \endentry
+    \entry{mariadb_docs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=1dc102a68b76700cdc02f1d7a578b433}{%
+           family={{MariaDB Foundation}},
+           familyi={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{fullhash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{fullhashraw}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{bibnamehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authorbibnamehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authornamehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authorfullhash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authorfullhashraw}{1dc102a68b76700cdc02f1d7a578b433}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{MariaDB Server Documentation}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://mariadb.com/docs
+      \endverb
+      \verb{url}
+      \verb https://mariadb.com/docs
+      \endverb
+    \endentry
+    \entry{softzone2025}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=92666505ce75444ee14be2ebc2f10a60}{%
+           family={{S.N}},
+           familyi={S\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{fullhash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{fullhashraw}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{bibnamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorbibnamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authornamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorfullhash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorfullhashraw}{92666505ce75444ee14be2ebc2f10a60}
+      \field{extraname}{2}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://www.softzone.es/programas/lenguajes/que-es-sqlite/}}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es SQLite?}
+      \field{year}{2025}
+    \endentry
+    \entry{firebear2025}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=92666505ce75444ee14be2ebc2f10a60}{%
+           family={{S.N}},
+           familyi={S\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{fullhash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{fullhashraw}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{bibnamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorbibnamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authornamehash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorfullhash}{92666505ce75444ee14be2ebc2f10a60}
+      \strng{authorfullhashraw}{92666505ce75444ee14be2ebc2f10a60}
+      \field{extraname}{3}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://firebearstudio.com/blog/es/que-es-sqlite-y-por-que-deberias-usarlo.html}}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es SQLite y por qué deberías usarlo?}
+      \field{year}{2025}
+    \endentry
+    \entry{laravel_socialite_docs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=784eb70e168b62a831c6884055ed28c0}{%
+           family={{Laravel LLC}},
+           familyi={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{fullhash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{fullhashraw}{784eb70e168b62a831c6884055ed28c0}
+      \strng{bibnamehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authorbibnamehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authornamehash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authorfullhash}{784eb70e168b62a831c6884055ed28c0}
+      \strng{authorfullhashraw}{784eb70e168b62a831c6884055ed28c0}
+      \field{extraname}{2}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Laravel Socialite: OAuth Authentication}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://laravel.com/docs/13.x/socialite
+      \endverb
+      \verb{url}
+      \verb https://laravel.com/docs/13.x/socialite
+      \endverb
+    \endentry
+    \entry{mercadopago_webhooks}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=142f1c01254127506592cf5e94910369}{%
+           family={{Mercado Pago}},
+           familyi={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{142f1c01254127506592cf5e94910369}
+      \strng{fullhash}{142f1c01254127506592cf5e94910369}
+      \strng{fullhashraw}{142f1c01254127506592cf5e94910369}
+      \strng{bibnamehash}{142f1c01254127506592cf5e94910369}
+      \strng{authorbibnamehash}{142f1c01254127506592cf5e94910369}
+      \strng{authornamehash}{142f1c01254127506592cf5e94910369}
+      \strng{authorfullhash}{142f1c01254127506592cf5e94910369}
+      \strng{authorfullhashraw}{142f1c01254127506592cf5e94910369}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Checkout Pro y notificaciones Webhooks}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://www.mercadopago.com.mx/developers/es/docs/checkout-pro/landing
+      \endverb
+      \verb{url}
+      \verb https://www.mercadopago.com.mx/developers/es/docs/checkout-pro/landing
+      \endverb
+    \endentry
+    \entry{owasp_headers}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=b0d7a4bf1a0878d4e92cdd7461e48710}{%
+           family={{OWASP Foundation}},
+           familyi={O\bibinitperiod}}}%
+      }
+      \strng{namehash}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \strng{fullhash}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \strng{fullhashraw}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \strng{bibnamehash}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \strng{authorbibnamehash}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \strng{authornamehash}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \strng{authorfullhash}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \strng{authorfullhashraw}{b0d7a4bf1a0878d4e92cdd7461e48710}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{OWASP Secure Headers Project}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://owasp.org/www-project-secure-headers/
+      \endverb
+      \verb{url}
+      \verb https://owasp.org/www-project-secure-headers/
+      \endverb
+    \endentry
+    \entry{fiscalito_LFPDPPP2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=268732ba4af7599105571bd8d3e6d703}{%
+           family={{Fiscalito}},
+           familyi={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{268732ba4af7599105571bd8d3e6d703}
+      \strng{fullhash}{268732ba4af7599105571bd8d3e6d703}
+      \strng{fullhashraw}{268732ba4af7599105571bd8d3e6d703}
+      \strng{bibnamehash}{268732ba4af7599105571bd8d3e6d703}
+      \strng{authorbibnamehash}{268732ba4af7599105571bd8d3e6d703}
+      \strng{authornamehash}{268732ba4af7599105571bd8d3e6d703}
+      \strng{authorfullhash}{268732ba4af7599105571bd8d3e6d703}
+      \strng{authorfullhashraw}{268732ba4af7599105571bd8d3e6d703}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)}
+      \field{year}{2025}
+    \endentry
+    \entry{kanban_atlassian}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=a8fd8cd0b6d2cfda939a8ef257e60192}{%
+           family={{Atlassian}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \strng{fullhash}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \strng{fullhashraw}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \strng{bibnamehash}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \strng{authorbibnamehash}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \strng{authornamehash}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \strng{authorfullhash}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \strng{authorfullhashraw}{a8fd8cd0b6d2cfda939a8ef257e60192}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Qué es el método Kanban y cómo funciona en equipos ágiles}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://www.atlassian.com/es/agile/kanban
+      \endverb
+      \verb{url}
+      \verb https://www.atlassian.com/es/agile/kanban
+      \endverb
+    \endentry
+    \entry{arsys2024}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=15d31e24d8be45fbd04a79ae0be5c4e4}{%
+           family={Zúñiga},
+           familyi={Z\bibinitperiod},
+           given={F.\bibnamedelimi García},
+           giveni={F\bibinitperiod\bibinitdelim G\bibinitperiod},
+           prefix={de},
+           prefixi={d\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \strng{fullhash}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \strng{fullhashraw}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \strng{bibnamehash}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \strng{authorbibnamehash}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \strng{authornamehash}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \strng{authorfullhash}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \strng{authorfullhashraw}{15d31e24d8be45fbd04a79ae0be5c4e4}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://www.arsys.es/blog/que-es-visual-studio-code-y-cuales-son-sus-ventajas}}
+      \field{note}{Consultado: 2 abril 2025}
+      \field{title}{¿Qué es Visual Studio Code y cuáles son sus ventajas?}
+      \field{year}{2024}
+    \endentry
+    \entry{pest_docs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=dc909d53c4492ca119ac201cdb0e4bac}{%
+           family={{Nuno Maduro and Pest Contributors}},
+           familyi={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{dc909d53c4492ca119ac201cdb0e4bac}
+      \strng{fullhash}{dc909d53c4492ca119ac201cdb0e4bac}
+      \strng{fullhashraw}{dc909d53c4492ca119ac201cdb0e4bac}
+      \strng{bibnamehash}{dc909d53c4492ca119ac201cdb0e4bac}
+      \strng{authorbibnamehash}{dc909d53c4492ca119ac201cdb0e4bac}
+      \strng{authornamehash}{dc909d53c4492ca119ac201cdb0e4bac}
+      \strng{authorfullhash}{dc909d53c4492ca119ac201cdb0e4bac}
+      \strng{authorfullhashraw}{dc909d53c4492ca119ac201cdb0e4bac}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 16 diciembre 2026}
+      \field{title}{Pest: An elegant PHP Testing Framework}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://pestphp.com/
+      \endverb
+      \verb{url}
+      \verb https://pestphp.com/
+      \endverb
+    \endentry
+    \entry{miro_wireframe2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=902970ad35f67070d4a8d72f018856a5}{%
+           family={{Miro}},
+           familyi={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{902970ad35f67070d4a8d72f018856a5}
+      \strng{fullhash}{902970ad35f67070d4a8d72f018856a5}
+      \strng{fullhashraw}{902970ad35f67070d4a8d72f018856a5}
+      \strng{bibnamehash}{902970ad35f67070d4a8d72f018856a5}
+      \strng{authorbibnamehash}{902970ad35f67070d4a8d72f018856a5}
+      \strng{authornamehash}{902970ad35f67070d4a8d72f018856a5}
+      \strng{authorfullhash}{902970ad35f67070d4a8d72f018856a5}
+      \strng{authorfullhashraw}{902970ad35f67070d4a8d72f018856a5}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es un wireframe?}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://miro.com/es/wireframe/que-es-wireframe/
+      \endverb
+      \verb{url}
+      \verb https://miro.com/es/wireframe/que-es-wireframe/
+      \endverb
+    \endentry
+    \entry{hubspot_mockup2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=de4bd8ef4675ebb85a055955de76d0ee}{%
+           family={{HubSpot}},
+           familyi={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{fullhash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{fullhashraw}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{bibnamehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authorbibnamehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authornamehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authorfullhash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authorfullhashraw}{de4bd8ef4675ebb85a055955de76d0ee}
+      \field{extraname}{1}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{Mockup: ¿qué es?}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://blog.hubspot.es/website/mockup-que-es/
+      \endverb
+      \verb{url}
+      \verb https://blog.hubspot.es/website/mockup-que-es/
+      \endverb
+    \endentry
+    \entry{lucidchart_uml2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0831ebf392685227f29806bf11ade668}{%
+           family={{Lucidchart}},
+           familyi={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{0831ebf392685227f29806bf11ade668}
+      \strng{fullhash}{0831ebf392685227f29806bf11ade668}
+      \strng{fullhashraw}{0831ebf392685227f29806bf11ade668}
+      \strng{bibnamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorbibnamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authornamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorfullhash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorfullhashraw}{0831ebf392685227f29806bf11ade668}
+      \field{extraname}{1}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es el Lenguaje Unificado de Modelado (UML)?}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://www.lucidchart.com/pages/es/que-es-el-lenguaje-unificado-de-modelado-uml/
+      \endverb
+      \verb{url}
+      \verb https://www.lucidchart.com/pages/es/que-es-el-lenguaje-unificado-de-modelado-uml/
+      \endverb
+    \endentry
+    \entry{lucidchart_er2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0831ebf392685227f29806bf11ade668}{%
+           family={{Lucidchart}},
+           familyi={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{0831ebf392685227f29806bf11ade668}
+      \strng{fullhash}{0831ebf392685227f29806bf11ade668}
+      \strng{fullhashraw}{0831ebf392685227f29806bf11ade668}
+      \strng{bibnamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorbibnamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authornamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorfullhash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorfullhashraw}{0831ebf392685227f29806bf11ade668}
+      \field{extraname}{2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es un diagrama entidad-relación?}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://www.lucidchart.com/pages/es/que-es-un-diagrama-entidad-relacion
+      \endverb
+      \verb{url}
+      \verb https://www.lucidchart.com/pages/es/que-es-un-diagrama-entidad-relacion
+      \endverb
+    \endentry
+    \entry{codigosql_diccionario2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=fdd832bf336b4a6249ab0d5bef203551}{%
+           family={{Código SQL}},
+           familyi={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{fdd832bf336b4a6249ab0d5bef203551}
+      \strng{fullhash}{fdd832bf336b4a6249ab0d5bef203551}
+      \strng{fullhashraw}{fdd832bf336b4a6249ab0d5bef203551}
+      \strng{bibnamehash}{fdd832bf336b4a6249ab0d5bef203551}
+      \strng{authorbibnamehash}{fdd832bf336b4a6249ab0d5bef203551}
+      \strng{authornamehash}{fdd832bf336b4a6249ab0d5bef203551}
+      \strng{authorfullhash}{fdd832bf336b4a6249ab0d5bef203551}
+      \strng{authorfullhashraw}{fdd832bf336b4a6249ab0d5bef203551}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{Diccionario de datos}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://codigosql.top/bases-de-datos/diccionario-de-datos/
+      \endverb
+      \verb{url}
+      \verb https://codigosql.top/bases-de-datos/diccionario-de-datos/
+      \endverb
+    \endentry
+    \entry{lucidchart_diagrama2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0831ebf392685227f29806bf11ade668}{%
+           family={{Lucidchart}},
+           familyi={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{0831ebf392685227f29806bf11ade668}
+      \strng{fullhash}{0831ebf392685227f29806bf11ade668}
+      \strng{fullhashraw}{0831ebf392685227f29806bf11ade668}
+      \strng{bibnamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorbibnamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authornamehash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorfullhash}{0831ebf392685227f29806bf11ade668}
+      \strng{authorfullhashraw}{0831ebf392685227f29806bf11ade668}
+      \field{extraname}{3}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es un diagrama de flujo?}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://www.lucidchart.com/pages/es/que-es-un-diagrama-de-flujo
+      \endverb
+      \verb{url}
+      \verb https://www.lucidchart.com/pages/es/que-es-un-diagrama-de-flujo
+      \endverb
+    \endentry
+    \entry{hubspot_mapa_navegacion2025}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=de4bd8ef4675ebb85a055955de76d0ee}{%
+           family={{HubSpot}},
+           familyi={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{fullhash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{fullhashraw}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{bibnamehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authorbibnamehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authornamehash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authorfullhash}{de4bd8ef4675ebb85a055955de76d0ee}
+      \strng{authorfullhashraw}{de4bd8ef4675ebb85a055955de76d0ee}
+      \field{extraname}{2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{Mapa de navegación web}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://blog.hubspot.es/website/mapa-navegacion-web
+      \endverb
+      \verb{url}
+      \verb https://blog.hubspot.es/website/mapa-navegacion-web
+      \endverb
+    \endentry
+    \entry{globalsuite_iso27001}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=454323d45029fad273014b4cf46311e6}{%
+           family={{GlobalSuite Solutions}},
+           familyi={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{454323d45029fad273014b4cf46311e6}
+      \strng{fullhash}{454323d45029fad273014b4cf46311e6}
+      \strng{fullhashraw}{454323d45029fad273014b4cf46311e6}
+      \strng{bibnamehash}{454323d45029fad273014b4cf46311e6}
+      \strng{authorbibnamehash}{454323d45029fad273014b4cf46311e6}
+      \strng{authornamehash}{454323d45029fad273014b4cf46311e6}
+      \strng{authorfullhash}{454323d45029fad273014b4cf46311e6}
+      \strng{authorfullhashraw}{454323d45029fad273014b4cf46311e6}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Consultado: 21 febrero 2025}
+      \field{title}{¿Qué es la norma ISO 27001 y para qué sirve?}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://www.globalsuitesolutions.com/es/que-es-la-norma-iso-27001-y-para-que-sirve/
+      \endverb
+      \verb{url}
+      \verb https://www.globalsuitesolutions.com/es/que-es-la-norma-iso-27001-y-para-que-sirve/
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+
