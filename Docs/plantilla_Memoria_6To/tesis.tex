@@ -66,17 +66,19 @@
 \renewcommand{\algorithmicensure}{\textbf{Output:}}
 \renewcommand{\lstlistlistingname}{Índice de Códigos}
 
-\newenvironment{dedicatoria}[1]
+\newenvironment{dedicatoria}
     {\newpage \thispagestyle{plain} \vspace*{\stretch{1}}
     \begin{flushright}
     \begin{minipage}{0.9 \textwidth} % Ajusta el ancho aquí
     \em \textbf{Dedicatoria.}
     \vspace{1cm} % Espacio vertical adicional
-    #1
+    }
+    {
     \end{minipage}
     \end{flushright}
     \vspace*{\stretch{2}}
-    \newpage}
+    \newpage
+    }
     
 % \newenvironment{agradecimientos}
 %   {\cleardoublepage\thispagestyle{plain}\vspace*{\stretch{1}}\begin{center}\bfseries Agradecimientos\end{center}}
@@ -155,8 +157,8 @@ TEXCOCO, EDO. MÉX. \hspace{3cm} MAYO 2025 \\
 \newpage
 \input{capitulos/_agradecimientos}
 \newpage
-%\input{capitulos/_dedicatoria}
-%\newpage
+\input{capitulos/_dedicatoria}
+\newpage
 \addcontentsline{toc}{chapter}{Resumen}
 \input{capitulos/_resumen}
 \newpage
