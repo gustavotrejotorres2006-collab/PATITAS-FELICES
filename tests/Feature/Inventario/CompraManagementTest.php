@@ -220,14 +220,14 @@ describe('recepción', function (): void {
         ], 'detalles.1.producto_id'],
     ]);
 
-    it('rechaza más de 25 líneas en la petición y en el servicio', function (): void {
+    it('acepta 100 líneas y rechaza 101 en la petición y en el servicio', function (): void {
         $administrador = compraGestionAdministrador();
         $producto = ProductoFactory::new()->create();
-        $lineas = array_fill(0, 26, compraGestionLinea($producto));
+        $lineas = array_fill(0, 101, compraGestionLinea($producto));
 
         $this->actingAs($administrador)
             ->post(route('portal.inventario.compras.store'), ['fecha' => '2026-11-28', 'detalles' => $lineas])
-            ->assertSessionHasErrors('detalles');
+            ->assertSessionHasErrors(['detalles' => 'Una compra admite como máximo 100 líneas.']);
 
         expect(fn () => app(InventarioService::class)->receivePurchase(['fecha' => '2026-11-28'], $lineas, $administrador))
             ->toThrow(ValidationException::class);
@@ -235,10 +235,11 @@ describe('recepción', function (): void {
         expect(Compra::query()->count())->toBe(0);
 
         $this->actingAs($administrador)
-            ->post(route('portal.inventario.compras.store'), ['fecha' => '2026-11-28', 'detalles' => array_slice($lineas, 0, 25)])
+            ->post(route('portal.inventario.compras.store'), ['fecha' => '2026-11-28', 'detalles' => array_slice($lineas, 0, 100)])
             ->assertSessionHasNoErrors();
 
-        expect(LoteInventario::query()->count())->toBe(25);
+        expect(Compra::query()->sole()->detalles()->count())->toBe(100)
+            ->and(LoteInventario::query()->count())->toBe(100);
     });
 
     it('permite repetir un producto en varias líneas creando un lote por línea', function (): void {

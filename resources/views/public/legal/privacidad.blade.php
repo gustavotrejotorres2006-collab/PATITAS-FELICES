@@ -12,7 +12,7 @@
 @section('meta-description', 'Aviso de privacidad de '.$nombreClinica.': qué datos personales tratamos, para qué y cómo ejercer tus derechos.')
 
 @section('content')
-    <x-pagina-legal titulo="Aviso de privacidad" actualizado="10 de diciembre de 2026">
+    <x-pagina-legal titulo="Aviso de privacidad" actualizado="22 de diciembre de 2026">
         <p>
             <strong>{{ $nombreClinica }}</strong>@if (filled($direccion)), con domicilio en {{ $direccion }},@endif
             es responsable del tratamiento de los datos personales que nos proporcionas, conforme a la
@@ -23,7 +23,7 @@
         <ul>
             <li><strong>Identificación y contacto:</strong> nombre, teléfono, correo electrónico y domicilio.</li>
             <li><strong>Datos de tus mascotas:</strong> nombre, especie, raza, edad, historial de vacunas, consultas y tratamientos.</li>
-            <li><strong>Cuenta en línea:</strong> si entras con Google, recibimos tu nombre, correo electrónico y foto de perfil. No recibimos tu contraseña de Google.</li>
+            <li><strong>Cuenta en línea:</strong> si creas tu cuenta con correo, guardamos tu nombre, tu correo electrónico y tu contraseña cifrada, de modo que nadie puede leerla. Si entras con Google, recibimos tu nombre, correo electrónico y foto de perfil; no recibimos tu contraseña de Google.</li>
             <li><strong>Compras y pagos:</strong> productos, citas, montos y la referencia del pago. Los datos de tu tarjeta los procesa directamente Mercado Pago; nosotros no los recibimos ni los guardamos.</li>
         </ul>
         <p>No solicitamos datos personales sensibles.</p>
@@ -64,10 +64,15 @@
             Te responderemos en un plazo máximo de 20 días hábiles.
         </p>
 
-        <h2>Cookies</h2>
+        <h2>Cookies y almacenamiento del navegador</h2>
         <p>
             Usamos solo las cookies necesarias para mantener tu sesión iniciada, recordar tu carrito y proteger los
             formularios. No usamos cookies de publicidad ni de rastreo.
+        </p>
+        <p>
+            También guardamos en el almacenamiento de tu navegador tus preferencias de pantalla, como el tema claro u
+            oscuro y el estado del menú. Se quedan en tu dispositivo, no se envían a la clínica y puedes borrarlas
+            desde la configuración del navegador.
         </p>
 
         <h2>Cambios a este aviso</h2>
