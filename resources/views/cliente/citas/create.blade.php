@@ -11,6 +11,13 @@
         </p>
     </div>
 
+    @if ($avisoLimiteCitas !== null)
+        <div role="status" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 text-sm leading-6 text-on-surface">
+            <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
+            <p>{{ $avisoLimiteCitas }} <a href="{{ route('cliente.citas.index') }}" class="font-semibold text-primary underline">Ver mis citas</a></p>
+        </div>
+    @endif
+
     <div x-data="asistentePasos" data-inicial="{{ $disponibilidad === null ? 1 : 3 }}" class="flex min-w-0 flex-col gap-6">
     <x-barra-pasos :pasos="[
         ['Mascota y servicios', '#mascota_id'],
@@ -112,7 +119,7 @@
                         @enderror
                     </div>
 
-                    <button type="submit" class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    <button type="submit" @disabled($avisoLimiteCitas !== null) class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
                         Agendar cita
                     </button>

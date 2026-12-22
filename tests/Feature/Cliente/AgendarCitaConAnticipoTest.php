@@ -105,6 +105,52 @@ it('permite agendar otra cita para otra mascota sin esperar un pago', function (
     expect(Cita::query()->pluck('estado')->all())->toBe(['pendiente', 'pendiente']);
 });
 
+it('limita las citas futuras abiertas del cliente según la configuración', function (): void {
+    config(['clinica.citas_en_linea.maximo_abiertas' => 2]);
+    $escenario = citaOnlineEscenario();
+    $primera = citaOnlineAgendar($escenario, CarbonImmutable::parse('2026-12-07 10:00:00'));
+    citaOnlineAgendar($escenario, CarbonImmutable::parse('2026-12-07 11:00:00'))->update(['estado' => 'confirmada']);
+    $tercera = citaOnlineDatos($escenario, inicio: '2026-12-07T12:00');
+
+    $this->actingAs($escenario['cuenta'])
+        ->get(route('cliente.citas.create'))
+        ->assertSee('Ya tienes 2 citas próximas');
+
+    $this->post(route('cliente.citas.store'), $tercera)
+        ->assertSessionHasErrors(['cita' => 'Ya tienes 2 citas próximas, el máximo para agendar en línea. Cancela una o espera a que pase; si necesitas otra, comunícate con la clínica.']);
+    $this->assertDatabaseCount('citas', 2);
+
+    // Las canceladas ya no cuentan.
+    $primera->update(['estado' => 'cancelada']);
+    $this->post(route('cliente.citas.store'), $tercera)->assertSessionHasNoErrors();
+    $this->assertDatabaseCount('citas', 3);
+});
+
+it('el límite no cuenta las citas pasadas ni las de otros clientes, y no aplica al personal', function (): void {
+    config(['clinica.citas_en_linea.maximo_abiertas' => 1]);
+    $escenario = citaOnlineEscenario();
+    $otro = citaOnlineEscenario();
+    citaOnlineAgendar($otro);
+    citaOnlineAgendar($escenario);
+
+    app(CitaService::class)->schedule(
+        $escenario['mascotas'][0],
+        $escenario['propietario'],
+        $escenario['profesional'],
+        Servicio::query()->whereKey($escenario['servicio']->id)->get(),
+        CarbonImmutable::parse('2026-12-07 11:00:00'),
+        false,
+        null,
+        UserFactory::new()->recepcionista()->create()->id,
+    );
+    expect(Cita::query()->where('propietario_id', $escenario['propietario']->id)->count())->toBe(2);
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-07 11:45:00'));
+    $this->actingAs($escenario['cuenta'])
+        ->post(route('cliente.citas.store'), citaOnlineDatos($escenario, inicio: '2026-12-08T10:00'))
+        ->assertSessionHasNoErrors();
+});
+
 it('permite que solo uno de dos clientes conserve el mismo horario', function (): void {
     $primerEscenario = citaOnlineEscenario();
     $segundoEscenario = citaOnlineEscenario();
