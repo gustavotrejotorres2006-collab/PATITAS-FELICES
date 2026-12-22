@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Cliente\FiltrarTiendaRequest;
 use App\Models\Producto;
 use App\Services\TiendaService;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TiendaController extends Controller
@@ -20,10 +21,11 @@ class TiendaController extends Controller
             ...$request->contextoVista(),
             ...$tiendaService->catalogo($request->filtros()),
             ...$tiendaService->opcionesFiltros(),
+            'carrito' => (array) $request->session()->get('carrito', []),
         ]);
     }
 
-    public function show(Producto $producto, TiendaService $tiendaService): View
+    public function show(Request $request, Producto $producto, TiendaService $tiendaService): View
     {
         $producto = $tiendaService->productoPublicado($producto);
         $existencias = $tiendaService->existenciasDelCarrito([$producto->id]);
@@ -31,6 +33,7 @@ class TiendaController extends Controller
         return view('cliente.tienda.show', [
             'producto' => $producto,
             'existencia' => $existencias[$producto->id] ?? 0,
+            'carrito' => (array) $request->session()->get('carrito', []),
         ]);
     }
 }

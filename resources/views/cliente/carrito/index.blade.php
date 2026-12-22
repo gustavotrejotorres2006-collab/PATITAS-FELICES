@@ -19,6 +19,8 @@
             </div>
         </header>
 
+        @include('cliente.partials.aviso-limite-carrito', ['lineasCarrito' => count($lineas)])
+
         @if ($carritoVacio)
             <section class="tarjeta-bento flex flex-col items-center gap-3 p-8 text-center">
                 <span class="material-symbols-outlined text-5xl text-primary" aria-hidden="true">shopping_cart</span>

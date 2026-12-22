@@ -56,6 +56,7 @@ class NavegacionService
         $nuevaVenta = $this->enlace('portal.ventas.create', 'Cobrar una venta', 'Cobrar', 'point_of_sale', ['portal.ventas.create'], 2);
         $caja = $this->enlace('portal.caja.index', 'Caja', 'Caja', 'summarize', ['portal.caja.*', 'portal.cajas.*']);
         $pedidos = $this->enlace('portal.pedidos.index', 'Pedidos en línea', 'Pedidos', 'package_2', ['portal.pedidos.*']);
+        $tienda = $this->enlace('portal.tienda.index', 'Ver tienda', 'Tienda', 'storefront', ['portal.tienda.*']);
 
         if ($rol === 'veterinario') {
             $navegacion = [
@@ -68,7 +69,7 @@ class NavegacionService
             $navegacion = [
                 $this->grupo('agenda', 'Agenda', 'calendar_month', [$agenda, $nuevaCita]),
                 $this->grupo('pacientes', 'Clientes y mascotas', 'pets', [$propietarios, $nuevoPropietario, $mascotas]),
-                $this->grupo('ventas', 'Ventas y caja', 'point_of_sale', [$nuevaVenta, $ventas, $caja, $pedidos]),
+                $this->grupo('ventas', 'Ventas y caja', 'point_of_sale', [$nuevaVenta, $ventas, $caja, $pedidos, $tienda]),
             ];
             $principales = ['portal.citas.index', 'portal.propietarios.index', 'portal.ventas.index', 'portal.caja.index'];
         } elseif ($usuario->esAdministrador()) {
@@ -86,6 +87,7 @@ class NavegacionService
                     $ventas,
                     $caja,
                     $pedidos,
+                    $tienda,
                     $this->enlace('portal.ventas.reportes', 'Reportes de ventas', 'Reportes', 'bar_chart', ['portal.ventas.reportes', 'portal.ventas.reportes.*'], 1),
                 ]),
                 $this->grupo('inventario', 'Inventario', 'inventory_2', [

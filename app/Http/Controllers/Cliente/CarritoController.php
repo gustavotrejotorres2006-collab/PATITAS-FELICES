@@ -70,7 +70,7 @@ class CarritoController extends Controller
 
         if (! isset($carrito[$id]) && count($carrito) >= PedidoService::MAX_LINEAS) {
             throw ValidationException::withMessages([
-                'carrito' => 'El carrito no puede contener más de '.PedidoService::MAX_LINEAS.' productos.',
+                'carrito' => 'Tu carrito ya tiene '.PedidoService::MAX_LINEAS.' productos distintos, el máximo por pedido. Quita uno o termina esta compra y haz otro pedido.',
             ]);
         }
 
