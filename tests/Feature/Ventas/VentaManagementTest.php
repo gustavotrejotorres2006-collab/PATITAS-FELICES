@@ -214,7 +214,7 @@ describe('registro', function (): void {
         $this->actingAs(UserFactory::new()->recepcionista()->create())
             ->get(route('portal.ventas.create'))
             ->assertOk()
-            ->assertSee('Abre tu caja antes de registrar una venta')
+            ->assertSee('Abre tu caja para cobrar')
             ->assertDontSee('action="'.route('portal.ventas.store').'"', false);
     });
 
@@ -361,4 +361,53 @@ it('al repoblar tras un error selecciona la cita de la atención elegida', funct
         ->assertSee('<option value="'.$atencion->id.'" data-cita-id="'.$atencion->cita_id.'" selected', false);
 
     expect(Venta::query()->count())->toBe(0);
+});
+
+it('busca ventas por el producto vendido, sin acentos y sin ampliar el alcance por rol', function (): void {
+    $cajera = ventaGestionCajero();
+    $vender = fn (User $usuario, string $nombre): Venta => app(VentaService::class)->registrar([
+        'productos' => [[
+            'producto_id' => ProductoFactory::new()->conStock(10)->create(['nombre' => $nombre, 'precio_venta' => '80.00'])->id,
+            'cantidad' => '1',
+        ]],
+        'pagos' => [['metodo' => 'efectivo', 'monto' => '80.00']],
+    ], $usuario);
+    $propia = $vender($cajera, 'Analgésico canino');
+    $vender($cajera, 'Pelota de goma');
+    $vender(ventaGestionCajero('Administrador'), 'Analgésico felino');
+
+    $ventas = $this->actingAs($cajera)
+        ->get(route('portal.ventas.index', ['buscar' => 'ANALGESICO']))
+        ->assertOk()
+        ->viewData('ventas');
+
+    expect($ventas->pluck('id')->all())->toBe([$propia->id]);
+});
+
+it('abre la caja desde «Cobrar una venta» y sigue con la venta', function (): void {
+    $cajera = UserFactory::new()->recepcionista()->create();
+
+    $this->actingAs($cajera)
+        ->get(route('portal.ventas.create'))
+        ->assertOk()
+        ->assertSee('Abre tu caja para cobrar')
+        ->assertSee('name="monto_inicial"', false);
+
+    $this->from(route('portal.ventas.create'))
+        ->post(route('portal.caja.abrir'), ['monto_inicial' => '-1', 'destino' => 'venta'])
+        ->assertRedirect(route('portal.ventas.create'))
+        ->assertSessionHasErrors('monto_inicial');
+
+    $this->post(route('portal.caja.abrir'), ['monto_inicial' => '100', 'destino' => 'https://example.test'])
+        ->assertSessionHasErrors('destino');
+
+    expect(app(CajaService::class)->cajaAbiertaDe($cajera))->toBeNull();
+
+    $this->post(route('portal.caja.abrir'), ['monto_inicial' => '100', 'destino' => 'venta'])
+        ->assertRedirect(route('portal.ventas.create'));
+
+    $this->get(route('portal.ventas.create'))
+        ->assertOk()
+        ->assertSee('Nueva venta')
+        ->assertDontSee('Abre tu caja para cobrar');
 });
