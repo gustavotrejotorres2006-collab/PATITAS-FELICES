@@ -9,6 +9,8 @@ use App\Models\CatalogoVacuna;
 use App\Models\Cita;
 use App\Models\Profesional;
 use App\Services\ServicioService;
+use Database\Factories\AtencionFactory;
+use Database\Factories\CirugiaFactory;
 use Database\Factories\CitaFactory;
 use Database\Factories\MascotaFactory;
 use Database\Factories\PedidoFactory;
@@ -63,12 +65,21 @@ it('busca entre las citas pendientes del veterinario', function (): void {
         ->assertDontSee('Rocko');
 });
 
-it('explica a un veterinario sin ficha activa por qué no puede entrar', function (): void {
+it('explica a un veterinario sin ficha activa por qué no puede entrar', function (string $metodo, string $ruta, ?string $factory): void {
+    $parametros = $factory === null ? [] : [$factory::new()->create()];
+
     $this->actingAs(UserFactory::new()->veterinario()->create())
-        ->get(route('portal.atenciones.index'))
+        ->{$metodo}(route($ruta, $parametros))
         ->assertForbidden()
         ->assertSee(Profesional::MENSAJE_SIN_FICHA_ACTIVA);
-});
+})->with([
+    'atenciones' => ['get', 'portal.atenciones.index', null],
+    'expedientes' => ['get', 'portal.atenciones.expedientes', null],
+    'hospitalizaciones' => ['get', 'portal.hospitalizaciones.index', null],
+    'registrar alergia' => ['post', 'portal.atenciones.alergias.store', AtencionFactory::class],
+    'cancelar cirugía' => ['post', 'portal.cirugias.cancelar', CirugiaFactory::class],
+    'reprogramar cirugía' => ['post', 'portal.cirugias.reprogramar.update', CirugiaFactory::class],
+]);
 
 it('filtra los pedidos del cliente por estado', function (): void {
     $cliente = UserFactory::new()->propietario()->create();
