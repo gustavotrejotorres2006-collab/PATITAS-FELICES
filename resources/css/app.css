@@ -783,6 +783,34 @@ html.lenis body {
     .menu-grupo__flecha { transition: transform 200ms ease; }
     .menu-grupo[open] > summary .menu-grupo__flecha { transform: rotate(180deg); }
 
+    /*
+     * Apertura y cierre animados de los grupos. Mejora progresiva: sin soporte de
+     * `interpolate-size` y `::details-content`, el <details> abre al instante. En el
+     * sidebar solo se anima tras `data-listo`, para no repetirlo al restaurar los grupos.
+     */
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+            .portal-sidebar[data-listo] .portal-grupo, .menu-grupo { interpolate-size: allow-keywords; }
+
+            .portal-sidebar[data-listo] .portal-grupo::details-content,
+            .menu-grupo::details-content {
+                height: 0;
+                overflow: clip;
+                opacity: 0;
+                transition:
+                    height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 180ms ease,
+                    content-visibility 240ms allow-discrete;
+            }
+
+            .portal-sidebar[data-listo] .portal-grupo[open]::details-content,
+            .menu-grupo[open]::details-content {
+                height: auto;
+                opacity: 1;
+            }
+        }
+    }
+
     .portal-indicador.sin-transicion { transition: none; }
 
     .portal-toggle svg { transition: transform 300ms ease; }

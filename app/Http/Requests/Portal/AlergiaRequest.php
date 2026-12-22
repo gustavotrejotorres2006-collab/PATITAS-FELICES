@@ -42,7 +42,7 @@ class AlergiaRequest extends FormRequest
     public function authorize(): bool
     {
         $profesional = $this->user()->profesional;
-        abort_unless($profesional instanceof Profesional && $profesional->estado === 'activo', 403);
+        abort_unless($profesional instanceof Profesional && $profesional->estado === 'activo', 403, Profesional::MENSAJE_SIN_FICHA_ACTIVA);
 
         $atencion = $this->route('atencion');
         abort_unless($atencion instanceof Atencion && $atencion->profesional_id === $profesional->id, 404);

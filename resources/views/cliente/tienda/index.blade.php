@@ -5,17 +5,22 @@
     opcionales y cada bloque aparece solo cuando llegan:
     - $categorias: categorías raíz (nombre, slug) con `subcategorias`.
     - $especies, $marcas, $etapas, $tamanos: [valor => etiqueta].
+    - $vistaPrevia: catálogo de solo lectura para el personal (layout del portal, sin carrito).
+    - $carrito: carrito de la sesión (producto => cantidad), para avisar del máximo por pedido.
     - $chips, $urlLimpiar, $ordenes, $orden: contexto de FiltrarListadoRequest.
 
     Parámetros de la consulta: buscar, categoria (slug), especie, marca, etapa,
     tamano, precio_min, precio_max, disponible y orden.
 --}}
-@extends('layouts.cliente')
+@extends(($vistaPrevia ?? false) ? 'layouts.portal' : 'layouts.cliente')
 
 @section('title', 'Tienda en línea')
-@section('page-heading', 'Tienda en línea')
+@section('page-heading', ($vistaPrevia ?? false) ? 'Vista previa de la tienda' : 'Tienda en línea')
 
 @php
+    $vistaPrevia = $vistaPrevia ?? false;
+    $carrito = $carrito ?? [];
+    $rutaTienda = $vistaPrevia ? 'portal.tienda.index' : 'cliente.tienda.index';
     $categorias = collect($categorias ?? []);
     // Sin árbol de categorías, las píldoras salen del conteo plano y filtran por `categoria_id`.
     $paramCategoria = $categorias->isEmpty() && ! empty($conteoCategorias) ? 'categoria_id' : 'categoria';
@@ -41,7 +46,7 @@
     $ordenes = $ordenes ?? [];
     $orden = $orden ?? null;
     $chips = $chips ?? [];
-    $urlLimpiar = $urlLimpiar ?? route('cliente.tienda.index');
+    $urlLimpiar = $urlLimpiar ?? route($rutaTienda);
     $termino = (string) request()->query('buscar', '');
     $categoriaActual = (string) request()->query($paramCategoria, '');
     $categoriaRaiz = $categorias->first(fn ($raiz): bool => $raiz->slug === $categoriaActual
@@ -69,9 +74,18 @@
         le asocian con el atributo `form`.
     --}}
     <div x-data="panelFiltros" class="flex min-w-0 flex-col gap-4">
+        @if ($vistaPrevia)
+            <div role="status" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 text-sm leading-6 text-on-surface">
+                <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
+                <p>Vista previa: así ven los clientes la tienda. Desde aquí no se puede comprar.</p>
+            </div>
+        @else
+            @include('cliente.partials.aviso-limite-carrito', ['lineasCarrito' => count($carrito)])
+        @endif
+
         {{-- Buscador protagonista, con acceso al carrito y a los pedidos. --}}
         <div class="tarjeta-bento flex min-w-0 flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4">
-            <form id="tienda-filtros" method="GET" action="{{ route('cliente.tienda.index') }}" role="search" class="flex min-w-0 flex-1 gap-2">
+            <form id="tienda-filtros" method="GET" action="{{ route($rutaTienda) }}" role="search" class="flex min-w-0 flex-1 gap-2">
                 @if ($categoriaActual !== '')
                     <input type="hidden" name="{{ $paramCategoria }}" value="{{ $categoriaActual }}">
                 @endif
@@ -82,6 +96,7 @@
                     <span class="sr-only sm:not-sr-only">Buscar</span>
                 </button>
             </form>
+            @unless ($vistaPrevia)
             <div class="flex shrink-0 flex-wrap gap-2">
                 <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">
                     <span class="material-symbols-outlined text-xl" aria-hidden="true">shopping_cart</span>
@@ -89,6 +104,7 @@
                 </a>
                 <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Mis pedidos</a>
             </div>
+            @endunless
         </div>
 
         @if ($categorias->isNotEmpty())

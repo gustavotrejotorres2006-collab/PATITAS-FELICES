@@ -1,11 +1,18 @@
-@extends('layouts.cliente')
+@extends(($vistaPrevia ?? false) ? 'layouts.portal' : 'layouts.cliente')
 
 @use('App\Services\Dinero')
 @use('Illuminate\Support\Facades\Storage')
 
 @section('title', $producto->nombre)
+@if ($vistaPrevia ?? false)
+    @section('page-heading', 'Vista previa de la tienda')
+@endif
 
 @php
+    $vistaPrevia = $vistaPrevia ?? false;
+    $carrito = $carrito ?? [];
+    $rutaTienda = $vistaPrevia ? 'portal.tienda.index' : 'cliente.tienda.index';
+    $etiquetaNombre = $vistaPrevia ? 'h2' : 'h1';
     $categoria = $producto->categoria;
     $padre = $categoria?->relationLoaded('padre') ? $categoria->getRelation('padre') : null;
     $marca = $producto->relationLoaded('marca') ? $producto->getRelation('marca')?->nombre : null;
@@ -25,13 +32,22 @@
 
 @section('content')
     <div class="flex min-w-0 flex-col gap-4">
+        @if ($vistaPrevia)
+            <div role="status" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 text-sm leading-6 text-on-surface">
+                <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
+                <p>Vista previa: así ven los clientes la tienda. Desde aquí no se puede comprar.</p>
+            </div>
+        @else
+            @include('cliente.partials.aviso-limite-carrito', ['lineasCarrito' => count($carrito)])
+        @endif
+
         <nav aria-label="Ruta de navegación" class="text-sm text-on-surface-variant">
             <ol class="flex min-w-0 flex-wrap items-center gap-x-2">
-                <li><a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-9 items-center font-semibold text-primary hover:underline">Tienda</a></li>
+                <li><a href="{{ route($rutaTienda) }}" class="inline-flex min-h-9 items-center font-semibold text-primary hover:underline">Tienda</a></li>
                 @foreach (array_filter([$padre, $categoria]) as $nivel)
                     @if (isset($nivel->getAttributes()['slug']))
                         <li aria-hidden="true">/</li>
-                        <li><a href="{{ route('cliente.tienda.index', ['categoria' => $nivel->slug]) }}" class="inline-flex min-h-9 items-center font-semibold text-primary hover:underline">{{ $nivel->nombre }}</a></li>
+                        <li><a href="{{ route($rutaTienda, ['categoria' => $nivel->slug]) }}" class="inline-flex min-h-9 items-center font-semibold text-primary hover:underline">{{ $nivel->nombre }}</a></li>
                     @endif
                 @endforeach
                 <li aria-hidden="true">/</li>
@@ -54,13 +70,13 @@
                 @if ($marca)
                     <p class="text-sm font-semibold text-on-surface-variant">{{ $marca }}</p>
                 @endif
-                <h1 class="text-balance break-words text-2xl font-bold tracking-tight text-primary">{{ $producto->nombre }}</h1>
+                <{{ $etiquetaNombre }} class="text-balance break-words text-2xl font-bold tracking-tight text-primary">{{ $producto->nombre }}</{{ $etiquetaNombre }}>
                 <p class="text-3xl font-bold text-on-surface">{{ Dinero::formatear(Dinero::aCentavos((string) $producto->precio_venta)) }} <span class="text-base font-semibold text-on-surface-variant">MXN</span></p>
                 <p class="text-sm {{ $existencia > 0 ? 'text-on-surface-variant' : 'font-semibold text-error' }}">
                     {{ $existencia > 0 ? 'Disponible para recoger en recepción.' : 'Por el momento no hay existencias disponibles.' }}
                 </p>
 
-                @if ($existencia > 0)
+                @if (! $vistaPrevia && $existencia > 0)
                     <form method="POST" action="{{ route('cliente.carrito.store') }}" class="flex flex-col gap-3">
                         @csrf
                         <input type="hidden" name="producto_id" value="{{ $producto->id }}">
@@ -68,17 +84,19 @@
                             <label for="cantidad" class="text-sm font-semibold text-on-surface">Cantidad</label>
                             <input id="cantidad" name="cantidad" type="number" min="0.001" max="{{ min(9999.999, $existencia / 1000) }}" step="0.001" value="{{ min(1, $existencia / 1000) }}" required class="campo min-h-11 w-28 px-3 py-2">
                         </div>
-                        <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary">
+                        <button type="submit" @disabled(count($carrito) >= \App\Services\PedidoService::MAX_LINEAS && ! isset($carrito[$producto->id])) class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50">
                             <span class="material-symbols-outlined text-xl" aria-hidden="true">add_shopping_cart</span>
                             Agregar al carrito
                         </button>
                     </form>
                 @endif
 
+                @unless ($vistaPrevia)
                 <div class="flex flex-wrap gap-2 border-t border-outline-variant/40 pt-4">
                     <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Ver carrito</a>
                     <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-primary hover:underline">Mis pedidos</a>
                 </div>
+                @endunless
             </div>
         </article>
 

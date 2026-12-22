@@ -56,6 +56,7 @@ return array(
     'App\\Http\\Controllers\\Portal\\UsuarioController' => $baseDir . '/app/Http/Controllers/Portal/UsuarioController.php',
     'App\\Http\\Controllers\\Portal\\VentaController' => $baseDir . '/app/Http/Controllers/Portal/VentaController.php',
     'App\\Http\\Controllers\\Portal\\VinculacionPropietarioController' => $baseDir . '/app/Http/Controllers/Portal/VinculacionPropietarioController.php',
+    'App\\Http\\Controllers\\Portal\\VistaPreviaTiendaController' => $baseDir . '/app/Http/Controllers/Portal/VistaPreviaTiendaController.php',
     'App\\Http\\Controllers\\WebhookMercadoPagoController' => $baseDir . '/app/Http/Controllers/WebhookMercadoPagoController.php',
     'App\\Http\\Middleware\\Authenticate' => $baseDir . '/app/Http/Middleware/Authenticate.php',
     'App\\Http\\Middleware\\RedirectIfAuthenticated' => $baseDir . '/app/Http/Middleware/RedirectIfAuthenticated.php',

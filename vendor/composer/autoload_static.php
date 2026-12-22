@@ -562,6 +562,7 @@ class ComposerStaticInit6b21441bd205480a86cc0bc1e7170b72
         'App\\Http\\Controllers\\Portal\\UsuarioController' => __DIR__ . '/../..' . '/app/Http/Controllers/Portal/UsuarioController.php',
         'App\\Http\\Controllers\\Portal\\VentaController' => __DIR__ . '/../..' . '/app/Http/Controllers/Portal/VentaController.php',
         'App\\Http\\Controllers\\Portal\\VinculacionPropietarioController' => __DIR__ . '/../..' . '/app/Http/Controllers/Portal/VinculacionPropietarioController.php',
+        'App\\Http\\Controllers\\Portal\\VistaPreviaTiendaController' => __DIR__ . '/../..' . '/app/Http/Controllers/Portal/VistaPreviaTiendaController.php',
         'App\\Http\\Controllers\\WebhookMercadoPagoController' => __DIR__ . '/../..' . '/app/Http/Controllers/WebhookMercadoPagoController.php',
         'App\\Http\\Middleware\\Authenticate' => __DIR__ . '/../..' . '/app/Http/Middleware/Authenticate.php',
         'App\\Http\\Middleware\\RedirectIfAuthenticated' => __DIR__ . '/../..' . '/app/Http/Middleware/RedirectIfAuthenticated.php',

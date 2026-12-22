@@ -70,6 +70,7 @@
                     </template>
                     <div>
                         <x-boton type="button" variante="secundario" data-agregar-linea hidden class="border border-outline-variant">Agregar línea</x-boton>
+                        <p data-aviso-limite role="status" class="mt-2 text-sm font-semibold text-on-surface"></p>
                     </div>
                 </div>
 
@@ -102,6 +103,7 @@
 
             const maximo = Number(contenedor.dataset.maxLineas);
             let siguiente = Number(contenedor.dataset.siguienteIndice);
+            const avisoLimite = document.querySelector('[data-aviso-limite]');
             const atributos = ['name', 'id', 'for', 'aria-describedby'];
 
             const filas = () => Array.from(contenedor.querySelectorAll('[data-linea]'));
@@ -114,6 +116,9 @@
                     fila.querySelector('[data-quitar-linea]').hidden = actuales.length === 1;
                 });
                 agregar.disabled = actuales.length >= maximo;
+                avisoLimite.textContent = agregar.disabled
+                    ? `Llegaste al máximo de ${maximo} líneas. Guarda esta compra y registra el resto en otra.`
+                    : '';
             };
 
             agregar.addEventListener('click', () => {

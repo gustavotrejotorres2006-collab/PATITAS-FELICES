@@ -1,7 +1,8 @@
 {{--
     Tarjeta de producto: fila en móvil (foto a la izquierda) y columna desde `sm`.
 
-    Variables: $producto y $existencia (milésimas disponibles).
+    Variables: $producto, $existencia (milésimas disponibles), $vistaPrevia (sin
+    compra) y $carrito (producto => cantidad).
 --}}
 @use('App\Services\Dinero')
 @use('Illuminate\Support\Facades\Storage')
@@ -14,7 +15,7 @@
 @endphp
 
 <article class="tarjeta-bento flex h-full min-w-0 flex-col overflow-hidden">
-    <a href="{{ route('cliente.tienda.show', $producto) }}" class="group flex min-w-0 flex-1 gap-3 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary sm:flex-col sm:gap-0 sm:p-0">
+    <a href="{{ route($vistaPrevia ? 'portal.tienda.show' : 'cliente.tienda.show', $producto) }}" class="group flex min-w-0 flex-1 gap-3 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary sm:flex-col sm:gap-0 sm:p-0">
         @if ($producto->foto_path)
             <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="" loading="lazy" class="size-28 shrink-0 rounded-xl bg-surface-container-low object-contain sm:aspect-square sm:size-auto sm:w-full sm:rounded-none">
         @else
@@ -38,12 +39,12 @@
             </span>
         </span>
     </a>
-    @if ($existencia > 0)
+    @if (! $vistaPrevia && $existencia > 0)
         <form method="POST" action="{{ route('cliente.carrito.store') }}" class="px-3 pb-3 sm:px-4 sm:pb-4">
             @csrf
             <input type="hidden" name="producto_id" value="{{ $producto->id }}">
             <input type="hidden" name="cantidad" value="1">
-            <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
+            <button type="submit" @disabled(count($carrito) >= \App\Services\PedidoService::MAX_LINEAS && ! isset($carrito[$producto->id])) class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
                 Agregar
             </button>

@@ -42,6 +42,7 @@ use App\Http\Controllers\Portal\SolicitudVinculacionController;
 use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
+use App\Http\Controllers\Portal\VistaPreviaTiendaController;
 use App\Http\Controllers\WebhookMercadoPagoController;
 use Illuminate\Support\Facades\Route;
 
@@ -102,6 +103,23 @@ Route::middleware('auth')->prefix('correo/verificar')->group(function (): void {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::get('/productos', [VistaPreviaTiendaController::class, 'redirigir'])
+    ->middleware('auth')
+    ->name('productos');
+
+/*
+ * Vista previa de la tienda, solo de lectura, para todo el personal.
+ */
+Route::middleware(['auth', 'role:Administrador,Recepcionista,Veterinario'])
+    ->prefix('portal/tienda')
+    ->name('portal.tienda.')
+    ->group(function (): void {
+        Route::get('/', [VistaPreviaTiendaController::class, 'index'])->name('index');
+        Route::get('{producto}', [VistaPreviaTiendaController::class, 'show'])
+            ->whereNumber('producto')
+            ->name('show');
+    });
 
 /*
  * Portal de propietarios (cuentas de cliente con rol Propietario). `verified`

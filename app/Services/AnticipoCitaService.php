@@ -96,6 +96,7 @@ class AnticipoCitaService
     /**
      * Agenda una cita en línea para una mascota propia. No requiere anticipo
      * ni pago: la cita queda `pendiente`, igual que las que agenda el personal.
+     * El cliente no puede superar `maximoCitasAbiertas()` citas futuras abiertas.
      *
      * @param  list<int|string>  $servicioIds
      */
@@ -117,6 +118,10 @@ class AnticipoCitaService
                 ->whereKey($cuenta->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($this->alcanzoLimiteCitas($cuentaBloqueada)) {
+                throw ValidationException::withMessages(['cita' => $this->mensajeLimiteCitas()]);
+            }
 
             $mascota = $this->portalCliente->mascota($cuentaBloqueada, $mascotaId);
             $propietario = $this->portalCliente->propietarioDeMascota($cuentaBloqueada, $mascotaId);
@@ -150,6 +155,35 @@ class AnticipoCitaService
 
             return $cita;
         }, attempts: 3);
+    }
+
+    /**
+     * Citas futuras abiertas que un cliente puede tener para agendar otra en línea.
+     */
+    public function maximoCitasAbiertas(): int
+    {
+        return max(1, (int) config('clinica.citas_en_linea.maximo_abiertas', 3));
+    }
+
+    /**
+     * Indica si las fichas de la cuenta ya suman el máximo de citas futuras
+     * abiertas. Cuenta también las que agendó el personal.
+     */
+    public function alcanzoLimiteCitas(User $cuenta): bool
+    {
+        return Cita::query()
+            ->whereIn('propietario_id', $this->portalCliente->fichas($cuenta)->modelKeys())
+            ->whereIn('estado', Cita::ESTADOS_ABIERTOS)
+            ->where('inicio', '>', now())
+            ->count() >= $this->maximoCitasAbiertas();
+    }
+
+    public function mensajeLimiteCitas(): string
+    {
+        $maximo = $this->maximoCitasAbiertas();
+
+        return ($maximo === 1 ? 'Ya tienes 1 cita próxima' : "Ya tienes {$maximo} citas próximas")
+            .', el máximo para agendar en línea. Cancela una o espera a que pase; si necesitas otra, comunícate con la clínica.';
     }
 
     /**
