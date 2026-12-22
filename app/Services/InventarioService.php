@@ -53,7 +53,7 @@ class InventarioService
     /**
      * Número máximo de líneas de una compra.
      */
-    public const MAX_LINEAS_COMPRA = 25;
+    public const MAX_LINEAS_COMPRA = 100;
 
     /**
      * Productos del listado de inventario con su existencia vigente

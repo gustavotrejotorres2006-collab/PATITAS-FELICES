@@ -109,6 +109,11 @@ class DatosDemostracionService
     ];
 
     /**
+     * Líneas de cada compra de resurtido de la tienda.
+     */
+    private const LINEAS_POR_RESURTIDO = 25;
+
+    /**
      * Productos clínicos (uso interno): vacunas e insumos.
      *
      * @var list<array{codigo: string, categoria: string, nombre: string, unidad: string, costo: string, precio: string, lote: bool, caducidad: bool}>
@@ -933,8 +938,8 @@ class DatosDemostracionService
     }
 
     /**
-     * Compras recibidas hace ocho semanas (máximo 25 líneas cada una): los
-     * insumos clínicos y el resurtido de todos los productos de la tienda.
+     * Compras recibidas hace ocho semanas: los insumos clínicos y el
+     * resurtido de todos los productos de la tienda.
      *
      * @param  array<string, Proveedor>  $proveedores
      */
@@ -972,7 +977,7 @@ class DatosDemostracionService
             $proveedores['Alimentos y Accesorios Mascotín'],
         ];
 
-        foreach (array_chunk($tienda, InventarioService::MAX_LINEAS_COMPRA) as $indice => $bloque) {
+        foreach (array_chunk($tienda, self::LINEAS_POR_RESURTIDO) as $indice => $bloque) {
             $proveedor = $proveedoresTienda[$indice % count($proveedoresTienda)];
             $prefijo = $indice % 2 === 0 ? 'DVV' : 'AAM';
             $diaCompra = $fecha->addDays($indice + 1);

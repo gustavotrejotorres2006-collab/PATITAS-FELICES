@@ -2,6 +2,15 @@
 
 @php
     $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
+    $contacto = app(\App\Services\ConfiguracionClinicaService::class)->contacto();
+    $correo = trim((string) ($contacto['correo'] ?? ''));
+    $telefono = trim((string) ($contacto['telefono'] ?? ''));
+    $direccion = trim((string) ($contacto['direccion'] ?? ''));
+    $formasDeAcceso = collect([
+        'tu cuenta de Google' => \App\Services\AccesoGoogleService::habilitado(),
+        'tu correo y contraseña' => \App\Services\CorreoTransaccionalService::disponible(),
+    ])->filter()->keys()->whenEmpty(fn ($formas) => $formas->push('tu correo y contraseña'))->implode(' o con ');
+    $maximoCitas = app(\App\Services\AnticipoCitaService::class)->maximoCitasAbiertas();
     $minutosRetencion = (int) config('mercadopago.minutos_retencion', 30);
 @endphp
 
@@ -9,16 +18,28 @@
 @section('meta-description', 'Términos y condiciones de uso del sitio, las citas en línea y la tienda de '.$nombreClinica.'.')
 
 @section('content')
-    <x-pagina-legal titulo="Términos y condiciones" actualizado="17 de diciembre de 2026">
+    <x-pagina-legal titulo="Términos y condiciones" actualizado="22 de diciembre de 2026">
         <p>
             Estos términos regulan el uso del sitio de <strong>{{ $nombreClinica }}</strong>, de tu cuenta en línea,
             del agendado de citas y de la tienda. Al usar el sitio aceptas estos términos y nuestro
             <a href="{{ route('legal.privacidad') }}">aviso de privacidad</a>.
         </p>
 
+        <h2>Quiénes somos</h2>
+        <p>
+            El sitio lo opera la clínica veterinaria <strong>{{ $nombreClinica }}</strong>@if (filled($direccion)), con domicilio en {{ $direccion }}@endif.
+            @if (filled($telefono) && filled($correo))
+                Puedes comunicarte con nosotros al teléfono {{ $telefono }} o en el correo <a href="mailto:{{ $correo }}">{{ $correo }}</a>.
+            @elseif (filled($telefono))
+                Puedes comunicarte con nosotros al teléfono {{ $telefono }}.
+            @elseif (filled($correo))
+                Puedes comunicarte con nosotros en el correo <a href="mailto:{{ $correo }}">{{ $correo }}</a>.
+            @endif
+        </p>
+
         <h2>Tu cuenta</h2>
         <ul>
-            <li>Inicias sesión con tu cuenta de Google y eres responsable de mantenerla segura.</li>
+            <li>Inicias sesión con {{ $formasDeAcceso }}, y eres responsable de mantener seguros tus datos de acceso.</li>
             <li>La información de tus mascotas que registres debe ser verdadera; el personal la confirma en tu visita.</li>
             <li>Podemos suspender cuentas usadas de forma indebida o fraudulenta.</li>
         </ul>
@@ -26,6 +47,7 @@
         <h2>Citas en línea</h2>
         <ul>
             <li>Agendar una cita en línea no tiene costo ni requiere anticipo. Los servicios se pagan en la clínica.</li>
+            <li>Para agendar en línea puedes tener hasta {{ $maximoCitas }} {{ $maximoCitas === 1 ? 'cita futura pendiente o confirmada' : 'citas futuras pendientes o confirmadas' }}, incluidas las que agende la clínica. Si necesitas más, comunícate con nosotros.</li>
             <li>La cita queda pendiente hasta que la clínica la confirma.</li>
             <li>Puedes cancelar tu cita desde tu cuenta antes de la hora de inicio.</li>
         </ul>
