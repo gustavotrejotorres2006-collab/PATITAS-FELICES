@@ -78,8 +78,24 @@ export function registrarNavegacion(Alpine) {
             // Los grupos reabiertos disparan `toggle` después de init: ese reacomodo no se anima.
             window.setTimeout(() => {
                 this.listo = true;
+                this.$root.dataset.listo = '';
+                this.seguirGrupos();
             }, 100);
             window.addEventListener('pagehide', () => this.guardarEstado());
+        },
+
+        // Mientras un grupo se abre o se cierra, lo que está debajo se desplaza en cada
+        // cuadro: el indicador lo acompaña si cambió de lugar la sección que marca.
+        seguirGrupos() {
+            const observador = new ResizeObserver(() => {
+                const item = this.objetivoIndicador();
+
+                if (item && item.offsetTop !== this.topeIndicador) {
+                    this.colocarIndicador(item, false);
+                }
+            });
+
+            this.$root.querySelectorAll('details[data-grupo]').forEach((grupo) => observador.observe(grupo));
         },
 
         // Clave de sessionStorage por área (portal o mi-cuenta): grupos abiertos y scroll del menú.
@@ -211,6 +227,7 @@ export function registrarNavegacion(Alpine) {
                 return;
             }
 
+            this.topeIndicador = item.offsetTop;
             indicador.classList.toggle('sin-transicion', !animar);
             indicador.style.transform = `translate(${item.offsetLeft}px, ${item.offsetTop}px)`;
             indicador.style.width = `${item.offsetWidth}px`;
