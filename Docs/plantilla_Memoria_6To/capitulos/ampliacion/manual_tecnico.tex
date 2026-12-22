@@ -1,0 +1,80 @@
+\subsection{Instalación y operación}
+\subsubsection{Requisitos}
+\begin{itemize}\item PHP 8.4 con las extensiones mbstring, intl, pdo y bcmath.\item Composer 2.\item Node.js 24 y npm.\item SQLite para desarrollo o MariaDB 11 para un entorno como el de producción.\item Git.\end{itemize}
+\subsubsection{Instalación en un equipo de desarrollo}
+Desde una terminal, en la carpeta donde se quiera el proyecto:
+\begin{lstlisting}[language={}]
+git clone <direccion-del-repositorio> patitas-felices
+cd patitas-felices
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+php artisan serve
+\end{lstlisting}
+En Linux o macOS se usa \texttt{cp} en lugar de \texttt{copy}.
+\subsubsection{Datos iniciales}
+Los siguientes comandos crean la cuenta principal y cargan el catálogo. Los dos últimos son opcionales y solo sirven para demostraciones.
+\begin{lstlisting}[language={}]
+php artisan app:create-administrator
+php artisan catalogo-inicial:cargar
+php artisan datos-ejemplo:cargar --salida=ruta/privada/credenciales.txt
+php artisan datos-demostracion:cargar
+\end{lstlisting}
+El archivo de credenciales generado debe guardarse fuera del repositorio y borrarse cuando deje de usarse.
+\subsubsection{Ejecución de pruebas}
+\begin{lstlisting}[language={}]
+php artisan test --compact
+vendor/bin/pest --filter=Caja
+vendor/bin/pint --dirty
+\end{lstlisting}
+\subsubsection{Variables de entorno}
+La configuración se define en el archivo de entorno. Ningún valor secreto se guarda en Git.
+{\small\setstretch{1.15}
+\begin{longtable}{|p{7.2cm}|p{7.6cm}|}
+\caption{Principales variables de entorno.}\label{tab:entorno}\\
+\hline
+\textbf{Variable} & \textbf{Uso} \\ \hline
+\endfirsthead
+\hline
+\textbf{Variable} & \textbf{Uso} \\ \hline
+\endhead
+APP\_URL, APP\_ENV, APP\_DEBUG & Dirección y modo de la aplicación. En producción la depuración va apagada. \\ \hline
+APP\_KEY & Clave de cifrado; se genera una por instalación y no se comparte. \\ \hline
+DB\_* & Conexión a la base de datos. \\ \hline
+MAIL\_* & Buzón SMTP para verificación y recuperación de cuentas. \\ \hline
+GOOGLE\_CLIENT\_* & Credenciales del inicio de sesión con Google. \\ \hline
+MERCADOPAGO\_* & Claves y firma de webhooks del cobro en línea. \\ \hline
+CLINICA\_NOMBRE y contacto & Datos visibles en el sitio. \\ \hline
+CLINICA\_24\_HORAS & Indica si la clínica opera todo el día. \\ \hline
+CLINICA\_MAX\_CITAS\_\allowbreak{}ABIERTAS & Máximo de citas abiertas por cliente en línea (3). \\ \hline
+CLINICA\_PLAZO\_\allowbreak{}DEVOLUCION\_DIAS & Plazo para devoluciones (30 días). \\ \hline
+SESSION\_* & Duración, cifrado y seguridad de la sesión. \\ \hline
+\end{longtable}
+}
+\subsubsection{Publicación}
+\begin{enumerate}\item Integrar los cambios en la rama \texttt{main} y subirla a GitHub.\item GitHub Actions instala dependencias, compila y ejecuta las pruebas.\item Si pasan, genera la rama \texttt{deploy} sin dependencias de desarrollo.\item El alojamiento toma esa rama.\item Se ejecutan en el servidor las migraciones y la optimización.\end{enumerate}
+Como las migraciones se ejecutan de forma automática al publicar, antes de subir un cambio de esquema se respalda la base de datos.
+\subsubsection{Respaldo y mantenimiento}
+\begin{itemize}\item Respaldar la base antes de cada publicación con cambios de esquema y de forma periódica.\item Conservar aparte la carpeta de archivos subidos, que contiene las fotografías.\item Revisar los registros diarios de la aplicación, que se conservan 14 días.\item Liberar, cuando haga falta, las reservas vencidas de la tienda con el comando de consola correspondiente.\item Actualizar dependencias y volver a ejecutar las pruebas.\end{itemize}
+\subsubsection{Solución de problemas}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{5.5cm}|p{9.3cm}|}
+\caption{Problemas frecuentes.}\label{tab:fallas}\\
+\hline
+\textbf{Problema} & \textbf{Qué revisar} \\ \hline
+\endfirsthead
+\hline
+\textbf{Problema} & \textbf{Qué revisar} \\ \hline
+\endhead
+No cargan los estilos. & Compilar los recursos; en desarrollo, revisar que el servidor de Vite siga activo. \\ \hline
+Aparece el error 419. & La sesión venció; recargar la página y volver a enviar. \\ \hline
+No llegan los correos. & Revisar el buzón SMTP y sus variables. \\ \hline
+El pedido sigue pendiente después de pagar. & Revisar que el webhook de órdenes esté activo en el panel de Mercado Pago. \\ \hline
+No aparecen horarios para agendar. & Revisar el horario del profesional, los bloqueos y la duración de los servicios. \\ \hline
+No se puede cobrar. & Abrir la caja del usuario. \\ \hline
+El sitio no se actualizó tras subir cambios. & Revisar en GitHub Actions si las pruebas fallaron. \\ \hline
+\end{longtable}
+}

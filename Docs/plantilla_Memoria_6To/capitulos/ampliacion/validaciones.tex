@@ -1,0 +1,218 @@
+\section{Anexo VI. Reglas de validación}
+Cada formulario se valida en el servidor. Las tablas resumen las reglas declaradas en las clases de petición; el significado es: obligatorio (\texttt{required}), opcional (\texttt{nullable}), texto (\texttt{string}), entero (\texttt{integer}), longitud o valor máximo (\texttt{max}) y campo no permitido (\texttt{prohibited}).
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.3cm}|p{4.3cm}|p{6cm}|}
+\caption{Reglas de validación por formulario.}\label{tab:validaciones}\\
+\hline
+\textbf{Formulario} & \textbf{Campo} & \textbf{Reglas} \\ \hline
+\endfirsthead
+\hline
+\textbf{Formulario} & \textbf{Campo} & \textbf{Reglas} \\ \hline
+\endhead
+\texttt{\seqsplit{RecuperarContrasena}} & \texttt{\seqsplit{email}} & required, string, email:\allowbreak{}rfc, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{name}} & required, string, min:\allowbreak{}2, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{email}} & required, string, email:\allowbreak{}rfc, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{password}} & required, string, confirmed \\ \hline
+\texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{acepta\_privacidad}} & accepted \\ \hline
+\texttt{\seqsplit{RestablecerContrasena}} & \texttt{\seqsplit{token}} & required, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{RestablecerContrasena}} & \texttt{\seqsplit{email}} & required, string, email:\allowbreak{}rfc, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{RestablecerContrasena}} & \texttt{\seqsplit{password}} & required, string, confirmed \\ \hline
+\texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{categoria}} & nullable, string, max:\allowbreak{}120 \\ \hline
+\texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{especie}} & nullable, string, max:\allowbreak{}40 \\ \hline
+\texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{marca}} & nullable, string, max:\allowbreak{}120 \\ \hline
+\texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{etapa}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{tamano}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{precio\_min}} & nullable, numeric, min:\allowbreak{}0, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{disponible}} & nullable, boolean \\ \hline
+\texttt{\seqsplit{StoreCarrito}} & \texttt{\seqsplit{producto\_id}} & required, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreCarrito}} & \texttt{\seqsplit{cantidad}} & required, numeric, gt:\allowbreak{}0, max:\allowbreak{}9999.999, decimal:\allowbreak{}0,3 \\ \hline
+\texttt{\seqsplit{StoreCitaOnline}} & \texttt{\seqsplit{mascota\_id}} & required, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreCitaOnline}} & \texttt{\seqsplit{profesional\_id}} & required, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreCitaOnline}} & \texttt{\seqsplit{servicios}} & required, array, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreCitaOnline}} & \texttt{\seqsplit{servicios.*}} & required, integer, distinct, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreCitaOnline}} & \texttt{\seqsplit{inicio}} & required, date\_format:\allowbreak{}Y-m-d\textbackslash{}TH:\allowbreak{}i \\ \hline
+\texttt{\seqsplit{StoreMascota}} & \texttt{\seqsplit{propietario\_id}} & required, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{UpdateCarrito}} & \texttt{\seqsplit{cantidad}} & required, numeric, gt:\allowbreak{}0, max:\allowbreak{}9999.999, decimal:\allowbreak{}0,3 \\ \hline
+\texttt{\seqsplit{FiltrarListado}} & \texttt{\seqsplit{buscar}} & nullable, string, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{FiltrarListado}} & \texttt{\seqsplit{orden}} & nullable, string \\ \hline
+\texttt{\seqsplit{FiltrarListado}} & \texttt{\seqsplit{por\_pagina}} & nullable, integer \\ \hline
+\texttt{\seqsplit{FiltrarListado}} & \texttt{\seqsplit{page}} & nullable, integer, min:\allowbreak{}1, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{AbrirCaja}} & \texttt{\seqsplit{monto\_inicial}} & required, numeric, decimal:\allowbreak{}0,2, min:\allowbreak{}0, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{AbrirCaja}} & \texttt{\seqsplit{destino}} & nullable \\ \hline
+\texttt{\seqsplit{Alergia}} & \texttt{\seqsplit{sustancia}} & required, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{Alergia}} & \texttt{\seqsplit{reaccion}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{Alergia}} & \texttt{\seqsplit{severidad}} & nullable, string \\ \hline
+\texttt{\seqsplit{Alergia}} & \texttt{\seqsplit{observaciones}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{BloqueoAgenda}} & \texttt{\seqsplit{alcance}} & required, string \\ \hline
+\texttt{\seqsplit{BloqueoAgenda}} & \texttt{\seqsplit{inicio}} & required, date\_format:\allowbreak{} \\ \hline
+\texttt{\seqsplit{BloqueoAgenda}} & \texttt{\seqsplit{motivo}} & nullable, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{BuscarExpedientes}} & \texttt{\seqsplit{mascota}} & nullable, string, max:\allowbreak{}100 \\ \hline
+\texttt{\seqsplit{BuscarExpedientes}} & \texttt{\seqsplit{propietario}} & nullable, string, max:\allowbreak{}100 \\ \hline
+\texttt{\seqsplit{BuscarExpedientes}} & \texttt{\seqsplit{desde}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{BuscarExpedientes}} & \texttt{\seqsplit{hasta}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}desde \\ \hline
+\texttt{\seqsplit{BuscarExpedientes}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{BuscarTexto}} & \texttt{\seqsplit{buscar}} & nullable, string, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{BuscarTexto}} & \texttt{\seqsplit{fecha}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{CambiarEstadoCatalogo}} & \texttt{\seqsplit{estado}} & required \\ \hline
+\texttt{\seqsplit{CambiarEstadoCuentaCliente}} & \texttt{\seqsplit{estado}} & required \\ \hline
+\texttt{\seqsplit{CambiarEstadoUsuario}} & \texttt{\seqsplit{estado}} & required \\ \hline
+\texttt{\seqsplit{CancelarCirugia}} & \texttt{\seqsplit{motivo\_cancelacion}} & required, string, max:\allowbreak{}1000 \\ \hline
+\texttt{\seqsplit{CategoriaServicio}} & \texttt{\seqsplit{activo}} & sometimes, boolean \\ \hline
+\texttt{\seqsplit{CerrarCaja}} & \texttt{\seqsplit{monto\_contado}} & required, numeric, decimal:\allowbreak{}0,2, min:\allowbreak{}0, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{CerrarCaja}} & \texttt{\seqsplit{observaciones}} & nullable, string, max:\allowbreak{}1000 \\ \hline
+\texttt{\seqsplit{ConfiguracionClinica}} & \texttt{\seqsplit{telefono}} & nullable, string, max:\allowbreak{}30 \\ \hline
+\texttt{\seqsplit{ConfiguracionClinica}} & \texttt{\seqsplit{whatsapp}} & nullable, digits\_between:\allowbreak{}10,15 \\ \hline
+\texttt{\seqsplit{ConfiguracionClinica}} & \texttt{\seqsplit{correo}} & nullable, string, email, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{ConfiguracionClinica}} & \texttt{\seqsplit{direccion}} & nullable, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{ConfiguracionClinica}} & \texttt{\seqsplit{horario}} & nullable, string, max:\allowbreak{}120 \\ \hline
+\texttt{\seqsplit{ConfiguracionClinica}} & \texttt{\seqsplit{facebook\_url}} & nullable, string, max:\allowbreak{}255, url:\allowbreak{}http,https \\ \hline
+\texttt{\seqsplit{ConfiguracionClinica}} & \texttt{\seqsplit{instagram\_url}} & nullable, string, max:\allowbreak{}255, url:\allowbreak{}http,https \\ \hline
+\texttt{\seqsplit{FiltrarCajas}} & \texttt{\seqsplit{usuario\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{FiltrarCajas}} & \texttt{\seqsplit{desde}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{FiltrarCajas}} & \texttt{\seqsplit{hasta}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}desde \\ \hline
+\texttt{\seqsplit{FiltrarCajas}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarCajas}} & \texttt{\seqsplit{diferencia}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarCitas}} & \texttt{\seqsplit{fecha}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{FiltrarCitas}} & \texttt{\seqsplit{periodo}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarCitas}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarCitas}} & \texttt{\seqsplit{profesional\_id}} & nullable, integer \\ \hline
+\texttt{\seqsplit{FiltrarCompras}} & \texttt{\seqsplit{proveedor\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{FiltrarCompras}} & \texttt{\seqsplit{desde}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{FiltrarCompras}} & \texttt{\seqsplit{hasta}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}desde \\ \hline
+\texttt{\seqsplit{FiltrarEspecialidades}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarInventario}} & \texttt{\seqsplit{categoria\_id}} & nullable, integer \\ \hline
+\texttt{\seqsplit{FiltrarInventario}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarInventario}} & \texttt{\seqsplit{existencias}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarInventario}} & \texttt{\seqsplit{tienda}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarMascotas}} & \texttt{\seqsplit{especie}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarMascotas}} & \texttt{\seqsplit{raza}} & nullable, string, max:\allowbreak{}60 \\ \hline
+\texttt{\seqsplit{FiltrarMascotas}} & \texttt{\seqsplit{sexo}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarPedidos}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarPedidos}} & \texttt{\seqsplit{desde}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{FiltrarPedidos}} & \texttt{\seqsplit{hasta}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}desde \\ \hline
+\texttt{\seqsplit{FiltrarProfesionales}} & \texttt{\seqsplit{especialidad\_id}} & nullable, integer \\ \hline
+\texttt{\seqsplit{FiltrarProfesionales}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarPropietarios}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarProveedores}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarServicios}} & \texttt{\seqsplit{categoria\_id}} & nullable, integer \\ \hline
+\texttt{\seqsplit{FiltrarServicios}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarUsuarios}} & \texttt{\seqsplit{rol}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarUsuarios}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarVentas}} & \texttt{\seqsplit{usuario\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{FiltrarVentas}} & \texttt{\seqsplit{estado}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarVentas}} & \texttt{\seqsplit{canal}} & nullable \\ \hline
+\texttt{\seqsplit{FiltrarVentas}} & \texttt{\seqsplit{desde}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{FiltrarVentas}} & \texttt{\seqsplit{hasta}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}desde \\ \hline
+\texttt{\seqsplit{FusionarPropietario}} & \texttt{\seqsplit{confirmacion}} & accepted \\ \hline
+\texttt{\seqsplit{FusionarPropietario}} & \texttt{\seqsplit{palabra\_confirmacion}} & required, string \\ \hline
+\texttt{\seqsplit{FusionarPropietario}} & \texttt{\seqsplit{huella}} & required, string, size:\allowbreak{}40 \\ \hline
+\texttt{\seqsplit{HorariosDisponibles}} & \texttt{\seqsplit{fecha}} & required, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}today \\ \hline
+\texttt{\seqsplit{HorariosDisponibles}} & \texttt{\seqsplit{servicios}} & required, array, min:\allowbreak{}1, max:\allowbreak{}20 \\ \hline
+\texttt{\seqsplit{Kardex}} & \texttt{\seqsplit{desde}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{Kardex}} & \texttt{\seqsplit{hasta}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}desde \\ \hline
+\texttt{\seqsplit{Kardex}} & \texttt{\seqsplit{tipo}} & nullable \\ \hline
+\texttt{\seqsplit{Mascota}} & \texttt{\seqsplit{volver\_a\_cita}} & nullable, boolean \\ \hline
+\texttt{\seqsplit{MovimientoCaja}} & \texttt{\seqsplit{tipo}} & required, string \\ \hline
+\texttt{\seqsplit{MovimientoCaja}} & \texttt{\seqsplit{monto}} & required, numeric, decimal:\allowbreak{}0,2, gt:\allowbreak{}0, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{MovimientoCaja}} & \texttt{\seqsplit{concepto}} & required, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{categoria\_raiz\_id}} & nullable, integer \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{contenido}} & nullable, string, max:\allowbreak{}60 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{etapa\_vida}} & nullable \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{tamano\_mascota}} & nullable \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{especies}} & sometimes, array, max:\allowbreak{}20 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{especies.*}} & nullable, integer, distinct \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{codigo}} & required, string, max:\allowbreak{}100 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{codigo\_barras}} & nullable, string, max:\allowbreak{}100 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{nombre}} & required, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{descripcion}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{unidad\_base}} & required, string, max:\allowbreak{}50 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{costo\_referencia}} & required, numeric, min:\allowbreak{}0, max:\allowbreak{}99999999.99, decimal:\allowbreak{}0,2 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{precio\_venta}} & required, numeric, min:\allowbreak{}0, max:\allowbreak{}99999999.99, decimal:\allowbreak{}0,2 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{stock\_minimo}} & required, numeric, min:\allowbreak{}0, max:\allowbreak{}999999999.999, decimal:\allowbreak{}0,3 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{venta\_publico}} & required, boolean \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{uso\_interno}} & required, boolean \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{maneja\_lote}} & required, boolean \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{maneja\_caducidad}} & required, boolean \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{publicado\_tienda}} & sometimes, boolean \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{descripcion\_tienda}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{Producto}} & \texttt{\seqsplit{foto}} & nullable, max:\allowbreak{}2048 \\ \hline
+\texttt{\seqsplit{ProgramacionCirugia}} & \texttt{\seqsplit{programada\_at}} & required, date\_format:\allowbreak{}Y-m-d\textbackslash{}TH:\allowbreak{}i, after\_or\_equal:\allowbreak{}now \\ \hline
+\texttt{\seqsplit{ProgramacionCirugia}} & \texttt{\seqsplit{duracion\_minutos}} & required, integer, between:\allowbreak{}15,720 \\ \hline
+\texttt{\seqsplit{ProgramacionCirugia}} & \texttt{\seqsplit{consentimiento\_firmado}} & required, accepted \\ \hline
+\texttt{\seqsplit{ProgramacionCirugia}} & \texttt{\seqsplit{atencion\_id}} & required, integer \\ \hline
+\texttt{\seqsplit{ProgramacionCirugia}} & \texttt{\seqsplit{propietario\_id}} & nullable, integer \\ \hline
+\texttt{\seqsplit{ProgramacionCirugia}} & \texttt{\seqsplit{observaciones}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{Propietario}} & \texttt{\seqsplit{volver\_a\_cita}} & nullable, boolean \\ \hline
+\texttt{\seqsplit{Proveedor}} & \texttt{\seqsplit{nombre}} & required, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{Proveedor}} & \texttt{\seqsplit{telefono}} & nullable, string, max:\allowbreak{}50 \\ \hline
+\texttt{\seqsplit{Proveedor}} & \texttt{\seqsplit{email}} & nullable, email, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{Proveedor}} & \texttt{\seqsplit{direccion}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{ReporteVentas}} & \texttt{\seqsplit{desde}} & nullable, date\_format:\allowbreak{}Y-m-d \\ \hline
+\texttt{\seqsplit{ReporteVentas}} & \texttt{\seqsplit{hasta}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}desde \\ \hline
+\texttt{\seqsplit{ReprogramarCita}} & \texttt{\seqsplit{inicio}} & required, date\_format:\allowbreak{}Y-m-d\textbackslash{}TH:\allowbreak{}i, after\_or\_equal:\allowbreak{}now \\ \hline
+\texttt{\seqsplit{ReprogramarCita}} & \texttt{\seqsplit{motivo\_reprogramacion}} & nullable, string, max:\allowbreak{}500 \\ \hline
+\texttt{\seqsplit{RevertirVinculacion}} & \texttt{\seqsplit{confirmacion}} & accepted \\ \hline
+\texttt{\seqsplit{Servicio}} & \texttt{\seqsplit{nombre}} & required, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{Servicio}} & \texttt{\seqsplit{descripcion}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{Servicio}} & \texttt{\seqsplit{duracion\_minutos}} & required, integer, between:\allowbreak{}5,480, multiple\_of:\allowbreak{}5 \\ \hline
+\texttt{\seqsplit{Servicio}} & \texttt{\seqsplit{precio}} & required, numeric, min:\allowbreak{}0, max:\allowbreak{}99999999.99, decimal:\allowbreak{}0,2 \\ \hline
+\texttt{\seqsplit{Servicio}} & \texttt{\seqsplit{activo}} & sometimes, boolean \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{propietario\_modo}} & required, string \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{mascota\_modo}} & required, string \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{confirmar\_posible\_duplicado}} & nullable, boolean \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{propietario\_nuevo}} & required, array \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{mascota\_nueva}} & required, array \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{servicios}} & required, array, min:\allowbreak{}1, max:\allowbreak{}20 \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{inicio}} & required, date\_format:\allowbreak{}Y-m-d\textbackslash{}TH:\allowbreak{}i, after\_or\_equal:\allowbreak{}now \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{urgente}} & nullable, boolean \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{motivo}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{StoreCita}} & \texttt{\seqsplit{observaciones}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{folio\_proveedor}} & nullable, string, max:\allowbreak{}100 \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{fecha}} & required, date\_format:\allowbreak{}Y-m-d, before\_or\_equal:\allowbreak{}today \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{observaciones}} & nullable, string, max:\allowbreak{}2000 \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{detalles}} & required, array, min:\allowbreak{}1, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{detalles.*}} & array:\allowbreak{} \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{detalles.*.cantidad}} & required, numeric, gt:\allowbreak{}0, max:\allowbreak{}999999999.999, decimal:\allowbreak{}0,3 \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{detalles.*.costo\_unitario}} & required, numeric, min:\allowbreak{}0, max:\allowbreak{}99999999.9999, decimal:\allowbreak{}0,4 \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{detalles.*.numero\_lote}} & nullable, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{StoreCompra}} & \texttt{\seqsplit{detalles.*.fecha\_caducidad}} & nullable, date\_format:\allowbreak{}Y-m-d, after\_or\_equal:\allowbreak{}today \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{monto}} & prohibited \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{total}} & prohibited \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{motivo}} & required, string, max:\allowbreak{}500 \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{lineas}} & required, array, max:\allowbreak{}50 \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{lineas.*}} & array:\allowbreak{}cantidad,destino \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{lineas.*.cantidad}} & nullable, string, max:\allowbreak{}10 \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{lineas.*.destino}} & nullable \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{autorizador\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{autorizador\_password}} & nullable, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{precio}} & prohibited \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{precio\_unitario}} & prohibited \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{subtotal}} & prohibited \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{total}} & prohibited \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{descuento}} & prohibited \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{propietario\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{cita\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{atencion\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{observaciones}} & nullable, string, max:\allowbreak{}1000 \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{productos}} & array, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{productos.*}} & array:\allowbreak{}producto\_id,cantidad \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{productos.*.producto\_id}} & required, integer, min:\allowbreak{}1, distinct \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{productos.*.cantidad}} & required, numeric, decimal:\allowbreak{}0,3, gt:\allowbreak{}0, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{servicios}} & array, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{servicios.*}} & array:\allowbreak{}servicio\_id,cantidad \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{servicios.*.servicio\_id}} & required, integer, min:\allowbreak{}1, distinct \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{servicios.*.cantidad}} & required, integer, min:\allowbreak{}1, max:\allowbreak{}99 \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{pagos}} & required, array, min:\allowbreak{}1, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{pagos.*}} & array:\allowbreak{}metodo,monto \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{pagos.*.metodo}} & required, string, distinct \\ \hline
+\texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{pagos.*.monto}} & required, numeric, decimal:\allowbreak{}0,2, gt:\allowbreak{}0, max:\allowbreak{} \\ \hline
+\texttt{\seqsplit{StoreVinculacion}} & \texttt{\seqsplit{user\_id}} & required, integer \\ \hline
+\texttt{\seqsplit{StoreVinculacion}} & \texttt{\seqsplit{metodo\_verificacion}} & required, string \\ \hline
+\texttt{\seqsplit{StoreVinculacion}} & \texttt{\seqsplit{confirmacion}} & accepted \\ \hline
+\texttt{\seqsplit{Usuario}} & \texttt{\seqsplit{name}} & prohibited \\ \hline
+\texttt{\seqsplit{Usuario}} & \texttt{\seqsplit{email}} & prohibited \\ \hline
+\texttt{\seqsplit{Usuario}} & \texttt{\seqsplit{rol}} & prohibited \\ \hline
+\texttt{\seqsplit{Usuario}} & \texttt{\seqsplit{name}} & required, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{Usuario}} & \texttt{\seqsplit{rol}} & required, string \\ \hline
+\end{longtable}
+}

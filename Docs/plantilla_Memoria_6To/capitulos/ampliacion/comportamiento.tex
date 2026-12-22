@@ -1,0 +1,177 @@
+\section{Diagramas de secuencia}
+Los diagramas de secuencia muestran el orden de los mensajes entre el usuario, la aplicación, la base de datos y los servicios externos en las operaciones principales.
+\subsection{Inicio de sesión}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[obj/.style={draw, fill=blue!8, font=\small, minimum width=2.6cm, minimum height=8mm, align=center}]
+\node[obj] at (0.00,0) {Usuario};
+\draw[dashed, gray] (0.00,-0.4) -- (0.00,-5.90);
+\node[obj] at (5.00,0) {Controlador};
+\draw[dashed, gray] (5.00,-0.4) -- (5.00,-5.90);
+\node[obj] at (10.00,0) {Servicio};
+\draw[dashed, gray] (10.00,-0.4) -- (10.00,-5.90);
+\node[obj] at (15.00,0) {Base de datos};
+\draw[dashed, gray] (15.00,-0.4) -- (15.00,-5.90);
+\draw[-{Stealth}] (0.00,-1.05) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {1. correo y contraseña} (5.00,-1.05);
+\draw[-{Stealth}] (5.00,-1.90) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {2. validar credenciales} (10.00,-1.90);
+\draw[-{Stealth}] (10.00,-2.75) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {3. buscar usuario activo} (15.00,-2.75);
+\draw[-{Stealth}, dashed] (15.00,-3.60) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {4. usuario y rol} (10.00,-3.60);
+\draw[-{Stealth}, dashed] (10.00,-4.45) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {5. resultado} (5.00,-4.45);
+\draw[-{Stealth}, dashed] (5.00,-5.30) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {6. sesión nueva y redirección por rol} (0.00,-5.30);
+\end{tikzpicture}}
+\caption{Secuencia del inicio de sesión.}\label{fig:sec_login}
+\end{figure}
+El límite de intentos se evalúa antes de consultar las credenciales. El mensaje de error no distingue entre correo inexistente y contraseña equivocada.
+\subsection{Agendar una cita}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[obj/.style={draw, fill=blue!8, font=\small, minimum width=2.6cm, minimum height=8mm, align=center}]
+\node[obj] at (0.00,0) {Usuario};
+\draw[dashed, gray] (0.00,-0.4) -- (0.00,-9.30);
+\node[obj] at (5.00,0) {Controlador};
+\draw[dashed, gray] (5.00,-0.4) -- (5.00,-9.30);
+\node[obj] at (10.00,0) {Servicio de citas};
+\draw[dashed, gray] (10.00,-0.4) -- (10.00,-9.30);
+\node[obj] at (15.00,0) {Base de datos};
+\draw[dashed, gray] (15.00,-0.4) -- (15.00,-9.30);
+\draw[-{Stealth}] (0.00,-1.05) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {1. fecha, profesional y servicios} (5.00,-1.05);
+\draw[-{Stealth}] (5.00,-1.90) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {2. pedir horarios} (10.00,-1.90);
+\draw[-{Stealth}] (10.00,-2.75) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {3. leer horarios, citas y bloqueos} (15.00,-2.75);
+\draw[-{Stealth}, dashed] (15.00,-3.60) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {4. agenda ocupada} (10.00,-3.60);
+\draw[-{Stealth}, dashed] (10.00,-4.45) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {5. horarios libres} (0.00,-4.45);
+\draw[-{Stealth}] (0.00,-5.30) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {6. elegir horario} (5.00,-5.30);
+\draw[-{Stealth}] (5.00,-6.15) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {7. agendar} (10.00,-6.15);
+\draw[-{Stealth}] (10.00,-7.00) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {8. bloquear, comprobar y guardar} (15.00,-7.00);
+\draw[-{Stealth}, dashed] (15.00,-7.85) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {9. cita con folio} (10.00,-7.85);
+\draw[-{Stealth}, dashed] (10.00,-8.70) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {10. confirmación} (0.00,-8.70);
+\end{tikzpicture}}
+\caption{Secuencia para agendar una cita.}\label{fig:sec_cita}
+\end{figure}
+La disponibilidad se comprueba dos veces: al mostrar los horarios y de nuevo al guardar, con las filas bloqueadas. Así, dos personas no pueden tomar el mismo horario.
+\subsection{Cobro de una venta}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[obj/.style={draw, fill=blue!8, font=\small, minimum width=2.6cm, minimum height=8mm, align=center}]
+\node[obj] at (0.00,0) {Cajero};
+\draw[dashed, gray] (0.00,-0.4) -- (0.00,-7.60);
+\node[obj] at (3.75,0) {Controlador};
+\draw[dashed, gray] (3.75,-0.4) -- (3.75,-7.60);
+\node[obj] at (7.50,0) {Servicio de ventas};
+\draw[dashed, gray] (7.50,-0.4) -- (7.50,-7.60);
+\node[obj] at (11.25,0) {Inventario};
+\draw[dashed, gray] (11.25,-0.4) -- (11.25,-7.60);
+\node[obj] at (15.00,0) {Base de datos};
+\draw[dashed, gray] (15.00,-0.4) -- (15.00,-7.60);
+\draw[-{Stealth}] (0.00,-1.05) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {1. líneas y pagos} (3.75,-1.05);
+\draw[-{Stealth}] (3.75,-1.90) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {2. datos validados} (7.50,-1.90);
+\draw[-{Stealth}] (7.50,-2.75) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {3. comprobar caja abierta} (15.00,-2.75);
+\draw[-{Stealth}] (7.50,-3.60) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {4. descontar existencias} (11.25,-3.60);
+\draw[-{Stealth}] (11.25,-4.45) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {5. movimientos por lote} (15.00,-4.45);
+\draw[-{Stealth}] (7.50,-5.30) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {6. venta, detalles y pagos} (15.00,-5.30);
+\draw[-{Stealth}, dashed] (15.00,-6.15) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {7. folio} (7.50,-6.15);
+\draw[-{Stealth}, dashed] (7.50,-7.00) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {8. comprobante} (0.00,-7.00);
+\end{tikzpicture}}
+\caption{Secuencia del cobro en mostrador.}\label{fig:sec_venta}
+\end{figure}
+Todo el cobro es una sola transacción: si falta existencia o los pagos no cubren el total, no queda ningún registro a medias.
+\subsection{Pedido en línea}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[obj/.style={draw, fill=blue!8, font=\small, minimum width=2.6cm, minimum height=8mm, align=center}]
+\node[obj] at (0.00,0) {Propietario};
+\draw[dashed, gray] (0.00,-0.4) -- (0.00,-9.30);
+\node[obj] at (5.00,0) {Aplicación};
+\draw[dashed, gray] (5.00,-0.4) -- (5.00,-9.30);
+\node[obj] at (10.00,0) {Base de datos};
+\draw[dashed, gray] (10.00,-0.4) -- (10.00,-9.30);
+\node[obj] at (15.00,0) {Mercado Pago};
+\draw[dashed, gray] (15.00,-0.4) -- (15.00,-9.30);
+\draw[-{Stealth}] (0.00,-1.05) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {1. confirmar carrito} (5.00,-1.05);
+\draw[-{Stealth}] (5.00,-1.90) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {2. pedido y reserva} (10.00,-1.90);
+\draw[-{Stealth}] (5.00,-2.75) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {3. crear orden de pago} (15.00,-2.75);
+\draw[-{Stealth}, dashed] (15.00,-3.60) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {4. enlace de pago} (5.00,-3.60);
+\draw[-{Stealth}, dashed] (5.00,-4.45) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {5. redirigir} (0.00,-4.45);
+\draw[-{Stealth}] (0.00,-5.30) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {6. pagar} (15.00,-5.30);
+\draw[-{Stealth}, dashed] (15.00,-6.15) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {7. webhook firmado} (5.00,-6.15);
+\draw[-{Stealth}] (5.00,-7.00) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {8. consultar estado} (15.00,-7.00);
+\draw[-{Stealth}, dashed] (15.00,-7.85) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {9. aprobado} (5.00,-7.85);
+\draw[-{Stealth}] (5.00,-8.70) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {10. venta y pedido pagado} (10.00,-8.70);
+\end{tikzpicture}}
+\caption{Secuencia de una compra en la tienda.}\label{fig:sec_pedido}
+\end{figure}
+La aplicación no confía en el regreso del navegador: consulta a Mercado Pago el estado de la orden antes de dar el pedido por pagado.
+\section{Diagramas de estados}
+Los principales documentos del sistema cambian de estado siguiendo reglas fijas; cualquier otra transición se rechaza.
+\subsection{Cita}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[e/.style={draw, rounded corners, fill=blue!6, font=\small, minimum width=3cm, minimum height=9mm, align=center}]
+\node[circle, fill=black, inner sep=3pt] (ini) at (-2.8,0.0) {};
+\node[e] (n0) at (0.0,0.0) {Pendiente};
+\node[e] (n1) at (5.0,0.0) {Confirmada};
+\node[e] (n2) at (10.0,0.0) {Atendida};
+\node[e] (n3) at (0.0,-3.0) {Cancelada};
+\node[e] (n4) at (5.0,-3.0) {No asistió};
+\draw[-{Stealth}] (ini) -- (n0);
+\draw[-{Stealth}] (n0) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {confirmar} (n1);
+\draw[-{Stealth}] (n1) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {atender} (n2);
+\draw[-{Stealth}] (n0) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {cancelar} (n3);
+\draw[-{Stealth}] (n1) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {inasistencia} (n4);
+\end{tikzpicture}}
+\caption{Estados de una cita.}\label{fig:est_cita}
+\end{figure}
+\subsection{Pedido en línea}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[e/.style={draw, rounded corners, fill=blue!6, font=\small, minimum width=3cm, minimum height=9mm, align=center}]
+\node[circle, fill=black, inner sep=3pt] (ini) at (-2.8,0.0) {};
+\node[e] (n0) at (0.0,0.0) {Pendiente de pago};
+\node[e] (n1) at (5.0,0.0) {Pagado};
+\node[e] (n2) at (10.0,0.0) {Listo para recoger};
+\node[e] (n3) at (15.0,0.0) {Entregado};
+\node[e] (n4) at (0.0,-3.0) {Cancelado};
+\node[e] (n5) at (7.5,-3.0) {Reembolsado};
+\draw[-{Stealth}] (ini) -- (n0);
+\draw[-{Stealth}] (n0) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {pago} (n1);
+\draw[-{Stealth}] (n1) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {preparar} (n2);
+\draw[-{Stealth}] (n2) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {entregar} (n3);
+\draw[-{Stealth}] (n0) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {vence o cancela} (n4);
+\draw[-{Stealth}] (n1) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {reembolso} (n5);
+\draw[-{Stealth}] (n2) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {reembolso} (n5);
+\end{tikzpicture}}
+\caption{Estados de un pedido.}\label{fig:est_pedido}
+\end{figure}
+\subsection{Cirugía}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[e/.style={draw, rounded corners, fill=blue!6, font=\small, minimum width=3cm, minimum height=9mm, align=center}]
+\node[circle, fill=black, inner sep=3pt] (ini) at (-2.8,0.0) {};
+\node[e] (n0) at (0.0,0.0) {Programada};
+\node[e] (n1) at (7.0,0.0) {Completada};
+\node[e] (n2) at (7.0,-2.5) {Cancelada};
+\draw[-{Stealth}] (ini) -- (n0);
+\draw[-{Stealth}] (n0) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {completar} (n1);
+\draw[-{Stealth}] (n0) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {cancelar con motivo} (n2);
+\end{tikzpicture}}
+\caption{Estados de una cirugía.}\label{fig:est_cirugia}
+\end{figure}
+\subsection{Caja}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[e/.style={draw, rounded corners, fill=blue!6, font=\small, minimum width=3cm, minimum height=9mm, align=center}]
+\node[circle, fill=black, inner sep=3pt] (ini) at (-2.8,0.0) {};
+\node[e] (n0) at (0.0,0.0) {Abierta};
+\node[e] (n1) at (7.0,0.0) {Cerrada};
+\draw[-{Stealth}] (ini) -- (n0);
+\draw[-{Stealth}] (n0) to[] node[font=\scriptsize, fill=white, inner sep=1pt] {arqueo y cierre} (n1);
+\end{tikzpicture}}
+\caption{Estados de un turno de caja.}\label{fig:est_caja}
+\end{figure}

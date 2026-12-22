@@ -1,4 +1,8 @@
 \chapter{Desarrollo}
+\input{capitulos/ampliacion/requisitos}
+\input{capitulos/ampliacion/casos_de_uso}
+\input{capitulos/ampliacion/arquitectura}
+
 \section{Diagrama de Bloques}
 En la Figura~\ref{fig:diagrama_bloques} se presenta la estructura funcional del Sistema Web Patitas Felices. El diagrama organiza el sistema según los actores que interactúan con él, los módulos principales, el procesamiento de la información y las tecnologías empleadas para mostrar los resultados a través de la interfaz web.
 
@@ -127,7 +131,7 @@ El desarrollo se organizó con la metodología Kanban\cite{kanban_atlassian}, de
     \item \textbf{Base del sistema:} arquitectura en capas (controlador, servicio y modelo), autenticación, roles y módulos iniciales.
     \item \textbf{Estabilización:} auditoría técnica del código y corrección de errores de agenda, expedientes e integridad de datos.
     \item \textbf{Ciclo clínico y comercial:} atenciones, cartilla de vacunación, inventario por lotes, compras, caja, ventas, devoluciones y reportes.
-    \item \textbf{Portal de propietarios:} inicio de sesión con Google, registro con correo, citas con anticipo, tienda en línea y pedidos.
+    \item \textbf{Portal de propietarios:} inicio de sesión con Google, registro con correo, citas en línea, tienda y pedidos.
     \item \textbf{Despliegue y mejoras:} publicación en producción, integración continua, catálogo, buscadores y ajustes de diseño.
 \end{itemize}
 
@@ -292,7 +296,7 @@ La base de datos cuenta con 77 tablas. La Tabla~\ref{tab:relaciones} resume las 
 \hline
 \texttt{lotes\_inventario} & \texttt{producto\_id $\rightarrow$ productos} & Existencias por lote y caducidad. \\
 \hline
-\texttt{movimientos\_inventario} & \texttt{producto\_id, lote\_id} & Historial de entradas y salidas (kardex). \\
+\texttt{movimientos\_\allowbreak{}inventario} & \texttt{producto\_id, lote\_id} & Historial de entradas y salidas (kardex). \\
 \hline
 \texttt{ventas} & \texttt{caja\_id, propietario\_id, cita\_id} & Cobro registrado en una caja. \\
 \hline
@@ -307,168 +311,8 @@ La base de datos cuenta con 77 tablas. La Tabla~\ref{tab:relaciones} resume las 
 \label{tab:relaciones}
 \end{table}
 
-\section{Diccionario de datos}
-A continuación se describen las tablas centrales del sistema. Todas incluyen además las columnas de control \texttt{created\_at} y \texttt{updated\_at}.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
-\hline
-\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
-\hline
-\texttt{id} & Entero & Clave primaria. \\
-\hline
-\texttt{name} & Texto & Nombre de la persona usuaria. \\
-\hline
-\texttt{email} & Texto & Correo para iniciar sesión. \\
-\hline
-\texttt{password} & Texto & Contraseña almacenada como \textit{hash}. \\
-\hline
-\texttt{role\_id} & Entero & Rol asignado. \\
-\hline
-\texttt{estado} & Texto & Estado de la cuenta. \\
-\hline
-\texttt{google\_id} & Texto & Identificador de la cuenta de Google, si se usa. \\
-\hline
-\end{tabular}
-\caption{Diccionario de datos: tabla \texttt{users}.}
-\label{tab:dic_users}
-\end{table}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
-\hline
-\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
-\hline
-\texttt{id} & Entero & Clave primaria. \\
-\hline
-\texttt{codigo} & Texto & Código único del propietario. \\
-\hline
-\texttt{nombre, apellido} & Texto & Nombre completo. \\
-\hline
-\texttt{telefono, email} & Texto & Datos de contacto. \\
-\hline
-\texttt{user\_id} & Entero & Cuenta de cliente vinculada (opcional). \\
-\hline
-\texttt{estado} & Texto & Activo o inactivo. \\
-\hline
-\texttt{fusionado\_en\_id} & Entero & Registro que lo sustituyó al fusionar duplicados. \\
-\hline
-\end{tabular}
-\caption{Diccionario de datos: tabla \texttt{propietarios}.}
-\label{tab:dic_propietarios}
-\end{table}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
-\hline
-\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
-\hline
-\texttt{id} & Entero & Clave primaria. \\
-\hline
-\texttt{codigo} & Texto & Código único de la mascota. \\
-\hline
-\texttt{nombre} & Texto & Nombre. \\
-\hline
-\texttt{especie\_id, raza\_id} & Entero & Especie y raza del catálogo. \\
-\hline
-\texttt{sexo} & Texto & Sexo. \\
-\hline
-\texttt{fecha\_nacimiento} & Fecha & Fecha de nacimiento. \\
-\hline
-\texttt{esterilizado} & Booleano & Indica si está esterilizada. \\
-\hline
-\texttt{estado} & Texto & Estado del registro. \\
-\hline
-\end{tabular}
-\caption{Diccionario de datos: tabla \texttt{mascotas}.}
-\label{tab:dic_mascotas}
-\end{table}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
-\hline
-\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
-\hline
-\texttt{id} & Entero & Clave primaria. \\
-\hline
-\texttt{folio} & Texto & Folio de la cita. \\
-\hline
-\texttt{mascota\_id} & Entero & Paciente. \\
-\hline
-\texttt{propietario\_id} & Entero & Persona que solicita. \\
-\hline
-\texttt{profesional\_id} & Entero & Profesional responsable. \\
-\hline
-\texttt{inicio, fin} & Fecha y hora & Horario reservado. \\
-\hline
-\texttt{estado} & Texto & Situación de la cita (por ejemplo, pendiente o confirmada). \\
-\hline
-\texttt{retenida\_hasta} & Fecha y hora & Plazo para pagar el anticipo en línea. \\
-\hline
-\end{tabular}
-\caption{Diccionario de datos: tabla \texttt{citas}.}
-\label{tab:dic_citas}
-\end{table}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
-\hline
-\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
-\hline
-\texttt{id} & Entero & Clave primaria. \\
-\hline
-\texttt{codigo} & Texto & Código del producto. \\
-\hline
-\texttt{nombre} & Texto & Nombre comercial. \\
-\hline
-\texttt{categoria\_id, marca\_id} & Entero & Clasificación. \\
-\hline
-\texttt{precio\_venta} & Decimal & Precio al público. \\
-\hline
-\texttt{stock\_minimo} & Decimal & Existencia que activa la alerta. \\
-\hline
-\texttt{publicado\_tienda} & Booleano & Visible en la tienda en línea. \\
-\hline
-\end{tabular}
-\caption{Diccionario de datos: tabla \texttt{productos}.}
-\label{tab:dic_productos}
-\end{table}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{7.6cm}|}
-\hline
-\rowcolor{gray!20}\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\
-\hline
-\texttt{id} & Entero & Clave primaria. \\
-\hline
-\texttt{folio} & Texto & Folio de la venta. \\
-\hline
-\texttt{caja\_id, usuario\_id} & Entero & Caja y persona que cobra. \\
-\hline
-\texttt{propietario\_id} & Entero & Cliente (opcional). \\
-\hline
-\texttt{subtotal, descuento, total} & Decimal & Importes. \\
-\hline
-\texttt{canal} & Texto & Origen de la venta. \\
-\hline
-\texttt{estado} & Texto & Situación de la venta. \\
-\hline
-\end{tabular}
-\caption{Diccionario de datos: tabla \texttt{ventas}.}
-\label{tab:dic_ventas}
-\end{table}
+\input{capitulos/ampliacion/entidad_relacion}
+\input{capitulos/ampliacion/diccionario}
 
 \section{Diagrama de Flujo}
 La Figura~\ref{fig:diagrama_flujo} representa el acceso al sistema y la reservación en línea de una cita.
@@ -486,10 +330,10 @@ La Figura~\ref{fig:diagrama_flujo} representa el acceso al sistema y la reservac
         \node[dec] (d) at (0,-8.3) {¿Rol del\\usuario?};
         \node[pro] (p) at (-5,-8.3) {Portal de gestión};
         \node[pro] (m) at (5,-8.3) {Mi cuenta:\\agendar cita};
-        \node[pro] (mp) at (5,-10.4) {Pago del anticipo\\en Mercado Pago};
-        \node[dec] (ok) at (5,-12.6) {¿Pago\\aprobado?};
-        \node[ini] (si) at (0,-12.6) {Cita apartada};
-        \node[ini] (no) at (10,-12.6) {El horario se libera};
+        \node[pro] (mp) at (5,-10.4) {Elegir servicios,\\profesional y horario};
+        \node[dec] (ok) at (5,-12.6) {¿Sigue\\libre?};
+        \node[ini] (si) at (0,-12.6) {Cita pendiente};
+        \node[ini] (no) at (10,-12.6) {Elegir otro horario};
         \draw[fl] (a) -- (b);
         \draw[fl] (b) -- node[above]{No} (r);
         \draw[fl] (b) -- node[right]{Sí} (l);
@@ -549,3 +393,4 @@ La Figura~\ref{fig:diagrama_navegacion} muestra las secciones a las que se llega
     \label{fig:diagrama_navegacion}
 \end{figure}
 
+\input{capitulos/ampliacion/comportamiento}

@@ -1,0 +1,73 @@
+\subsection{Estrategia de pruebas}
+La verificación combina cuatro niveles: pruebas unitarias de cálculos aislados; pruebas funcionales que envían peticiones HTTP a la aplicación sobre una base de datos de pruebas; pruebas de concurrencia que simulan operaciones simultáneas, y revisiones de seguridad y recorridos en el navegador. Las pruebas no usan datos reales ni llaman a los servicios externos: Google, Mercado Pago y el correo se sustituyen por dobles.
+\subsection{Cobertura por área}
+La Tabla~\ref{tab:pruebas_area} cuenta los casos declarados en los archivos de prueba del repositorio. Algunos se repiten con varios conjuntos de datos, por lo que la ejecución reporta un número mayor de pruebas.
+{\small\setstretch{1.15}
+\begin{longtable}{|p{9cm}|p{2.4cm}|p{2.4cm}|}
+\caption{Casos de prueba por área.}\label{tab:pruebas_area}\\
+\hline
+\textbf{Área} & \textbf{Archivos} & \textbf{Casos} \\ \hline
+\endfirsthead
+\hline
+\textbf{Área} & \textbf{Archivos} & \textbf{Casos} \\ \hline
+\endhead
+Agenda & 20 & 227 \\ \hline
+Portal del propietario & 13 & 181 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & 21 & 163 \\ \hline
+Integridad de datos & 7 & 75 \\ \hline
+Vinculación de cuentas & 4 & 73 \\ \hline
+Autorización por rol & 4 & 69 \\ \hline
+Fusión de duplicados & 5 & 65 \\ \hline
+Ventas y devoluciones & 4 & 62 \\ \hline
+Rendimiento de consultas & 12 & 60 \\ \hline
+Seguridad & 5 & 56 \\ \hline
+Búsqueda y filtros & 7 & 52 \\ \hline
+Inventario & 4 & 49 \\ \hline
+Cuentas de usuario & 2 & 48 \\ \hline
+Caracterización de comportamiento & 4 & 47 \\ \hline
+Quirófano & 4 & 44 \\ \hline
+Pagos en línea & 3 & 43 \\ \hline
+Recepción & 2 & 39 \\ \hline
+Atención clínica & 3 & 38 \\ \hline
+Caja & 3 & 35 \\ \hline
+Datos de la clínica & 3 & 33 \\ \hline
+Catálogo de servicios & 4 & 32 \\ \hline
+Servicios de negocio & 14 & 26 \\ \hline
+Concurrencia & 3 & 19 \\ \hline
+Fábricas de datos & 1 & 14 \\ \hline
+Concurrencia en MariaDB & 1 & 5 \\ \hline
+Formato de datos & 1 & 5 \\ \hline
+Idioma y fechas & 1 & 3 \\ \hline
+Unitarias & 1 & 1 \\ \hline
+\textbf{Total} & \textbf{156} & \textbf{1564} \\ \hline
+\end{longtable}
+}
+\subsection{Resultados}
+La integración continua ejecuta la suite completa en cada publicación y detiene el despliegue si una prueba falla. La última ejecución local registrada durante el desarrollo de los pendientes técnicos terminó con 2,748 pruebas en verde.
+\subsection{Casos de aceptación}
+Los siguientes casos sirven para la validación con el personal de la clínica. Su comportamiento está cubierto por las pruebas automatizadas; la columna de firma se llena en la sesión de aceptación, que aún no se ha realizado.
+{\small\setstretch{1.15}
+\begin{longtable}{|p{1.3cm}|p{1.4cm}|p{5.4cm}|p{4.2cm}|p{1.8cm}|}
+\caption{Casos de aceptación.}\label{tab:aceptacion}\\
+\hline
+\textbf{Caso} & \textbf{Req.} & \textbf{Acción} & \textbf{Resultado esperado} & \textbf{Firma} \\ \hline
+\endfirsthead
+\hline
+\textbf{Caso} & \textbf{Req.} & \textbf{Acción} & \textbf{Resultado esperado} & \textbf{Firma} \\ \hline
+\endhead
+PA-01 & RF-01 & Entrar con una cuenta de recepción válida. & Muestra la agenda. &  \\ \hline
+PA-02 & RF-01 & Entrar con contraseña equivocada. & Mensaje genérico, sin sesión. &  \\ \hline
+PA-03 & RF-07 & Registrar un propietario nuevo. & Ficha con código de cliente. &  \\ \hline
+PA-04 & RF-08 & Registrar un teléfono ya existente. & Aviso de posible duplicado. &  \\ \hline
+PA-05 & RF-14 & Agendar en un horario libre. & Cita pendiente con folio. &  \\ \hline
+PA-06 & RF-16 & Agendar en un horario ocupado. & Se rechaza con explicación. &  \\ \hline
+PA-07 & RF-19 & Crear una cuarta cita abierta en línea. & Se rechaza por el límite. &  \\ \hline
+PA-08 & RF-20 & Registrar la atención de una cita propia. & Expediente creado. &  \\ \hline
+PA-09 & RF-25 & Abrir el expediente de otro veterinario. & Acceso denegado. &  \\ \hline
+PA-10 & RF-42 & Cobrar sin caja abierta. & El sistema pide abrirla. &  \\ \hline
+PA-11 & RF-42 & Cobrar más unidades que las existentes. & La venta no se completa. &  \\ \hline
+PA-12 & RF-44 & Devolver una venta ya devuelta por completo. & Se rechaza. &  \\ \hline
+PA-13 & RF-48 & Dejar vencer un pedido sin pagar. & Las existencias se liberan. &  \\ \hline
+PA-14 & RNF-02 & Un propietario intenta abrir el portal del personal. & Acceso denegado. &  \\ \hline
+\end{longtable}
+}

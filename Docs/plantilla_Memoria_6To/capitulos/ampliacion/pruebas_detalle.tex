@@ -1,0 +1,169 @@
+\subsection{Inventario de archivos de prueba}
+Cada archivo agrupa las pruebas de un comportamiento. El nombre indica lo que se verifica.
+{\small\setstretch{1.15}
+\begin{longtable}{|p{5cm}|p{8.3cm}|p{1.4cm}|}
+\caption{Archivos de prueba.}\label{tab:archivos_prueba}\\
+\hline
+\textbf{Área} & \textbf{Archivo} & \textbf{Casos} \\ \hline
+\endfirsthead
+\hline
+\textbf{Área} & \textbf{Archivo} & \textbf{Casos} \\ \hline
+\endhead
+Agenda & \texttt{\seqsplit{AtencionAnticipadaTest}} & 11 \\ \hline
+Agenda & \texttt{\seqsplit{BloqueoAgendaInvarianteTest}} & 3 \\ \hline
+Agenda & \texttt{\seqsplit{BloqueoAgendaManagementTest}} & 23 \\ \hline
+Agenda & \texttt{\seqsplit{BusquedaPropietarioMascotasTest}} & 11 \\ \hline
+Agenda & \texttt{\seqsplit{CancelacionCitaTest}} & 2 \\ \hline
+Agenda & \texttt{\seqsplit{CitaClienteNuevoTest}} & 23 \\ \hline
+Agenda & \texttt{\seqsplit{CitaServiceUpdateTest}} & 2 \\ \hline
+Agenda & \texttt{\seqsplit{Clinica24HorasTest}} & 14 \\ \hline
+Agenda & \texttt{\seqsplit{ConfirmacionCitaTest}} & 5 \\ \hline
+Agenda & \texttt{\seqsplit{DisponibilidadAgendaTest}} & 20 \\ \hline
+Agenda & \texttt{\seqsplit{FlujoNuevaCitaTest}} & 17 \\ \hline
+Agenda & \texttt{\seqsplit{HorariosDisponiblesTest}} & 21 \\ \hline
+Agenda & \texttt{\seqsplit{HorariosEspecialesTest}} & 14 \\ \hline
+Agenda & \texttt{\seqsplit{InasistenciaCitaTest}} & 8 \\ \hline
+Agenda & \texttt{\seqsplit{IndicadorAgendaTest}} & 10 \\ \hline
+Agenda & \texttt{\seqsplit{InterfazHorariosConfirmacionTest}} & 7 \\ \hline
+Agenda & \texttt{\seqsplit{ProfesionalInactivoTest}} & 7 \\ \hline
+Agenda & \texttt{\seqsplit{ReprogramacionCitaTest}} & 20 \\ \hline
+Agenda & \texttt{\seqsplit{SolapamientoMascotaTest}} & 5 \\ \hline
+Agenda & \texttt{\seqsplit{ZonaHorariaYSegundosTest}} & 4 \\ \hline
+Atención clínica & \texttt{\seqsplit{CierreAtencionTest}} & 16 \\ \hline
+Atención clínica & \texttt{\seqsplit{ExpedienteRegistrosEliminadosTest}} & 4 \\ \hline
+Atención clínica & \texttt{\seqsplit{ListadoExpedientesTest}} & 18 \\ \hline
+Autorización por rol & \texttt{\seqsplit{MatrizRolesTest}} & 29 \\ \hline
+Autorización por rol & \texttt{\seqsplit{PropiedadClinicaTest}} & 34 \\ \hline
+Autorización por rol & \texttt{\seqsplit{SesionTest}} & 3 \\ \hline
+Autorización por rol & \texttt{\seqsplit{XssClinicoTest}} & 3 \\ \hline
+Búsqueda y filtros & \texttt{\seqsplit{BusquedaTextoTest}} & 8 \\ \hline
+Búsqueda y filtros & \texttt{\seqsplit{FiltrosDisenoTest}} & 8 \\ \hline
+Búsqueda y filtros & \texttt{\seqsplit{ListadosCatalogosTest}} & 11 \\ \hline
+Búsqueda y filtros & \texttt{\seqsplit{ListadosOperacionTest}} & 6 \\ \hline
+Búsqueda y filtros & \texttt{\seqsplit{ProductoAtributosTiendaTest}} & 7 \\ \hline
+Búsqueda y filtros & \texttt{\seqsplit{RazaDependienteTest}} & 5 \\ \hline
+Búsqueda y filtros & \texttt{\seqsplit{TiendaFiltrosTest}} & 7 \\ \hline
+Caja & \texttt{\seqsplit{CajaManagementTest}} & 17 \\ \hline
+Caja & \texttt{\seqsplit{CajaServiceArqueoTest}} & 15 \\ \hline
+Caja & \texttt{\seqsplit{DineroTest}} & 3 \\ \hline
+Caracterización de comportamiento & \texttt{\seqsplit{AtencionRegistroTest}} & 9 \\ \hline
+Caracterización de comportamiento & \texttt{\seqsplit{CitaAgendaTest}} & 15 \\ \hline
+Caracterización de comportamiento & \texttt{\seqsplit{InventarioFefoTest}} & 13 \\ \hline
+Caracterización de comportamiento & \texttt{\seqsplit{QuirofanoHospitalizacionTest}} & 10 \\ \hline
+Catálogo de servicios & \texttt{\seqsplit{CatalogoVacunaTest}} & 4 \\ \hline
+Catálogo de servicios & \texttt{\seqsplit{CategoriaServicioManagementTest}} & 8 \\ \hline
+Catálogo de servicios & \texttt{\seqsplit{ServicioManagementTest}} & 19 \\ \hline
+Catálogo de servicios & \texttt{\seqsplit{ValidacionServicioMensajesTest}} & 1 \\ \hline
+Concurrencia & \texttt{\seqsplit{BloquearAntesDeLeerTest}} & 8 \\ \hline
+Concurrencia & \texttt{\seqsplit{BloqueoProductosEnOrdenTest}} & 2 \\ \hline
+Concurrencia & \texttt{\seqsplit{EstadoObsoletoTest}} & 9 \\ \hline
+Concurrencia en MariaDB & \texttt{\seqsplit{CarrerasCajaVentasTest}} & 5 \\ \hline
+Cuentas de usuario & \texttt{\seqsplit{PromocionSuperadministradorTest}} & 3 \\ \hline
+Cuentas de usuario & \texttt{\seqsplit{UsuarioManagementTest}} & 45 \\ \hline
+Datos de la clínica & \texttt{\seqsplit{AlergiasTest}} & 14 \\ \hline
+Datos de la clínica & \texttt{\seqsplit{CartillaVacunacionTest}} & 13 \\ \hline
+Datos de la clínica & \texttt{\seqsplit{ConfiguracionClinicaTest}} & 6 \\ \hline
+Formato de datos & \texttt{\seqsplit{FormatoNumeroTest}} & 5 \\ \hline
+Fusión de duplicados & \texttt{\seqsplit{FusionCuentaPortalTest}} & 17 \\ \hline
+Fusión de duplicados & \texttt{\seqsplit{FusionHttpTest}} & 14 \\ \hline
+Fusión de duplicados & \texttt{\seqsplit{FusionMascotaTest}} & 15 \\ \hline
+Fusión de duplicados & \texttt{\seqsplit{FusionPropietarioTest}} & 16 \\ \hline
+Fusión de duplicados & \texttt{\seqsplit{TelefonoNormalizadoTest}} & 3 \\ \hline
+Fábricas de datos & \texttt{\seqsplit{FactoriesTest}} & 14 \\ \hline
+Idioma y fechas & \texttt{\seqsplit{TraduccionEspanolTest}} & 3 \\ \hline
+Integridad de datos & \texttt{\seqsplit{AtomicidadRegistroCitaTest}} & 4 \\ \hline
+Integridad de datos & \texttt{\seqsplit{AtomicidadTest}} & 12 \\ \hline
+Integridad de datos & \texttt{\seqsplit{EliminacionPropietarioConHistorialTest}} & 4 \\ \hline
+Integridad de datos & \texttt{\seqsplit{FoliosTest}} & 4 \\ \hline
+Integridad de datos & \texttt{\seqsplit{IndicesUnicosTest}} & 17 \\ \hline
+Integridad de datos & \texttt{\seqsplit{MigracionesReversiblesTest}} & 26 \\ \hline
+Integridad de datos & \texttt{\seqsplit{ProteccionExpedienteTest}} & 8 \\ \hline
+Inventario & \texttt{\seqsplit{CompraManagementTest}} & 16 \\ \hline
+Inventario & \texttt{\seqsplit{KardexProductoTest}} & 6 \\ \hline
+Inventario & \texttt{\seqsplit{ProductoManagementTest}} & 19 \\ \hline
+Inventario & \texttt{\seqsplit{ProveedorManagementTest}} & 8 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{AtencionManagementTest}} & 5 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{AuthenticatedSessionTest}} & 15 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{BladeLayoutsTest}} & 5 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{CatalogoClasificacionTest}} & 6 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{CatalogoInicialCommandTest}} & 6 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{CitaManagementTest}} & 7 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{CreateAdministratorTest}} & 4 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{DatabaseModelsTest}} & 1 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{DatabaseServicesTest}} & 1 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{DatosDemostracionCommandTest}} & 8 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{DatosEjemploCommandTest}} & 19 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{DemoDataSeederTest}} & 1 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{ExampleTest}} & 1 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{HospitalizacionManagementTest}} & 15 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{InventarioManagementTest}} & 8 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{LiberarReservasVencidasCommandTest}} & 1 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{NavegacionServiceTest}} & 6 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{PaginasLegalesTest}} & 7 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{ProfesionalManagementTest}} & 16 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{PropietarioManagementTest}} & 19 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & \texttt{\seqsplit{ResumenPortalTest}} & 12 \\ \hline
+Pagos en línea & \texttt{\seqsplit{MercadoPagoIntegrationTest}} & 21 \\ \hline
+Pagos en línea & \texttt{\seqsplit{PedidoPagoRegresionTest}} & 13 \\ \hline
+Pagos en línea & \texttt{\seqsplit{WebhookYAnticipoRegresionTest}} & 9 \\ \hline
+Portal del propietario & \texttt{\seqsplit{AccesoGoogleTest}} & 35 \\ \hline
+Portal del propietario & \texttt{\seqsplit{AgendarCitaConAnticipoTest}} & 16 \\ \hline
+Portal del propietario & \texttt{\seqsplit{CarritoCantidadTest}} & 3 \\ \hline
+Portal del propietario & \texttt{\seqsplit{CorreoNoConfiguradoProduccionTest}} & 5 \\ \hline
+Portal del propietario & \texttt{\seqsplit{EstadoCuentaClienteTest}} & 10 \\ \hline
+Portal del propietario & \texttt{\seqsplit{PagoRetornoLimiteTest}} & 2 \\ \hline
+Portal del propietario & \texttt{\seqsplit{PedidoTest}} & 14 \\ \hline
+Portal del propietario & \texttt{\seqsplit{PortalClienteTest}} & 31 \\ \hline
+Portal del propietario & \texttt{\seqsplit{PortalPropietarioBaseTest}} & 16 \\ \hline
+Portal del propietario & \texttt{\seqsplit{RecuperarContrasenaTest}} & 11 \\ \hline
+Portal del propietario & \texttt{\seqsplit{RegistroClienteTest}} & 18 \\ \hline
+Portal del propietario & \texttt{\seqsplit{TiendaTest}} & 10 \\ \hline
+Portal del propietario & \texttt{\seqsplit{ValidacionMascotaPortalTest}} & 10 \\ \hline
+Quirófano & \texttt{\seqsplit{CancelacionCirugiaTest}} & 11 \\ \hline
+Quirófano & \texttt{\seqsplit{PestanasHospitalizacionTest}} & 13 \\ \hline
+Quirófano & \texttt{\seqsplit{ReprogramacionCirugiaTest}} & 13 \\ \hline
+Quirófano & \texttt{\seqsplit{ReservaQuirofanoFuturoTest}} & 7 \\ \hline
+Recepción & \texttt{\seqsplit{NavegacionMascotasRecepcionTest}} & 2 \\ \hline
+Recepción & \texttt{\seqsplit{RegistroClienteRecepcionTest}} & 37 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{ComandosDesarrolloTest}} & 1 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{ConsumoConLoteTest}} & 3 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{DeteccionCargaDiferidaTest}} & 5 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{EspaciosClinicosAgrupadosTest}} & 7 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{EstadoProductoVacunaTest}} & 2 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{FiltroAgendaPorDiaTest}} & 4 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{HospitalizacionListadosTest}} & 16 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{IconosMaterialSymbolsTest}} & 6 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{IndicesRendimientoTest}} & 2 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{MedicionPantallasTest}} & 1 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{PeriodoAgendaTest}} & 8 \\ \hline
+Rendimiento de consultas & \texttt{\seqsplit{SelectoresInventarioTest}} & 5 \\ \hline
+Seguridad & \texttt{\seqsplit{BusquedaYEdicionRecepcionTest}} & 13 \\ \hline
+Seguridad & \texttt{\seqsplit{CabecerasDeSeguridadTest}} & 10 \\ \hline
+Seguridad & \texttt{\seqsplit{LimitadoresIndependientesTest}} & 10 \\ \hline
+Seguridad & \texttt{\seqsplit{PaginaAccesoDenegadoTest}} & 4 \\ \hline
+Seguridad & \texttt{\seqsplit{ReglasFase2Test}} & 19 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{AuditoriaCamposDerivadosTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{AuthServiceTest}} & 3 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{CajaServiceTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{CitaServiceTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{ClinicaServiceTest}} & 1 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{CompraServiceTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{InventarioServiceTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{MascotaServiceTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{NotificacionServiceTest}} & 1 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{ProfesionalServiceTest}} & 1 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{PropietarioServiceTest}} & 1 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{RoleServiceTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{UserServiceTest}} & 2 \\ \hline
+Servicios de negocio & \texttt{\seqsplit{VentaServiceTest}} & 3 \\ \hline
+Unitarias & \texttt{\seqsplit{ExampleTest}} & 1 \\ \hline
+Ventas y devoluciones & \texttt{\seqsplit{DevolucionVentaTest}} & 16 \\ \hline
+Ventas y devoluciones & \texttt{\seqsplit{RegistroVentaTest}} & 23 \\ \hline
+Ventas y devoluciones & \texttt{\seqsplit{ReporteVentasTest}} & 6 \\ \hline
+Ventas y devoluciones & \texttt{\seqsplit{VentaManagementTest}} & 17 \\ \hline
+Vinculación de cuentas & \texttt{\seqsplit{EsquemaVinculacionTest}} & 9 \\ \hline
+Vinculación de cuentas & \texttt{\seqsplit{ReversionVinculacionTest}} & 10 \\ \hline
+Vinculación de cuentas & \texttt{\seqsplit{SolicitudVinculacionTest}} & 24 \\ \hline
+Vinculación de cuentas & \texttt{\seqsplit{VinculacionPropietarioTest}} & 30 \\ \hline
+\end{longtable}
+}

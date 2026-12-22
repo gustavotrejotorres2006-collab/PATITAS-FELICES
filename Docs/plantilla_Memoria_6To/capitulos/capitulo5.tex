@@ -59,22 +59,7 @@ El cronograma se elaboró a partir del historial de versiones del repositorio (a
 
 \subsection{Manual Técnico}
 
-\subsubsection{Requisitos}
-PHP 8.4, Composer, Node.js y npm, y una base de datos SQLite (desarrollo) o MariaDB (producción).
-
-\subsubsection{Instalación}
-\begin{lstlisting}[language=bash]
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate
-php artisan storage:link
-php artisan catalogo-inicial:cargar
-npm install
-npm run build
-composer run dev
-\end{lstlisting}
-Las credenciales de la base de datos, del correo, de Google y de Mercado Pago se configuran en el archivo \texttt{.env}, que no se guarda en el repositorio. La primera cuenta administradora debe crearse antes de usar el portal.
+Los requisitos, la instalación y la ejecución de pruebas se describen en la sección de instalación y operación.
 
 \subsubsection{Estructura del código}
 \begin{itemize}
@@ -87,42 +72,9 @@ Las credenciales de la base de datos, del correo, de Google y de Mercado Pago se
     \item \texttt{tests}: pruebas automatizadas.
 \end{itemize}
 
-\subsubsection{Pruebas}
-\begin{lstlisting}[language=bash]
-php artisan test --compact
-\end{lstlisting}
+\input{capitulos/ampliacion/manual_tecnico}
 
-\subsection{Manual de Usuario}
-
-\subsubsection{Propietario}
-\begin{enumerate}
-    \item Elija \textit{Crear cuenta}, capture sus datos y acepte el aviso de privacidad, o entre con Google.
-    \item Registre a su mascota en \textit{Mis mascotas}.
-    \item Agende una cita eligiendo servicio y horario, y pague el anticipo.
-    \item En \textit{Tienda}, agregue productos al carrito, pague y recoja su pedido en la clínica.
-\end{enumerate}
-
-\subsubsection{Recepcionista}
-\begin{enumerate}
-    \item Registre propietarios y mascotas en \textit{Clientes y mascotas}.
-    \item Agende, confirme, reprograme o cancele citas en \textit{Agenda y clínica}.
-    \item Abra su caja, cobre ventas y cierre con el arqueo en \textit{Ventas y caja}.
-    \item Marque los pedidos en línea como listos y entregados.
-\end{enumerate}
-
-\subsubsection{Veterinario}
-\begin{enumerate}
-    \item Consulte sus citas y registre la atención.
-    \item Actualice el expediente, la cartilla de vacunación y las alergias.
-    \item Registre cirugías, hospitalizaciones y monitoreos.
-\end{enumerate}
-
-\subsubsection{Administrador}
-\begin{enumerate}
-    \item Administre usuarios, profesionales, servicios y datos de la clínica.
-    \item Controle el inventario: productos, proveedores, compras y kardex.
-    \item Consulte y exporte los reportes de ventas.
-\end{enumerate}
+\input{capitulos/ampliacion/manual_usuario}
 
 \section{Anexo IV. Partes del código}
 Conversión de importes a centavos para evitar errores de redondeo (fragmento de \texttt{App\textbackslash Services\textbackslash Dinero}):
@@ -151,3 +103,8 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         // pedidos, citas, propietarios y mascotas
     });
 \end{lstlisting}
+
+\input{capitulos/ampliacion/rutas}
+\input{capitulos/ampliacion/validaciones}
+\section{Anexo VII. Archivos de prueba}
+\input{capitulos/ampliacion/pruebas_detalle}

@@ -1,0 +1,1594 @@
+\section{Diccionario de datos}
+La base de datos cuenta con 77 tablas. A continuación se describe cada una, con sus columnas, el tipo lógico, si la columna es obligatoria y su significado. La abreviatura PK indica clave primaria y FK clave foránea.
+\subsection{Cuentas, roles y auditoría}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{users}: cuentas de acceso del personal y de los propietarios.}\label{tab:dd_users}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{name} & Texto & Sí & Nombre completo. \\ \hline
+\texttt{email} & Texto & Sí & Correo electrónico. \\ \hline
+\texttt{email\_\allowbreak{}verified\_\allowbreak{}at} & Fecha y hora & No & Fecha de verificación del correo. \\ \hline
+\texttt{password} & Texto & Sí & Hash de la contraseña. \\ \hline
+\texttt{remember\_\allowbreak{}token} & Texto & No & Ficha para recordar la sesión. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{role\_\allowbreak{}id} & Entero FK & No & Referencia a roles. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{telefono} & Texto & No & Teléfono. \\ \hline
+\texttt{google\_\allowbreak{}id} & Texto & No & Identificador de la cuenta de Google. \\ \hline
+\texttt{avatar\_\allowbreak{}url} & Texto & No & Dirección de la foto de perfil. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{roles}: roles del sistema.}\label{tab:dd_roles}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{descripcion} & Texto & No & Descripción. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{permissions}: permisos catalogados por módulo.}\label{tab:dd_permissions}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{clave} & Texto & Sí & Clave única. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{modulo} & Texto & No & Módulo. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{role\_permissions}: permisos asignados a cada rol.}\label{tab:dd_role_permissions}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{role\_\allowbreak{}id} & Entero FK & Sí & Referencia a roles. \\ \hline
+\texttt{permission\_\allowbreak{}id} & Entero FK & Sí & Referencia a permissions. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{vinculaciones\_propietario}: relación verificada entre una cuenta y una ficha de propietario.}\label{tab:dd_vinculaciones_propietario}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & Sí & Referencia a propietarios. \\ \hline
+\texttt{user\_\allowbreak{}id} & Entero FK & Sí & Referencia a users. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{metodo\_\allowbreak{}verificacion} & Texto & Sí & Cómo se comprobó la identidad. \\ \hline
+\texttt{evidencia} & Texto largo & No & Nota de la comprobación. \\ \hline
+\texttt{solicitada\_\allowbreak{}por} & Entero FK & Sí & Referencia a users. \\ \hline
+\texttt{verificada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{vinculada\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó vinculada. \\ \hline
+\texttt{revertida\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{revertida\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó revertida. \\ \hline
+\texttt{motivo\_\allowbreak{}reversion} & Texto largo & No & Motivo de la reversión. \\ \hline
+\texttt{snapshot} & Texto largo & No & Datos conservados del momento. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{auditoria}: bitácora de acciones sensibles.}\label{tab:dd_auditoria}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{user\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{accion} & Texto & Sí & Acción realizada. \\ \hline
+\texttt{entidad} & Texto & Sí & Tipo de registro afectado. \\ \hline
+\texttt{entidad\_\allowbreak{}id} & Entero & No & Registro afectado. \\ \hline
+\texttt{datos\_\allowbreak{}anteriores} & Texto largo & No & Valores previos. \\ \hline
+\texttt{datos\_\allowbreak{}nuevos} & Texto largo & No & Valores nuevos. \\ \hline
+\texttt{ip} & Texto & No & Dirección IP. \\ \hline
+\texttt{user\_\allowbreak{}agent} & Texto largo & No & Navegador utilizado. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{notificaciones}: avisos dirigidos a un usuario.}\label{tab:dd_notificaciones}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{user\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{titulo} & Texto & Sí & Título. \\ \hline
+\texttt{mensaje} & Texto largo & Sí & Texto del aviso. \\ \hline
+\texttt{programada\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora programada. \\ \hline
+\texttt{leida\_\allowbreak{}at} & Fecha y hora & No & Fecha de lectura. \\ \hline
+\texttt{canal} & Texto & Sí & Canal de origen. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{datos} & Texto largo & No & Datos adicionales. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{password\_reset\_tokens}: enlaces temporales de recuperación.}\label{tab:dd_password_reset_tokens}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{email} & Texto PK & Sí & Correo electrónico. \\ \hline
+\texttt{token} & Texto & Sí & Token. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\end{longtable}
+}
+\subsection{Propietarios y mascotas}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{propietarios}: clientes de la clínica.}\label{tab:dd_propietarios}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{user\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{codigo} & Texto & Sí & Código único. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{apellido} & Texto & No & Apellidos. \\ \hline
+\texttt{telefono} & Texto & No & Teléfono. \\ \hline
+\texttt{email} & Texto & No & Correo electrónico. \\ \hline
+\texttt{direccion} & Texto largo & No & Domicilio. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{telefono\_\allowbreak{}normalizado} & Texto & No & Teléfono solo con dígitos, para buscar duplicados. \\ \hline
+\texttt{fusionado\_\allowbreak{}en\_\allowbreak{}id} & Entero FK & No & Referencia a propietarios. \\ \hline
+\texttt{fusionado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó fusionado. \\ \hline
+\texttt{fusionado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{origen} & Texto & Sí & Si se registró en clínica o en el portal. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{mascotas}: pacientes.}\label{tab:dd_mascotas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{codigo} & Texto & Sí & Código único. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{especie} & Texto & Sí & Especie. \\ \hline
+\texttt{raza} & Texto & No & Raza. \\ \hline
+\texttt{sexo} & Texto & No & Sexo. \\ \hline
+\texttt{fecha\_\allowbreak{}nacimiento} & Fecha & No & Fecha de nacimiento. \\ \hline
+\texttt{color} & Texto & No & Color. \\ \hline
+\texttt{esterilizado} & Booleano & Sí & Indica si está esterilizado. \\ \hline
+\texttt{foto\_\allowbreak{}path} & Texto & No & Ruta de la fotografía. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{validado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{validado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó validado. \\ \hline
+\texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{fusionado\_\allowbreak{}en\_\allowbreak{}id} & Entero FK & No & Referencia a mascotas. \\ \hline
+\texttt{fusionado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó fusionado. \\ \hline
+\texttt{fusionado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{origen} & Texto & Sí & Si se registró en clínica o en el portal. \\ \hline
+\texttt{especie\_\allowbreak{}id} & Entero FK & No & Referencia a especies. \\ \hline
+\texttt{raza\_\allowbreak{}id} & Entero FK & No & Referencia a razas. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{mascota\_propietario}: propietarios de cada mascota y su vigencia.}\label{tab:dd_mascota_propietario}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & Sí & Referencia a propietarios. \\ \hline
+\texttt{es\_\allowbreak{}principal} & Booleano & Sí & Indica el propietario principal. \\ \hline
+\texttt{fecha\_\allowbreak{}inicio} & Fecha & No & Inicio de vigencia. \\ \hline
+\texttt{fecha\_\allowbreak{}fin} & Fecha & No & Fin de vigencia. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{permisos\_mascota}: permisos de un propietario sobre una mascota.}\label{tab:dd_permisos_mascota}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & Sí & Referencia a propietarios. \\ \hline
+\texttt{permiso} & Texto & Sí & Permiso. \\ \hline
+\texttt{permitido} & Booleano & Sí & Indica si se concede. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{especies}: catálogo de especies.}\label{tab:dd_especies}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{clave} & Texto & Sí & Clave única. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{razas}: razas por especie.}\label{tab:dd_razas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{especie\_\allowbreak{}id} & Entero FK & Sí & Referencia a especies. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+\subsection{Agenda y personal}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{profesionales}: personal veterinario.}\label{tab:dd_profesionales}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{user\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{apellido} & Texto & No & Apellidos. \\ \hline
+\texttt{cedula\_\allowbreak{}profesional} & Texto & No & Cédula profesional. \\ \hline
+\texttt{telefono} & Texto & No & Teléfono. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{especialidades}: áreas de atención.}\label{tab:dd_especialidades}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{profesional\_especialidad}: especialidades de cada profesional.}\label{tab:dd_profesional_especialidad}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & Sí & Referencia a profesionales. \\ \hline
+\texttt{especialidad\_\allowbreak{}id} & Entero FK & Sí & Referencia a especialidades. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{horarios\_profesional}: horario semanal de atención.}\label{tab:dd_horarios_profesional}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & Sí & Referencia a profesionales. \\ \hline
+\texttt{dia\_\allowbreak{}semana} & Entero & Sí & Día de la semana. \\ \hline
+\texttt{hora\_\allowbreak{}inicio} & Hora & Sí & Hora de entrada. \\ \hline
+\texttt{hora\_\allowbreak{}fin} & Hora & Sí & Hora de salida. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{bloqueos\_agenda}: periodos sin atención.}\label{tab:dd_bloqueos_agenda}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & No & Referencia a profesionales. \\ \hline
+\texttt{inicio} & Fecha y hora & Sí & Fecha y hora de inicio. \\ \hline
+\texttt{fin} & Fecha y hora & Sí & Fecha y hora de término. \\ \hline
+\texttt{motivo} & Texto & No & Motivo. \\ \hline
+\texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{servicios}: servicios ofrecidos.}\label{tab:dd_servicios}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{categoria\_\allowbreak{}id} & Entero FK & No & Referencia a categorias servicio. \\ \hline
+\texttt{codigo} & Texto & Sí & Código único. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
+\texttt{duracion\_\allowbreak{}minutos} & Entero & Sí & Duración en minutos. \\ \hline
+\texttt{precio} & Decimal & Sí & Precio aplicado. \\ \hline
+\texttt{requiere\_\allowbreak{}atencion} & Booleano & Sí & Indica si genera atención clínica. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{categorias\_servicio}: agrupación de servicios en dos niveles.}\label{tab:dd_categorias_servicio}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{parent\_\allowbreak{}id} & Entero FK & No & Referencia a categorias servicio. \\ \hline
+\texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{paquetes}: paquetes de servicios.}\label{tab:dd_paquetes}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{codigo} & Texto & Sí & Código único. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
+\texttt{precio} & Decimal & Sí & Precio aplicado. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{paquete\_servicios}: servicios incluidos en un paquete.}\label{tab:dd_paquete_servicios}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{paquete\_\allowbreak{}id} & Entero FK & Sí & Referencia a paquetes. \\ \hline
+\texttt{servicio\_\allowbreak{}id} & Entero FK & Sí & Referencia a servicios. \\ \hline
+\texttt{cantidad} & Entero & Sí & Cantidad. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{citas}: citas programadas.}\label{tab:dd_citas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & No & Referencia a propietarios. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & No & Referencia a profesionales. \\ \hline
+\texttt{inicio} & Fecha y hora & Sí & Fecha y hora de inicio. \\ \hline
+\texttt{fin} & Fecha y hora & Sí & Fecha y hora de término. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{urgente} & Booleano & Sí & Indica si es urgencia. \\ \hline
+\texttt{motivo} & Texto largo & No & Motivo. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{confirmado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{confirmado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó confirmado. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{retenida\_\allowbreak{}hasta} & Fecha y hora & No & Plazo de retención del horario (citas antiguas). \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{cita\_servicios}: servicios de una cita con precio y duración del momento.}\label{tab:dd_cita_servicios}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{cita\_\allowbreak{}id} & Entero FK & Sí & Referencia a citas. \\ \hline
+\texttt{servicio\_\allowbreak{}id} & Entero FK & Sí & Referencia a servicios. \\ \hline
+\texttt{precio} & Decimal & Sí & Precio aplicado. \\ \hline
+\texttt{duracion\_\allowbreak{}minutos} & Entero & Sí & Duración en minutos. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{cita\_profesionales}: profesionales que participan en una cita.}\label{tab:dd_cita_profesionales}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{cita\_\allowbreak{}id} & Entero FK & Sí & Referencia a citas. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & Sí & Referencia a profesionales. \\ \hline
+\texttt{responsable} & Booleano & Sí & Indica quién dirige la cita. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{anticipo\_citas}: anticipos cobrados antes de que las citas en línea dejaran de requerirlo.}\label{tab:dd_anticipo_citas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{cita\_\allowbreak{}id} & Entero FK & Sí & Referencia a citas. \\ \hline
+\texttt{monto} & Decimal & Sí & Importe. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{venta\_\allowbreak{}aplicada\_\allowbreak{}id} & Entero FK & No & Referencia a ventas. \\ \hline
+\texttt{reembolso\_\allowbreak{}idempotency\_\allowbreak{}key} & Texto & No & Reembolso idempotency key. \\ \hline
+\texttt{reembolso\_\allowbreak{}solicitado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó reembolso solicitado. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+\subsection{Atención clínica}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{atenciones}: consultas realizadas; base del expediente.}\label{tab:dd_atenciones}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{cita\_\allowbreak{}id} & Entero FK & No & Referencia a citas. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & No & Referencia a propietarios. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & No & Referencia a profesionales. \\ \hline
+\texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{fecha\_\allowbreak{}atencion} & Fecha y hora & Sí & Fecha atencion. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{motivo} & Texto largo & No & Motivo. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{hospitalizacion\_\allowbreak{}recomendada} & Booleano & Sí & Indica si se recomienda hospitalizar. \\ \hline
+\texttt{cerrada\_\allowbreak{}at} & Fecha y hora & No & Cierre. \\ \hline
+\texttt{cerrada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{signos\_vitales}: signos registrados en una atención.}\label{tab:dd_signos_vitales}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & Sí & Referencia a atenciones. \\ \hline
+\texttt{peso\_\allowbreak{}kg} & Decimal & No & Peso en kilogramos. \\ \hline
+\texttt{temperatura\_\allowbreak{}c} & Decimal & No & Temperatura en grados Celsius. \\ \hline
+\texttt{frecuencia\_\allowbreak{}cardiaca} & Entero & No & Latidos por minuto. \\ \hline
+\texttt{frecuencia\_\allowbreak{}respiratoria} & Entero & No & Respiraciones por minuto. \\ \hline
+\texttt{presion\_\allowbreak{}arterial} & Texto & No & Presión arterial. \\ \hline
+\texttt{condicion\_\allowbreak{}corporal} & Decimal & No & Condición corporal. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{diagnosticos}: catálogo de diagnósticos.}\label{tab:dd_diagnosticos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{codigo} & Texto & No & Código único. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{atencion\_diagnosticos}: diagnósticos de cada atención.}\label{tab:dd_atencion_diagnosticos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & Sí & Referencia a atenciones. \\ \hline
+\texttt{diagnostico\_\allowbreak{}id} & Entero FK & No & Referencia a diagnosticos. \\ \hline
+\texttt{diagnostico\_\allowbreak{}personalizado} & Texto & No & Diagnóstico escrito libremente. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{notas\_clinicas}: notas con control de versiones.}\label{tab:dd_notas_clinicas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & Sí & Referencia a atenciones. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & No & Referencia a profesionales. \\ \hline
+\texttt{autor\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{contenido} & Texto largo & Sí & Contenido. \\ \hline
+\texttt{version} & Entero & Sí & Número de versión. \\ \hline
+\texttt{nota\_\allowbreak{}anterior\_\allowbreak{}id} & Entero FK & No & Referencia a notas clinicas. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{alergias}: alergias de la mascota.}\label{tab:dd_alergias}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{sustancia} & Texto & Sí & Sustancia que causa la alergia. \\ \hline
+\texttt{reaccion} & Texto largo & No & Reacción observada. \\ \hline
+\texttt{severidad} & Texto & No & Gravedad. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{activa} & Booleano & Sí & Indica si está vigente. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
+\texttt{registrada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{antecedentes\_clinicos}: antecedentes relevantes.}\label{tab:dd_antecedentes_clinicos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{descripcion} & Texto largo & Sí & Descripción. \\ \hline
+\texttt{fecha} & Fecha & No & Fecha del registro. \\ \hline
+\texttt{registrado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{catalogo\_vacunas}: vacunas y su intervalo de refuerzo.}\label{tab:dd_catalogo_vacunas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{especie} & Texto & No & Especie. \\ \hline
+\texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & No & Referencia a productos. \\ \hline
+\texttt{intervalo\_\allowbreak{}refuerzo\_\allowbreak{}dias} & Entero & No & Días hasta el refuerzo. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{vacunaciones}: vacunas aplicadas.}\label{tab:dd_vacunaciones}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{vacuna\_\allowbreak{}id} & Entero FK & Sí & Referencia a catalogo vacunas. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
+\texttt{fecha\_\allowbreak{}aplicacion} & Fecha & Sí & Fecha aplicacion. \\ \hline
+\texttt{proxima\_\allowbreak{}fecha} & Fecha & No & Siguiente aplicación. \\ \hline
+\texttt{lote} & Texto & No & Número de lote. \\ \hline
+\texttt{dosis} & Decimal & No & Dosis aplicada. \\ \hline
+\texttt{unidad\_\allowbreak{}dosis} & Texto & No & Unidad de la dosis. \\ \hline
+\texttt{aplicada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{desparasitaciones}: desparasitaciones aplicadas.}\label{tab:dd_desparasitaciones}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
+\texttt{producto} & Texto & Sí & Producto aplicado. \\ \hline
+\texttt{fecha} & Fecha & Sí & Fecha del registro. \\ \hline
+\texttt{proxima\_\allowbreak{}fecha} & Fecha & No & Siguiente aplicación. \\ \hline
+\texttt{dosis} & Decimal & No & Dosis aplicada. \\ \hline
+\texttt{unidad\_\allowbreak{}dosis} & Texto & No & Unidad de la dosis. \\ \hline
+\texttt{lote} & Texto & No & Número de lote. \\ \hline
+\texttt{aplicada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{seguimientos}: controles programados.}\label{tab:dd_seguimientos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{mascota\_\allowbreak{}id} & Entero FK & Sí & Referencia a mascotas. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
+\texttt{profesional\_\allowbreak{}id} & Entero FK & No & Referencia a profesionales. \\ \hline
+\texttt{fecha\_\allowbreak{}programada} & Fecha y hora & Sí & Fecha programada. \\ \hline
+\texttt{motivo} & Texto largo & Sí & Motivo. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{resultado} & Texto largo & No & Resultado. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+\subsection{Quirófano y hospitalización}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{espacios\_clinicos}: quirófanos y camas.}\label{tab:dd_espacios_clinicos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{desinfectado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó desinfectado. \\ \hline
+\texttt{desinfectado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{cirugias}: cirugías programadas y realizadas.}\label{tab:dd_cirugias}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & Sí & Referencia a atenciones. \\ \hline
+\texttt{espacio\_\allowbreak{}id} & Entero FK & Sí & Referencia a espacios clinicos. \\ \hline
+\texttt{cirujano\_\allowbreak{}id} & Entero FK & Sí & Referencia a profesionales. \\ \hline
+\texttt{anestesiologo\_\allowbreak{}id} & Entero FK & Sí & Referencia a profesionales. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & Sí & Referencia a propietarios. \\ \hline
+\texttt{programada\_\allowbreak{}at} & Fecha y hora & Sí & Fecha y hora programada. \\ \hline
+\texttt{duracion\_\allowbreak{}minutos} & Entero & Sí & Duración en minutos. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{consentimiento\_\allowbreak{}firmado\_\allowbreak{}at} & Fecha y hora & Sí & Fecha del consentimiento. \\ \hline
+\texttt{consentimiento\_\allowbreak{}verificado\_\allowbreak{}por} & Entero FK & Sí & Referencia a users. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{completada\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó completada. \\ \hline
+\texttt{completada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{cancelada\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó cancelada. \\ \hline
+\texttt{cancelada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{motivo\_\allowbreak{}cancelacion} & Texto largo & No & Motivo de la cancelación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{cirugia\_insumos}: insumos consumidos en cirugía.}\label{tab:dd_cirugia_insumos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{cirugia\_\allowbreak{}id} & Entero FK & Sí & Referencia a cirugias. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
+\texttt{lote\_\allowbreak{}id} & Entero FK & No & Referencia a lotes inventario. \\ \hline
+\texttt{movimiento\_\allowbreak{}id} & Entero FK & No & Referencia a movimientos inventario. \\ \hline
+\texttt{numero\_\allowbreak{}lote} & Texto & No & Número de lote. \\ \hline
+\texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
+\texttt{costo\_\allowbreak{}unitario} & Decimal & Sí & Costo por unidad. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{hospitalizaciones}: estancias de pacientes.}\label{tab:dd_hospitalizaciones}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & Sí & Referencia a atenciones. \\ \hline
+\texttt{espacio\_\allowbreak{}id} & Entero FK & Sí & Referencia a espacios clinicos. \\ \hline
+\texttt{ingresada\_\allowbreak{}at} & Fecha y hora & Sí & Ingreso. \\ \hline
+\texttt{ingresada\_\allowbreak{}por} & Entero FK & Sí & Referencia a users. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{alta\_\allowbreak{}at} & Fecha y hora & No & Alta. \\ \hline
+\texttt{dada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{monitoreos\_hospitalarios}: controles durante la estancia.}\label{tab:dd_monitoreos_hospitalarios}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{hospitalizacion\_\allowbreak{}id} & Entero FK & Sí & Referencia a hospitalizaciones. \\ \hline
+\texttt{registrada\_\allowbreak{}por} & Entero FK & Sí & Referencia a users. \\ \hline
+\texttt{registrada\_\allowbreak{}at} & Fecha y hora & Sí & Fecha y hora en que quedó registrada. \\ \hline
+\texttt{temperatura\_\allowbreak{}c} & Decimal & No & Temperatura en grados Celsius. \\ \hline
+\texttt{frecuencia\_\allowbreak{}cardiaca} & Entero & No & Latidos por minuto. \\ \hline
+\texttt{frecuencia\_\allowbreak{}respiratoria} & Entero & No & Respiraciones por minuto. \\ \hline
+\texttt{tratamiento} & Texto largo & Sí & Tratamiento aplicado. \\ \hline
+\texttt{nota\_\allowbreak{}progreso} & Texto largo & Sí & Evolución observada. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+\subsection{Inventario y compras}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{productos}: artículos de venta y de uso interno.}\label{tab:dd_productos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{categoria\_\allowbreak{}id} & Entero FK & No & Referencia a categorias productos. \\ \hline
+\texttt{codigo} & Texto & Sí & Código único. \\ \hline
+\texttt{codigo\_\allowbreak{}barras} & Texto & No & Código de barras. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
+\texttt{unidad\_\allowbreak{}base} & Texto & Sí & Unidad de medida. \\ \hline
+\texttt{costo\_\allowbreak{}referencia} & Decimal & Sí & Costo de referencia. \\ \hline
+\texttt{precio\_\allowbreak{}venta} & Decimal & Sí & Precio al público. \\ \hline
+\texttt{stock\_\allowbreak{}minimo} & Decimal & Sí & Existencia mínima. \\ \hline
+\texttt{venta\_\allowbreak{}publico} & Booleano & Sí & Se vende al público. \\ \hline
+\texttt{uso\_\allowbreak{}interno} & Booleano & Sí & Se usa en la clínica. \\ \hline
+\texttt{maneja\_\allowbreak{}lote} & Booleano & Sí & Controla lotes. \\ \hline
+\texttt{maneja\_\allowbreak{}caducidad} & Booleano & Sí & Controla caducidad. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{stock\_\allowbreak{}optimo} & Decimal & No & Existencia deseada. \\ \hline
+\texttt{publicado\_\allowbreak{}tienda} & Booleano & Sí & Visible en la tienda. \\ \hline
+\texttt{descripcion\_\allowbreak{}tienda} & Texto largo & No & Texto para la tienda. \\ \hline
+\texttt{foto\_\allowbreak{}path} & Texto & No & Ruta de la fotografía. \\ \hline
+\texttt{marca\_\allowbreak{}id} & Entero FK & No & Referencia a marcas. \\ \hline
+\texttt{contenido} & Texto & No & Contenido. \\ \hline
+\texttt{etapa\_\allowbreak{}vida} & Texto & No & Etapa de vida objetivo. \\ \hline
+\texttt{tamano\_\allowbreak{}mascota} & Texto & No & Tamaño de mascota objetivo. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{categorias\_productos}: categorías de producto en dos niveles.}\label{tab:dd_categorias_productos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{parent\_\allowbreak{}id} & Entero FK & No & Referencia a categorias productos. \\ \hline
+\texttt{slug} & Texto & No & Nombre para direcciones web. \\ \hline
+\texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{marcas}: marcas de producto.}\label{tab:dd_marcas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{slug} & Texto & Sí & Nombre para direcciones web. \\ \hline
+\texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{especie\_producto}: especies a las que se dirige un producto.}\label{tab:dd_especie_producto}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
+\texttt{especie\_\allowbreak{}id} & Entero FK & Sí & Referencia a especies. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{presentaciones\_producto}: presentaciones de venta de un producto.}\label{tab:dd_presentaciones_producto}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{factor\_\allowbreak{}a\_\allowbreak{}unidad\_\allowbreak{}base} & Decimal & Sí & Unidades base que contiene. \\ \hline
+\texttt{codigo\_\allowbreak{}barras} & Texto & No & Código de barras. \\ \hline
+\texttt{precio\_\allowbreak{}venta} & Decimal & No & Precio al público. \\ \hline
+\texttt{activa} & Booleano & Sí & Indica si está vigente. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{proveedores}: proveedores.}\label{tab:dd_proveedores}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{nombre} & Texto & Sí & Nombre. \\ \hline
+\texttt{telefono} & Texto & No & Teléfono. \\ \hline
+\texttt{email} & Texto & No & Correo electrónico. \\ \hline
+\texttt{direccion} & Texto largo & No & Domicilio. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{compras}: entradas de mercancía.}\label{tab:dd_compras}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{proveedor\_\allowbreak{}id} & Entero FK & No & Referencia a proveedores. \\ \hline
+\texttt{folio\_\allowbreak{}proveedor} & Texto & No & Folio proveedor. \\ \hline
+\texttt{fecha} & Fecha & Sí & Fecha del registro. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{subtotal} & Decimal & Sí & Importe antes de descuentos. \\ \hline
+\texttt{total} & Decimal & Sí & Importe total. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{compra\_detalles}: líneas de cada compra.}\label{tab:dd_compra_detalles}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{compra\_\allowbreak{}id} & Entero FK & Sí & Referencia a compras. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
+\texttt{presentacion\_\allowbreak{}id} & Entero FK & No & Referencia a presentaciones producto. \\ \hline
+\texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
+\texttt{cantidad\_\allowbreak{}base} & Decimal & Sí & Cantidad en unidad base. \\ \hline
+\texttt{costo\_\allowbreak{}unitario} & Decimal & Sí & Costo por unidad. \\ \hline
+\texttt{subtotal} & Decimal & Sí & Importe antes de descuentos. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{lotes\_inventario}: lotes con existencia y caducidad.}\label{tab:dd_lotes_inventario}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
+\texttt{compra\_\allowbreak{}detalle\_\allowbreak{}id} & Entero FK & No & Referencia a compra detalles. \\ \hline
+\texttt{numero\_\allowbreak{}lote} & Texto & No & Número de lote. \\ \hline
+\texttt{fecha\_\allowbreak{}caducidad} & Fecha & No & Caducidad. \\ \hline
+\texttt{cantidad\_\allowbreak{}inicial} & Decimal & Sí & Cantidad recibida. \\ \hline
+\texttt{cantidad\_\allowbreak{}disponible} & Decimal & Sí & Existencia actual. \\ \hline
+\texttt{costo\_\allowbreak{}unitario} & Decimal & Sí & Costo por unidad. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{movimientos\_inventario}: kardex de entradas y salidas.}\label{tab:dd_movimientos_inventario}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
+\texttt{lote\_\allowbreak{}id} & Entero FK & No & Referencia a lotes inventario. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
+\texttt{costo\_\allowbreak{}unitario} & Decimal & No & Costo por unidad. \\ \hline
+\texttt{referencia\_\allowbreak{}tipo} & Texto & No & Referencia tipo. \\ \hline
+\texttt{referencia\_\allowbreak{}id} & Entero & No & Identificador de referencia. \\ \hline
+\texttt{motivo} & Texto largo & No & Motivo. \\ \hline
+\texttt{usuario\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+\subsection{Caja, ventas y pagos}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{cajas}: turnos de caja.}\label{tab:dd_cajas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{usuario\_\allowbreak{}id} & Entero FK & Sí & Referencia a users. \\ \hline
+\texttt{abierta\_\allowbreak{}at} & Fecha y hora & Sí & Apertura del turno. \\ \hline
+\texttt{monto\_\allowbreak{}inicial} & Decimal & Sí & Fondo inicial. \\ \hline
+\texttt{cerrada\_\allowbreak{}at} & Fecha y hora & No & Cierre. \\ \hline
+\texttt{monto\_\allowbreak{}esperado} & Decimal & No & Efectivo que debería haber. \\ \hline
+\texttt{monto\_\allowbreak{}contado} & Decimal & No & Efectivo contado. \\ \hline
+\texttt{diferencia} & Decimal & No & Contado menos esperado. \\ \hline
+\texttt{observaciones\_\allowbreak{}cierre} & Texto largo & No & Observaciones cierre. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{movimientos\_caja}: entradas y salidas de efectivo.}\label{tab:dd_movimientos_caja}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{caja\_\allowbreak{}id} & Entero FK & Sí & Referencia a cajas. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{monto} & Decimal & Sí & Importe. \\ \hline
+\texttt{concepto} & Texto & Sí & Concepto. \\ \hline
+\texttt{autorizado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{usuario\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{ventas}: ventas.}\label{tab:dd_ventas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & No & Referencia a propietarios. \\ \hline
+\texttt{caja\_\allowbreak{}id} & Entero FK & No & Referencia a cajas. \\ \hline
+\texttt{usuario\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{fecha} & Fecha y hora & Sí & Fecha del registro. \\ \hline
+\texttt{subtotal} & Decimal & Sí & Importe antes de descuentos. \\ \hline
+\texttt{descuento} & Decimal & Sí & Descuento aplicado. \\ \hline
+\texttt{total} & Decimal & Sí & Importe total. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{cita\_\allowbreak{}id} & Entero FK & No & Referencia a citas. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
+\texttt{canal} & Texto & Sí & Canal de origen. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{venta\_detalles}: líneas de venta.}\label{tab:dd_venta_detalles}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{venta\_\allowbreak{}id} & Entero FK & Sí & Referencia a ventas. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & No & Referencia a productos. \\ \hline
+\texttt{servicio\_\allowbreak{}id} & Entero FK & No & Referencia a servicios. \\ \hline
+\texttt{paquete\_\allowbreak{}id} & Entero FK & No & Referencia a paquetes. \\ \hline
+\texttt{descripcion} & Texto & Sí & Descripción. \\ \hline
+\texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
+\texttt{precio\_\allowbreak{}unitario} & Decimal & Sí & Precio por unidad. \\ \hline
+\texttt{descuento} & Decimal & Sí & Descuento aplicado. \\ \hline
+\texttt{total} & Decimal & Sí & Importe total. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{venta\_detalle\_lotes}: lotes surtidos en cada línea.}\label{tab:dd_venta_detalle_lotes}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{venta\_\allowbreak{}detalle\_\allowbreak{}id} & Entero FK & Sí & Referencia a venta detalles. \\ \hline
+\texttt{lote\_\allowbreak{}id} & Entero FK & Sí & Referencia a lotes inventario. \\ \hline
+\texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{cantidad\_\allowbreak{}devuelta} & Decimal & Sí & Cantidad ya devuelta. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{pagos}: pagos de una venta.}\label{tab:dd_pagos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{venta\_\allowbreak{}id} & Entero FK & Sí & Referencia a ventas. \\ \hline
+\texttt{metodo} & Texto & Sí & Método de pago. \\ \hline
+\texttt{monto} & Decimal & Sí & Importe. \\ \hline
+\texttt{referencia} & Texto & No & Referencia externa. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{devoluciones}: devoluciones.}\label{tab:dd_devoluciones}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{venta\_\allowbreak{}id} & Entero FK & Sí & Referencia a ventas. \\ \hline
+\texttt{usuario\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{fecha} & Fecha y hora & Sí & Fecha del registro. \\ \hline
+\texttt{motivo} & Texto largo & Sí & Motivo. \\ \hline
+\texttt{total} & Decimal & Sí & Importe total. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{autorizado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{devolucion\_detalles}: líneas devueltas.}\label{tab:dd_devolucion_detalles}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{devolucion\_\allowbreak{}id} & Entero FK & Sí & Referencia a devoluciones. \\ \hline
+\texttt{venta\_\allowbreak{}detalle\_\allowbreak{}id} & Entero FK & Sí & Referencia a venta detalles. \\ \hline
+\texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
+\texttt{monto} & Decimal & Sí & Importe. \\ \hline
+\texttt{condicion\_\allowbreak{}producto} & Texto & No & Estado del producto devuelto. \\ \hline
+\texttt{reingresa\_\allowbreak{}inventario} & Booleano & Sí & Indica si vuelve a existencias. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{reembolsos}: dinero devuelto por método.}\label{tab:dd_reembolsos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{devolucion\_\allowbreak{}id} & Entero FK & Sí & Referencia a devoluciones. \\ \hline
+\texttt{pago\_\allowbreak{}id} & Entero FK & No & Referencia a pagos. \\ \hline
+\texttt{metodo} & Texto & Sí & Método de pago. \\ \hline
+\texttt{monto} & Decimal & Sí & Importe. \\ \hline
+\texttt{referencia} & Texto & No & Referencia externa. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{caja\_\allowbreak{}id} & Entero FK & No & Referencia a cajas. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{folios}: contadores de folios por módulo.}\label{tab:dd_folios}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{modulo} & Texto & Sí & Módulo. \\ \hline
+\texttt{prefijo} & Texto & Sí & Prefijo del folio. \\ \hline
+\texttt{ultimo\_\allowbreak{}numero} & Entero & Sí & Último número usado. \\ \hline
+\texttt{longitud} & Entero & Sí & Dígitos del folio. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+\subsection{Tienda y pagos en línea}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{pedidos}: pedidos de la tienda.}\label{tab:dd_pedidos}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{folio} & Texto & Sí & Folio consecutivo. \\ \hline
+\texttt{user\_\allowbreak{}id} & Entero FK & Sí & Referencia a users. \\ \hline
+\texttt{propietario\_\allowbreak{}id} & Entero FK & No & Referencia a propietarios. \\ \hline
+\texttt{estado} & Texto & Sí & Estado actual. \\ \hline
+\texttt{total} & Decimal & Sí & Importe total. \\ \hline
+\texttt{reservado\_\allowbreak{}hasta} & Fecha y hora & No & Vencimiento de la reserva. \\ \hline
+\texttt{venta\_\allowbreak{}id} & Entero FK & No & Referencia a ventas. \\ \hline
+\texttt{entregado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{entregado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó entregado. \\ \hline
+\texttt{cancelado\_\allowbreak{}motivo} & Texto & No & Motivo de cancelación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{pedido\_detalles}: líneas de cada pedido.}\label{tab:dd_pedido_detalles}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{pedido\_\allowbreak{}id} & Entero FK & Sí & Referencia a pedidos. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
+\texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
+\texttt{precio\_\allowbreak{}unitario} & Decimal & Sí & Precio por unidad. \\ \hline
+\texttt{total} & Decimal & Sí & Importe total. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{pagos\_en\_linea}: órdenes de pago en Mercado Pago.}\label{tab:dd_pagos_en_linea}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{pagable\_\allowbreak{}type} & Texto & Sí & Pagable type. \\ \hline
+\texttt{pagable\_\allowbreak{}id} & Entero & Sí & Identificador de pagable. \\ \hline
+\texttt{preference\_\allowbreak{}id} & Texto & No & Identificador de preferencia (flujo anterior). \\ \hline
+\texttt{mp\_\allowbreak{}payment\_\allowbreak{}id} & Texto & No & Identificador del pago en Mercado Pago. \\ \hline
+\texttt{external\_\allowbreak{}reference} & Texto & Sí & Referencia propia enviada al proveedor. \\ \hline
+\texttt{estado\_\allowbreak{}mp} & Texto & Sí & Estado informado por Mercado Pago. \\ \hline
+\texttt{monto} & Entero & Sí & Importe. \\ \hline
+\texttt{moneda} & Texto & Sí & Moneda. \\ \hline
+\texttt{idempotency\_\allowbreak{}key} & Texto & Sí & Clave contra operaciones repetidas. \\ \hline
+\texttt{payload\_\allowbreak{}resumen} & Texto largo & No & Resumen de la respuesta. \\ \hline
+\texttt{aprobado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó aprobado. \\ \hline
+\texttt{reembolsado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó reembolsado. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{dominio\_\allowbreak{}procesado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó dominio procesado. \\ \hline
+\texttt{mp\_\allowbreak{}order\_\allowbreak{}id} & Texto & No & Identificador de la orden en Mercado Pago. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{webhooks\_mercado\_pago}: notificaciones recibidas del proveedor de pagos.}\label{tab:dd_webhooks_mercado_pago}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{request\_\allowbreak{}id} & Texto & Sí & Identificador de la notificación. \\ \hline
+\texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
+\texttt{data\_\allowbreak{}id} & Texto & No & Identificador notificado. \\ \hline
+\texttt{firma\_\allowbreak{}valida} & Booleano & Sí & Resultado de verificar la firma. \\ \hline
+\texttt{procesado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó procesado. \\ \hline
+\texttt{resultado} & Texto & No & Resultado. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+\subsection{Configuración y soporte}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{configuracion\_clinica}: datos de contacto editables.}\label{tab:dd_configuracion_clinica}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{clave} & Texto & Sí & Clave única. \\ \hline
+\texttt{valor} & Texto largo & No & Valor guardado. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{datos\_ejemplo\_cargas}: control de cargas de demostración.}\label{tab:dd_datos_ejemplo_cargas}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{clave} & Texto & Sí & Clave única. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{datos\_ejemplo\_registros}: registros creados por cada carga.}\label{tab:dd_datos_ejemplo_registros}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{datos\_\allowbreak{}ejemplo\_\allowbreak{}carga\_\allowbreak{}id} & Entero FK & Sí & Referencia a datos ejemplo cargas. \\ \hline
+\texttt{tabla} & Texto & Sí & Tabla. \\ \hline
+\texttt{registro\_\allowbreak{}id} & Entero & Sí & Identificador de registro. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{sessions}: sesiones activas.}\label{tab:dd_sessions}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Texto PK & Sí & Identificador del registro. \\ \hline
+\texttt{user\_\allowbreak{}id} & Entero & No & Identificador de user. \\ \hline
+\texttt{ip\_\allowbreak{}address} & Texto & No & Dirección IP. \\ \hline
+\texttt{user\_\allowbreak{}agent} & Texto largo & No & Navegador utilizado. \\ \hline
+\texttt{payload} & Texto largo & Sí & Contenido serializado. \\ \hline
+\texttt{last\_\allowbreak{}activity} & Entero & Sí & Last activity. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{cache}: caché de la aplicación.}\label{tab:dd_cache}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{key} & Texto PK & Sí & Key. \\ \hline
+\texttt{value} & Texto largo & Sí & Value. \\ \hline
+\texttt{expiration} & Entero & Sí & Expiration. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{cache\_locks}: candados de caché.}\label{tab:dd_cache_locks}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{key} & Texto PK & Sí & Key. \\ \hline
+\texttt{owner} & Texto & Sí & Owner. \\ \hline
+\texttt{expiration} & Entero & Sí & Expiration. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{jobs}: trabajos en cola.}\label{tab:dd_jobs}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{queue} & Texto & Sí & Queue. \\ \hline
+\texttt{payload} & Texto largo & Sí & Contenido serializado. \\ \hline
+\texttt{attempts} & Entero & Sí & Attempts. \\ \hline
+\texttt{reserved\_\allowbreak{}at} & Entero & No & Fecha y hora en que quedó reserved. \\ \hline
+\texttt{available\_\allowbreak{}at} & Entero & Sí & Fecha y hora en que quedó available. \\ \hline
+\texttt{created\_\allowbreak{}at} & Entero & Sí & Fecha de creación. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{job\_batches}: lotes de trabajos.}\label{tab:dd_job_batches}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Texto PK & Sí & Identificador del registro. \\ \hline
+\texttt{name} & Texto & Sí & Nombre completo. \\ \hline
+\texttt{total\_\allowbreak{}jobs} & Entero & Sí & Total jobs. \\ \hline
+\texttt{pending\_\allowbreak{}jobs} & Entero & Sí & Pending jobs. \\ \hline
+\texttt{failed\_\allowbreak{}jobs} & Entero & Sí & Failed jobs. \\ \hline
+\texttt{failed\_\allowbreak{}job\_\allowbreak{}ids} & Texto largo & Sí & Failed job ids. \\ \hline
+\texttt{options} & Texto largo & No & Options. \\ \hline
+\texttt{cancelled\_\allowbreak{}at} & Entero & No & Fecha y hora en que quedó cancelled. \\ \hline
+\texttt{created\_\allowbreak{}at} & Entero & Sí & Fecha de creación. \\ \hline
+\texttt{finished\_\allowbreak{}at} & Entero & No & Fecha y hora en que quedó finished. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{failed\_jobs}: trabajos fallidos.}\label{tab:dd_failed_jobs}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{uuid} & Texto & Sí & Uuid. \\ \hline
+\texttt{connection} & Texto & Sí & Connection. \\ \hline
+\texttt{queue} & Texto & Sí & Queue. \\ \hline
+\texttt{payload} & Texto largo & Sí & Contenido serializado. \\ \hline
+\texttt{exception} & Texto largo & Sí & Exception. \\ \hline
+\texttt{failed\_\allowbreak{}at} & Fecha y hora & Sí & Fecha y hora en que quedó failed. \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{migrations}: migraciones aplicadas.}\label{tab:dd_migrations}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{migration} & Texto & Sí & Migration. \\ \hline
+\texttt{batch} & Entero & Sí & Batch. \\ \hline
+\end{longtable}
+}

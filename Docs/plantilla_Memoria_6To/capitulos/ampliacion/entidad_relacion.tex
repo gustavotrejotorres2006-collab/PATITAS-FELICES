@@ -1,0 +1,287 @@
+\section{Diagramas entidad--relación}
+Los diagramas siguientes se generaron a partir de las claves foráneas de la base de datos ya migrada. Cada flecha va de la tabla que guarda la referencia hacia la tabla referida. Para no saturar los dibujos, las referencias al usuario que registró o autorizó cada dato se listan en el diccionario y no se dibujan.
+\subsection{Cuentas, roles y auditoría}
+\sloppy El módulo se compone de las tablas \texttt{users}, \texttt{roles}, \texttt{permissions}, \texttt{role\_permissions}, \texttt{vinculaciones\_propietario}, \texttt{auditoria}, \texttt{notificaciones}, \texttt{password\_reset\_tokens}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[t] (permissions) at (0.0,0.0) {permissions};
+\node[t] (role-permissions) at (0.0,-1.5) {role\_permissions};
+\node[t] (auditoria) at (0.0,-3.0) {auditoria};
+\node[t] (password-reset-tokens) at (0.0,-4.5) {password\_reset\_tokens};
+\node[ext] (propietarios) at (13.0,0.0) {propietarios};
+\node[t] (vinculaciones-propietario) at (13.0,-2.0) {vinculaciones\_propietario};
+\node[t] (notificaciones) at (13.0,-4.0) {notificaciones};
+\node[t] (users) at (6.5,-1.5) {users};
+\node[t] (roles) at (6.5,-4.5) {roles};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (users) to[bend left=4] (roles);
+\draw[-{Stealth}, gray!70!black] (role-permissions) to[bend left=4] (permissions);
+\draw[-{Stealth}, gray!70!black] (role-permissions) to[bend left=4] (roles);
+\draw[-{Stealth}, gray!70!black] (vinculaciones-propietario) to[bend left=4] (users);
+\draw[-{Stealth}, gray!70!black] (vinculaciones-propietario) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (auditoria) to[bend left=4] (users);
+\draw[-{Stealth}, gray!70!black] (notificaciones) to[bend left=4] (users);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Cuentas, roles y auditoría\textquotedblright.}\label{fig:er1}
+\end{figure}
+\subsection{Propietarios y mascotas}
+\sloppy El módulo se compone de las tablas \texttt{propietarios}, \texttt{mascotas}, \texttt{mascota\_propietario}, \texttt{permisos\_mascota}, \texttt{especies}, \texttt{razas}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[t] (mascotas) at (0.0,0.0) {mascotas};
+\node[t] (razas) at (0.0,-1.5) {razas};
+\node[t] (mascota-propietario) at (0.0,-3.0) {mascota\_propietario};
+\node[t] (especies) at (13.0,0.0) {especies};
+\node[ext] (users) at (13.0,-1.5) {users};
+\node[t] (permisos-mascota) at (13.0,-3.0) {permisos\_mascota};
+\node[t] (propietarios) at (6.5,-2.2) {propietarios};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (propietarios) to[bend left=4] (users);
+\draw[-{Stealth}, gray!70!black] (mascotas) to[bend left=4] (razas);
+\draw[-{Stealth}, gray!70!black] (mascotas) to[bend left=4] (especies);
+\draw[-{Stealth}, gray!70!black] (mascota-propietario) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (mascota-propietario) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (permisos-mascota) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (permisos-mascota) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (razas) to[bend left=4] (especies);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Propietarios y mascotas\textquotedblright.}\label{fig:er2}
+\end{figure}
+\subsection{Agenda y personal}
+\sloppy El módulo se compone de las tablas \texttt{profesionales}, \texttt{especialidades}, \texttt{profesional\_especialidad}, \texttt{horarios\_profesional}, \texttt{bloqueos\_agenda}, \texttt{servicios}, \texttt{categorias\_servicio}, \texttt{paquetes}, \texttt{paquete\_servicios}, \texttt{citas}, \texttt{cita\_servicios}, \texttt{cita\_profesionales}, \texttt{anticipo\_citas}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[t] (categorias-servicio) at (0.0,0.0) {categorias\_servicio};
+\node[ext] (users) at (0.0,-1.5) {users};
+\node[ext] (mascotas) at (0.0,-3.0) {mascotas};
+\node[t] (profesional-especialidad) at (0.0,-4.5) {profesional\_especialidad};
+\node[t] (bloqueos-agenda) at (0.0,-6.0) {bloqueos\_agenda};
+\node[t] (cita-servicios) at (0.0,-7.5) {cita\_servicios};
+\node[t] (anticipo-citas) at (0.0,-9.0) {anticipo\_citas};
+\node[t] (paquetes) at (13.0,0.0) {paquetes};
+\node[ext] (propietarios) at (13.0,-1.8) {propietarios};
+\node[ext] (ventas) at (13.0,-3.5) {ventas};
+\node[t] (horarios-profesional) at (13.0,-5.2) {horarios\_profesional};
+\node[t] (paquete-servicios) at (13.0,-7.0) {paquete\_servicios};
+\node[t] (cita-profesionales) at (13.0,-8.8) {cita\_profesionales};
+\node[t] (profesionales) at (6.5,-1.3) {profesionales};
+\node[t] (citas) at (6.5,-3.9) {citas};
+\node[t] (servicios) at (6.5,-6.6) {servicios};
+\node[t] (especialidades) at (6.5,-9.2) {especialidades};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (profesionales) to[bend left=4] (users);
+\draw[-{Stealth}, gray!70!black] (profesional-especialidad) to[bend left=4] (especialidades);
+\draw[-{Stealth}, gray!70!black] (profesional-especialidad) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (horarios-profesional) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (bloqueos-agenda) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (servicios) to[bend left=4] (categorias-servicio);
+\draw[-{Stealth}, gray!70!black] (paquete-servicios) to[bend left=4] (servicios);
+\draw[-{Stealth}, gray!70!black] (paquete-servicios) to[bend left=4] (paquetes);
+\draw[-{Stealth}, gray!70!black] (citas) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (citas) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (citas) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (cita-servicios) to[bend left=4] (servicios);
+\draw[-{Stealth}, gray!70!black] (cita-servicios) to[bend left=4] (citas);
+\draw[-{Stealth}, gray!70!black] (cita-profesionales) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (cita-profesionales) to[bend left=4] (citas);
+\draw[-{Stealth}, gray!70!black] (anticipo-citas) to[bend left=4] (ventas);
+\draw[-{Stealth}, gray!70!black] (anticipo-citas) to[bend left=4] (citas);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Agenda y personal\textquotedblright.}\label{fig:er3}
+\end{figure}
+\subsection{Atención clínica}
+\sloppy El módulo se compone de las tablas \texttt{atenciones}, \texttt{signos\_vitales}, \texttt{diagnosticos}, \texttt{atencion\_diagnosticos}, \texttt{notas\_clinicas}, \texttt{alergias}, \texttt{antecedentes\_clinicos}, \texttt{catalogo\_vacunas}, \texttt{vacunaciones}, \texttt{desparasitaciones}, \texttt{seguimientos}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[t] (catalogo-vacunas) at (0.0,0.0) {catalogo\_vacunas};
+\node[ext] (propietarios) at (0.0,-1.5) {propietarios};
+\node[t] (signos-vitales) at (0.0,-3.0) {signos\_vitales};
+\node[t] (notas-clinicas) at (0.0,-4.5) {notas\_clinicas};
+\node[t] (antecedentes-clinicos) at (0.0,-6.0) {antecedentes\_clinicos};
+\node[t] (desparasitaciones) at (0.0,-7.5) {desparasitaciones};
+\node[ext] (citas) at (13.0,0.0) {citas};
+\node[ext] (productos) at (13.0,-1.5) {productos};
+\node[t] (atencion-diagnosticos) at (13.0,-3.0) {atencion\_diagnosticos};
+\node[t] (alergias) at (13.0,-4.5) {alergias};
+\node[t] (vacunaciones) at (13.0,-6.0) {vacunaciones};
+\node[t] (seguimientos) at (13.0,-7.5) {seguimientos};
+\node[t] (atenciones) at (6.5,-1.1) {atenciones};
+\node[ext] (mascotas) at (6.5,-3.4) {mascotas};
+\node[ext] (profesionales) at (6.5,-5.6) {profesionales};
+\node[t] (diagnosticos) at (6.5,-7.9) {diagnosticos};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (atenciones) to[bend left=4] (citas);
+\draw[-{Stealth}, gray!70!black] (atenciones) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (atenciones) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (atenciones) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (signos-vitales) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (atencion-diagnosticos) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (atencion-diagnosticos) to[bend left=4] (diagnosticos);
+\draw[-{Stealth}, gray!70!black] (notas-clinicas) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (notas-clinicas) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (alergias) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (alergias) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (antecedentes-clinicos) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (antecedentes-clinicos) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (catalogo-vacunas) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (vacunaciones) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (vacunaciones) to[bend left=4] (catalogo-vacunas);
+\draw[-{Stealth}, gray!70!black] (vacunaciones) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (desparasitaciones) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (desparasitaciones) to[bend left=4] (mascotas);
+\draw[-{Stealth}, gray!70!black] (seguimientos) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (seguimientos) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (seguimientos) to[bend left=4] (mascotas);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Atención clínica\textquotedblright.}\label{fig:er4}
+\end{figure}
+\subsection{Quirófano y hospitalización}
+\sloppy El módulo se compone de las tablas \texttt{espacios\_clinicos}, \texttt{cirugias}, \texttt{cirugia\_insumos}, \texttt{hospitalizaciones}, \texttt{monitoreos\_hospitalarios}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[t] (cirugias) at (0.0,0.0) {cirugias};
+\node[ext] (propietarios) at (0.0,-1.5) {propietarios};
+\node[ext] (productos) at (0.0,-3.0) {productos};
+\node[ext] (movimientos-inventario) at (0.0,-4.5) {movimientos\_inventario};
+\node[t] (monitoreos-hospitalarios) at (0.0,-6.0) {monitoreos\_hospitalarios};
+\node[t] (hospitalizaciones) at (13.0,0.0) {hospitalizaciones};
+\node[ext] (profesionales) at (13.0,-1.9) {profesionales};
+\node[ext] (lotes-inventario) at (13.0,-3.8) {lotes\_inventario};
+\node[t] (cirugia-insumos) at (13.0,-5.6) {cirugia\_insumos};
+\node[t] (espacios-clinicos) at (6.5,-1.9) {espacios\_clinicos};
+\node[ext] (atenciones) at (6.5,-5.6) {atenciones};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (cirugias) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (cirugias) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (cirugias) to[bend left=4] (profesionales);
+\draw[-{Stealth}, gray!70!black] (cirugias) to[bend left=4] (espacios-clinicos);
+\draw[-{Stealth}, gray!70!black] (cirugia-insumos) to[bend left=4] (cirugias);
+\draw[-{Stealth}, gray!70!black] (cirugia-insumos) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (cirugia-insumos) to[bend left=4] (lotes-inventario);
+\draw[-{Stealth}, gray!70!black] (cirugia-insumos) to[bend left=4] (movimientos-inventario);
+\draw[-{Stealth}, gray!70!black] (hospitalizaciones) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (hospitalizaciones) to[bend left=4] (espacios-clinicos);
+\draw[-{Stealth}, gray!70!black] (monitoreos-hospitalarios) to[bend left=4] (hospitalizaciones);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Quirófano y hospitalización\textquotedblright.}\label{fig:er5}
+\end{figure}
+\subsection{Inventario y compras}
+\sloppy El módulo se compone de las tablas \texttt{productos}, \texttt{categorias\_productos}, \texttt{marcas}, \texttt{especie\_producto}, \texttt{presentaciones\_producto}, \texttt{proveedores}, \texttt{compras}, \texttt{compra\_detalles}, \texttt{lotes\_inventario}, \texttt{movimientos\_inventario}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[t] (marcas) at (0.0,0.0) {marcas};
+\node[t] (proveedores) at (0.0,-1.5) {proveedores};
+\node[t] (compra-detalles) at (0.0,-3.0) {compra\_detalles};
+\node[ext] (especies) at (0.0,-4.5) {especies};
+\node[t] (movimientos-inventario) at (0.0,-6.0) {movimientos\_inventario};
+\node[t] (presentaciones-producto) at (13.0,0.0) {presentaciones\_producto};
+\node[t] (compras) at (13.0,-1.9) {compras};
+\node[t] (lotes-inventario) at (13.0,-3.8) {lotes\_inventario};
+\node[t] (especie-producto) at (13.0,-5.6) {especie\_producto};
+\node[t] (productos) at (6.5,-1.9) {productos};
+\node[t] (categorias-productos) at (6.5,-5.6) {categorias\_productos};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (productos) to[bend left=4] (marcas);
+\draw[-{Stealth}, gray!70!black] (productos) to[bend left=4] (categorias-productos);
+\draw[-{Stealth}, gray!70!black] (especie-producto) to[bend left=4] (especies);
+\draw[-{Stealth}, gray!70!black] (especie-producto) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (presentaciones-producto) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (compras) to[bend left=4] (proveedores);
+\draw[-{Stealth}, gray!70!black] (compra-detalles) to[bend left=4] (presentaciones-producto);
+\draw[-{Stealth}, gray!70!black] (compra-detalles) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (compra-detalles) to[bend left=4] (compras);
+\draw[-{Stealth}, gray!70!black] (lotes-inventario) to[bend left=4] (compra-detalles);
+\draw[-{Stealth}, gray!70!black] (lotes-inventario) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (movimientos-inventario) to[bend left=4] (lotes-inventario);
+\draw[-{Stealth}, gray!70!black] (movimientos-inventario) to[bend left=4] (productos);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Inventario y compras\textquotedblright.}\label{fig:er6}
+\end{figure}
+\subsection{Caja, ventas y pagos}
+\sloppy El módulo se compone de las tablas \texttt{cajas}, \texttt{movimientos\_caja}, \texttt{ventas}, \texttt{venta\_detalles}, \texttt{venta\_detalle\_lotes}, \texttt{pagos}, \texttt{devoluciones}, \texttt{devolucion\_detalles}, \texttt{reembolsos}, \texttt{folios}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[t] (pagos) at (0.0,0.0) {pagos};
+\node[ext] (citas) at (0.0,-1.5) {citas};
+\node[ext] (paquetes) at (0.0,-3.0) {paquetes};
+\node[ext] (productos) at (0.0,-4.5) {productos};
+\node[t] (movimientos-caja) at (0.0,-6.0) {movimientos\_caja};
+\node[t] (devolucion-detalles) at (0.0,-7.5) {devolucion\_detalles};
+\node[t] (folios) at (0.0,-9.0) {folios};
+\node[ext] (atenciones) at (13.0,0.0) {atenciones};
+\node[ext] (propietarios) at (13.0,-1.8) {propietarios};
+\node[ext] (servicios) at (13.0,-3.5) {servicios};
+\node[ext] (lotes-inventario) at (13.0,-5.2) {lotes\_inventario};
+\node[t] (venta-detalle-lotes) at (13.0,-7.0) {venta\_detalle\_lotes};
+\node[t] (reembolsos) at (13.0,-8.8) {reembolsos};
+\node[t] (cajas) at (6.5,-1.3) {cajas};
+\node[t] (ventas) at (6.5,-3.9) {ventas};
+\node[t] (venta-detalles) at (6.5,-6.6) {venta\_detalles};
+\node[t] (devoluciones) at (6.5,-9.2) {devoluciones};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (movimientos-caja) to[bend left=4] (cajas);
+\draw[-{Stealth}, gray!70!black] (ventas) to[bend left=4] (atenciones);
+\draw[-{Stealth}, gray!70!black] (ventas) to[bend left=4] (citas);
+\draw[-{Stealth}, gray!70!black] (ventas) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (ventas) to[bend left=4] (cajas);
+\draw[-{Stealth}, gray!70!black] (venta-detalles) to[bend left=4] (paquetes);
+\draw[-{Stealth}, gray!70!black] (venta-detalles) to[bend left=4] (servicios);
+\draw[-{Stealth}, gray!70!black] (venta-detalles) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (venta-detalles) to[bend left=4] (ventas);
+\draw[-{Stealth}, gray!70!black] (venta-detalle-lotes) to[bend left=4] (lotes-inventario);
+\draw[-{Stealth}, gray!70!black] (venta-detalle-lotes) to[bend left=4] (venta-detalles);
+\draw[-{Stealth}, gray!70!black] (pagos) to[bend left=4] (ventas);
+\draw[-{Stealth}, gray!70!black] (devoluciones) to[bend left=4] (ventas);
+\draw[-{Stealth}, gray!70!black] (devolucion-detalles) to[bend left=4] (venta-detalles);
+\draw[-{Stealth}, gray!70!black] (devolucion-detalles) to[bend left=4] (devoluciones);
+\draw[-{Stealth}, gray!70!black] (reembolsos) to[bend left=4] (cajas);
+\draw[-{Stealth}, gray!70!black] (reembolsos) to[bend left=4] (devoluciones);
+\draw[-{Stealth}, gray!70!black] (reembolsos) to[bend left=4] (pagos);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Caja, ventas y pagos\textquotedblright.}\label{fig:er7}
+\end{figure}
+\subsection{Tienda y pagos en línea}
+\sloppy El módulo se compone de las tablas \texttt{pedidos}, \texttt{pedido\_detalles}, \texttt{pagos\_en\_linea}, \texttt{webhooks\_mercado\_pago}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[t/.style={draw, fill=blue!8, font=\small\ttfamily, minimum width=4cm, minimum height=8mm}, ext/.style={t, fill=gray!10, dashed}]
+\node[ext] (propietarios) at (0.0,0.0) {propietarios};
+\node[ext] (productos) at (0.0,-1.5) {productos};
+\node[t] (pagos-en-linea) at (0.0,-3.0) {pagos\_en\_linea};
+\node[ext] (users) at (13.0,0.0) {users};
+\node[t] (pedido-detalles) at (13.0,-1.5) {pedido\_detalles};
+\node[t] (webhooks-mercado-pago) at (13.0,-3.0) {webhooks\_mercado\_pago};
+\node[t] (pedidos) at (6.5,-1.1) {pedidos};
+\node[ext] (ventas) at (6.5,-3.4) {ventas};
+\begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (pedidos) to[bend left=4] (ventas);
+\draw[-{Stealth}, gray!70!black] (pedidos) to[bend left=4] (propietarios);
+\draw[-{Stealth}, gray!70!black] (pedidos) to[bend left=4] (users);
+\draw[-{Stealth}, gray!70!black] (pedido-detalles) to[bend left=4] (productos);
+\draw[-{Stealth}, gray!70!black] (pedido-detalles) to[bend left=4] (pedidos);
+\end{scope}
+\end{tikzpicture}}
+\caption{Relaciones del módulo ``Tienda y pagos en línea\textquotedblright.}\label{fig:er8}
+\end{figure}

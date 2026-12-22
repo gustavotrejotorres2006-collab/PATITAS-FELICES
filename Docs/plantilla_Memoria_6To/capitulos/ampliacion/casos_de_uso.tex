@@ -1,0 +1,502 @@
+\section{Casos de uso}
+Los diagramas muestran las funciones disponibles para cada actor; después se especifica cada caso de uso con su precondición, flujo principal, flujos alternos y resultado. El Administrador puede realizar además las funciones de Recepción.
+\subsection{Diagramas de casos de uso}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cu/.style={draw, ellipse, fill=blue!6, align=center, font=\small, minimum width=5.6cm, minimum height=0.85cm, inner sep=1pt}]
+\node[draw, circle, minimum size=5mm] (h) at (-5,-2.45) {};
+\draw (-5,-2.70) -- (-5,-3.40) (-5.4,-2.95) -- (-4.6,-2.95) (-5,-3.40) -- (-5.35,-3.90) (-5,-3.40) -- (-4.65,-3.90);
+\node[font=\small\bfseries] (a) at (-5,-4.25) {Propietario};
+\node[cu] (c0) at (2,0.00) {Entrar o registrarse};
+\draw (-4.4,-3.05) -- (c0.west);
+\node[cu] (c1) at (2,-1.05) {Registrar mascota};
+\draw (-4.4,-3.05) -- (c1.west);
+\node[cu] (c2) at (2,-2.10) {Consultar mascotas y vacunas};
+\draw (-4.4,-3.05) -- (c2.west);
+\node[cu] (c3) at (2,-3.15) {Agendar y cancelar citas};
+\draw (-4.4,-3.05) -- (c3.west);
+\node[cu] (c4) at (2,-4.20) {Comprar en la tienda};
+\draw (-4.4,-3.05) -- (c4.west);
+\node[cu] (c5) at (2,-5.25) {Consultar pedidos};
+\draw (-4.4,-3.05) -- (c5.west);
+\node[cu] (c6) at (2,-6.30) {Solicitar vinculación};
+\draw (-4.4,-3.05) -- (c6.west);
+\draw[dashed] (-1.4,0.8) rectangle (5.4,-7.10);
+\end{tikzpicture}
+\caption{Casos de uso del propietario.}
+\label{fig:cu_prop}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cu/.style={draw, ellipse, fill=blue!6, align=center, font=\small, minimum width=5.6cm, minimum height=0.85cm, inner sep=1pt}]
+\node[draw, circle, minimum size=5mm] (h) at (-5,-1.40) {};
+\draw (-5,-1.65) -- (-5,-2.35) (-5.4,-1.90) -- (-4.6,-1.90) (-5,-2.35) -- (-5.35,-2.85) (-5,-2.35) -- (-4.65,-2.85);
+\node[font=\small\bfseries] (a) at (-5,-3.20) {Recepcionista};
+\node[cu] (c0) at (2,0.00) {Registrar propietarios y mascotas};
+\draw (-4.4,-2.00) -- (c0.west);
+\node[cu] (c1) at (2,-1.05) {Administrar la agenda};
+\draw (-4.4,-2.00) -- (c1.west);
+\node[cu] (c2) at (2,-2.10) {Operar la caja};
+\draw (-4.4,-2.00) -- (c2.west);
+\node[cu] (c3) at (2,-3.15) {Cobrar y devolver ventas};
+\draw (-4.4,-2.00) -- (c3.west);
+\node[cu] (c4) at (2,-4.20) {Preparar y entregar pedidos};
+\draw (-4.4,-2.00) -- (c4.west);
+\draw[dashed] (-1.4,0.8) rectangle (5.4,-5.00);
+\end{tikzpicture}
+\caption{Casos de uso de recepción.}
+\label{fig:cu_rec}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cu/.style={draw, ellipse, fill=blue!6, align=center, font=\small, minimum width=5.6cm, minimum height=0.85cm, inner sep=1pt}]
+\node[draw, circle, minimum size=5mm] (h) at (-5,-1.40) {};
+\draw (-5,-1.65) -- (-5,-2.35) (-5.4,-1.90) -- (-4.6,-1.90) (-5,-2.35) -- (-5.35,-2.85) (-5,-2.35) -- (-4.65,-2.85);
+\node[font=\small\bfseries] (a) at (-5,-3.20) {Veterinario};
+\node[cu] (c0) at (2,0.00) {Atender sus citas};
+\draw (-4.4,-2.00) -- (c0.west);
+\node[cu] (c1) at (2,-1.05) {Consultar expedientes};
+\draw (-4.4,-2.00) -- (c1.west);
+\node[cu] (c2) at (2,-2.10) {Registrar notas y alergias};
+\draw (-4.4,-2.00) -- (c2.west);
+\node[cu] (c3) at (2,-3.15) {Programar cirugías};
+\draw (-4.4,-2.00) -- (c3.west);
+\node[cu] (c4) at (2,-4.20) {Hospitalizar y monitorear};
+\draw (-4.4,-2.00) -- (c4.west);
+\draw[dashed] (-1.4,0.8) rectangle (5.4,-5.00);
+\end{tikzpicture}
+\caption{Casos de uso del veterinario.}
+\label{fig:cu_vet}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cu/.style={draw, ellipse, fill=blue!6, align=center, font=\small, minimum width=5.6cm, minimum height=0.85cm, inner sep=1pt}]
+\node[draw, circle, minimum size=5mm] (h) at (-5,-2.98) {};
+\draw (-5,-3.23) -- (-5,-3.93) (-5.4,-3.48) -- (-4.6,-3.48) (-5,-3.93) -- (-5.35,-4.43) (-5,-3.93) -- (-4.65,-4.43);
+\node[font=\small\bfseries] (a) at (-5,-4.78) {Administrador};
+\node[cu] (c0) at (2,0.00) {Administrar personal y roles};
+\draw (-4.4,-3.58) -- (c0.west);
+\node[cu] (c1) at (2,-1.05) {Administrar inventario y compras};
+\draw (-4.4,-3.58) -- (c1.west);
+\node[cu] (c2) at (2,-2.10) {Administrar catálogos};
+\draw (-4.4,-3.58) -- (c2.west);
+\node[cu] (c3) at (2,-3.15) {Vincular cuentas y fichas};
+\draw (-4.4,-3.58) -- (c3.west);
+\node[cu] (c4) at (2,-4.20) {Fusionar duplicados};
+\draw (-4.4,-3.58) -- (c4.west);
+\node[cu] (c5) at (2,-5.25) {Bloquear la agenda};
+\draw (-4.4,-3.58) -- (c5.west);
+\node[cu] (c6) at (2,-6.30) {Autorizar devoluciones};
+\draw (-4.4,-3.58) -- (c6.west);
+\node[cu] (c7) at (2,-7.35) {Reembolsar pedidos};
+\draw (-4.4,-3.58) -- (c7.west);
+\draw[dashed] (-1.4,0.8) rectangle (5.4,-8.15);
+\end{tikzpicture}
+\caption{Casos de uso propios del administrador.}
+\label{fig:cu_adm}
+\end{figure}
+\subsection{Especificación de casos de uso}
+\subsubsection{Cuentas y acceso}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-01. Iniciar sesión del personal.}\label{tab:cu01}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Veterinario, Administrador \\ \hline
+\textbf{Precondición} & La cuenta existe y está activa. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item El actor abre la página de inicio de sesión.\item Escribe su correo y contraseña.\item El sistema valida las credenciales y regenera la sesión.\item El sistema dirige al actor a la pantalla inicial de su rol.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Credenciales incorrectas: se muestra un mensaje genérico, sin revelar si el correo existe.\item Más de cinco intentos por minuto: se bloquea temporalmente.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Sesión iniciada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-02. Entrar con Google.}\label{tab:cu02}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Propietario, Google \\ \hline
+\textbf{Precondición} & El propietario tiene una cuenta de Google. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item El propietario elige continuar con Google.\item Google autentica y devuelve nombre, correo y foto.\item El sistema crea o recupera la cuenta con rol Propietario.\item Se muestra el inicio de la cuenta.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El correo pertenece al personal: no se permite el acceso por esta vía.\item El propietario cancela en Google: regresa al inicio de sesión.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Sesión iniciada como Propietario. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-03. Recuperar contraseña.}\label{tab:cu03}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Propietario \\ \hline
+\textbf{Precondición} & La cuenta usa contraseña y el correo está configurado. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item El actor solicita el enlace con su correo.\item El sistema envía un enlace temporal.\item El actor abre el enlace y escribe la contraseña nueva dos veces.\item El sistema la guarda como hash.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El enlace venció o ya se usó: se pide solicitar otro.\item Demasiadas solicitudes: se aplica el límite por correo y por dirección IP.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Contraseña actualizada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-04. Crear una cuenta del personal.}\label{tab:cu04}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador \\ \hline
+\textbf{Precondición} & El actor tiene permiso para asignar el rol. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre Usuarios y elige nuevo usuario.\item Captura nombre, correo, rol y contraseña.\item El sistema comprueba que el correo no exista.\item Se guarda la cuenta y se registra en la bitácora.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Correo repetido: se informa y no se guarda.\item Rol no permitido para el actor: se rechaza.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cuenta creada. \\ \hline
+\end{tabular}
+\end{table}
+\subsubsection{Propietarios y mascotas}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-05. Registrar un propietario.}\label{tab:cu05}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & El actor tiene sesión. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Elige registrar propietario.\item Captura nombre, apellido, teléfono, correo y dirección.\item El sistema busca coincidencias por teléfono y correo.\item Se genera el código de cliente y se guarda.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Hay coincidencias: el actor selecciona la ficha existente o confirma que es otra persona.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Ficha de propietario creada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-06. Registrar una mascota.}\label{tab:cu06}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & El propietario está activo. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre la ficha del propietario.\item Captura nombre, especie, raza, sexo y fecha de nacimiento.\item El sistema valida que la raza pertenezca a la especie.\item Se guarda la mascota vinculada al propietario.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Propietario inactivo: no se permiten mascotas nuevas.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Mascota registrada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-07. Registrar mascota desde el portal.}\label{tab:cu07}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Propietario \\ \hline
+\textbf{Precondición} & La cuenta está vinculada a una ficha. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre Mis mascotas y elige registrar.\item Captura los datos de la mascota.\item El sistema la guarda como pendiente de validación.\item El personal la valida en la siguiente visita.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Ya hay demasiadas mascotas pendientes de validar: no se admite otra.\item Sin ficha vinculada: se explica cómo solicitar la vinculación.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Mascota pendiente de validar. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-08. Vincular cuenta y ficha.}\label{tab:cu08}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador, Propietario \\ \hline
+\textbf{Precondición} & Existen la cuenta y la ficha. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item El propietario solicita la vinculación, o el administrador la inicia.\item El administrador verifica la identidad e indica el método.\item El sistema guarda evidencia, responsable y fecha.\item El propietario ve sus mascotas y citas.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Solicitud rechazada: se informa el motivo y no se repite de inmediato.\item Vinculación errónea: el administrador la revierte con motivo.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Vinculación activa y auditada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-09. Fusionar fichas duplicadas.}\label{tab:cu09}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador \\ \hline
+\textbf{Precondición} & Existen dos fichas de la misma persona o mascota. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre la ficha que se conservará y busca la duplicada.\item El sistema muestra una vista previa de lo que se trasladará.\item El actor confirma escribiendo la palabra solicitada.\item El sistema mueve el historial en una sola transacción.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Las mascotas son de especies distintas o tienen citas cruzadas: no se permite.\item Los datos cambiaron desde la vista previa: se pide revisarla de nuevo.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Una sola ficha con todo el historial. \\ \hline
+\end{tabular}
+\end{table}
+\subsubsection{Agenda}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-10. Agendar una cita en el mostrador.}\label{tab:cu10}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & Existen profesional y servicios activos. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Selecciona o registra propietario y mascota.\item Elige servicios y profesional.\item Elige fecha y uno de los horarios disponibles.\item El sistema calcula duración y precio y guarda la cita.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El horario se ocupó mientras tanto: se informa y se pide otro.\item Horario fuera de 08:00 a 20:00: se aplica un recargo del 30 \%.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cita pendiente creada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-11. Agendar una cita en línea.}\label{tab:cu11}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Propietario \\ \hline
+\textbf{Precondición} & Tiene correo verificado, ficha vinculada y una mascota. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Elige la mascota y los servicios.\item Elige profesional y día.\item Elige un horario libre.\item El sistema registra la cita sin cobrar anticipo.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Ya tiene el máximo de citas abiertas: no se permite otra.\item La hora ya pasó u otro la tomó: se pide elegir de nuevo.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cita pendiente de confirmación por la clínica. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-12. Confirmar una cita.}\label{tab:cu12}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & La cita está pendiente y no ha pasado. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Localiza la cita en la agenda.\item Elige confirmar.\item El sistema registra quién y cuándo confirmó.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item La hora de inicio ya pasó: no se puede confirmar.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cita confirmada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-13. Reprogramar una cita.}\label{tab:cu13}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & La cita está pendiente o confirmada y sin atención. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre la cita y elige reprogramar.\item Selecciona nueva fecha, hora y profesional.\item Opcionalmente escribe el motivo.\item El sistema recalcula duración y precios.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El nuevo horario se cruza con otra cita o cirugía: se rechaza.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cita movida al nuevo horario. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-14. Cancelar una cita.}\label{tab:cu14}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador, Propietario \\ \hline
+\textbf{Precondición} & La cita está pendiente o confirmada. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre la cita.\item Elige cancelar y confirma.\item El sistema libera el horario.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El propietario intenta cancelar después de la hora de inicio: no se permite.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cita cancelada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-15. Registrar inasistencia.}\label{tab:cu15}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & Llegó la hora de inicio y no hay atención. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Localiza la cita.\item Elige no asistió.\item El sistema cambia el estado y libera la agenda.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Antes de la hora de inicio no está disponible.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cita marcada como inasistencia. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-16. Bloquear la agenda.}\label{tab:cu16}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador \\ \hline
+\textbf{Precondición} & El periodo es futuro. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre Bloqueos de agenda.\item Elige un profesional o toda la clínica.\item Indica inicio, fin y motivo.\item El sistema muestra las citas y cirugías afectadas y guarda el bloqueo.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El fin es anterior al inicio: se rechaza.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Periodo sin horarios disponibles. \\ \hline
+\end{tabular}
+\end{table}
+\subsubsection{Atención clínica}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-17. Registrar una atención.}\label{tab:cu17}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Veterinario \\ \hline
+\textbf{Precondición} & La cita está asignada al veterinario y ya se puede atender. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre sus citas pendientes de atención.\item Captura motivo, signos vitales y diagnóstico.\item Agrega vacunas aplicadas si corresponde.\item El sistema genera el folio y el expediente.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item La cita es de otro profesional: el acceso se niega.\item Aún no es la hora permitida: la atención no está disponible.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Atención abierta. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-18. Agregar una nota clínica.}\label{tab:cu18}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Veterinario \\ \hline
+\textbf{Precondición} & La atención está abierta. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre el expediente.\item Escribe la nota.\item El sistema la guarda con autor y versión.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Atención cerrada: no admite cambios.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Nota agregada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-19. Registrar una alergia.}\label{tab:cu19}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Veterinario \\ \hline
+\textbf{Precondición} & Existe una atención de la mascota. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Captura sustancia, reacción y severidad.\item El sistema la muestra como alerta en el expediente.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Si dejó de aplicar, se desactiva sin borrarla.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Alergia activa visible. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-20. Cerrar la atención.}\label{tab:cu20}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Veterinario \\ \hline
+\textbf{Precondición} & La atención está abierta. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Revisa el expediente.\item Elige cerrar.\item El sistema registra fecha y responsable.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Después del cierre no se admiten procedimientos nuevos.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Atención cerrada. \\ \hline
+\end{tabular}
+\end{table}
+\subsubsection{Quirófano y hospitalización}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-21. Programar una cirugía.}\label{tab:cu21}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Veterinario \\ \hline
+\textbf{Precondición} & La atención está abierta y tiene nota clínica. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Elige quirófano, cirujano, fecha y duración.\item Confirma el consentimiento firmado por el propietario.\item El sistema reserva el espacio y genera el folio.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Sin consentimiento no se programa.\item Quirófano u horario ocupados: se rechaza.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cirugía programada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-22. Completar o cancelar una cirugía.}\label{tab:cu22}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Veterinario \\ \hline
+\textbf{Precondición} & La cirugía está programada. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Al terminar, registra los insumos usados.\item El sistema los descuenta del inventario por lote.\item La cirugía queda completada.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Antes de la hora programada no se puede marcar como terminada.\item Si se cancela, se pide el motivo.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Cirugía cerrada con su historial. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-23. Hospitalizar y monitorear.}\label{tab:cu23}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Veterinario \\ \hline
+\textbf{Precondición} & La atención recomienda hospitalización y hay cama disponible. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Ingresa al paciente en un espacio.\item Registra monitoreos periódicos.\item Registra el alta.\item El espacio pasa a desinfección.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Monitoreo vencido: el sistema muestra una alerta.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Estancia registrada. \\ \hline
+\end{tabular}
+\end{table}
+\subsubsection{Inventario y compras}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-24. Registrar un producto.}\label{tab:cu24}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador \\ \hline
+\textbf{Precondición} & Existe la categoría. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Captura código, nombre, categoría, unidad, precio y mínimo.\item Indica si maneja lote y caducidad y si se publica en la tienda.\item El sistema valida que el código sea único.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Código repetido: se rechaza.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Producto en catálogo. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-25. Registrar una compra.}\label{tab:cu25}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador \\ \hline
+\textbf{Precondición} & Existen proveedor y productos activos. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Captura proveedor, fecha y líneas.\item Indica cantidad, costo, lote y caducidad.\item El sistema crea los lotes y los movimientos de entrada.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Fecha futura o caducidad vencida: se rechaza.\item Se supera el máximo de líneas por compra: se pide dividirla.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Existencias incrementadas. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-26. Registrar consumo interno.}\label{tab:cu26}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador \\ \hline
+\textbf{Precondición} & Hay existencias. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Elige producto y cantidad.\item Escribe el motivo.\item El sistema descuenta de los lotes más antiguos.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Existencia insuficiente: no se registra nada.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Salida registrada en el kardex. \\ \hline
+\end{tabular}
+\end{table}
+\subsubsection{Caja y ventas}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-27. Abrir caja.}\label{tab:cu27}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & El usuario no tiene otra caja abierta. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre Mi caja.\item Captura el fondo inicial.\item El sistema abre el turno.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Ya tiene caja abierta: se muestra la existente.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Turno abierto. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-28. Cobrar una venta.}\label{tab:cu28}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & Hay caja abierta. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Agrega productos o servicios y, si aplica, el cliente o la cita.\item El sistema calcula el total con los precios vigentes.\item Captura uno o varios pagos.\item Se descuenta el inventario y se genera el folio.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Sin existencias: la venta no se completa.\item Los pagos no cubren el total: se rechaza.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Venta registrada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-29. Registrar una devolución.}\label{tab:cu29}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & Hay caja abierta y la venta admite devolución. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre la venta y elige devolver.\item Indica cantidades y si el producto vuelve al inventario o es merma.\item Escribe el motivo y, si se requiere, un administrador autoriza con su contraseña.\item El sistema reembolsa y actualiza inventario y caja.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Venta en línea o ya devuelta por completo: no se admite.\item Efectivo insuficiente en caja: no se completa.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Devolución registrada. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-30. Cerrar caja.}\label{tab:cu30}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & Hay un turno abierto. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Cuenta el efectivo.\item Captura el monto contado y observaciones.\item El sistema calcula el esperado y la diferencia.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item La diferencia queda registrada; no se oculta ni se ajusta.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Turno cerrado. \\ \hline
+\end{tabular}
+\end{table}
+\subsubsection{Tienda y pedidos}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-31. Comprar en la tienda.}\label{tab:cu31}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Propietario, Mercado Pago \\ \hline
+\textbf{Precondición} & Cuenta verificada y productos publicados. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Busca y agrega productos al carrito.\item Confirma el pedido; el sistema reserva existencias.\item Paga en Mercado Pago.\item El sistema confirma el pago y genera la venta.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item La reserva vence sin pago: se libera el inventario.\item El cobro en línea no está disponible: el sistema lo informa.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Pedido pagado. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-32. Entregar un pedido.}\label{tab:cu32}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Recepcionista, Administrador \\ \hline
+\textbf{Precondición} & El pedido está pagado. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Prepara el pedido y lo marca listo para recoger.\item El cliente se presenta.\item El actor marca entregado.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El pago ya no está aprobado: no se entrega y se consulta al administrador.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Pedido entregado. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setstretch{1.15}
+\caption{CU-33. Reembolsar un pedido.}\label{tab:cu33}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Administrador, Mercado Pago \\ \hline
+\textbf{Precondición} & El pedido está pagado o listo para recoger. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre el pedido y elige reembolsar.\item El sistema solicita el reembolso a Mercado Pago.\item Se repone el inventario y se marca el pedido.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item El pago tiene contracargo o ya fue reembolsado: se revisa en el panel de Mercado Pago.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & Pedido reembolsado. \\ \hline
+\end{tabular}
+\end{table}

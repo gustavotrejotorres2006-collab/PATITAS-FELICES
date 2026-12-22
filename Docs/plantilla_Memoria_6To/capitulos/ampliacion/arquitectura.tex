@@ -1,0 +1,82 @@
+\section{Arquitectura del sistema}
+El sistema es una aplicación web monolítica organizada en capas (Figura~\ref{fig:capas}). Se eligió esta forma porque la clínica necesita una sola aplicación, fácil de publicar y de mantener en un alojamiento compartido.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[c/.style={draw, rounded corners, fill=blue!6, align=center, minimum width=12cm, minimum height=1.1cm, font=\small}]
+\node[c] (n) at (0,0) {\textbf{Navegador}: HTML generado con Blade, Tailwind CSS y Alpine.js};
+\node[c] (r) at (0,-1.8) {\textbf{Entrada}: rutas, \textit{middleware} de sesión, rol, CSRF, límites y cabeceras};
+\node[c] (co) at (0,-3.6) {\textbf{Controladores y Form Requests}: reciben y validan cada petición};
+\node[c] (s) at (0,-5.4) {\textbf{Servicios}: reglas de negocio, transacciones y bloqueos};
+\node[c] (m) at (0,-7.2) {\textbf{Modelos Eloquent}: relaciones y consultas};
+\node[c] (b) at (0,-9) {\textbf{MariaDB}};
+\node[draw, dashed, align=center, font=\small] (x) at (9,-5.4) {Google\\Mercado Pago\\Correo SMTP};
+\foreach \a/\b in {n/r,r/co,co/s,s/m,m/b} \draw[{Stealth}-{Stealth}] (\a) -- (\b);
+\draw[{Stealth}-{Stealth}] (s) -- (x);
+\end{tikzpicture}
+\caption{Arquitectura en capas del sistema.}\label{fig:capas}
+\end{figure}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{3.6cm}|p{11.2cm}|}
+\caption{Responsabilidad de cada capa.}\label{tab:capas}\\
+\hline
+\textbf{Capa} & \textbf{Responsabilidad} \\ \hline
+\endfirsthead
+\hline
+\textbf{Capa} & \textbf{Responsabilidad} \\ \hline
+\endhead
+Rutas y middleware & Deciden quién puede llegar a cada función. Los grupos de rutas exigen sesión y rol; el rol Propietario exige además correo verificado. \\ \hline
+Form Requests & Cada formulario declara sus reglas de validación y la autorización. Los campos que el servidor calcula, como el total de una venta, se declaran prohibidos. \\ \hline
+Controladores & Son delgados: toman los datos validados, llaman al servicio y devuelven la vista o la redirección. \\ \hline
+Servicios & Concentran las reglas. Las operaciones de agenda, caja, inventario y pedidos usan transacciones y bloqueo de filas para evitar dobles registros cuando dos personas actúan a la vez. \\ \hline
+Modelos & Representan las entidades, sus relaciones y los alcances de consulta. \\ \hline
+Vistas & Plantillas Blade con componentes reutilizables; escapan la salida para evitar inyección de código. \\ \hline
+Comandos y tareas & Comandos de consola para crear la cuenta principal, cargar el catálogo y datos de demostración y liberar reservas vencidas. \\ \hline
+\end{longtable}
+}
+\subsection{Recorrido de una petición}
+Cuando recepción guarda una cita, el navegador envía el formulario con su token CSRF. El \textit{middleware} comprueba la sesión, el rol y el límite de peticiones. El \textit{Form Request} valida los campos; el controlador llama al servicio de citas, que dentro de una transacción bloquea al profesional y a la mascota, comprueba la disponibilidad, calcula duración y precios y guarda la cita con su folio. Si cualquier comprobación falla, la transacción se revierte y el usuario ve el motivo.
+\subsection{Despliegue}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[b/.style={draw, fill=blue!6, align=center, font=\small, minimum width=3.4cm, minimum height=1.4cm}]
+\node[b] (d) at (0,0) {Equipo de\\desarrollo\\(Git)};
+\node[b] (g) at (5,0) {GitHub\\rama \texttt{main}};
+\node[b] (a) at (10,0) {GitHub Actions\\compila y prueba};
+\node[b] (dp) at (10,-3) {Rama \texttt{deploy}\\solo producción};
+\node[b] (h) at (5,-3) {Hostinger\\PHP y sitio web};
+\node[b] (db) at (0,-3) {MariaDB};
+\node[b] (u) at (5,-6) {Navegadores\\por HTTPS};
+\draw[-{Stealth}] (d) -- node[above, font=\scriptsize] {push} (g);
+\draw[-{Stealth}] (g) -- (a);
+\draw[-{Stealth}] (a) -- node[right, font=\scriptsize] {si las pruebas pasan} (dp);
+\draw[-{Stealth}] (dp) -- node[above, font=\scriptsize] {despliegue} (h);
+\draw[{Stealth}-{Stealth}] (h) -- (db);
+\draw[{Stealth}-{Stealth}] (h) -- (u);
+\end{tikzpicture}}
+\caption{Diagrama de despliegue.}\label{fig:despliegue}
+\end{figure}
+\section{Diseño de seguridad}
+La seguridad se diseñó por capas, de modo que una falla en una medida no deje el sistema sin protección.
+{\small\setstretch{1.15}
+\begin{longtable}{|p{2.8cm}|p{8cm}|p{3.8cm}|}
+\caption{Medidas de seguridad.}\label{tab:seguridad}\\
+\hline
+\textbf{Área} & \textbf{Medida aplicada} & \textbf{Riesgo que reduce} \\ \hline
+\endfirsthead
+\hline
+\textbf{Área} & \textbf{Medida aplicada} & \textbf{Riesgo que reduce} \\ \hline
+\endhead
+Autenticación & Contraseñas con hash bcrypt; sesión regenerada al entrar; cookies cifradas, solo por HTTPS e inaccesibles para JavaScript. & Suplantación y robo de sesión \\ \hline
+Autorización & Middleware de rol en cada grupo de rutas y comprobación de pertenencia de cada registro del propietario y del veterinario. & Acceso a datos ajenos (IDOR) \\ \hline
+Entradas & Form Requests con tipos, longitudes y listas de valores permitidos. & Datos maliciosos o incoherentes \\ \hline
+Base de datos & Consultas parametrizadas mediante Eloquent; claves foráneas y restricciones únicas. & Inyección SQL \\ \hline
+Salida & Escape automático de Blade y política de contenido con nonce. & Secuencias de comandos entre sitios (XSS) \\ \hline
+Formularios & Token CSRF en toda operación de escritura. & Peticiones falsificadas entre sitios \\ \hline
+Abuso & Límites por minuto, hora y día en acceso, registro, recuperación, pagos y escritura. & Fuerza bruta y envío masivo \\ \hline
+Cabeceras & CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy. & Incrustación y ataques del navegador \\ \hline
+Pagos & Verificación de la firma de los webhooks, claves de idempotencia y consulta del estado real en Mercado Pago. & Confirmaciones falsas y cobros repetidos \\ \hline
+Auditoría & Bitácora con usuario, acción, datos anteriores y nuevos, dirección IP y navegador. & Acciones sin responsable \\ \hline
+Secretos & Las claves viven en el archivo de entorno del servidor, fuera del repositorio. & Exposición de credenciales \\ \hline
+\end{longtable}
+}

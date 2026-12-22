@@ -1,0 +1,115 @@
+\section{Análisis de requisitos}
+Los requisitos se obtuvieron del comportamiento implementado en el sistema y se agrupan por módulo. Cada requisito funcional tiene un identificador que se usa en los casos de uso y en el plan de pruebas.
+\subsection{Actores}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{3.2cm}|p{4.2cm}|p{7.2cm}|}
+\caption{Actores del sistema.}\label{tab:actores}\\
+\hline
+\textbf{Actor} & \textbf{Descripción} & \textbf{Responsabilidades} \\ \hline
+\endfirsthead
+\hline
+\textbf{Actor} & \textbf{Descripción} & \textbf{Responsabilidades} \\ \hline
+\endhead
+Visitante & Persona sin sesión. & Consulta el sitio público, el aviso de privacidad y los términos; entra o se registra. \\ \hline
+Propietario & Cliente de la clínica con cuenta verificada. & Consulta sus mascotas, agenda citas y compra en la tienda. \\ \hline
+Recepcionista & Personal de mostrador. & Administra propietarios, mascotas, agenda, caja, ventas y pedidos. \\ \hline
+Veterinario & Profesional clínico. & Atiende sus citas, lleva expedientes, cirugías y hospitalización. \\ \hline
+Administrador & Responsable de la operación. & Administra catálogos, inventario, compras, personal, vinculaciones y autorizaciones. \\ \hline
+Superadministrador & Cuenta principal del portal. & Además de lo anterior, gestiona las cuentas de los administradores. \\ \hline
+Mercado Pago & Sistema externo. & Procesa los pagos en línea y notifica su resultado. \\ \hline
+Google & Sistema externo. & Autentica a los propietarios mediante OAuth 2.0. \\ \hline
+\end{longtable}
+}
+\subsection{Requisitos funcionales}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{1.5cm}|p{3cm}|p{10.2cm}|}
+\caption{Requisitos funcionales.}\label{tab:rf}\\
+\hline
+\textbf{Id} & \textbf{Módulo} & \textbf{Requisito: el sistema debe...} \\ \hline
+\endfirsthead
+\hline
+\textbf{Id} & \textbf{Módulo} & \textbf{Requisito: el sistema debe...} \\ \hline
+\endhead
+RF-01 & Cuentas y acceso & Permitir que el personal inicie y cierre sesión con correo y contraseña. \\ \hline
+RF-02 & Cuentas y acceso & Permitir que los propietarios entren con su cuenta de Google. \\ \hline
+RF-03 & Cuentas y acceso & Ofrecer el registro de propietarios con correo y verificación del mismo (requiere el buzón de correo configurado). \\ \hline
+RF-04 & Cuentas y acceso & Permitir la recuperación y el restablecimiento de la contraseña mediante un enlace temporal. \\ \hline
+RF-05 & Cuentas y acceso & Administrar las cuentas del personal y asignarles un rol. \\ \hline
+RF-06 & Cuentas y acceso & Activar y desactivar cuentas sin borrar su historial. \\ \hline
+RF-07 & Propietarios y mascotas & Registrar, consultar y editar propietarios con un código generado por el sistema. \\ \hline
+RF-08 & Propietarios y mascotas & Advertir posibles duplicados por teléfono o correo antes de crear una ficha. \\ \hline
+RF-09 & Propietarios y mascotas & Registrar mascotas con especie, raza, sexo, fecha de nacimiento y propietarios asociados. \\ \hline
+RF-10 & Propietarios y mascotas & Validar en clínica las mascotas que el propietario registra desde el portal. \\ \hline
+RF-11 & Propietarios y mascotas & Fusionar fichas duplicadas de propietarios y de mascotas conservando el historial. \\ \hline
+RF-12 & Propietarios y mascotas & Vincular una cuenta del portal con su ficha mediante verificación y permitir revertirla. \\ \hline
+RF-13 & Agenda & Consultar los horarios disponibles según profesional, servicios y fecha. \\ \hline
+RF-14 & Agenda & Agendar, confirmar, reprogramar y cancelar citas. \\ \hline
+RF-15 & Agenda & Registrar la inasistencia a partir de la hora de la cita. \\ \hline
+RF-16 & Agenda & Impedir traslapes de profesional y de mascota. \\ \hline
+RF-17 & Agenda & Aplicar un recargo del 30 \% a las citas fuera del horario de 08:00 a 20:00. \\ \hline
+RF-18 & Agenda & Administrar bloqueos de agenda de un profesional o de toda la clínica. \\ \hline
+RF-19 & Agenda & Permitir al propietario agendar en línea sin anticipo, con un máximo configurable de citas abiertas (3 por omisión). \\ \hline
+RF-20 & Atención clínica & Registrar la atención de una cita con motivo, diagnóstico y signos vitales. \\ \hline
+RF-21 & Atención clínica & Agregar notas clínicas con versiones, sin sobrescribir las anteriores. \\ \hline
+RF-22 & Atención clínica & Registrar y desactivar alergias de la mascota. \\ \hline
+RF-23 & Atención clínica & Registrar vacunas y desparasitaciones con su próxima fecha. \\ \hline
+RF-24 & Atención clínica & Cerrar la atención para impedir cambios posteriores. \\ \hline
+RF-25 & Atención clínica & Consultar los expedientes propios del profesional con filtros. \\ \hline
+RF-26 & Quirófano y hospitalización & Programar, reprogramar, completar y cancelar cirugías con consentimiento del propietario. \\ \hline
+RF-27 & Quirófano y hospitalización & Administrar los espacios clínicos y registrar su desinfección. \\ \hline
+RF-28 & Quirófano y hospitalización & Ingresar y dar de alta pacientes hospitalizados. \\ \hline
+RF-29 & Quirófano y hospitalización & Registrar monitoreos con signos, tratamiento y nota de progreso. \\ \hline
+RF-30 & Quirófano y hospitalización & Avisar de monitoreos vencidos. \\ \hline
+RF-31 & Catálogos & Administrar profesionales, especialidades y horarios semanales. \\ \hline
+RF-32 & Catálogos & Administrar servicios y sus categorías en dos niveles. \\ \hline
+RF-33 & Catálogos & Administrar los intervalos de refuerzo de las vacunas. \\ \hline
+RF-34 & Catálogos & Editar los datos de contacto de la clínica que se muestran en el sitio. \\ \hline
+RF-35 & Inventario y compras & Administrar productos, categorías, marcas y proveedores. \\ \hline
+RF-36 & Inventario y compras & Registrar entradas por compra con lote, costo y caducidad. \\ \hline
+RF-37 & Inventario y compras & Registrar consumos internos descontando primero el lote más antiguo. \\ \hline
+RF-38 & Inventario y compras & Consultar el kardex de cada producto y el reporte oficial de existencias. \\ \hline
+RF-39 & Inventario y compras & Alertar existencias bajo el mínimo y lotes por caducar. \\ \hline
+RF-40 & Caja y ventas & Abrir y cerrar el turno de caja calculando la diferencia del arqueo. \\ \hline
+RF-41 & Caja y ventas & Registrar entradas y salidas de efectivo con concepto. \\ \hline
+RF-42 & Caja y ventas & Cobrar ventas de productos y servicios con uno o varios métodos de pago. \\ \hline
+RF-43 & Caja y ventas & Generar folios consecutivos para los documentos. \\ \hline
+RF-44 & Caja y ventas & Registrar devoluciones totales o parciales, con autorización de un administrador cuando corresponde. \\ \hline
+RF-45 & Caja y ventas & Consultar reportes de ventas por periodo y exportarlos a CSV. \\ \hline
+RF-46 & Tienda y pedidos & Mostrar el catálogo publicado con búsqueda y filtros. \\ \hline
+RF-47 & Tienda y pedidos & Administrar el carrito del propietario. \\ \hline
+RF-48 & Tienda y pedidos & Reservar existencias al crear un pedido y liberarlas si vence el plazo de pago. \\ \hline
+RF-49 & Tienda y pedidos & Cobrar en línea con Mercado Pago y confirmar el pago mediante webhooks. \\ \hline
+RF-50 & Tienda y pedidos & Preparar, entregar, cancelar y reembolsar pedidos. \\ \hline
+RF-51 & Tienda y pedidos & Permitir al personal ver la tienda como la ve el cliente. \\ \hline
+\end{longtable}
+}
+\subsection{Requisitos no funcionales}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{1.6cm}|p{3cm}|p{10.1cm}|}
+\caption{Requisitos no funcionales.}\label{tab:rnf}\\
+\hline
+\textbf{Id} & \textbf{Categoría} & \textbf{Requisito} \\ \hline
+\endfirsthead
+\hline
+\textbf{Id} & \textbf{Categoría} & \textbf{Requisito} \\ \hline
+\endhead
+RNF-01 & Seguridad & Las contraseñas se guardan como hash bcrypt de 12 rondas. \\ \hline
+RNF-02 & Seguridad & Cada ruta protegida comprueba la sesión y el rol en el servidor. \\ \hline
+RNF-03 & Seguridad & Los formularios usan protección CSRF y validación en el servidor. \\ \hline
+RNF-04 & Seguridad & Las respuestas incluyen política de contenido (CSP), HSTS y otras cabeceras de protección. \\ \hline
+RNF-05 & Seguridad & Las operaciones de autenticación, pago y escritura tienen límite de intentos. \\ \hline
+RNF-06 & Seguridad & Los datos de tarjeta no pasan por el servidor de la clínica. \\ \hline
+RNF-07 & Integridad & Las operaciones de dinero, inventario y agenda se ejecutan en transacciones con bloqueo de filas. \\ \hline
+RNF-08 & Integridad & Los importes se calculan en el servidor; los precios enviados por el navegador se rechazan. \\ \hline
+RNF-09 & Integridad & Los registros con historial se desactivan en lugar de borrarse. \\ \hline
+RNF-10 & Trazabilidad & Las acciones sensibles quedan en una bitácora con usuario, fecha y dirección IP. \\ \hline
+RNF-11 & Usabilidad & La interfaz se adapta a computadora, tableta y teléfono. \\ \hline
+RNF-12 & Usabilidad & La interfaz y los mensajes están en español. \\ \hline
+RNF-13 & Usabilidad & Existe modo claro y oscuro y se respeta la preferencia de movimiento reducido. \\ \hline
+RNF-14 & Mantenibilidad & El código se organiza en controladores, peticiones de formulario, servicios y modelos. \\ \hline
+RNF-15 & Mantenibilidad & El esquema de la base se define con migraciones versionadas. \\ \hline
+RNF-16 & Portabilidad & El sistema funciona con MariaDB en producción y SQLite en desarrollo y pruebas. \\ \hline
+RNF-17 & Disponibilidad & Solo se publica una versión si todas las pruebas automatizadas pasan. \\ \hline
+RNF-18 & Privacidad & El sitio publica aviso de privacidad y términos y condiciones. \\ \hline
+\end{longtable}
+}

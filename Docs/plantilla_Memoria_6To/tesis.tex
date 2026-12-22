@@ -34,8 +34,10 @@
 \usepackage{xurl} % permite cortar las URL largas
 \setlength{\emergencystretch}{3em}
 \usepackage{tikz}
-\usetikzlibrary{babel,positioning,shapes.geometric,shapes.multipart,arrows.meta}
+\usetikzlibrary{babel,positioning,shapes.geometric,shapes.multipart,arrows.meta,backgrounds}
 \usepackage{array}
+\usepackage{longtable}
+\usepackage{seqsplit}
 
 \usepackage{textcomp}
 
@@ -190,8 +192,6 @@ TEXCOCO, EDO. MÉX. \hspace{3cm} DICIEMBRE 2026 \\
 \captionsetup[figure]{list=yes}
 \include{capitulos/capitulo1}
 \include{capitulos/capitulo2}
-% Excluye temporalmente del Índice de figuras las imágenes de la plantilla base en capítulos 3 a 5
-\captionsetup[figure]{list=no}
 \include{capitulos/capitulo3}
 \include{capitulos/capitulo4}
 \include{capitulos/capitulo5}

@@ -1,0 +1,215 @@
+\section{Anexo V. Rutas de la aplicación}
+Se listan las 180 rutas propias de la aplicación. El portal del personal exige sesión y rol; el del propietario, además, correo verificado.
+{\small\setstretch{1.15}
+\begin{longtable}{|p{1.6cm}|p{6.8cm}|p{6.2cm}|}
+\caption{Rutas: sitio público y cuentas.}\label{tab:rutas0}\\
+\hline
+\textbf{Método} & \textbf{Dirección} & \textbf{Nombre} \\ \hline
+\endfirsthead
+\hline
+\textbf{Método} & \textbf{Dirección} & \textbf{Nombre} \\ \hline
+\endhead
+GET & \texttt{\seqsplit{/}} & \texttt{\seqsplit{home}} \\ \hline
+GET & \texttt{\seqsplit{/auth/google}} & \texttt{\seqsplit{auth.google.redirect}} \\ \hline
+GET & \texttt{\seqsplit{/auth/google/callback}} & \texttt{\seqsplit{auth.google.callback}} \\ \hline
+GET & \texttt{\seqsplit{/aviso-de-privacidad}} & \texttt{\seqsplit{legal.privacidad}} \\ \hline
+GET & \texttt{\seqsplit{/correo/verificar}} & \texttt{\seqsplit{verification.notice}} \\ \hline
+POST & \texttt{\seqsplit{/correo/verificar/reenviar}} & \texttt{\seqsplit{verification.send}} \\ \hline
+GET & \texttt{\seqsplit{/correo/verificar/\{id\}/\{hash\}}} & \texttt{\seqsplit{verification.verify}} \\ \hline
+GET & \texttt{\seqsplit{/login}} & \texttt{\seqsplit{login}} \\ \hline
+POST & \texttt{\seqsplit{/login}} & \texttt{\seqsplit{login.store}} \\ \hline
+POST & \texttt{\seqsplit{/logout}} & \texttt{\seqsplit{logout}} \\ \hline
+GET & \texttt{\seqsplit{/productos}} & \texttt{\seqsplit{productos}} \\ \hline
+GET & \texttt{\seqsplit{/recuperar-contrasena}} & \texttt{\seqsplit{password.request}} \\ \hline
+POST & \texttt{\seqsplit{/recuperar-contrasena}} & \texttt{\seqsplit{password.email}} \\ \hline
+GET & \texttt{\seqsplit{/registro}} & \texttt{\seqsplit{registro}} \\ \hline
+POST & \texttt{\seqsplit{/registro}} & \texttt{\seqsplit{registro.store}} \\ \hline
+POST & \texttt{\seqsplit{/restablecer-contrasena}} & \texttt{\seqsplit{password.update}} \\ \hline
+GET & \texttt{\seqsplit{/restablecer-contrasena/\{token\}}} & \texttt{\seqsplit{password.reset}} \\ \hline
+GET & \texttt{\seqsplit{/terminos-y-condiciones}} & \texttt{\seqsplit{legal.terminos}} \\ \hline
+POST & \texttt{\seqsplit{/webhooks/mercado-pago}} & \texttt{\seqsplit{webhooks.mercado-pago}} \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{1.6cm}|p{6.8cm}|p{6.2cm}|}
+\caption{Rutas: portal del propietario.}\label{tab:rutas1}\\
+\hline
+\textbf{Método} & \textbf{Dirección} & \textbf{Nombre} \\ \hline
+\endfirsthead
+\hline
+\textbf{Método} & \textbf{Dirección} & \textbf{Nombre} \\ \hline
+\endhead
+GET & \texttt{\seqsplit{/mi-cuenta}} & \texttt{\seqsplit{cliente.inicio}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/alta}} & \texttt{\seqsplit{cliente.alta.create}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/alta}} & \texttt{\seqsplit{cliente.alta.store}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/carrito}} & \texttt{\seqsplit{cliente.carrito.index}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/carrito}} & \texttt{\seqsplit{cliente.carrito.store}} \\ \hline
+PUT & \texttt{\seqsplit{/mi-cuenta/carrito/\{producto\}}} & \texttt{\seqsplit{cliente.carrito.update}} \\ \hline
+DELETE & \texttt{\seqsplit{/mi-cuenta/carrito/\{producto\}}} & \texttt{\seqsplit{cliente.carrito.destroy}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/citas}} & \texttt{\seqsplit{cliente.citas.index}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/citas}} & \texttt{\seqsplit{cliente.citas.store}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/citas/create}} & \texttt{\seqsplit{cliente.citas.create}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/citas/horarios}} & \texttt{\seqsplit{cliente.citas.horarios}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/citas/\{cita\}}} & \texttt{\seqsplit{cliente.citas.show}} \\ \hline
+PATCH & \texttt{\seqsplit{/mi-cuenta/citas/\{cita\}/cancelar}} & \texttt{\seqsplit{cliente.citas.cancelar}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/mascotas}} & \texttt{\seqsplit{cliente.mascotas.index}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/mascotas}} & \texttt{\seqsplit{cliente.mascotas.store}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/mascotas/create}} & \texttt{\seqsplit{cliente.mascotas.create}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/mascotas/\{mascota\}}} & \texttt{\seqsplit{cliente.mascotas.show}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/pagos/retorno}} & \texttt{\seqsplit{cliente.pagos.retorno}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/pedidos}} & \texttt{\seqsplit{cliente.pedidos.index}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/pedidos}} & \texttt{\seqsplit{cliente.pedidos.store}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/pedidos/\{pedido\}}} & \texttt{\seqsplit{cliente.pedidos.show}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/pedidos/\{pedido\}/pagar}} & \texttt{\seqsplit{cliente.pedidos.pagar}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/tienda}} & \texttt{\seqsplit{cliente.tienda.index}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/tienda/\{producto\}}} & \texttt{\seqsplit{cliente.tienda.show}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/vinculacion}} & \texttt{\seqsplit{cliente.vinculacion.solicitar}} \\ \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{1.6cm}|p{6.8cm}|p{6.2cm}|}
+\caption{Rutas: portal del personal.}\label{tab:rutas2}\\
+\hline
+\textbf{Método} & \textbf{Dirección} & \textbf{Nombre} \\ \hline
+\endfirsthead
+\hline
+\textbf{Método} & \textbf{Dirección} & \textbf{Nombre} \\ \hline
+\endhead
+GET & \texttt{\seqsplit{/portal}} & \texttt{\seqsplit{portal.dashboard}} \\ \hline
+GET & \texttt{\seqsplit{/portal/atenciones}} & \texttt{\seqsplit{portal.atenciones.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/atenciones/\{cita\}}} & \texttt{\seqsplit{portal.atenciones.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/atenciones/\{cita\}/create}} & \texttt{\seqsplit{portal.atenciones.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/bloqueos-agenda}} & \texttt{\seqsplit{portal.bloqueos-agenda.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/bloqueos-agenda}} & \texttt{\seqsplit{portal.bloqueos-agenda.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/bloqueos-agenda/create}} & \texttt{\seqsplit{portal.bloqueos-agenda.create}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/bloqueos-agenda/\{bloqueo\}}} & \texttt{\seqsplit{portal.bloqueos-agenda.update}} \\ \hline
+DELETE & \texttt{\seqsplit{/portal/bloqueos-agenda/\{bloqueo\}}} & \texttt{\seqsplit{portal.bloqueos-agenda.destroy}} \\ \hline
+GET & \texttt{\seqsplit{/portal/bloqueos-agenda/\{bloqueo\}/edit}} & \texttt{\seqsplit{portal.bloqueos-agenda.edit}} \\ \hline
+GET & \texttt{\seqsplit{/portal/caja}} & \texttt{\seqsplit{portal.caja.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/caja/abrir}} & \texttt{\seqsplit{portal.caja.abrir}} \\ \hline
+POST & \texttt{\seqsplit{/portal/caja/\{caja\}/cerrar}} & \texttt{\seqsplit{portal.caja.cerrar}} \\ \hline
+GET & \texttt{\seqsplit{/portal/caja/\{caja\}/cierre}} & \texttt{\seqsplit{portal.caja.cierre}} \\ \hline
+POST & \texttt{\seqsplit{/portal/caja/\{caja\}/movimientos}} & \texttt{\seqsplit{portal.caja.movimientos.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/cajas}} & \texttt{\seqsplit{portal.cajas.index}} \\ \hline
+GET & \texttt{\seqsplit{/portal/cajas/\{caja\}}} & \texttt{\seqsplit{portal.cajas.show}} \\ \hline
+GET & \texttt{\seqsplit{/portal/categorias-servicio}} & \texttt{\seqsplit{portal.categorias-servicio.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/categorias-servicio}} & \texttt{\seqsplit{portal.categorias-servicio.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/categorias-servicio/create}} & \texttt{\seqsplit{portal.categorias-servicio.create}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/categorias-servicio/\{categoria\}}} & \texttt{\seqsplit{portal.categorias-servicio.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/categorias-servicio/\{categoria\}/edit}} & \texttt{\seqsplit{portal.categorias-servicio.edit}} \\ \hline
+POST & \texttt{\seqsplit{/portal/cirugias}} & \texttt{\seqsplit{portal.cirugias.store}} \\ \hline
+POST & \texttt{\seqsplit{/portal/cirugias/\{cirugia\}/cancelar}} & \texttt{\seqsplit{portal.cirugias.cancelar}} \\ \hline
+POST & \texttt{\seqsplit{/portal/cirugias/\{cirugia\}/completar}} & \texttt{\seqsplit{portal.cirugias.completar}} \\ \hline
+GET & \texttt{\seqsplit{/portal/cirugias/\{cirugia\}/reprogramar}} & \texttt{\seqsplit{portal.cirugias.reprogramar}} \\ \hline
+POST & \texttt{\seqsplit{/portal/cirugias/\{cirugia\}/reprogramar}} & \texttt{\seqsplit{portal.cirugias.reprogramar.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/citas}} & \texttt{\seqsplit{portal.citas.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/citas}} & \texttt{\seqsplit{portal.citas.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/citas/create}} & \texttt{\seqsplit{portal.citas.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/citas/horarios-disponibles}} & \texttt{\seqsplit{portal.citas.horarios-disponibles}} \\ \hline
+GET & \texttt{\seqsplit{/portal/citas/propietarios/buscar}} & \texttt{\seqsplit{portal.citas.propietarios.buscar}} \\ \hline
+GET & \texttt{\seqsplit{/portal/citas/propietarios/\{propietario\}/mascotas}} & \texttt{\seqsplit{portal.citas.propietarios.mascotas}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/citas/\{cita\}/cancelar}} & \texttt{\seqsplit{portal.citas.cancelar}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/citas/\{cita\}/confirmar}} & \texttt{\seqsplit{portal.citas.confirmar}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/citas/\{cita\}/no-asistio}} & \texttt{\seqsplit{portal.citas.no-asistio}} \\ \hline
+GET & \texttt{\seqsplit{/portal/citas/\{cita\}/reprogramar}} & \texttt{\seqsplit{portal.citas.reprogramar}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/citas/\{cita\}/reprogramar}} & \texttt{\seqsplit{portal.citas.reprogramar.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/configuracion}} & \texttt{\seqsplit{portal.configuracion.edit}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/configuracion}} & \texttt{\seqsplit{portal.configuracion.update}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/cuentas-cliente/\{cuenta\}/estado}} & \texttt{\seqsplit{portal.cuentas-cliente.estado}} \\ \hline
+POST & \texttt{\seqsplit{/portal/espacios-clinicos}} & \texttt{\seqsplit{portal.espacios.store}} \\ \hline
+POST & \texttt{\seqsplit{/portal/espacios-clinicos/\{espacio\}/desinfectar}} & \texttt{\seqsplit{portal.espacios.desinfectar}} \\ \hline
+GET & \texttt{\seqsplit{/portal/especialidades}} & \texttt{\seqsplit{portal.especialidades.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/especialidades}} & \texttt{\seqsplit{portal.especialidades.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/especialidades/create}} & \texttt{\seqsplit{portal.especialidades.create}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/especialidades/\{especialidad\}}} & \texttt{\seqsplit{portal.especialidades.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/especialidades/\{especialidad\}/edit}} & \texttt{\seqsplit{portal.especialidades.edit}} \\ \hline
+GET & \texttt{\seqsplit{/portal/expedientes}} & \texttt{\seqsplit{portal.atenciones.expedientes}} \\ \hline
+GET & \texttt{\seqsplit{/portal/expedientes/\{atencion\}}} & \texttt{\seqsplit{portal.atenciones.show}} \\ \hline
+POST & \texttt{\seqsplit{/portal/expedientes/\{atencion\}/alergias}} & \texttt{\seqsplit{portal.atenciones.alergias.store}} \\ \hline
+POST & \texttt{\seqsplit{/portal/expedientes/\{atencion\}/alergias/\{alergia\}/desactivar}} & \texttt{\seqsplit{portal.atenciones.alergias.desactivar}} \\ \hline
+POST & \texttt{\seqsplit{/portal/expedientes/\{atencion\}/cerrar}} & \texttt{\seqsplit{portal.atenciones.cerrar}} \\ \hline
+POST & \texttt{\seqsplit{/portal/expedientes/\{atencion\}/notas}} & \texttt{\seqsplit{portal.atenciones.notas.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/hospitalizaciones}} & \texttt{\seqsplit{portal.hospitalizaciones.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/hospitalizaciones}} & \texttt{\seqsplit{portal.hospitalizaciones.store}} \\ \hline
+POST & \texttt{\seqsplit{/portal/hospitalizaciones/\{hospitalizacion\}/alta}} & \texttt{\seqsplit{portal.hospitalizaciones.alta}} \\ \hline
+POST & \texttt{\seqsplit{/portal/hospitalizaciones/\{hospitalizacion\}/monitoreos}} & \texttt{\seqsplit{portal.hospitalizaciones.monitoreos.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario}} & \texttt{\seqsplit{portal.inventario.index}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/compras}} & \texttt{\seqsplit{portal.inventario.compras.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/inventario/compras}} & \texttt{\seqsplit{portal.inventario.compras.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/compras/create}} & \texttt{\seqsplit{portal.inventario.compras.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/compras/\{compra\}}} & \texttt{\seqsplit{portal.inventario.compras.show}} \\ \hline
+POST & \texttt{\seqsplit{/portal/inventario/consumos}} & \texttt{\seqsplit{portal.inventario.consumos.store}} \\ \hline
+POST & \texttt{\seqsplit{/portal/inventario/productos}} & \texttt{\seqsplit{portal.inventario.productos.store}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/inventario/productos/\{producto\}}} & \texttt{\seqsplit{portal.inventario.productos.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/productos/\{producto\}/edit}} & \texttt{\seqsplit{portal.inventario.productos.edit}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/inventario/productos/\{producto\}/estado}} & \texttt{\seqsplit{portal.inventario.productos.estado}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/productos/\{producto\}/kardex}} & \texttt{\seqsplit{portal.inventario.productos.kardex}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/proveedores}} & \texttt{\seqsplit{portal.inventario.proveedores.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/inventario/proveedores}} & \texttt{\seqsplit{portal.inventario.proveedores.store}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/inventario/proveedores/\{proveedor\}}} & \texttt{\seqsplit{portal.inventario.proveedores.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/proveedores/\{proveedor\}/edit}} & \texttt{\seqsplit{portal.inventario.proveedores.edit}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/inventario/proveedores/\{proveedor\}/estado}} & \texttt{\seqsplit{portal.inventario.proveedores.estado}} \\ \hline
+GET & \texttt{\seqsplit{/portal/inventario/reportes}} & \texttt{\seqsplit{portal.inventario.reportes}} \\ \hline
+GET & \texttt{\seqsplit{/portal/mascotas}} & \texttt{\seqsplit{portal.mascotas.index}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/mascotas/\{mascota\}}} & \texttt{\seqsplit{portal.mascotas.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/mascotas/\{mascota\}}} & \texttt{\seqsplit{portal.mascotas.show}} \\ \hline
+GET & \texttt{\seqsplit{/portal/mascotas/\{mascota\}/edit}} & \texttt{\seqsplit{portal.mascotas.edit}} \\ \hline
+GET & \texttt{\seqsplit{/portal/mascotas/\{mascota\}/fusion}} & \texttt{\seqsplit{portal.mascotas.fusion.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/mascotas/\{mascota\}/fusion/\{duplicado\}}} & \texttt{\seqsplit{portal.mascotas.fusion.preview}} \\ \hline
+POST & \texttt{\seqsplit{/portal/mascotas/\{mascota\}/fusion/\{duplicado\}}} & \texttt{\seqsplit{portal.mascotas.fusion.store}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/mascotas/\{mascota\}/validar}} & \texttt{\seqsplit{portal.mascotas.validar}} \\ \hline
+GET & \texttt{\seqsplit{/portal/pedidos}} & \texttt{\seqsplit{portal.pedidos.index}} \\ \hline
+GET & \texttt{\seqsplit{/portal/pedidos/\{pedido\}}} & \texttt{\seqsplit{portal.pedidos.show}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/pedidos/\{pedido\}/cancelar}} & \texttt{\seqsplit{portal.pedidos.cancelar}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/pedidos/\{pedido\}/entregar}} & \texttt{\seqsplit{portal.pedidos.entregar}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/pedidos/\{pedido\}/listo}} & \texttt{\seqsplit{portal.pedidos.listo}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/pedidos/\{pedido\}/reembolsar}} & \texttt{\seqsplit{portal.pedidos.reembolsar}} \\ \hline
+GET & \texttt{\seqsplit{/portal/profesionales}} & \texttt{\seqsplit{portal.profesionales.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/profesionales}} & \texttt{\seqsplit{portal.profesionales.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/profesionales/create}} & \texttt{\seqsplit{portal.profesionales.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/profesionales/\{profesional\}}} & \texttt{\seqsplit{portal.profesionales.show}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/profesionales/\{profesional\}}} & \texttt{\seqsplit{portal.profesionales.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/profesionales/\{profesional\}/edit}} & \texttt{\seqsplit{portal.profesionales.edit}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios}} & \texttt{\seqsplit{portal.propietarios.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/propietarios}} & \texttt{\seqsplit{portal.propietarios.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios/create}} & \texttt{\seqsplit{portal.propietarios.create}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/propietarios/\{propietario\}}} & \texttt{\seqsplit{portal.propietarios.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios/\{propietario\}}} & \texttt{\seqsplit{portal.propietarios.show}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/edit}} & \texttt{\seqsplit{portal.propietarios.edit}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/fusion}} & \texttt{\seqsplit{portal.propietarios.fusion.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/fusion/\{duplicado\}}} & \texttt{\seqsplit{portal.propietarios.fusion.preview}} \\ \hline
+POST & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/fusion/\{duplicado\}}} & \texttt{\seqsplit{portal.propietarios.fusion.store}} \\ \hline
+POST & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/mascotas}} & \texttt{\seqsplit{portal.propietarios.mascotas.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/mascotas/create}} & \texttt{\seqsplit{portal.propietarios.mascotas.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/vinculacion}} & \texttt{\seqsplit{portal.propietarios.vinculacion.create}} \\ \hline
+POST & \texttt{\seqsplit{/portal/propietarios/\{propietario\}/vinculaciones}} & \texttt{\seqsplit{portal.propietarios.vinculaciones.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/servicios}} & \texttt{\seqsplit{portal.servicios.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/servicios}} & \texttt{\seqsplit{portal.servicios.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/servicios/create}} & \texttt{\seqsplit{portal.servicios.create}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/servicios/\{servicio\}}} & \texttt{\seqsplit{portal.servicios.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/servicios/\{servicio\}/edit}} & \texttt{\seqsplit{portal.servicios.edit}} \\ \hline
+GET & \texttt{\seqsplit{/portal/tienda}} & \texttt{\seqsplit{portal.tienda.index}} \\ \hline
+GET & \texttt{\seqsplit{/portal/tienda/\{producto\}}} & \texttt{\seqsplit{portal.tienda.show}} \\ \hline
+GET & \texttt{\seqsplit{/portal/usuarios}} & \texttt{\seqsplit{portal.usuarios.index}} \\ \hline
+POST & \texttt{\seqsplit{/portal/usuarios}} & \texttt{\seqsplit{portal.usuarios.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/usuarios/create}} & \texttt{\seqsplit{portal.usuarios.create}} \\ \hline
+PUT & \texttt{\seqsplit{/portal/usuarios/\{usuario\}}} & \texttt{\seqsplit{portal.usuarios.update}} \\ \hline
+GET & \texttt{\seqsplit{/portal/usuarios/\{usuario\}/edit}} & \texttt{\seqsplit{portal.usuarios.edit}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/usuarios/\{usuario\}/estado}} & \texttt{\seqsplit{portal.usuarios.estado}} \\ \hline
+GET & \texttt{\seqsplit{/portal/vacunas}} & \texttt{\seqsplit{portal.vacunas.index}} \\ \hline
+PATCH & \texttt{\seqsplit{/portal/vacunas/\{vacuna\}}} & \texttt{\seqsplit{portal.vacunas.update}} \\ \hline
+POST & \texttt{\seqsplit{/portal/ventas}} & \texttt{\seqsplit{portal.ventas.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/ventas}} & \texttt{\seqsplit{portal.ventas.index}} \\ \hline
+GET & \texttt{\seqsplit{/portal/ventas/create}} & \texttt{\seqsplit{portal.ventas.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/ventas/propietarios/\{propietario\}/referencias}} & \texttt{\seqsplit{portal.ventas.propietarios.referencias}} \\ \hline
+GET & \texttt{\seqsplit{/portal/ventas/reportes}} & \texttt{\seqsplit{portal.ventas.reportes}} \\ \hline
+GET & \texttt{\seqsplit{/portal/ventas/reportes/exportar}} & \texttt{\seqsplit{portal.ventas.reportes.exportar}} \\ \hline
+GET & \texttt{\seqsplit{/portal/ventas/\{venta\}}} & \texttt{\seqsplit{portal.ventas.show}} \\ \hline
+POST & \texttt{\seqsplit{/portal/ventas/\{venta\}/devoluciones}} & \texttt{\seqsplit{portal.ventas.devoluciones.store}} \\ \hline
+GET & \texttt{\seqsplit{/portal/ventas/\{venta\}/devoluciones/create}} & \texttt{\seqsplit{portal.ventas.devoluciones.create}} \\ \hline
+GET & \texttt{\seqsplit{/portal/vinculaciones/solicitudes}} & \texttt{\seqsplit{portal.vinculaciones.solicitudes}} \\ \hline
+POST & \texttt{\seqsplit{/portal/vinculaciones/\{vinculacion\}/confirmar}} & \texttt{\seqsplit{portal.vinculaciones.confirmar}} \\ \hline
+POST & \texttt{\seqsplit{/portal/vinculaciones/\{vinculacion\}/rechazar}} & \texttt{\seqsplit{portal.vinculaciones.rechazar}} \\ \hline
+POST & \texttt{\seqsplit{/portal/vinculaciones/\{vinculacion\}/revertir}} & \texttt{\seqsplit{portal.vinculaciones.revertir}} \\ \hline
+\end{longtable}
+}
