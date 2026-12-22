@@ -92,6 +92,9 @@ class CitaController extends Controller
             'serviciosSeleccionados' => $servicioIds,
             'fechaSeleccionada' => $fecha,
             'disponibilidad' => $disponibilidad,
+            'avisoLimiteCitas' => $this->anticipoCitaService->alcanzoLimiteCitas($request->user())
+                ? $this->anticipoCitaService->mensajeLimiteCitas()
+                : null,
         ]);
     }
 

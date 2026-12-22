@@ -43,6 +43,9 @@ class CajaController extends Controller
         ]);
     }
 
+    /**
+     * Abre el turno y vuelve a la venta si se abrió desde ella.
+     */
     public function abrir(AbrirCajaRequest $request): RedirectResponse
     {
         $this->cajaService->abrir(
@@ -53,7 +56,7 @@ class CajaController extends Controller
         );
 
         return redirect()
-            ->route('portal.caja.index')
+            ->route($request->validated('destino') === 'venta' ? 'portal.ventas.create' : 'portal.caja.index')
             ->with('success', 'Abriste tu turno de caja.');
     }
 

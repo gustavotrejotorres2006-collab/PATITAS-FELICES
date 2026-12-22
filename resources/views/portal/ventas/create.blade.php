@@ -31,12 +31,16 @@
         $anticipoPrevio = collect($referencias['citas'] ?? [])->firstWhere('id', (int) $citaPrevia)['anticipo'] ?? null;
     @endphp
     <section class="mx-auto flex max-w-5xl min-w-0 flex-col gap-6">
-        <x-alerta-errores />
+        <x-alerta-exito />
+        <x-alerta-errores :excepto="$caja === null ? ['monto_inicial'] : []" />
 
         @if ($caja === null)
-            <div class="tarjeta-bento flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-on-surface-variant">Abre tu caja antes de registrar una venta: los cobros se registran en tu turno.</p>
-                <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary-container px-5 font-semibold text-on-primary hover:bg-primary sm:w-auto">Ir a mi caja</a>
+            <div class="mx-auto flex w-full max-w-xl min-w-0 flex-col gap-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-primary">Abre tu caja para cobrar</h2>
+                    <p class="mt-1 text-on-surface-variant">Los cobros se registran en tu turno. Indica el efectivo con el que inicias y seguirás con la venta.</p>
+                </div>
+                @include('portal.caja.partials.abrir-form', ['destino' => 'venta'])
             </div>
         @else
             <div>

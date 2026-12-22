@@ -64,6 +64,21 @@ return [
     ],
 
     /*
+    |--------------------------------------------------------------------------
+    | Citas en línea
+    |--------------------------------------------------------------------------
+    |
+    | Citas futuras abiertas (pendientes o confirmadas) que un cliente puede
+    | tener para agendar otra desde su portal. No limita al personal. Un valor
+    | menor que 1 se normaliza a 1.
+    |
+    */
+
+    'citas_en_linea' => [
+        'maximo_abiertas' => max(1, (int) env('CLINICA_MAX_CITAS_ABIERTAS', 3)),
+    ],
+
+    /*
     | Las citas nuevas no llevan anticipo. Esta ventana solo aplica a los
     | anticipos pagados antes: reembolso si se cancela con esta anticipación.
     */

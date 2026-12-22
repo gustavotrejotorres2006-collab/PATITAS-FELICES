@@ -543,8 +543,8 @@ class VentaService
      *
      * El Administrador ve todas y puede filtrar por usuario; los demás solo
      * las propias (el filtro de usuario se ignora). Rango de `fecha`
-     * semiabierto `[desde, hasta + 1 día)`. También admite `buscar` (folio o
-     * cliente, sin acentos), `estado`, `canal`, `orden` (recientes, antiguas,
+     * semiabierto `[desde, hasta + 1 día)`. También admite `buscar` (folio,
+     * cliente, o producto o servicio vendido, sin acentos), `estado`, `canal`, `orden` (recientes, antiguas,
      * total_desc, total_asc) y `por_pagina`; ninguno amplía el alcance por rol.
      *
      * @param  array{usuario_id?: ?int, desde?: ?CarbonImmutable, hasta?: ?CarbonImmutable, buscar?: string, estado?: ?string, canal?: ?string, orden?: ?string, por_pagina?: int}  $filtros
@@ -570,6 +570,14 @@ class VentaService
                     'propietarios.codigo',
                     'propietarios.nombre',
                     'propietarios.apellido',
+                ],
+                'detalles' => [
+                    'venta_detalles.descripcion',
+                    'producto' => [
+                        '__restriccion' => fn (Builder $producto) => $producto->withTrashed(),
+                        'productos.nombre',
+                        'productos.codigo',
+                    ],
                 ],
             ], $filtros['buscar'] ?? ''))
             ->when($filtros['estado'] ?? null, fn (Builder $query, string $estado) => $query->where('ventas.estado', $estado))

@@ -2,6 +2,7 @@
 
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Services\PedidoService;
 use Database\Factories\ProductoFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -192,3 +193,72 @@ it('muestra cantidades sin ceros no significativos y precios con un solo signo d
         ->assertDontSee('2.000', false)
         ->assertDontSee('$$', false);
 });
+
+it('avisa antes de llegar al máximo de productos por pedido y explica el rechazo', function (): void {
+    $cuenta = UserFactory::new()->propietario()->create();
+    $producto = ProductoFactory::new()->conStock(4)->create(['publicado_tienda' => true]);
+    $carrito = fn (int $lineas): array => array_fill_keys(range(90001, 90000 + $lineas), '1.000');
+    $maximo = PedidoService::MAX_LINEAS;
+
+    $this->actingAs($cuenta)
+        ->withSession(['carrito' => $carrito($maximo - 6)])
+        ->get(route('cliente.tienda.index'))
+        ->assertDontSee('productos distintos por pedido');
+
+    $this->withSession(['carrito' => $carrito($maximo - 2)])
+        ->get(route('cliente.carrito.index'))
+        ->assertSee('puedes agregar 2 más');
+
+    $this->withSession(['carrito' => $carrito($maximo)]);
+
+    foreach ([route('cliente.tienda.index'), route('cliente.tienda.show', $producto)] as $url) {
+        $this->get($url)->assertOk()->assertSee("Tu carrito llegó al máximo de {$maximo} productos distintos por pedido");
+    }
+
+    $this->post(route('cliente.carrito.store'), ['producto_id' => $producto->id, 'cantidad' => '1'])
+        ->assertSessionHasErrors(['carrito' => "Tu carrito ya tiene {$maximo} productos distintos, el máximo por pedido. Quita uno o termina esta compra y haz otro pedido."]);
+
+    expect(session('carrito'))->toHaveCount($maximo);
+});
+
+it('el personal ve la tienda publicada en modo de solo lectura', function (string $rol): void {
+    $publicado = ProductoFactory::new()->conStock(3)->create(['nombre' => 'Alimento publicado', 'publicado_tienda' => true]);
+    $oculto = ProductoFactory::new()->conStock(3)->create(['nombre' => 'Producto oculto', 'publicado_tienda' => false]);
+
+    $this->actingAs(UserFactory::new()->conRol($rol)->create())
+        ->get(route('portal.tienda.index'))
+        ->assertOk()
+        ->assertSee('Vista previa: así ven los clientes la tienda')
+        ->assertSee(route('portal.tienda.show', $publicado))
+        ->assertDontSee('Producto oculto')
+        ->assertDontSee('/mi-cuenta/');
+
+    $this->get(route('portal.tienda.show', $publicado))
+        ->assertOk()
+        ->assertSee('Alimento publicado')
+        ->assertDontSee('Agregar al carrito')
+        ->assertDontSee('/mi-cuenta/');
+
+    $this->get(route('portal.tienda.show', $oculto))->assertNotFound();
+})->with(['Administrador', 'Recepcionista', 'Veterinario']);
+
+it('la vista previa no está disponible para clientes ni visitantes', function (): void {
+    $this->get(route('portal.tienda.index'))->assertRedirect(route('login'));
+    $this->actingAs(UserFactory::new()->propietario()->create())
+        ->get(route('portal.tienda.index'))
+        ->assertForbidden();
+});
+
+it('/productos lleva a cada cuenta a su catálogo', function (?string $rol, string $destino): void {
+    if ($rol !== null) {
+        $this->actingAs(UserFactory::new()->conRol($rol)->create());
+    }
+
+    $this->get('/productos')->assertRedirect(route($destino));
+})->with([
+    'visitante' => [null, 'login'],
+    'cliente' => ['Propietario', 'cliente.tienda.index'],
+    'Administrador' => ['Administrador', 'portal.inventario.index'],
+    'Recepcionista' => ['Recepcionista', 'portal.tienda.index'],
+    'Veterinario' => ['Veterinario', 'portal.tienda.index'],
+]);
