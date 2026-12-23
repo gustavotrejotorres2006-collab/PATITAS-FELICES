@@ -127,8 +127,8 @@ it('pide confirmación antes de cancelar una cita desde Mi cuenta', function ():
 });
 
 it('toda acción que guarda datos deja un aviso', function (): void {
-    // Acceso y salida, avisos de Mercado Pago y pagos que continúan en su sitio.
-    $sinAviso = ['login.store', 'logout', 'webhooks.mercado-pago', 'cliente.pedidos.store', 'cliente.pedidos.pagar'];
+    // Acceso y salida, avisos de Mercado Pago y pasos que continúan en Mercado Pago o Google.
+    $sinAviso = ['login.store', 'logout', 'webhooks.mercado-pago', 'cliente.pedidos.store', 'cliente.pedidos.pagar', 'cliente.acceso.google.vincular'];
 
     $faltantes = collect(Route::getRoutes()->getRoutes())
         ->filter(fn (Ruta $ruta): bool => array_intersect($ruta->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']) !== []

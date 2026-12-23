@@ -236,7 +236,7 @@ describe('vincular Google desde Mi cuenta', function (): void {
             ->assertSessionMissing(GoogleController::SESION_VINCULACION);
     });
 
-    it('muestra una sola vez el error de la contraseña', function (): void {
+    it('muestra el error de la contraseña junto al campo y en el aviso, sin repetirlo más', function (): void {
         $pagina = $this->actingAs(accesoCuentaSinVerificar())
             ->from(route('cliente.acceso.show'))
             ->followingRedirects()
@@ -245,7 +245,7 @@ describe('vincular Google desde Mi cuenta', function (): void {
             ->assertSee('Formas de entrar');
 
         expect(substr_count($pagina->getContent(), 'id="password-error"'))->toBe(1)
-            ->and(substr_count(strip_tags($pagina->getContent()), 'contraseña no es correcta'))->toBe(1);
+            ->and(substr_count(strip_tags($pagina->getContent()), 'contraseña no es correcta'))->toBe(2);
     });
 
     it('ignora el callback sin una vinculación vigente de esa misma cuenta', function (Closure $marca): void {

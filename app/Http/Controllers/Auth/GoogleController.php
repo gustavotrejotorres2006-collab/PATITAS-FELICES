@@ -225,7 +225,7 @@ class GoogleController extends Controller
             $datos['password'],
             $request->ip(),
             $request->userAgent(),
-        ));
+        ))->with('success', 'Vinculamos tu cuenta de Google. Ya puedes entrar con ella o con tu contraseña.');
     }
 
     /**
@@ -249,7 +249,7 @@ class GoogleController extends Controller
             $identidad,
             $request->ip(),
             $request->userAgent(),
-        ));
+        ))->with('success', 'Creamos tu cuenta nueva con Google.');
     }
 
     private function iniciarSesion(Request $request, User $cuenta): RedirectResponse
