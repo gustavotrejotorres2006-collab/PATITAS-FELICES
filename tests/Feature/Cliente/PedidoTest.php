@@ -405,3 +405,20 @@ it('ejecuta el comando opcional para liberar reservas vencidas', function (): vo
         ->expectsOutput('Se liberaron 1 reservas vencidas.')
         ->assertExitCode(0);
 });
+
+it('envía a Mercado Pago la cantidad sin decimales sobrantes', function (string $cantidad, string $esperada): void {
+    config(['mercadopago.access_token' => 'test-access-token', 'mercadopago.webhook_secret' => 'test-webhook-secret']);
+    Http::preventStrayRequests();
+    Http::fake(['api.mercadopago.com/v1/orders' => Http::response([
+        'id' => 'ORD01CANTIDAD',
+        'checkout_url' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?order_id=ORD01CANTIDAD',
+    ], 201)]);
+    $producto = ProductoFactory::new()->conStock(5)->create(['publicado_tienda' => true, 'nombre' => 'Sobre de 85 g']);
+
+    app(PedidoService::class)->crear(UserFactory::new()->propietario()->create(), [$producto->id => $cantidad]);
+
+    Http::assertSent(fn ($request): bool => $request->data()['items'][0]['title'] === 'Sobre de 85 g × '.$esperada);
+})->with([
+    'una unidad' => ['1.000', '1'],
+    'fraccionaria' => ['1.500', '1.5'],
+]);

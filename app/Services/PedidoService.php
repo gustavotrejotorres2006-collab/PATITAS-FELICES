@@ -192,7 +192,7 @@ class PedidoService
         ]);
         $items = $pedido->detalles->map(fn (PedidoDetalle $detalle): array => [
             'external_code' => 'producto-'.$detalle->producto_id,
-            'title' => Str::limit($detalle->producto?->nombre ?? 'Producto', 250, '').' × '.$detalle->cantidad,
+            'title' => Str::limit($detalle->producto?->nombre ?? 'Producto', 250, '').' × '.FormatoNumero::cantidad($detalle->cantidad),
             'quantity' => 1,
             'unit_price' => Dinero::deCentavos(Dinero::aCentavos((string) $detalle->total)),
         ])->all();
