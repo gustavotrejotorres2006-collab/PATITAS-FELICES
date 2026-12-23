@@ -21,8 +21,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{role\_\allowbreak{}id} & Entero FK & No & Referencia a roles. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
 \texttt{telefono} & Texto & No & Teléfono. \\ \hline
-\texttt{google\_\allowbreak{}id} & Texto & No & Identificador de la cuenta de Google. \\ \hline
-\texttt{avatar\_\allowbreak{}url} & Texto & No & Dirección de la foto de perfil. \\ \hline
+\texttt{google\_\allowbreak{}id} & Texto & No & Identificador de la cuenta de Google. \\* \hline
+\texttt{avatar\_\allowbreak{}url} & Texto & No & Dirección de la foto de perfil. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -38,8 +38,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{nombre} & Texto & Sí & Nombre. \\ \hline
 \texttt{descripcion} & Texto & No & Descripción. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -55,8 +55,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{clave} & Texto & Sí & Clave única. \\ \hline
 \texttt{nombre} & Texto & Sí & Nombre. \\ \hline
 \texttt{modulo} & Texto & No & Módulo. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -71,8 +71,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
 \texttt{role\_\allowbreak{}id} & Entero FK & Sí & Referencia a roles. \\ \hline
 \texttt{permission\_\allowbreak{}id} & Entero FK & Sí & Referencia a permissions. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -97,8 +97,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{revertida\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó revertida. \\ \hline
 \texttt{motivo\_\allowbreak{}reversion} & Texto largo & No & Motivo de la reversión. \\ \hline
 \texttt{snapshot} & Texto largo & No & Datos conservados del momento. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -119,8 +119,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{datos\_\allowbreak{}nuevos} & Texto largo & No & Valores nuevos. \\ \hline
 \texttt{ip} & Texto & No & Dirección IP. \\ \hline
 \texttt{user\_\allowbreak{}agent} & Texto largo & No & Navegador utilizado. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -142,8 +142,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{canal} & Texto & Sí & Canal de origen. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
 \texttt{datos} & Texto largo & No & Datos adicionales. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -156,8 +156,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
 \endhead
 \texttt{email} & Texto PK & Sí & Correo electrónico. \\ \hline
-\texttt{token} & Texto & Sí & Token. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
+\texttt{token} & Texto & Sí & Token. \\* \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
 \end{longtable}
 }
 \subsection{Propietarios y mascotas}
@@ -185,8 +185,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{telefono\_\allowbreak{}normalizado} & Texto & No & Teléfono solo con dígitos, para buscar duplicados. \\ \hline
 \texttt{fusionado\_\allowbreak{}en\_\allowbreak{}id} & Entero FK & No & Referencia a propietarios. \\ \hline
 \texttt{fusionado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó fusionado. \\ \hline
-\texttt{fusionado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{origen} & Texto & Sí & Si se registró en clínica o en el portal. \\ \hline
+\texttt{fusionado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\* \hline
+\texttt{origen} & Texto & Sí & Si se registró en clínica o en el portal. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -219,8 +219,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{fusionado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó fusionado. \\ \hline
 \texttt{fusionado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
 \texttt{origen} & Texto & Sí & Si se registró en clínica o en el portal. \\ \hline
-\texttt{especie\_\allowbreak{}id} & Entero FK & No & Referencia a especies. \\ \hline
-\texttt{raza\_\allowbreak{}id} & Entero FK & No & Referencia a razas. \\ \hline
+\texttt{especie\_\allowbreak{}id} & Entero FK & No & Referencia a especies. \\* \hline
+\texttt{raza\_\allowbreak{}id} & Entero FK & No & Referencia a razas. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -239,8 +239,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{fecha\_\allowbreak{}inicio} & Fecha & No & Inicio de vigencia. \\ \hline
 \texttt{fecha\_\allowbreak{}fin} & Fecha & No & Fin de vigencia. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -257,8 +257,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{propietario\_\allowbreak{}id} & Entero FK & Sí & Referencia a propietarios. \\ \hline
 \texttt{permiso} & Texto & Sí & Permiso. \\ \hline
 \texttt{permitido} & Booleano & Sí & Indica si se concede. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -275,8 +275,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{nombre} & Texto & Sí & Nombre. \\ \hline
 \texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -294,8 +294,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{tipo} & Texto & Sí & Clase de registro. \\ \hline
 \texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 \subsection{Agenda y personal}
@@ -315,8 +315,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{cedula\_\allowbreak{}profesional} & Texto & No & Cédula profesional. \\ \hline
 \texttt{telefono} & Texto & No & Teléfono. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -332,8 +332,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{nombre} & Texto & Sí & Nombre. \\ \hline
 \texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -348,8 +348,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
 \texttt{profesional\_\allowbreak{}id} & Entero FK & Sí & Referencia a profesionales. \\ \hline
 \texttt{especialidad\_\allowbreak{}id} & Entero FK & Sí & Referencia a especialidades. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -367,8 +367,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{hora\_\allowbreak{}inicio} & Hora & Sí & Hora de entrada. \\ \hline
 \texttt{hora\_\allowbreak{}fin} & Hora & Sí & Hora de salida. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -386,8 +386,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{fin} & Fecha y hora & Sí & Fecha y hora de término. \\ \hline
 \texttt{motivo} & Texto & No & Motivo. \\ \hline
 \texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -409,8 +409,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{requiere\_\allowbreak{}atencion} & Booleano & Sí & Indica si genera atención clínica. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
 \texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -427,8 +427,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{parent\_\allowbreak{}id} & Entero FK & No & Referencia a categorias servicio. \\ \hline
-\texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
+\texttt{parent\_\allowbreak{}id} & Entero FK & No & Referencia a categorias servicio. \\* \hline
+\texttt{orden} & Entero & Sí & Posición al listar. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -447,8 +447,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{precio} & Decimal & Sí & Precio aplicado. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
 \texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -464,8 +464,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{paquete\_\allowbreak{}id} & Entero FK & Sí & Referencia a paquetes. \\ \hline
 \texttt{servicio\_\allowbreak{}id} & Entero FK & Sí & Referencia a servicios. \\ \hline
 \texttt{cantidad} & Entero & Sí & Cantidad. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -492,8 +492,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{confirmado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
 \texttt{confirmado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó confirmado. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{retenida\_\allowbreak{}hasta} & Fecha y hora & No & Plazo de retención del horario (citas antiguas). \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
+\texttt{retenida\_\allowbreak{}hasta} & Fecha y hora & No & Plazo de retención del horario (citas antiguas). \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -510,8 +510,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{servicio\_\allowbreak{}id} & Entero FK & Sí & Referencia a servicios. \\ \hline
 \texttt{precio} & Decimal & Sí & Precio aplicado. \\ \hline
 \texttt{duracion\_\allowbreak{}minutos} & Entero & Sí & Duración en minutos. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -527,8 +527,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{cita\_\allowbreak{}id} & Entero FK & Sí & Referencia a citas. \\ \hline
 \texttt{profesional\_\allowbreak{}id} & Entero FK & Sí & Referencia a profesionales. \\ \hline
 \texttt{responsable} & Booleano & Sí & Indica quién dirige la cita. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -547,8 +547,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{venta\_\allowbreak{}aplicada\_\allowbreak{}id} & Entero FK & No & Referencia a ventas. \\ \hline
 \texttt{reembolso\_\allowbreak{}idempotency\_\allowbreak{}key} & Texto & No & Reembolso idempotency key. \\ \hline
 \texttt{reembolso\_\allowbreak{}solicitado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó reembolso solicitado. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 \subsection{Atención clínica}
@@ -574,8 +574,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
 \texttt{hospitalizacion\_\allowbreak{}recomendada} & Booleano & Sí & Indica si se recomienda hospitalizar. \\ \hline
-\texttt{cerrada\_\allowbreak{}at} & Fecha y hora & No & Cierre. \\ \hline
-\texttt{cerrada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{cerrada\_\allowbreak{}at} & Fecha y hora & No & Cierre. \\* \hline
+\texttt{cerrada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -596,8 +596,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{presion\_\allowbreak{}arterial} & Texto & No & Presión arterial. \\ \hline
 \texttt{condicion\_\allowbreak{}corporal} & Decimal & No & Condición corporal. \\ \hline
 \texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -614,8 +614,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{nombre} & Texto & Sí & Nombre. \\ \hline
 \texttt{descripcion} & Texto largo & No & Descripción. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -632,8 +632,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{diagnostico\_\allowbreak{}id} & Entero FK & No & Referencia a diagnosticos. \\ \hline
 \texttt{diagnostico\_\allowbreak{}personalizado} & Texto & No & Diagnóstico escrito libremente. \\ \hline
 \texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -652,8 +652,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{contenido} & Texto largo & Sí & Contenido. \\ \hline
 \texttt{version} & Entero & Sí & Número de versión. \\ \hline
 \texttt{nota\_\allowbreak{}anterior\_\allowbreak{}id} & Entero FK & No & Referencia a notas clinicas. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -674,8 +674,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{activa} & Booleano & Sí & Indica si está vigente. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
-\texttt{registrada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\* \hline
+\texttt{registrada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -694,8 +694,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{descripcion} & Texto largo & Sí & Descripción. \\ \hline
 \texttt{fecha} & Fecha & No & Fecha del registro. \\ \hline
 \texttt{registrado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -714,8 +714,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{producto\_\allowbreak{}id} & Entero FK & No & Referencia a productos. \\ \hline
-\texttt{intervalo\_\allowbreak{}refuerzo\_\allowbreak{}dias} & Entero & No & Días hasta el refuerzo. \\ \hline
+\texttt{producto\_\allowbreak{}id} & Entero FK & No & Referencia a productos. \\* \hline
+\texttt{intervalo\_\allowbreak{}refuerzo\_\allowbreak{}dias} & Entero & No & Días hasta el refuerzo. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -738,8 +738,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{unidad\_\allowbreak{}dosis} & Texto & No & Unidad de la dosis. \\ \hline
 \texttt{aplicada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
 \texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -762,8 +762,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{lote} & Texto & No & Número de lote. \\ \hline
 \texttt{aplicada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
 \texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -783,8 +783,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{motivo} & Texto largo & Sí & Motivo. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
 \texttt{resultado} & Texto largo & No & Resultado. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 \subsection{Quirófano y hospitalización}
@@ -805,8 +805,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{desinfectado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó desinfectado. \\ \hline
 \texttt{desinfectado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
 \texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -836,8 +836,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
 \texttt{cancelada\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó cancelada. \\ \hline
-\texttt{cancelada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{motivo\_\allowbreak{}cancelacion} & Texto largo & No & Motivo de la cancelación. \\ \hline
+\texttt{cancelada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\* \hline
+\texttt{motivo\_\allowbreak{}cancelacion} & Texto largo & No & Motivo de la cancelación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -857,8 +857,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{numero\_\allowbreak{}lote} & Texto & No & Número de lote. \\ \hline
 \texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
 \texttt{costo\_\allowbreak{}unitario} & Decimal & Sí & Costo por unidad. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -879,8 +879,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
 \texttt{alta\_\allowbreak{}at} & Fecha y hora & No & Alta. \\ \hline
 \texttt{dada\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -901,8 +901,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{frecuencia\_\allowbreak{}respiratoria} & Entero & No & Respiraciones por minuto. \\ \hline
 \texttt{tratamiento} & Texto largo & Sí & Tratamiento aplicado. \\ \hline
 \texttt{nota\_\allowbreak{}progreso} & Texto largo & Sí & Evolución observada. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 \subsection{Inventario y compras}
@@ -939,8 +939,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{foto\_\allowbreak{}path} & Texto & No & Ruta de la fotografía. \\ \hline
 \texttt{marca\_\allowbreak{}id} & Entero FK & No & Referencia a marcas. \\ \hline
 \texttt{contenido} & Texto & No & Contenido. \\ \hline
-\texttt{etapa\_\allowbreak{}vida} & Texto & No & Etapa de vida objetivo. \\ \hline
-\texttt{tamano\_\allowbreak{}mascota} & Texto & No & Tamaño de mascota objetivo. \\ \hline
+\texttt{etapa\_\allowbreak{}vida} & Texto & No & Etapa de vida objetivo. \\* \hline
+\texttt{tamano\_\allowbreak{}mascota} & Texto & No & Tamaño de mascota objetivo. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -958,8 +958,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
 \texttt{parent\_\allowbreak{}id} & Entero FK & No & Referencia a categorias productos. \\ \hline
-\texttt{slug} & Texto & No & Nombre para direcciones web. \\ \hline
-\texttt{orden} & Entero & Sí & Posición al listar. \\ \hline
+\texttt{slug} & Texto & No & Nombre para direcciones web. \\* \hline
+\texttt{orden} & Entero & Sí & Posición al listar. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -975,8 +975,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{nombre} & Texto & Sí & Nombre. \\ \hline
 \texttt{slug} & Texto & Sí & Nombre para direcciones web. \\ \hline
 \texttt{activo} & Booleano & Sí & Indica si está disponible. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -991,8 +991,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
 \texttt{producto\_\allowbreak{}id} & Entero FK & Sí & Referencia a productos. \\ \hline
 \texttt{especie\_\allowbreak{}id} & Entero FK & Sí & Referencia a especies. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1011,8 +1011,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{codigo\_\allowbreak{}barras} & Texto & No & Código de barras. \\ \hline
 \texttt{precio\_\allowbreak{}venta} & Decimal & No & Precio al público. \\ \hline
 \texttt{activa} & Booleano & Sí & Indica si está vigente. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1031,8 +1031,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{direccion} & Texto largo & No & Domicilio. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
 \texttt{deleted\_\allowbreak{}at} & Fecha y hora & No & Fecha de baja lógica. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1054,8 +1054,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{total} & Decimal & Sí & Importe total. \\ \hline
 \texttt{observaciones} & Texto largo & No & Comentarios adicionales. \\ \hline
 \texttt{creado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1075,8 +1075,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{cantidad\_\allowbreak{}base} & Decimal & Sí & Cantidad en unidad base. \\ \hline
 \texttt{costo\_\allowbreak{}unitario} & Decimal & Sí & Costo por unidad. \\ \hline
 \texttt{subtotal} & Decimal & Sí & Importe antes de descuentos. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1097,8 +1097,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{cantidad\_\allowbreak{}disponible} & Decimal & Sí & Existencia actual. \\ \hline
 \texttt{costo\_\allowbreak{}unitario} & Decimal & Sí & Costo por unidad. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1120,8 +1120,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{referencia\_\allowbreak{}id} & Entero & No & Identificador de referencia. \\ \hline
 \texttt{motivo} & Texto largo & No & Motivo. \\ \hline
 \texttt{usuario\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 \subsection{Caja, ventas y pagos}
@@ -1144,8 +1144,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{diferencia} & Decimal & No & Contado menos esperado. \\ \hline
 \texttt{observaciones\_\allowbreak{}cierre} & Texto largo & No & Observaciones cierre. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1164,8 +1164,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{concepto} & Texto & Sí & Concepto. \\ \hline
 \texttt{autorizado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
 \texttt{usuario\_\allowbreak{}id} & Entero FK & No & Referencia a users. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1191,8 +1191,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
 \texttt{cita\_\allowbreak{}id} & Entero FK & No & Referencia a citas. \\ \hline
-\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\ \hline
-\texttt{canal} & Texto & Sí & Canal de origen. \\ \hline
+\texttt{atencion\_\allowbreak{}id} & Entero FK & No & Referencia a atenciones. \\* \hline
+\texttt{canal} & Texto & Sí & Canal de origen. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1215,8 +1215,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{precio\_\allowbreak{}unitario} & Decimal & Sí & Precio por unidad. \\ \hline
 \texttt{descuento} & Decimal & Sí & Descuento aplicado. \\ \hline
 \texttt{total} & Decimal & Sí & Importe total. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1233,8 +1233,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{lote\_\allowbreak{}id} & Entero FK & Sí & Referencia a lotes inventario. \\ \hline
 \texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{cantidad\_\allowbreak{}devuelta} & Decimal & Sí & Cantidad ya devuelta. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
+\texttt{cantidad\_\allowbreak{}devuelta} & Decimal & Sí & Cantidad ya devuelta. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1251,10 +1251,11 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{metodo} & Texto & Sí & Método de pago. \\ \hline
 \texttt{monto} & Decimal & Sí & Importe. \\ \hline
 \texttt{referencia} & Texto & No & Referencia externa. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
+\enlargethispage{2\baselineskip}
 {\small\setstretch{1.15}
 \begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
 \caption{Tabla \texttt{devoluciones}: devoluciones.}\label{tab:dd_devoluciones}\\
@@ -1273,8 +1274,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{total} & Decimal & Sí & Importe total. \\ \hline
 \texttt{estado} & Texto & Sí & Estado actual. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{autorizado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
+\texttt{autorizado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1293,8 +1294,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{monto} & Decimal & Sí & Importe. \\ \hline
 \texttt{condicion\_\allowbreak{}producto} & Texto & No & Estado del producto devuelto. \\ \hline
 \texttt{reingresa\_\allowbreak{}inventario} & Booleano & Sí & Indica si vuelve a existencias. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1313,8 +1314,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{monto} & Decimal & Sí & Importe. \\ \hline
 \texttt{referencia} & Texto & No & Referencia externa. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{caja\_\allowbreak{}id} & Entero FK & No & Referencia a cajas. \\ \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
+\texttt{caja\_\allowbreak{}id} & Entero FK & No & Referencia a cajas. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1331,8 +1332,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{prefijo} & Texto & Sí & Prefijo del folio. \\ \hline
 \texttt{ultimo\_\allowbreak{}numero} & Entero & Sí & Último número usado. \\ \hline
 \texttt{longitud} & Entero & Sí & Dígitos del folio. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 \subsection{Tienda y pagos en línea}
@@ -1356,8 +1357,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{entregado\_\allowbreak{}por} & Entero FK & No & Referencia a users. \\ \hline
 \texttt{entregado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó entregado. \\ \hline
 \texttt{cancelado\_\allowbreak{}motivo} & Texto & No & Motivo de cancelación. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1375,8 +1376,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
 \texttt{precio\_\allowbreak{}unitario} & Decimal & Sí & Precio por unidad. \\ \hline
 \texttt{total} & Decimal & Sí & Importe total. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1403,8 +1404,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{reembolsado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó reembolsado. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
-\texttt{dominio\_\allowbreak{}procesado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó dominio procesado. \\ \hline
-\texttt{mp\_\allowbreak{}order\_\allowbreak{}id} & Texto & No & Identificador de la orden en Mercado Pago. \\ \hline
+\texttt{dominio\_\allowbreak{}procesado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó dominio procesado. \\* \hline
+\texttt{mp\_\allowbreak{}order\_\allowbreak{}id} & Texto & No & Identificador de la orden en Mercado Pago. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1423,8 +1424,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{firma\_\allowbreak{}valida} & Booleano & Sí & Resultado de verificar la firma. \\ \hline
 \texttt{procesado\_\allowbreak{}at} & Fecha y hora & No & Fecha y hora en que quedó procesado. \\ \hline
 \texttt{resultado} & Texto & No & Resultado. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 \subsection{Configuración y soporte}
@@ -1440,8 +1441,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
 \texttt{clave} & Texto & Sí & Clave única. \\ \hline
 \texttt{valor} & Texto largo & No & Valor guardado. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1455,8 +1456,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \endhead
 \texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
 \texttt{clave} & Texto & Sí & Clave única. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1472,8 +1473,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{datos\_\allowbreak{}ejemplo\_\allowbreak{}carga\_\allowbreak{}id} & Entero FK & Sí & Referencia a datos ejemplo cargas. \\ \hline
 \texttt{tabla} & Texto & Sí & Tabla. \\ \hline
 \texttt{registro\_\allowbreak{}id} & Entero & Sí & Identificador de registro. \\ \hline
-\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
-\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1489,8 +1490,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{user\_\allowbreak{}id} & Entero & No & Identificador de user. \\ \hline
 \texttt{ip\_\allowbreak{}address} & Texto & No & Dirección IP. \\ \hline
 \texttt{user\_\allowbreak{}agent} & Texto largo & No & Navegador utilizado. \\ \hline
-\texttt{payload} & Texto largo & Sí & Contenido serializado. \\ \hline
-\texttt{last\_\allowbreak{}activity} & Entero & Sí & Last activity. \\ \hline
+\texttt{payload} & Texto largo & Sí & Contenido serializado. \\* \hline
+\texttt{last\_\allowbreak{}activity} & Entero & Sí & Last activity. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1503,8 +1504,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
 \endhead
 \texttt{key} & Texto PK & Sí & Key. \\ \hline
-\texttt{value} & Texto largo & Sí & Value. \\ \hline
-\texttt{expiration} & Entero & Sí & Expiration. \\ \hline
+\texttt{value} & Texto largo & Sí & Value. \\* \hline
+\texttt{expiration} & Entero & Sí & Expiration. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1517,8 +1518,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
 \endhead
 \texttt{key} & Texto PK & Sí & Key. \\ \hline
-\texttt{owner} & Texto & Sí & Owner. \\ \hline
-\texttt{expiration} & Entero & Sí & Expiration. \\ \hline
+\texttt{owner} & Texto & Sí & Owner. \\* \hline
+\texttt{expiration} & Entero & Sí & Expiration. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1535,8 +1536,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{payload} & Texto largo & Sí & Contenido serializado. \\ \hline
 \texttt{attempts} & Entero & Sí & Attempts. \\ \hline
 \texttt{reserved\_\allowbreak{}at} & Entero & No & Fecha y hora en que quedó reserved. \\ \hline
-\texttt{available\_\allowbreak{}at} & Entero & Sí & Fecha y hora en que quedó available. \\ \hline
-\texttt{created\_\allowbreak{}at} & Entero & Sí & Fecha de creación. \\ \hline
+\texttt{available\_\allowbreak{}at} & Entero & Sí & Fecha y hora en que quedó available. \\* \hline
+\texttt{created\_\allowbreak{}at} & Entero & Sí & Fecha de creación. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1556,8 +1557,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{failed\_\allowbreak{}job\_\allowbreak{}ids} & Texto largo & Sí & Failed job ids. \\ \hline
 \texttt{options} & Texto largo & No & Options. \\ \hline
 \texttt{cancelled\_\allowbreak{}at} & Entero & No & Fecha y hora en que quedó cancelled. \\ \hline
-\texttt{created\_\allowbreak{}at} & Entero & Sí & Fecha de creación. \\ \hline
-\texttt{finished\_\allowbreak{}at} & Entero & No & Fecha y hora en que quedó finished. \\ \hline
+\texttt{created\_\allowbreak{}at} & Entero & Sí & Fecha de creación. \\* \hline
+\texttt{finished\_\allowbreak{}at} & Entero & No & Fecha y hora en que quedó finished. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1574,8 +1575,8 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{connection} & Texto & Sí & Connection. \\ \hline
 \texttt{queue} & Texto & Sí & Queue. \\ \hline
 \texttt{payload} & Texto largo & Sí & Contenido serializado. \\ \hline
-\texttt{exception} & Texto largo & Sí & Exception. \\ \hline
-\texttt{failed\_\allowbreak{}at} & Fecha y hora & Sí & Fecha y hora en que quedó failed. \\ \hline
+\texttt{exception} & Texto largo & Sí & Exception. \\* \hline
+\texttt{failed\_\allowbreak{}at} & Fecha y hora & Sí & Fecha y hora en que quedó failed. \\* \hline
 \end{longtable}
 }
 {\small\setstretch{1.15}
@@ -1588,7 +1589,7 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
 \endhead
 \texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
-\texttt{migration} & Texto & Sí & Migration. \\ \hline
-\texttt{batch} & Entero & Sí & Batch. \\ \hline
+\texttt{migration} & Texto & Sí & Migration. \\* \hline
+\texttt{batch} & Entero & Sí & Batch. \\* \hline
 \end{longtable}
 }

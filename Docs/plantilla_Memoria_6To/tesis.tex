@@ -38,6 +38,11 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{seqsplit}
+% Espacio para numeraciones largas (3.100, 6.55) en los índices
+\makeatletter
+\renewcommand*\l@table{\@dottedtocline{1}{1.5em}{3.4em}}
+\renewcommand*\l@figure{\@dottedtocline{1}{1.5em}{3.4em}}
+\makeatother
 
 \usepackage{textcomp}
 
