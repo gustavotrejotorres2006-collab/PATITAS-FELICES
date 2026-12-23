@@ -146,6 +146,21 @@ Muestra el estado de cada compra.
 
 1. Cuando el pedido esté listo, recójalo en la clínica.
 
+### Devoluciones
+
+Los precios están en pesos mexicanos y no incluyen impuestos; el precio publicado es el total que se paga. No se emiten facturas fiscales, solo comprobante de venta. Aplica a las compras en la clínica y en la tienda en línea.
+
+- **Plazo:** 30 días naturales desde la fecha de compra.
+- **Cómo pedirla:** Se acude a la clínica con el producto y el folio de la venta o del pedido. Un administrador revisa el caso y autoriza la devolución.
+- **Estado del producto:** Debe estar sin abrir y en buen estado.
+- **Sin cambio ni devolución:** Medicamentos, alimentos abiertos y productos de higiene usados.
+- **Producto defectuoso o caducado:** Se repone o se devuelve el importe, aunque esté abierto y sea de los productos anteriores.
+- **Pedidos en línea sin recoger:** Si ya se pagaron, se puede pedir en la clínica la cancelación y el reembolso del pedido completo.
+- **Reembolso:** Se hace por el mismo medio de pago. En pagos en línea se tramita con Mercado Pago, y la fecha en que se refleja depende de Mercado Pago y del banco.
+- **Servicios:** Los servicios ya prestados no se reembolsan.
+
+La política no limita los derechos que otorga la Ley Federal de Protección al Consumidor, incluidos los plazos mayores que esta establezca.
+
 ### Cuenta en teléfono
 
 En pantallas pequeñas la navegación pasa a la parte inferior.
@@ -260,6 +275,7 @@ Muestra líneas, pagos, lotes surtidos y devoluciones.
 ![](plantilla_Memoria_6To/imagenes/m-venta.png)
 
 1. Para devolver, use la opción de devolución, indique cantidades, destino del producto y motivo.
+2. Se admite dentro de los 30 días y con autorización de un administrador. No aplica a las ventas en línea.
 
 ### Historial de cajas
 
