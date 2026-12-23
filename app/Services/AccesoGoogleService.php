@@ -31,7 +31,7 @@ use Laravel\Socialite\AbstractUser as SocialiteUser;
  *   (`asociarConContrasena()`) o empezar una cuenta nueva y vacía con su
  *   correo (`crearLiberandoCorreo()`), que cierra la anterior.
  * - Con sesión iniciada, el cliente puede vincular o desvincular Google desde
- *   «Mi cuenta» confirmando su contraseña (`vincular()`, `desvincular()`).
+ *   «Mi cuenta» (`vincular()`, `desvincular()`); desvincular pide su contraseña.
  * - Si no hay cuenta, se crea una de Propietario con contraseña inutilizable.
  * - Nunca se vincula la cuenta con una ficha de `propietarios`: eso lo hace un
  *   Administrador mediante `VinculacionPropietarioService`.

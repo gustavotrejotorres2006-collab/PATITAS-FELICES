@@ -201,12 +201,12 @@ describe('conflicto al entrar con Google con el correo de una cuenta sin verific
 });
 
 describe('vincular Google desde Mi cuenta', function (): void {
-    it('vincula tras confirmar la contraseña y permite entrar con Google', function (string $correoGoogle, bool $verifica): void {
+    it('vincula con solo el botón y permite entrar con Google', function (string $correoGoogle, bool $verifica): void {
         $cuenta = accesoCuentaSinVerificar();
         accesoCuentaGoogle($correoGoogle);
 
         $this->actingAs($cuenta)
-            ->post(route('cliente.acceso.google.vincular'), ['password' => ACCESO_CONTRASENA])
+            ->post(route('cliente.acceso.google.vincular'))
             ->assertRedirect();
         $this->get(route('auth.google.callback'))
             ->assertRedirect(route('cliente.acceso.show'))
@@ -226,26 +226,14 @@ describe('vincular Google desde Mi cuenta', function (): void {
         'otro correo: sigue sin verificar' => ['otro.correo@gmail.com', false],
     ]);
 
-    it('no inicia la vinculación con la contraseña incorrecta', function (): void {
-        $cuenta = accesoCuentaSinVerificar();
+    it('ofrece vincular con un botón, sin pedir contraseña', function (): void {
         accesoCuentaGoogle('titular@gmail.com');
 
-        $this->actingAs($cuenta)
-            ->post(route('cliente.acceso.google.vincular'), ['password' => 'Incorrecta2026'])
-            ->assertSessionHasErrors('password')
-            ->assertSessionMissing(GoogleController::SESION_VINCULACION);
-    });
-
-    it('muestra el error de la contraseña junto al campo y en el aviso, sin repetirlo más', function (): void {
-        $pagina = $this->actingAs(accesoCuentaSinVerificar())
-            ->from(route('cliente.acceso.show'))
-            ->followingRedirects()
-            ->post(route('cliente.acceso.google.vincular'), ['password' => 'Incorrecta2026'])
+        $this->actingAs(accesoCuentaSinVerificar())
+            ->get(route('cliente.acceso.show'))
             ->assertOk()
-            ->assertSee('Formas de entrar');
-
-        expect(substr_count($pagina->getContent(), 'id="password-error"'))->toBe(1)
-            ->and(substr_count(strip_tags($pagina->getContent()), 'contraseña no es correcta'))->toBe(2);
+            ->assertSee('Vincular con Google')
+            ->assertDontSee('name="password"', false);
     });
 
     it('ignora el callback sin una vinculación vigente de esa misma cuenta', function (Closure $marca): void {
@@ -269,7 +257,7 @@ describe('vincular Google desde Mi cuenta', function (): void {
         $cuenta = accesoCuentaSinVerificar();
         accesoCuentaGoogle('otra@gmail.com');
 
-        $this->actingAs($cuenta)->post(route('cliente.acceso.google.vincular'), ['password' => ACCESO_CONTRASENA]);
+        $this->actingAs($cuenta)->post(route('cliente.acceso.google.vincular'));
         $this->get(route('auth.google.callback'))
             ->assertRedirect(route('cliente.acceso.show'))
             ->assertSessionHasErrors(['google' => AccesoGoogleService::MENSAJE_GOOGLE_EN_USO]);
@@ -286,7 +274,7 @@ describe('vincular Google desde Mi cuenta', function (): void {
 
         $this->actingAs($personal)->get(route('cliente.acceso.show'))->assertForbidden();
         $this->actingAs($personal)
-            ->post(route('cliente.acceso.google.vincular'), ['password' => ACCESO_CONTRASENA])
+            ->post(route('cliente.acceso.google.vincular'))
             ->assertForbidden();
     });
 });

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Exceptions\CorreoSinVerificarException;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Cliente\ConfirmarContrasenaRequest;
 use App\Models\User;
 use App\Services\AccesoGoogleService;
 use App\Services\IdentidadGoogle;
@@ -75,11 +74,11 @@ class GoogleController extends Controller
     }
 
     /**
-     * Inicia la vinculación de Google a la cuenta con sesión iniciada, tras
-     * confirmar su contraseña. Google pide elegir cuenta para no vincular la
+     * Inicia la vinculación de Google a la cuenta con sesión iniciada. No pide
+     * la contraseña (decisión del propietario del proyecto). Google pide elegir cuenta para no vincular la
      * que esté abierta en el navegador sin que el cliente se dé cuenta.
      */
-    public function vincular(ConfirmarContrasenaRequest $request): SymfonyRedirectResponse
+    public function vincular(Request $request): SymfonyRedirectResponse
     {
         $this->exigirConfiguracion();
 
