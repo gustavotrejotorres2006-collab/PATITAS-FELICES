@@ -31,7 +31,7 @@
 
         @if ($pedidos->isEmpty())
             <section class="tarjeta-bento p-6 text-center">
-                <p class="font-semibold text-on-surface">No hay pedidos registrados.</p>
+                <p class="font-semibold text-on-surface">{{ $chips !== [] ? 'Ningún pedido coincide con la búsqueda o los filtros.' : 'No hay pedidos registrados.' }}</p>
             </section>
         @else
             <div class="tarjeta-bento overflow-hidden">

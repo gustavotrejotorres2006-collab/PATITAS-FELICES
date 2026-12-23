@@ -45,6 +45,7 @@ use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use App\Http\Controllers\Portal\VistaPreviaTiendaController;
 use App\Http\Controllers\WebhookMercadoPagoController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/webhooks/mercado-pago', WebhookMercadoPagoController::class)
@@ -439,3 +440,15 @@ Route::middleware(['auth', 'role:Administrador,Veterinario'])
         Route::post('espacios-clinicos/{espacio}/desinfectar', [HospitalizacionController::class, 'disinfect'])
             ->name('espacios.desinfectar');
     });
+
+/*
+ * Direcciones inexistentes: pasar por el grupo `web` carga la sesión, así la
+ * página 404 ofrece volver al portal o a la cuenta en lugar de «Iniciar sesión».
+ * Se descarta la ruta para que la sesión no guarde esta dirección como página
+ * anterior (la usa `back()`), por ejemplo cuando falta una imagen.
+ */
+Route::fallback(function (Request $request): never {
+    $request->setRouteResolver(fn (): null => null);
+
+    abort(404);
+});

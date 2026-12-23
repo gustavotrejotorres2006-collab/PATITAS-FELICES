@@ -55,7 +55,11 @@
                 @endforeach
             </div>
             <div class="flex items-center justify-between border-t border-outline-variant/40 pt-4">
-                <span class="font-semibold text-on-surface-variant">Total pagado</span>
+                <span class="font-semibold text-on-surface-variant">{{ match ($pedido->estado) {
+                    'pagado', 'listo_para_recoger', 'entregado', 'reembolsado' => 'Total pagado',
+                    'pendiente_pago' => 'Total por pagar',
+                    default => 'Total',
+                } }}</span>
                 <span class="text-xl font-bold text-on-surface">{{ FormatoNumero::moneda((float) $pedido->total) }} MXN</span>
             </div>
         </section>

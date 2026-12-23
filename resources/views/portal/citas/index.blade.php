@@ -79,7 +79,10 @@
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>
                     <x-marca.icono nombre="event_busy" class="text-4xl text-secondary" />
-                    @if ($periodoActivo === null)
+                    @if (collect($chips)->whereNotIn('campo', ['fecha', 'periodo'])->isNotEmpty())
+                        <p class="mt-2 font-semibold text-primary">Ninguna cita coincide con la búsqueda o los filtros</p>
+                        <p class="mt-1 text-sm text-on-surface-variant">Prueba con otra búsqueda, quita algún filtro o cambia de periodo.</p>
+                    @elseif ($periodoActivo === null)
                         <p class="mt-2 font-semibold text-primary">No hay citas para mostrar</p>
                         <p class="mt-1 text-sm text-on-surface-variant">Prueba otra fecha o agrega una cita a la agenda.</p>
                     @elseif ($periodoActivo === 'sin_resolver')
