@@ -54,8 +54,8 @@
                 <div class="grid min-h-44 place-items-center px-6 py-10 text-center">
                     <div class="flex flex-col items-center gap-3">
                         <x-marca.cara quien="canela" class="size-24" />
-                        <h3 class="font-bold text-primary">Aún no hay proveedores</h3>
-                        <p class="text-sm text-on-surface-variant">Regístralos desde el panel de inventario.</p>
+                        <h3 class="font-bold text-primary">{{ $chips !== [] ? 'No encontramos proveedores' : 'Aún no hay proveedores' }}</h3>
+                        <p class="text-sm text-on-surface-variant">{{ $chips !== [] ? 'Prueba con otra búsqueda o quita algún filtro.' : 'Regístralos desde el panel de inventario.' }}</p>
                     </div>
                 </div>
             @endforelse

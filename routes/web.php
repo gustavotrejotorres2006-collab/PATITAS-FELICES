@@ -25,6 +25,7 @@ use App\Http\Controllers\Portal\ConfiguracionClinicaController;
 use App\Http\Controllers\Portal\CuentaClienteController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\DevolucionController;
+use App\Http\Controllers\Portal\DevolucionPedidoController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\FusionMascotaController;
 use App\Http\Controllers\Portal\FusionPropietarioController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use App\Http\Controllers\Portal\VistaPreviaTiendaController;
 use App\Http\Controllers\WebhookMercadoPagoController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/webhooks/mercado-pago', WebhookMercadoPagoController::class)
@@ -269,7 +271,20 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         Route::get('pedidos/{pedido}', [PortalPedidoController::class, 'show'])
             ->whereNumber('pedido')
             ->name('pedidos.show');
+        Route::get('pedidos/{pedido}/devoluciones/create', [DevolucionPedidoController::class, 'create'])
+            ->whereNumber('pedido')
+            ->name('pedidos.devoluciones.create');
         Route::middleware('throttle:comercial-escritura')->group(function (): void {
+            Route::post('pedidos/{pedido}/devoluciones', [DevolucionPedidoController::class, 'store'])
+                ->whereNumber('pedido')
+                ->name('pedidos.devoluciones.store');
+            Route::patch('pedidos/{pedido}/devoluciones/{solicitud}/comprobar', [DevolucionPedidoController::class, 'comprobar'])
+                ->whereNumber(['pedido', 'solicitud'])
+                ->name('pedidos.devoluciones.comprobar');
+            Route::patch('pedidos/{pedido}/devoluciones/{solicitud}/resolver', [DevolucionPedidoController::class, 'resolver'])
+                ->middleware('role:Administrador')
+                ->whereNumber(['pedido', 'solicitud'])
+                ->name('pedidos.devoluciones.resolver');
             Route::patch('pedidos/{pedido}/listo', [PortalPedidoController::class, 'marcarListo'])
                 ->whereNumber('pedido')
                 ->name('pedidos.listo');
@@ -425,3 +440,15 @@ Route::middleware(['auth', 'role:Administrador,Veterinario'])
         Route::post('espacios-clinicos/{espacio}/desinfectar', [HospitalizacionController::class, 'disinfect'])
             ->name('espacios.desinfectar');
     });
+
+/*
+ * Direcciones inexistentes: pasar por el grupo `web` carga la sesión, así la
+ * página 404 ofrece volver al portal o a la cuenta en lugar de «Iniciar sesión».
+ * Se descarta la ruta para que la sesión no guarde esta dirección como página
+ * anterior (la usa `back()`), por ejemplo cuando falta una imagen.
+ */
+Route::fallback(function (Request $request): never {
+    $request->setRouteResolver(fn (): null => null);
+
+    abort(404);
+});

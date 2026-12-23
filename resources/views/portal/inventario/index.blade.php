@@ -79,7 +79,7 @@
             <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">{{ $productos->total() }} productos</span>
         </div>
         @if ($productos->isEmpty())
-            <p class="px-5 py-10 text-center text-sm text-on-surface-variant">Todavía no hay productos registrados.</p>
+            <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $chips !== [] ? 'Ningún producto coincide con la búsqueda o los filtros.' : 'Todavía no hay productos registrados.' }}</p>
         @else
             <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[62rem] border-collapse text-left text-sm">

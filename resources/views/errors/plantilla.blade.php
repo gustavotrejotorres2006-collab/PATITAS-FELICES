@@ -1,8 +1,8 @@
 {{--
     Plantilla común de las páginas de error 403, 404, 419 y 429.
 
-    Se renderiza también fuera del grupo de middleware `web` (por ejemplo, un
-    404 de una ruta inexistente, sin sesión iniciada). Sin sesión no consulta la
+    Puede renderizarse fuera del grupo de middleware `web`, sin sesión. Las
+    direcciones inexistentes sí la cargan (`Route::fallback` en routes/web.php). Sin sesión no consulta la
     base de datos: `@auth` solo lee el guard. Con sesión, el destino del botón
     sale de `portalHomeRouteName()`, que lee la relación `role` del usuario: es
     una sola consulta (Eloquent conserva la relación en memoria) y se acepta

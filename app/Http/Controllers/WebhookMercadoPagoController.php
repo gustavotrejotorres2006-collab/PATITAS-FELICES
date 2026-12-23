@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PagoEnLinea;
 use App\Models\WebhookMercadoPago;
+use App\Services\DevolucionPedidoService;
 use App\Services\Pagos\FirmaWebhookMercadoPago;
 use App\Services\Pagos\MercadoPagoClient;
 use App\Services\Pagos\PagoEnLineaService;
@@ -19,6 +21,7 @@ class WebhookMercadoPagoController extends Controller
         Request $request,
         FirmaWebhookMercadoPago $firma,
         PagoEnLineaService $pagoEnLinea,
+        DevolucionPedidoService $devolucionPedido,
     ): JsonResponse {
         $requestId = $request->header('x-request-id');
         $dataId = $this->dataId($request);
@@ -47,6 +50,20 @@ class WebhookMercadoPagoController extends Controller
             $tipo === 'payment' && $dataId !== null && MercadoPagoClient::esIdentificadorPagoHeredadoValido($dataId) => $pagoEnLinea->procesarNotificacion($dataId),
             default => 'evento_ignorado',
         };
+
+        // Un reembolso parcial no cambia el estado del pago: solo concluye la
+        // devolución que lo esperaba. Si falla, se comprueba desde el pedido.
+        if ($resultado !== 'evento_ignorado') {
+            rescue(function () use ($tipo, $dataId, $devolucionPedido): void {
+                $pago = PagoEnLinea::query()
+                    ->where($tipo === 'order' ? 'mp_order_id' : 'mp_payment_id', $dataId)
+                    ->first();
+
+                if ($pago !== null) {
+                    $devolucionPedido->conciliarPago($pago);
+                }
+            });
+        }
 
         // `type` no forma parte del manifiesto firmado: un aviso ignorado no se
         // marca como procesado para que un reenvío con el mismo `x-request-id`

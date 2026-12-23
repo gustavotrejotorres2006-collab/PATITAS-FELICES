@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\FiltrarPedidosRequest;
 use App\Models\Pedido;
+use App\Services\DevolucionPedidoService;
 use App\Services\PedidoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,10 +25,13 @@ class PedidoController extends Controller
         ]);
     }
 
-    public function show(Pedido $pedido): View
+    public function show(Pedido $pedido, DevolucionPedidoService $devolucionPedidoService): View
     {
+        $pedido = $this->pedidoService->pedidoParaPersonal((int) $pedido->getKey());
+
         return view('portal.pedidos.show', [
-            'pedido' => $this->pedidoService->pedidoParaPersonal((int) $pedido->getKey()),
+            'pedido' => $pedido,
+            'admiteDevolucion' => $devolucionPedidoService->impedimento($pedido, $pedido->venta, $pedido->pagoEnLinea) === null,
         ]);
     }
 

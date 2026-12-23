@@ -23,7 +23,7 @@
 @section('content')
     @php
         $claseFiltro = 'campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3';
-        $hayFiltros = $proveedorId !== null || $desde !== null || $hasta !== null;
+        $hayFiltros = count($chips) > 0;
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
         <x-alerta-exito />
@@ -33,7 +33,7 @@
             <p class="mt-1 text-on-surface-variant">Consulta las compras por proveedor y fecha. Cada compra muestra sus líneas y los lotes que generó.</p>
         </div>
 
-        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.compras.index')" id="compras" etiqueta="Buscar compras" placeholder="Folio, proveedor o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$compras->total()">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.inventario.compras.index')" id="compras" etiqueta="Buscar compras" placeholder="Folio, proveedor o producto" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$compras->total()">
             <x-slot:filtros>
                 <x-campo-filtro para="filtro-proveedor" etiqueta="Proveedor">
                     <select id="filtro-proveedor" name="proveedor_id" class="{{ $claseFiltro }}">
@@ -54,7 +54,7 @@
 
         <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($compras->isEmpty())
-                <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay compras con esos filtros.' : 'Aún no se han recibido compras.' }}</p>
+                <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'Ninguna compra coincide con la búsqueda o los filtros.' : 'Aún no se han recibido compras.' }}</p>
             @else
                 <div class="relative overflow-x-auto">
                     <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
