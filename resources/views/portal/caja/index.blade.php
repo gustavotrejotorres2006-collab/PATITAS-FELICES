@@ -12,7 +12,6 @@
 
 @section('content')
     <section class="flex min-w-0 flex-col gap-5">
-        <x-alerta-exito />
 
         @if ($caja === null)
             <x-alerta-errores :excepto="['monto_inicial']" />

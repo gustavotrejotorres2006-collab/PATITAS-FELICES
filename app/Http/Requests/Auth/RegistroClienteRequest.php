@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Requests\Portal\PropietarioRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -55,6 +56,7 @@ class RegistroClienteRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'min:2', 'max:255'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
+            'telefono' => PropietarioRequest::reglas()['telefono'],
             'password' => ['required', 'string', 'confirmed', self::reglaContrasena()],
             'acepta_privacidad' => ['accepted'],
         ];
@@ -68,6 +70,7 @@ class RegistroClienteRequest extends FormRequest
         return [
             'name' => 'nombre',
             'email' => 'correo electrónico',
+            'telefono' => 'teléfono',
             'password' => 'contraseña',
             'acepta_privacidad' => 'aviso de privacidad',
         ];
@@ -79,15 +82,17 @@ class RegistroClienteRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'telefono.required' => 'Escribe un teléfono para que la clínica pueda contactarte.',
+            'telefono.regex' => PropietarioRequest::mensajes()['telefono.regex'],
             'acepta_privacidad.accepted' => 'Debes aceptar el aviso de privacidad y los términos y condiciones.',
         ];
     }
 
     /**
-     * @return array{name: string, email: string, password: string}
+     * @return array{name: string, email: string, telefono: string, password: string}
      */
     public function datosCuenta(): array
     {
-        return $this->safe()->only(['name', 'email', 'password']);
+        return $this->safe()->only(['name', 'email', 'telefono', 'password']);
     }
 }

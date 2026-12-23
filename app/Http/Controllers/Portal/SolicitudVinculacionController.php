@@ -48,7 +48,7 @@ class SolicitudVinculacionController extends Controller
 
         return redirect()
             ->route('portal.vinculaciones.solicitudes')
-            ->with('success', 'La solicitud se confirmó y la ficha quedó vinculada a la cuenta.');
+            ->with('success', 'Solicitud confirmada; la ficha quedó vinculada a la cuenta.');
     }
 
     /**
@@ -70,6 +70,6 @@ class SolicitudVinculacionController extends Controller
 
         return redirect()
             ->route('portal.vinculaciones.solicitudes')
-            ->with('success', 'La solicitud se rechazó. La ficha no cambió.');
+            ->with('success', 'Solicitud rechazada; la ficha no cambió.');
     }
 }

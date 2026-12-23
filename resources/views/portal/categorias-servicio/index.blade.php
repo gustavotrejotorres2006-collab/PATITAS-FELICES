@@ -20,7 +20,6 @@
 
 @section('content')
     <section class="flex flex-col gap-5">
-        <x-alerta-exito />
         <div>
             <h2 class="text-2xl font-bold text-primary">Categorías de servicio</h2>
             <p class="mt-1 text-on-surface-variant">Las categorías cuyo nombre contiene «cirugía» son quirúrgicas: sus servicios se programan en quirófano, no en la agenda.</p>

@@ -137,7 +137,7 @@ class MascotaController extends Controller
 
         return redirect()
             ->route('portal.mascotas.show', $mascota)
-            ->with('success', 'Los datos de la mascota se actualizaron correctamente.');
+            ->with('success', 'Datos de '.$mascota->nombre.' actualizados.');
     }
 
     /**
@@ -159,7 +159,7 @@ class MascotaController extends Controller
         return redirect()
             ->route('portal.mascotas.show', $mascota)
             ->with('success', match (true) {
-                $validada => 'La mascota quedó validada.',
+                $validada => 'Mascota '.$mascota->nombre.' validada.',
                 $mascota->origen !== Mascota::ORIGEN_PORTAL => 'La mascota la registró la clínica; no requiere validación.',
                 default => 'La mascota ya estaba validada.',
             });
@@ -183,7 +183,7 @@ class MascotaController extends Controller
     {
         abort_if($propietario->estado !== 'activo', 404);
 
-        $this->mascotaService->registrarParaPropietario(
+        $mascota = $this->mascotaService->registrarParaPropietario(
             $propietario,
             $request->datosMascota(),
             $request->user()->id,
@@ -194,12 +194,12 @@ class MascotaController extends Controller
         if ($request->boolean('volver_a_cita')) {
             return redirect()
                 ->route('portal.citas.create', ['propietario_id' => $propietario->id])
-                ->with('success', 'La mascota se registró y quedó asociada al propietario. Continúa con la cita.');
+                ->with('success', 'Mascota '.$mascota->nombre.' registrada. Continúa con la cita.');
         }
 
         return redirect()
             ->route('portal.propietarios.show', $propietario)
-            ->with('success', 'La mascota se registró y quedó asociada al propietario.');
+            ->with('success', 'Mascota '.$mascota->nombre.' registrada.');
     }
 
     /**

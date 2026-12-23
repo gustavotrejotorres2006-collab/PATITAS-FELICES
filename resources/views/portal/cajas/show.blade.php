@@ -16,7 +16,6 @@
         $abierta = $caja->estado === \App\Services\CajaService::ESTADO_ABIERTA;
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
-        <x-alerta-exito />
         <x-alerta-errores />
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">

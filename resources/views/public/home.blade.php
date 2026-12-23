@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Cuidado veterinario con cariño')
-@section('meta-description', 'Conoce '.(config('clinica.nombre') ?: 'Patitas Felices').': atención veterinaria cercana para el bienestar de tus mascotas.')
+@section('meta-description', app(\App\Services\SitioPublicoService::class)->descripcion())
 
 @php
     $destinoAgendar = app(\App\Services\ConfiguracionClinicaService::class)->destinoParaAgendar(auth()->user());

@@ -16,20 +16,21 @@ use Throwable;
  * Reglas:
  * - La cuenta nace activa y con el correo SIN verificar: hasta que el cliente
  *   abre el enlace de verificación, `mi-cuenta` lo envía a la pantalla de
- *   verificación (middleware `verified`).
+ *   verificación (`VerificarCorreoSiEsPosible`). Si la clínica no puede enviar
+ *   correos, entra sin verificar y sin acceso a fichas de la clínica.
  * - Si el correo ya pertenece a cualquier cuenta (del personal, de Google o
  *   de otro registro) se rechaza con un mensaje genérico que no revela de qué
  *   tipo de cuenta se trata.
  * - Nunca se vincula con una ficha de `propietarios` ni con una cuenta de
- *   Google: la vinculación con Google exige el correo verificado (ver
- *   `AccesoGoogleService`) y la de la ficha la hace la clínica.
+ *   Google: Google lo vincula el cliente desde «Mi cuenta» (ver
+ *   `AccesoGoogleService`) y la ficha la vincula la clínica.
  */
 class RegistroClienteService
 {
     /**
      * Rechazo genérico cuando el correo ya está registrado.
      */
-    public const MENSAJE_CORREO_REGISTRADO = 'No es posible crear una cuenta con este correo. Si ya tienes una, inicia sesión o recupera tu contraseña.';
+    public const MENSAJE_CORREO_REGISTRADO = 'No es posible crear una cuenta con este correo. Si ya tienes una, inicia sesión con ella.';
 
     /**
      * Aviso cuando la cuenta se creó pero el correo de verificación no se pudo enviar.
@@ -46,8 +47,9 @@ class RegistroClienteService
      *
      * Devuelve la cuenta y si el correo de verificación se envió: un fallo del
      * transporte no deshace el registro, el cliente puede pedir otro enlace.
+     * Sin correo saliente configurado no se intenta el envío.
      *
-     * @param  array{name: string, email: string, password: string}  $datos
+     * @param  array{name: string, email: string, telefono: string, password: string}  $datos
      * @return array{cuenta: User, correo_enviado: bool}
      *
      * @throws ValidationException Si el correo ya está registrado o el rol Propietario está desactivado.
@@ -62,7 +64,10 @@ class RegistroClienteService
             $this->rechazar(self::MENSAJE_CORREO_REGISTRADO);
         }
 
-        return ['cuenta' => $cuenta, 'correo_enviado' => $this->enviarVerificacion($cuenta)];
+        return [
+            'cuenta' => $cuenta,
+            'correo_enviado' => CorreoTransaccionalService::disponible() && $this->enviarVerificacion($cuenta),
+        ];
     }
 
     /**
@@ -91,7 +96,7 @@ class RegistroClienteService
      * mayúsculas; el índice único de `users.email` cubre la carrera entre la
      * comprobación y la inserción.
      *
-     * @param  array{name: string, email: string, password: string}  $datos
+     * @param  array{name: string, email: string, telefono: string, password: string}  $datos
      *
      * @throws ValidationException
      */
@@ -106,6 +111,7 @@ class RegistroClienteService
         $cuenta = new User([
             'name' => trim($datos['name']),
             'email' => $correo,
+            'telefono' => trim($datos['telefono']),
             'password' => $datos['password'],
         ]);
 

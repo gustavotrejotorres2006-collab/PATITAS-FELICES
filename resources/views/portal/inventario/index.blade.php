@@ -23,7 +23,6 @@
 @endsection
 
 @section('content')
-    <x-alerta-exito variante="destacada" class="mb-5" />
     @if ($errors->any())
         <div role="alert" class="mb-5 rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
             <ul class="list-inside list-disc">
@@ -276,7 +275,7 @@
             <article data-panel="consumo" class="tarjeta-bento min-w-0 max-w-4xl p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Registrar consumo</h2>
                 <p class="mt-1 text-sm text-on-surface-variant">El sistema asigna las unidades de los lotes con caducidad más próxima y no permite salidas superiores a las existencias.</p>
-                <form method="POST" action="{{ route('portal.inventario.consumos.store') }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <form method="POST" action="{{ route('portal.inventario.consumos.store') }}" data-confirmacion="¿Registrar la salida y descontar las existencias?" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @csrf
                     <label class="flex flex-col gap-2 text-sm font-semibold text-primary sm:col-span-2">
                         Producto

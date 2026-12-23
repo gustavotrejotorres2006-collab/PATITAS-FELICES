@@ -45,11 +45,101 @@ export const registrarAsistente = (Alpine) => {
     Alpine.data('asistente', () => ({
         temporizadores: [],
         carga: null,
+        cerrado: true,
 
         abrir() {
-            this.$refs.panel.showModal();
+            const panel = this.$refs.panel;
+
+            // En celular la ventana es modal (ocupa casi todo); en escritorio la página sigue usable.
+            if (window.matchMedia('(min-width: 40rem)').matches) {
+                panel.show();
+            } else {
+                panel.showModal();
+            }
+
+            this.cerrado = false;
             this.$refs.campo.focus();
-            this.cargar();
+            this.cargar().then(() => this.flechas());
+        },
+
+        /** Oculta la ventana y conserva la conversación. */
+        minimizar() {
+            this.$refs.panel.close();
+        },
+
+        /** Cierra y borra la conversación. */
+        cerrar() {
+            this.temporizadores.forEach((id) => window.clearTimeout(id));
+            this.temporizadores = [];
+            this.$refs.conversacion.replaceChildren();
+            this.$refs.escribiendo.hidden = true;
+            this.$refs.zona.scrollTop = 0;
+            this.$refs.sugerencias.scrollLeft = 0;
+            this.$refs.panel.close();
+        },
+
+        alCerrar() {
+            this.cerrado = true;
+            this.$nextTick(() => this.$refs.boton.focus({ preventScroll: true }));
+        },
+
+        /** Un clic en el fondo de la ventana modal la minimiza. */
+        fondo(evento) {
+            if (evento.target === this.$refs.panel && this.$refs.panel.matches(':modal')) {
+                this.minimizar();
+            }
+        },
+
+        /**
+         * Con el puntero en cualquier parte de la ventana solo se mueve la conversación
+         * (o, sobre la franja, las preguntas sugeridas): nunca la página, ni siquiera al llegar a un extremo. Ctrl + rueda sigue haciendo zoom.
+         */
+        rueda(evento) {
+            if (evento.ctrlKey) {
+                return;
+            }
+
+            evento.preventDefault();
+
+            const unidad = evento.deltaMode === 1 ? 16 : 1;
+
+            if (evento.target.closest('.asistente-franja')) {
+                this.$refs.sugerencias.scrollLeft += (evento.deltaX || evento.deltaY) * unidad;
+
+                return;
+            }
+
+            this.$refs.zona.scrollTop += evento.deltaY * unidad;
+        },
+
+        /** Muestra cada flecha solo cuando queda algo que ver hacia ese lado. */
+        flechas() {
+            const carril = this.$refs.sugerencias;
+            const resto = carril.scrollWidth - carril.clientWidth - carril.scrollLeft;
+
+            this.$refs.antes.style.visibility = carril.scrollLeft > 1 ? 'visible' : 'hidden';
+            this.$refs.despues.style.visibility = resto > 1 ? 'visible' : 'hidden';
+        },
+
+        retroceder() {
+            this.$refs.sugerencias.scrollLeft -= this.$refs.sugerencias.clientWidth * 0.8;
+        },
+
+        avanzar() {
+            this.$refs.sugerencias.scrollLeft += this.$refs.sugerencias.clientWidth * 0.8;
+        },
+
+        /** Flechas izquierda y derecha para pasar de una pregunta sugerida a otra. */
+        teclas(evento) {
+            const paso = { ArrowLeft: -1, ArrowRight: 1 }[evento.key];
+            const botones = Array.from(this.$refs.sugerencias.querySelectorAll('button[data-tema]'));
+            const destino = botones[botones.indexOf(document.activeElement) + paso];
+
+            if (paso && destino) {
+                evento.preventDefault();
+                destino.focus();
+                destino.scrollIntoView({ block: 'nearest', inline: 'center' });
+            }
         },
 
         /** Pide las respuestas una sola vez; si falla, el siguiente intento vuelve a pedirlas. */
@@ -60,6 +150,7 @@ export const registrarAsistente = (Alpine) => {
                     const fragmento = new DOMParser().parseFromString(html, 'text/html').body.firstElementChild;
 
                     this.$refs.sugerencias.replaceChildren(document.importNode(fragmento.querySelector('ul'), true));
+                    window.requestAnimationFrame(() => this.flechas());
                     this.$refs.respuestas.replaceChildren(
                         ...Array.from(fragmento.querySelectorAll('template'), (plantilla) => document.importNode(plantilla, true)),
                     );
@@ -77,22 +168,11 @@ export const registrarAsistente = (Alpine) => {
         },
 
         avisar(texto) {
-            const aviso = document.createElement('p');
+            const aviso = this.$refs.saludo.cloneNode(true);
 
-            aviso.className = 'asistente-burbuja';
-            aviso.textContent = texto;
+            aviso.removeAttribute('x-ref');
+            aviso.querySelector('.asistente-burbuja').textContent = texto;
             this.$refs.conversacion.append(aviso);
-        },
-
-        cerrar() {
-            this.$refs.panel.close();
-        },
-
-        /** Un clic en el fondo (fuera del contenido) cierra el panel. */
-        fondo(evento) {
-            if (evento.target === this.$refs.panel) {
-                this.cerrar();
-            }
         },
 
         async preguntar() {

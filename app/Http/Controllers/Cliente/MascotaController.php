@@ -90,6 +90,6 @@ class MascotaController extends Controller
 
         return redirect()
             ->route('cliente.mascotas.show', $mascota->id)
-            ->with('success', 'Registramos a tu mascota. El personal confirmará sus datos en tu próxima visita.');
+            ->with('success', 'Mascota '.$mascota->nombre.' registrada. El personal confirmará sus datos en tu próxima visita.');
     }
 }

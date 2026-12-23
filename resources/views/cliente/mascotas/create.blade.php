@@ -25,7 +25,6 @@
 @endphp
 
 @section('alertas')
-    <x-alerta-exito variante="suave" />
     <x-alerta-errores :excepto="$camposEnLinea" />
 @endsection
 

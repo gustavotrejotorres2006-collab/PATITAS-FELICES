@@ -49,6 +49,7 @@
         <meta name="description" content="@yield('meta-description', 'Atención veterinaria cercana y profesional para cada etapa de la vida de tu mascota.')">
 
         <title>@yield('title', $nombreClinica) · {{ $nombreClinica }}</title>
+        @include('layouts.partials.metadatos-publicos')
 
         @include('layouts.partials.theme-head')
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
@@ -148,5 +149,7 @@
                 @endif
             </ul>
         </nav>
+
+        <x-avisos />
     </body>
 </html>

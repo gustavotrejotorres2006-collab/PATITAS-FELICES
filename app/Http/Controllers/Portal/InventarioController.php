@@ -11,6 +11,7 @@ use App\Models\CatalogoVacuna;
 use App\Models\CategoriaProducto;
 use App\Models\Producto;
 use App\Models\Proveedor;
+use App\Services\FormatoNumero;
 use App\Services\InventarioService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -98,16 +99,16 @@ class InventarioController extends Controller
 
         return redirect()
             ->route('portal.inventario.index')
-            ->with('success', 'El producto se registró correctamente.');
+            ->with('success', 'Producto '.$data['nombre'].' registrado en el inventario.');
     }
 
     public function storeProvider(ProveedorRequest $request): RedirectResponse
     {
-        Proveedor::query()->create($request->datosProveedor() + ['estado' => 'activo']);
+        $proveedor = Proveedor::query()->create($request->datosProveedor() + ['estado' => 'activo']);
 
         return redirect()
             ->route('portal.inventario.index')
-            ->with('success', 'El proveedor se registró correctamente.');
+            ->with('success', 'Proveedor '.$proveedor->nombre.' registrado.');
     }
 
     public function storeConsumption(Request $request, InventarioService $inventarioService): RedirectResponse
@@ -132,7 +133,7 @@ class InventarioController extends Controller
 
         return redirect()
             ->route('portal.inventario.index')
-            ->with('success', 'La salida de inventario se registró correctamente.');
+            ->with('success', 'Salida de '.FormatoNumero::cantidad($data['cantidad']).' de '.$producto->nombre.' registrada.');
     }
 
     public function report(Request $request, InventarioService $inventarioService): View

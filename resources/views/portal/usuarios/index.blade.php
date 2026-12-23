@@ -24,7 +24,6 @@
         $claseFiltro = 'campo min-h-12 bg-surface-container-lowest px-4 py-3';
     @endphp
     <section class="flex flex-col gap-5">
-        <x-alerta-exito />
         @error('estado')
             <p role="alert" class="rounded-lg border border-error/30 bg-error-container/50 px-4 py-3 text-sm font-semibold text-error">{{ $message }}</p>
         @enderror

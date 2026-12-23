@@ -70,7 +70,7 @@ class FusionMascotaController extends Controller
 
         return redirect()
             ->route('portal.mascotas.show', $conservada)
-            ->with('success', "La mascota {$duplicado->codigo} se fusionó en {$conservada->codigo}.");
+            ->with('success', "Mascota {$duplicado->nombre} ({$duplicado->codigo}) fusionada en {$conservada->nombre} ({$conservada->codigo}).");
     }
 
     /**

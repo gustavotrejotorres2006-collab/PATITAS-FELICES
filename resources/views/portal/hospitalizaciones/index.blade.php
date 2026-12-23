@@ -22,8 +22,6 @@
 @endphp
 
 @section('content')
-    <x-alerta-exito variante="destacada" class="mb-5" />
-
     {{-- La alerta de monitoreo se muestra en todas las pestañas: es un aviso de seguridad del paciente. --}}
     @if ($hospitalizaciones->isNotEmpty())
         <section

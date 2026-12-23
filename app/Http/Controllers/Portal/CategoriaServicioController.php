@@ -54,7 +54,7 @@ class CategoriaServicioController extends Controller
 
     public function store(CategoriaServicioRequest $request): RedirectResponse
     {
-        $this->categoriaServicioService->registrar(
+        $categoria = $this->categoriaServicioService->registrar(
             $request->datosCategoria(),
             (int) $request->user()->getKey(),
             $request->ip(),
@@ -63,7 +63,7 @@ class CategoriaServicioController extends Controller
 
         return redirect()
             ->route('portal.categorias-servicio.index')
-            ->with('success', 'La categoría se registró correctamente.');
+            ->with('success', 'Categoría '.$categoria->nombre.' registrada.');
     }
 
     public function edit(CategoriaServicio $categoria): View
@@ -73,7 +73,7 @@ class CategoriaServicioController extends Controller
 
     public function update(CategoriaServicioRequest $request, CategoriaServicio $categoria): RedirectResponse
     {
-        $this->categoriaServicioService->actualizar(
+        $categoria = $this->categoriaServicioService->actualizar(
             $categoria,
             $request->datosCategoria(),
             (int) $request->user()->getKey(),
@@ -83,6 +83,6 @@ class CategoriaServicioController extends Controller
 
         return redirect()
             ->route('portal.categorias-servicio.index')
-            ->with('success', 'La categoría se actualizó correctamente.');
+            ->with('success', 'Categoría '.$categoria->nombre.' actualizada.');
     }
 }

@@ -87,7 +87,7 @@ class VinculacionPropietarioController extends Controller
 
         return redirect()
             ->route('portal.propietarios.show', $propietario)
-            ->with('success', 'La ficha quedó vinculada a la cuenta.');
+            ->with('success', 'Ficha de '.trim($propietario->nombre.' '.$propietario->apellido).' vinculada a la cuenta de '.$cuenta->name.'.');
     }
 
     /**
@@ -114,6 +114,6 @@ class VinculacionPropietarioController extends Controller
             ? redirect()->route('portal.propietarios.index')
             : redirect()->route('portal.propietarios.show', $vinculacion->propietario_id);
 
-        return $destino->with('success', 'Se deshizo la vinculación. Los registros del propietario no cambiaron.');
+        return $destino->with('success', 'Vinculación deshecha. Los registros del propietario no cambiaron.');
     }
 }

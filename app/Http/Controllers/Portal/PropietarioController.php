@@ -95,12 +95,12 @@ class PropietarioController extends Controller
         if ($request->boolean('volver_a_cita')) {
             return redirect()
                 ->route('portal.citas.create', ['propietario_id' => $propietario->id])
-                ->with('success', 'El propietario se registró correctamente. Continúa con la cita.');
+                ->with('success', 'Propietario '.trim($propietario->nombre.' '.$propietario->apellido).' registrado. Continúa con la cita.');
         }
 
         return redirect()
             ->route('portal.propietarios.show', $propietario)
-            ->with('success', 'El propietario se registró correctamente.');
+            ->with('success', 'Propietario '.trim($propietario->nombre.' '.$propietario->apellido).' registrado.');
     }
 
     /**
@@ -168,7 +168,7 @@ class PropietarioController extends Controller
 
         return redirect()
             ->route('portal.propietarios.show', $propietario)
-            ->with('success', 'Los datos del propietario se actualizaron correctamente.');
+            ->with('success', 'Datos de '.trim($propietario->nombre.' '.$propietario->apellido).' actualizados.');
     }
 
     /**

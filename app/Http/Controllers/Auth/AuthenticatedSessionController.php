@@ -39,7 +39,7 @@ class AuthenticatedSessionController extends Controller
             'password.required' => 'Ingresa tu contraseña.',
         ]);
 
-        $user = $this->authService->login($credentials);
+        $user = $this->authService->login($credentials, $request->boolean('recordarme'));
         $request->session()->regenerate();
 
         $homeRouteName = $user->portalHomeRouteName();

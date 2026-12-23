@@ -1,8 +1,9 @@
 {{--
     Inicio de sesión de clientes y personal.
 
-    Opciones al estilo de las apps: primero «Continuar con Google» (cuentas de
-    cliente, si `AccesoGoogleService::habilitado()`), después correo y contraseña.
+    Primero correo y contraseña y, tras el separador «o», «Continuar con Google»
+    (cuentas de cliente, si `AccesoGoogleService::habilitado()`). «Recordarme»
+    solo tiene efecto en las cuentas de cliente (ver `AuthService::login()`).
     Los enlaces a la recuperación de contraseña y al registro solo aparecen si sus
     rutas existen (`password.request` y `registro`).
 --}}
@@ -24,18 +25,6 @@
     @endphp
 
     <x-pantalla-acceso titulo="Iniciar sesión" descripcion="Entra a tu cuenta de cliente o al portal del personal de la clínica.">
-        <x-alerta-exito :mensaje="session('status')" variante="suave" />
-
-        @if ($conGoogle)
-            <x-boton-google />
-
-            <div class="flex items-center gap-3 text-xs font-semibold text-on-surface-variant" role="presentation">
-                <span class="h-px flex-1 bg-outline-variant/60"></span>
-                o con tu correo y contraseña
-                <span class="h-px flex-1 bg-outline-variant/60"></span>
-            </div>
-        @endif
-
         <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
             @csrf
 
@@ -78,11 +67,21 @@
                 @enderror
             </div>
 
+            <label class="flex min-h-11 w-fit items-center gap-3 text-sm text-on-surface-variant">
+                <input name="recordarme" type="checkbox" value="1" @checked(old('recordarme')) class="size-4 shrink-0 accent-primary">
+                <span>Recordarme en este equipo <span class="text-xs">(solo clientes)</span></span>
+            </label>
+
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 Entrar
                 <x-marca.icono nombre="login" />
             </button>
         </form>
+
+        @if ($conGoogle)
+            <x-separador-acceso />
+            <x-boton-google />
+        @endif
 
         @if (Route::has('registro'))
             <x-slot:pie>

@@ -21,7 +21,6 @@
         $etiquetasEstado = ['pagada' => 'pagada', 'devuelta_parcial' => 'con devolución parcial', 'devuelta' => 'devuelta'];
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
-        <x-alerta-exito />
         <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <h2 class="text-2xl font-bold break-all text-primary">{{ $venta->folio }}</h2>

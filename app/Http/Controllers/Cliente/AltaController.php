@@ -32,6 +32,9 @@ class AltaController extends Controller
 
         return view('cliente.alta.create', [
             'correo' => $usuario->email,
+            'correoVerificado' => $usuario->email_verified_at !== null,
+            'nombre' => $usuario->name,
+            'telefono' => $usuario->telefono,
         ]);
     }
 
@@ -54,6 +57,6 @@ class AltaController extends Controller
 
         return redirect()
             ->route('cliente.inicio')
-            ->with('success', 'Registramos tu ficha de propietario. Ya puedes agregar a tus mascotas.');
+            ->with('success', 'Tu ficha de propietario quedó registrada. Ya puedes agregar a tus mascotas.');
     }
 }

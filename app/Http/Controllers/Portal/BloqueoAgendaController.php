@@ -85,7 +85,7 @@ class BloqueoAgendaController extends Controller
 
         return redirect()
             ->route('portal.bloqueos-agenda.edit', $bloqueo)
-            ->with('success', 'El bloqueo se registró correctamente. Revisa abajo las citas y cirugías afectadas.');
+            ->with('success', 'Bloqueo registrado '.$this->periodo($bloqueo).'. Revisa las citas y cirugías afectadas.');
     }
 
     /**
@@ -112,7 +112,7 @@ class BloqueoAgendaController extends Controller
 
         return redirect()
             ->route('portal.bloqueos-agenda.edit', $bloqueo)
-            ->with('success', 'El bloqueo se actualizó correctamente. Revisa abajo las citas y cirugías afectadas.');
+            ->with('success', 'Bloqueo actualizado '.$this->periodo($bloqueo).'. Revisa las citas y cirugías afectadas.');
     }
 
     /**
@@ -129,7 +129,7 @@ class BloqueoAgendaController extends Controller
 
         return redirect()
             ->route('portal.bloqueos-agenda.index')
-            ->with('success', 'El bloqueo se eliminó y ese horario vuelve a estar disponible en la agenda.');
+            ->with('success', 'Bloqueo eliminado '.$this->periodo($bloqueo).'; ese horario vuelve a estar disponible en la agenda.');
     }
 
     /**
@@ -145,5 +145,13 @@ class BloqueoAgendaController extends Controller
             ->orderBy('nombre')
             ->orderBy('apellido')
             ->get(['id', 'nombre', 'apellido', 'estado']);
+    }
+
+    /**
+     * Periodo del bloqueo para los avisos.
+     */
+    private function periodo(BloqueoAgenda $bloqueo): string
+    {
+        return 'del '.$bloqueo->inicio->format('d/m/Y H:i').' al '.$bloqueo->fin->format('d/m/Y H:i');
     }
 }

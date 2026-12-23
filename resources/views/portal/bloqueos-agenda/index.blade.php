@@ -27,7 +27,6 @@
         $ahora = now();
     @endphp
     <section class="flex flex-col gap-5">
-        <x-alerta-exito />
         <div>
             <h2 class="text-2xl font-bold text-primary">Bloqueos y cierres</h2>
             <p class="mt-1 text-on-surface-variant">Bloquea la agenda de un profesional (vacaciones, capacitación) o cierra toda la clínica. Mientras un bloqueo esté vigente no se pueden agendar citas ni cirugías en ese horario.</p>

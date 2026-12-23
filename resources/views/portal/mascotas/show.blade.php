@@ -36,7 +36,6 @@
 
 @section('content')
     <section class="flex flex-col gap-6">
-        <x-alerta-exito variante="suave" />
 
         @if ($mascota->estaPendienteDeValidar())
             <div role="note" class="flex flex-col gap-3 rounded-2xl border border-tertiary/40 bg-surface-container-high px-5 py-4 sm:flex-row sm:items-center sm:justify-between">

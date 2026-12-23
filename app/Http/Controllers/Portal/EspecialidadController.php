@@ -50,11 +50,11 @@ class EspecialidadController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Especialidad::query()->create($this->validatedSpecialtyData($request));
+        $especialidad = Especialidad::query()->create($this->validatedSpecialtyData($request));
 
         return redirect()
             ->route('portal.especialidades.index')
-            ->with('success', 'La especialidad se registró correctamente.');
+            ->with('success', 'Especialidad '.$especialidad->nombre.' registrada.');
     }
 
     public function edit(Especialidad $especialidad): View
@@ -68,7 +68,7 @@ class EspecialidadController extends Controller
 
         return redirect()
             ->route('portal.especialidades.index')
-            ->with('success', 'La especialidad se actualizó correctamente.');
+            ->with('success', 'Especialidad '.$especialidad->nombre.' actualizada.');
     }
 
     /**

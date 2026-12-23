@@ -55,7 +55,7 @@
 
                                 @if ($linea['producto'])
                                     <div class="flex flex-wrap items-end justify-between gap-3">
-                                        <form method="POST" action="{{ route('cliente.carrito.update', $linea['producto_id']) }}" class="flex items-end gap-2">
+                                        <form method="POST" action="{{ route('cliente.carrito.update', $linea['producto_id']) }}" class="flex flex-wrap items-end gap-2">
                                             @csrf
                                             @method('PUT')
                                             <div class="flex flex-col gap-1">

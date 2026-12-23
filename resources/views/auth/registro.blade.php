@@ -1,12 +1,11 @@
 {{--
     Registro de cuentas de cliente (RegistroClienteController@create).
 
-    Opciones al estilo de las apps: «Continuar con Google» arriba (si
-    `AccesoGoogleService::habilitado()`) y, debajo, la cuenta con correo y
-    contraseña. Si el envío de correos no está configurado
-    (`$correoDisponible = false`) se explica que por ahora solo se puede usar Google.
+    Primero la cuenta con correo y contraseña y, tras el separador «o», Google (si
+    `AccesoGoogleService::habilitado()`). Si la clínica no puede enviar correos
+    (`$correoDisponible = false`) se avisa que la contraseña no se puede recuperar.
 
-    Variables: $correoDisponible (bool). Campos: name, email, password,
+    Variables: $correoDisponible (bool). Campos: name, email, telefono, password,
     password_confirmation y acepta_privacidad.
 --}}
 @extends('layouts.public')
@@ -32,77 +31,74 @@
         descripcion="Para agendar citas, consultar a tus mascotas y comprar en la tienda de la clínica."
         lema="Una cuenta para todo lo que tu mascota necesita de la clínica."
     >
+        <form method="POST" action="{{ route('registro.store') }}" class="flex flex-col gap-5">
+            @csrf
+
+            <x-campo name="name" label="Nombre completo" requerido>
+                <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="255" class="{{ $claseCampo }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+            </x-campo>
+
+            <x-campo name="email" label="Correo electrónico" requerido>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" inputmode="email" required maxlength="255" class="{{ $claseCampo }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            </x-campo>
+
+            <x-campo name="telefono" label="Teléfono" requerido ayuda="Con lada, por ejemplo 55 1234 5678.">
+                <input id="telefono" name="telefono" type="tel" value="{{ old('telefono') }}" autocomplete="tel" inputmode="tel" required maxlength="50" class="{{ $claseCampo }}" aria-describedby="telefono-ayuda @error('telefono') telefono-error @enderror" @error('telefono') aria-invalid="true" @enderror>
+            </x-campo>
+
+            <x-campo name="password" label="Contraseña" requerido ayuda="Mínimo 12 caracteres, con mayúsculas, minúsculas y números.">
+                <x-campo-contrasena
+                    id="password"
+                    name="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="12"
+                    maxlength="72"
+                    :aria-describedby="trim('password-ayuda '.($errors->has('password') ? 'password-error' : ''))"
+                    :aria-invalid="$errors->has('password') ? 'true' : null"
+                />
+            </x-campo>
+
+            <x-campo name="password_confirmation" label="Confirma la contraseña" requerido>
+                <x-campo-contrasena
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    autocomplete="new-password"
+                    required
+                    minlength="12"
+                    maxlength="72"
+                />
+            </x-campo>
+
+            @unless ($correoDisponible)
+                <p class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3 text-sm leading-6 text-on-surface">
+                    <x-marca.icono nombre="info" class="shrink-0 text-xl text-on-surface-variant" />
+                    <span>Guarda bien tu contraseña: por ahora no podemos ayudarte a recuperarla por correo.@if ($conGoogle) Después puedes vincular tu cuenta de Google para tener otra forma de entrar.@endif</span>
+                </p>
+            @endunless
+
+            <div class="flex flex-col gap-2">
+                <label class="flex items-start gap-3 rounded-2xl bg-surface-container-low px-4 py-3 text-sm leading-6 text-on-surface-variant">
+                    <input name="acepta_privacidad" type="checkbox" value="1" @checked(old('acepta_privacidad')) required class="mt-1 size-4 shrink-0 accent-primary" @error('acepta_privacidad') aria-invalid="true" aria-describedby="acepta_privacidad-error" @enderror>
+                    <span>
+                        Acepto el <a href="{{ route('legal.privacidad') }}" class="font-semibold text-secondary underline underline-offset-4">aviso de privacidad</a>
+                        y los <a href="{{ route('legal.terminos') }}" class="font-semibold text-secondary underline underline-offset-4">términos y condiciones</a>.
+                    </span>
+                </label>
+                @error('acepta_privacidad')
+                    <p id="acepta_privacidad-error" class="text-sm font-medium text-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                Crear cuenta
+                <x-marca.icono nombre="person_add" />
+            </button>
+        </form>
+
         @if ($conGoogle)
+            <x-separador-acceso />
             <x-boton-google etiqueta="Registrarme con Google" />
-        @endif
-
-        @if (! $correoDisponible)
-            <p role="alert" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3 text-sm leading-6 text-on-surface">
-                <x-marca.icono nombre="info" class="shrink-0 text-xl text-on-surface-variant" />
-                <span>{{ \App\Services\CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE }}</span>
-            </p>
-        @else
-            @if ($conGoogle)
-                <div class="flex items-center gap-3 text-xs font-semibold text-on-surface-variant" role="presentation">
-                    <span class="h-px flex-1 bg-outline-variant/60"></span>
-                    o crea tu cuenta con tu correo
-                    <span class="h-px flex-1 bg-outline-variant/60"></span>
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('registro.store') }}" class="flex flex-col gap-5">
-                @csrf
-
-                <x-campo name="name" label="Nombre completo" requerido>
-                    <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="255" class="{{ $claseCampo }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
-                </x-campo>
-
-                <x-campo name="email" label="Correo electrónico" requerido>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" inputmode="email" required maxlength="255" class="{{ $claseCampo }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
-                </x-campo>
-
-                <x-campo name="password" label="Contraseña" requerido ayuda="Mínimo 12 caracteres, con mayúsculas, minúsculas y números.">
-                    <x-campo-contrasena
-                        id="password"
-                        name="password"
-                        autocomplete="new-password"
-                        required
-                        minlength="12"
-                        maxlength="72"
-                        :aria-describedby="trim('password-ayuda '.($errors->has('password') ? 'password-error' : ''))"
-                        :aria-invalid="$errors->has('password') ? 'true' : null"
-                    />
-                </x-campo>
-
-                <x-campo name="password_confirmation" label="Confirma la contraseña" requerido>
-                    <x-campo-contrasena
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        autocomplete="new-password"
-                        required
-                        minlength="12"
-                        maxlength="72"
-                    />
-                </x-campo>
-
-                <div class="flex flex-col gap-2">
-                    <label class="flex items-start gap-3 rounded-2xl bg-surface-container-low px-4 py-3 text-sm leading-6 text-on-surface-variant">
-                        <input name="acepta_privacidad" type="checkbox" value="1" @checked(old('acepta_privacidad')) required class="mt-1 size-4 shrink-0 accent-primary" @error('acepta_privacidad') aria-invalid="true" aria-describedby="acepta_privacidad-error" @enderror>
-                        <span>
-                            Acepto el <a href="{{ route('legal.privacidad') }}" class="font-semibold text-secondary underline underline-offset-4">aviso de privacidad</a>
-                            y los <a href="{{ route('legal.terminos') }}" class="font-semibold text-secondary underline underline-offset-4">términos y condiciones</a>.
-                        </span>
-                    </label>
-                    @error('acepta_privacidad')
-                        <p id="acepta_privacidad-error" class="text-sm font-medium text-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                    Crear cuenta
-                    <x-marca.icono nombre="person_add" />
-                </button>
-            </form>
         @endif
 
         <x-slot:pie>

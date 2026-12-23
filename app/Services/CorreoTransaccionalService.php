@@ -7,16 +7,17 @@ namespace App\Services;
  * y recuperación de contraseña de las cuentas de cliente).
  *
  * En producción los correos salen del buzón SMTP de Hostinger configurado con
- * las variables `MAIL_*` del `.env`. Mientras falten, el registro con correo,
- * el reenvío de la verificación y la recuperación de contraseña se desactivan
- * con `MENSAJE_NO_DISPONIBLE` en lugar de fallar o perder los correos.
+ * las variables `MAIL_*` del `.env`. Mientras falten, el reenvío de la
+ * verificación y la recuperación de contraseña se desactivan con
+ * `MENSAJE_NO_DISPONIBLE` en lugar de fallar o perder los correos, y el
+ * registro crea la cuenta sin pedir la verificación.
  */
 class CorreoTransaccionalService
 {
     /**
      * Aviso que se muestra cuando el envío de correos no está configurado.
      */
-    public const MENSAJE_NO_DISPONIBLE = 'El envío de correos de la clínica aún no está configurado, por lo que por ahora no podemos crear cuentas con correo ni enviar enlaces. Usa «Continuar con Google» o comunícate con la clínica.';
+    public const MENSAJE_NO_DISPONIBLE = 'Por ahora no podemos enviarte enlaces por correo. Si vinculaste tu cuenta con Google, entra con «Continuar con Google»; si no, comunícate con la clínica.';
 
     /**
      * Indica si hay un transporte de correo real configurado:

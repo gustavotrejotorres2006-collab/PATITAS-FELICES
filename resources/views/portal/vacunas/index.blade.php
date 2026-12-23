@@ -13,7 +13,6 @@
 
 @section('content')
     <section class="flex min-w-0 flex-col gap-5">
-        <x-alerta-exito />
         <div>
             <h2 class="text-2xl font-bold text-primary">Intervalos de refuerzo</h2>
             <p class="mt-1 text-on-surface-variant">La cartilla calcula la próxima aplicación sumando estos días a la fecha de la vacuna. Déjalo vacío si la vacuna no lleva refuerzo programado.</p>

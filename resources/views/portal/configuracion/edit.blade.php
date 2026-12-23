@@ -34,7 +34,6 @@
             <h2 class="text-2xl font-bold text-primary">Datos de contacto</h2>
             <p class="mt-1 text-on-surface-variant">Aparecen en el pie del sitio público. Deja vacío un campo para no mostrarlo.</p>
         </div>
-        <x-alerta-exito variante="compacta" />
         <form method="POST" action="{{ route('portal.configuracion.update') }}" class="tarjeta-bento flex flex-col gap-6 p-5 sm:p-7">
             @csrf
             @method('PUT')

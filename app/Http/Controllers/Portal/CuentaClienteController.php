@@ -34,7 +34,7 @@ class CuentaClienteController extends Controller
 
         return back(fallback: route('portal.propietarios.index'))
             ->with('success', $estado === 'inactivo'
-                ? 'La cuenta de cliente se desactivó y se cerraron sus sesiones.'
-                : 'La cuenta de cliente se reactivó.');
+                ? 'Cuenta de cliente de '.$cuenta->name.' desactivada; se cerraron sus sesiones.'
+                : 'Cuenta de cliente de '.$cuenta->name.' reactivada.');
     }
 }

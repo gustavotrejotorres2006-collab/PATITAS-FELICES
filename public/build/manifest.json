@@ -36,7 +36,7 @@
     "src": "_nunito-sans-700-normal-CLVG92B9.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-oOoqmQ6U.css",
+    "file": "assets/app-PewZZYPR.css",
     "name": "app",
     "names": [
       "app.css"
@@ -51,7 +51,7 @@
     "isEntry": true
   },
   "resources/js/theme.js": {
-    "file": "assets/theme-BicG_KVq.js",
+    "file": "assets/theme-DWcEwIA1.js",
     "name": "theme",
     "src": "resources/js/theme.js",
     "isEntry": true
