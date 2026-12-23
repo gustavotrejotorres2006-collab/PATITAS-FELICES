@@ -5,7 +5,7 @@
     - $correo (string): correo de la cuenta. Se muestra como texto y no se
       envía: el servidor lo fija desde la cuenta autenticada.
     - $correoVerificado (bool): si no lo está, el correo no se guarda en la ficha.
-    - $nombre y $telefono (?string): datos del registro, como valor inicial.
+    - $nombre, $apellidos y $telefono (?string): datos del registro, como valor inicial.
 
     Campos: nombre (obligatorio), apellido, telefono (obligatorio) y direccion.
     Los errores de cada campo se muestran junto a su control.
@@ -59,7 +59,7 @@
                     <input
                         id="apellido"
                         name="apellido"
-                        value="{{ old('apellido') }}"
+                        value="{{ old('apellido', $apellidos) }}"
                         maxlength="255"
                         autocomplete="family-name"
                         class="{{ $claseCampo }}"

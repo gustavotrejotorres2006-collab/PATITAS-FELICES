@@ -5,7 +5,7 @@
     `AccesoGoogleService::habilitado()`). Si la clínica no puede enviar correos
     (`$correoDisponible = false`) se avisa que la contraseña no se puede recuperar.
 
-    Variables: $correoDisponible (bool). Campos: name, email, telefono, password,
+    Variables: $correoDisponible (bool). Campos: name, apellidos, email, telefono, password,
     password_confirmation y acepta_privacidad.
 --}}
 @extends('layouts.public')
@@ -34,8 +34,12 @@
         <form method="POST" action="{{ route('registro.store') }}" class="flex flex-col gap-5">
             @csrf
 
-            <x-campo name="name" label="Nombre completo" requerido>
-                <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="255" class="{{ $claseCampo }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+            <x-campo name="name" label="Nombre(s)" requerido>
+                <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="given-name" required maxlength="100" class="{{ $claseCampo }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+            </x-campo>
+
+            <x-campo name="apellidos" label="Apellidos" requerido>
+                <input id="apellidos" name="apellidos" type="text" value="{{ old('apellidos') }}" autocomplete="family-name" required maxlength="150" class="{{ $claseCampo }}" @error('apellidos') aria-invalid="true" aria-describedby="apellidos-error" @enderror>
             </x-campo>
 
             <x-campo name="email" label="Correo electrónico" requerido>

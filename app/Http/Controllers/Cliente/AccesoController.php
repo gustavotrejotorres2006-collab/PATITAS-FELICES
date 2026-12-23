@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cliente;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cliente\ConfirmarContrasenaRequest;
+use App\Http\Requests\Cliente\CrearContrasenaRequest;
 use App\Services\AccesoGoogleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,18 @@ class AccesoController extends Controller
             'usuario' => $request->user(),
             'conGoogle' => AccesoGoogleService::habilitado(),
         ]);
+    }
+
+    /**
+     * Primera contraseña de una cuenta creada con Google.
+     */
+    public function crearContrasena(CrearContrasenaRequest $request): RedirectResponse
+    {
+        $this->accesoGoogleService->crearContrasena($request->user(), $request->validated('password'), $request->ip(), $request->userAgent());
+        $request->session()->regenerate();
+
+        return redirect()->route('cliente.acceso.show')
+            ->with('success', 'Contraseña creada. Ya puedes entrar con tu correo o con Google.');
     }
 
     /**

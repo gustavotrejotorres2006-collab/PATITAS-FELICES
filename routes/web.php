@@ -171,6 +171,7 @@ Route::middleware(['auth', 'role:Propietario', 'correo.verificado'])
         Route::middleware('throttle:cliente-acceso')->group(function (): void {
             Route::post('acceso/google', [GoogleController::class, 'vincular'])->name('acceso.google.vincular');
             Route::delete('acceso/google', [AccesoController::class, 'desvincular'])->name('acceso.google.desvincular');
+            Route::put('acceso/contrasena', [AccesoController::class, 'crearContrasena'])->name('acceso.contrasena.crear');
         });
 
         Route::get('mascotas', [ClienteMascotaController::class, 'index'])->name('mascotas.index');

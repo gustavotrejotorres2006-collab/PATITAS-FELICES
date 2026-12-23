@@ -2,7 +2,8 @@
     Formas de entrar a la cuenta de cliente (AccesoController@show).
 
     Variables: $usuario (User) y $conGoogle (bool: Google está configurado).
-    Vincular y desvincular piden la contraseña actual.
+    Vincular usa solo el botón de Google; desvincular pide la contraseña actual.
+    Las cuentas creadas con Google pueden crear aquí su contraseña.
 --}}
 @extends('layouts.cliente')
 
@@ -30,6 +31,25 @@
                     @endif
                 </p>
             @endif
+
+            @if ($usuario->sin_contrasena)
+                <p class="leading-7 text-on-surface-variant">Crea una contraseña para entrar también escribiendo tu correo, sin usar Google.</p>
+                <form method="POST" action="{{ route('cliente.acceso.contrasena.crear') }}" class="mt-3 flex flex-col gap-5">
+                    @csrf
+                    @method('PUT')
+                    <x-campo name="password" label="Contraseña nueva" requerido ayuda="Mínimo 12 caracteres, con mayúsculas, minúsculas y números.">
+                        <x-campo-contrasena id="password" name="password" autocomplete="new-password" required maxlength="72" />
+                    </x-campo>
+                    <x-campo name="password_confirmation" label="Confirma la contraseña" requerido>
+                        <x-campo-contrasena id="password_confirmation" name="password_confirmation" autocomplete="new-password" required maxlength="72" />
+                    </x-campo>
+                    <div class="flex sm:justify-end">
+                        <x-boton class="w-full justify-center sm:w-auto">Crear contraseña</x-boton>
+                    </div>
+                </form>
+            @else
+                <p class="text-sm leading-6 text-on-surface-variant">Puedes entrar escribiendo tu correo y tu contraseña.</p>
+            @endif
         </section>
 
         @if ($conGoogle || $vinculada)
@@ -52,30 +72,33 @@
                     </p>
                 </div>
 
-                <form method="POST" action="{{ $vinculada ? route('cliente.acceso.google.desvincular') : route('cliente.acceso.google.vincular') }}" class="flex flex-col gap-5">
-                    @csrf
-                    @if ($vinculada)
+                @if ($vinculada && $usuario->sin_contrasena)
+                    <p class="text-sm leading-6 text-on-surface-variant">Para desvincular Google, primero crea una contraseña.</p>
+                @elseif ($vinculada)
+                    <form method="POST" action="{{ route('cliente.acceso.google.desvincular') }}" class="flex flex-col gap-5">
+                        @csrf
                         @method('DELETE')
-                    @endif
-                    <x-campo name="password" label="Tu contraseña" requerido :ayuda="$vinculada ? 'No es la de Google. Si siempre has entrado con Google y no tienes contraseña, no puedes desvincularla.' : null">
-                        <x-campo-contrasena
-                            id="password"
-                            name="password"
-                            autocomplete="current-password"
-                            required
-                            maxlength="255"
-                            :aria-invalid="$errors->has('password') ? 'true' : null"
-                            :aria-describedby="trim(($vinculada ? 'password-ayuda ' : '').($errors->has('password') ? 'password-error' : '')) ?: null"
-                        />
-                    </x-campo>
-                    <div class="flex sm:justify-end">
-                        @if ($vinculada)
+                        <x-campo name="password" label="Tu contraseña" requerido ayuda="Es la contraseña de esta página, no la de Google.">
+                            <x-campo-contrasena
+                                id="password"
+                                name="password"
+                                autocomplete="current-password"
+                                required
+                                maxlength="255"
+                                :aria-invalid="$errors->has('password') ? 'true' : null"
+                                :aria-describedby="trim('password-ayuda '.($errors->has('password') ? 'password-error' : ''))"
+                            />
+                        </x-campo>
+                        <div class="flex sm:justify-end">
                             <x-boton variante="peligro" class="w-full justify-center sm:w-auto">Desvincular Google</x-boton>
-                        @else
-                            <x-boton class="w-full justify-center sm:w-auto">Vincular Google</x-boton>
-                        @endif
-                    </div>
-                </form>
+                        </div>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('cliente.acceso.google.vincular') }}">
+                        @csrf
+                        <x-boton-google envia etiqueta="Vincular con Google" />
+                    </form>
+                @endif
             </section>
         @endif
     </div>

@@ -579,6 +579,7 @@ class ComposerStaticInit6b21441bd205480a86cc0bc1e7170b72
         'App\\Http\\Requests\\Auth\\RestablecerContrasenaRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/RestablecerContrasenaRequest.php',
         'App\\Http\\Requests\\Cliente\\AltaPropietarioRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Cliente/AltaPropietarioRequest.php',
         'App\\Http\\Requests\\Cliente\\ConfirmarContrasenaRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Cliente/ConfirmarContrasenaRequest.php',
+        'App\\Http\\Requests\\Cliente\\CrearContrasenaRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Cliente/CrearContrasenaRequest.php',
         'App\\Http\\Requests\\Cliente\\FiltrarTiendaRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Cliente/FiltrarTiendaRequest.php',
         'App\\Http\\Requests\\Cliente\\StoreCarritoRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Cliente/StoreCarritoRequest.php',
         'App\\Http\\Requests\\Cliente\\StoreCitaOnlineRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Cliente/StoreCitaOnlineRequest.php',

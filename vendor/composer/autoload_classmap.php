@@ -73,6 +73,7 @@ return array(
     'App\\Http\\Requests\\Auth\\RestablecerContrasenaRequest' => $baseDir . '/app/Http/Requests/Auth/RestablecerContrasenaRequest.php',
     'App\\Http\\Requests\\Cliente\\AltaPropietarioRequest' => $baseDir . '/app/Http/Requests/Cliente/AltaPropietarioRequest.php',
     'App\\Http\\Requests\\Cliente\\ConfirmarContrasenaRequest' => $baseDir . '/app/Http/Requests/Cliente/ConfirmarContrasenaRequest.php',
+    'App\\Http\\Requests\\Cliente\\CrearContrasenaRequest' => $baseDir . '/app/Http/Requests/Cliente/CrearContrasenaRequest.php',
     'App\\Http\\Requests\\Cliente\\FiltrarTiendaRequest' => $baseDir . '/app/Http/Requests/Cliente/FiltrarTiendaRequest.php',
     'App\\Http\\Requests\\Cliente\\StoreCarritoRequest' => $baseDir . '/app/Http/Requests/Cliente/StoreCarritoRequest.php',
     'App\\Http\\Requests\\Cliente\\StoreCitaOnlineRequest' => $baseDir . '/app/Http/Requests/Cliente/StoreCitaOnlineRequest.php',

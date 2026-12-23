@@ -49,7 +49,7 @@ class RegistroClienteService
      * transporte no deshace el registro, el cliente puede pedir otro enlace.
      * Sin correo saliente configurado no se intenta el envío.
      *
-     * @param  array{name: string, email: string, telefono: string, password: string}  $datos
+     * @param  array{name: string, apellidos: string, email: string, telefono: string, password: string}  $datos
      * @return array{cuenta: User, correo_enviado: bool}
      *
      * @throws ValidationException Si el correo ya está registrado o el rol Propietario está desactivado.
@@ -96,7 +96,7 @@ class RegistroClienteService
      * mayúsculas; el índice único de `users.email` cubre la carrera entre la
      * comprobación y la inserción.
      *
-     * @param  array{name: string, email: string, telefono: string, password: string}  $datos
+     * @param  array{name: string, apellidos: string, email: string, telefono: string, password: string}  $datos
      *
      * @throws ValidationException
      */
@@ -109,7 +109,8 @@ class RegistroClienteService
         $rol = $this->roleService->rolPropietario();
 
         $cuenta = new User([
-            'name' => trim($datos['name']),
+            'name' => trim($datos['name']).' '.trim($datos['apellidos']),
+            'apellidos' => trim($datos['apellidos']),
             'email' => $correo,
             'telefono' => trim($datos['telefono']),
             'password' => $datos['password'],

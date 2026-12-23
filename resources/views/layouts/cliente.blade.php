@@ -80,18 +80,22 @@
                         <span class="portal-item__texto">Ir al sitio público</span>
                     </a>
                     @auth
-                        <div
-                            data-etiqueta="{{ $cuentaCliente->name }}"
+                        <a
+                            href="{{ route('cliente.acceso.show') }}"
+                            data-etiqueta="Mi cuenta y acceso"
                             x-on:mouseenter="mostrarEtiqueta"
                             x-on:mouseleave="ocultarEtiqueta"
+                            x-on:focus="mostrarEtiqueta"
+                            x-on:blur="ocultarEtiqueta"
                             class="portal-item"
+                            @if (request()->routeIs('cliente.acceso.*')) aria-current="page" @endif
                         >
                             <span class="grid size-[22px] shrink-0 place-items-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container" aria-hidden="true">{{ $inicialCuenta }}</span>
                             <span class="portal-item__texto min-w-0 flex-1 leading-tight">
                                 <span class="block truncate text-sm font-semibold">{{ $cuentaCliente->name }}</span>
-                                <span class="block truncate text-xs font-normal text-on-surface-variant">Cuenta de cliente</span>
+                                <span class="block truncate text-xs font-normal text-on-surface-variant">Correo, contraseña y Google</span>
                             </span>
-                        </div>
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button
@@ -138,11 +142,10 @@
                         @auth
                             {{-- En escritorio la cuenta vive en el sidebar; en móvil queda en la cabecera. --}}
                             <div class="flex shrink-0 items-center gap-2 md:hidden">
-                                {{-- La inicial se oculta en pantallas muy angostas para que el nombre de la clínica no se recorte. --}}
-                                <span class="hidden size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container sm:grid" aria-hidden="true">
-                                    {{ $inicialCuenta }}
-                                </span>
-                                <span class="sr-only">{{ $cuentaCliente->name }}</span>
+                                <a href="{{ route('cliente.acceso.show') }}" class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                                    <span aria-hidden="true">{{ $inicialCuenta }}</span>
+                                    <span class="sr-only">{{ $cuentaCliente->name }}: correo, contraseña y Google</span>
+                                </a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">

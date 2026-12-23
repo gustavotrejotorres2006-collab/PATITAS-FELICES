@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 /**
  * Cuenta de acceso del personal o de un cliente (rol Propietario).
@@ -75,18 +76,44 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
+        'apellidos',
         'email',
         'password',
         'telefono',
     ];
+
+    /**
+     * Quien cambia su contraseña (aquí o por el correo de recuperación) deja
+     * de estar «sin contraseña».
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (self $usuario): void {
+            if ($usuario->isDirty('password')) {
+                $usuario->sin_contrasena = false;
+            }
+        });
+    }
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'sin_contrasena' => 'boolean',
             'role_id' => 'integer',
         ];
+    }
+
+    /**
+     * Nombre sin los apellidos capturados en el registro. Si la cuenta no los
+     * tiene (Google o cuentas anteriores), devuelve el nombre completo.
+     */
+    public function nombreDePila(): string
+    {
+        return $this->apellidos === null
+            ? $this->name
+            : Str::chopEnd($this->name, ' '.$this->apellidos);
     }
 
     /**

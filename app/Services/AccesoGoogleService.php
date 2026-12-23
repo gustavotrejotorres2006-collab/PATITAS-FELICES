@@ -31,7 +31,7 @@ use Laravel\Socialite\AbstractUser as SocialiteUser;
  *   (`asociarConContrasena()`) o empezar una cuenta nueva y vacía con su
  *   correo (`crearLiberandoCorreo()`), que cierra la anterior.
  * - Con sesión iniciada, el cliente puede vincular o desvincular Google desde
- *   «Mi cuenta» confirmando su contraseña (`vincular()`, `desvincular()`).
+ *   «Mi cuenta» (`vincular()`, `desvincular()`); desvincular pide su contraseña.
  * - Si no hay cuenta, se crea una de Propietario con contraseña inutilizable.
  * - Nunca se vincula la cuenta con una ficha de `propietarios`: eso lo hace un
  *   Administrador mediante `VinculacionPropietarioService`.
@@ -229,6 +229,19 @@ class AccesoGoogleService
 
             return $this->asociar($cuenta, $identidad, $ip, $userAgent);
         }, self::MENSAJE_GOOGLE_EN_USO, 'google');
+    }
+
+    /**
+     * Guarda la primera contraseña de una cuenta creada con Google, para que
+     * también pueda entrar con su correo.
+     */
+    public function crearContrasena(User $usuario, string $contrasena, ?string $ip = null, ?string $userAgent = null): void
+    {
+        DB::transaction(function () use ($usuario, $contrasena, $ip, $userAgent): void {
+            $usuario->forceFill(['password' => $contrasena, 'remember_token' => Str::random(60)])->save();
+
+            $this->auditoriaService->registrar('contrasena_creada', 'usuario', $usuario->id, null, ['origen' => 'mi_cuenta'], $usuario->id, $ip, $userAgent);
+        });
     }
 
     /**
@@ -512,6 +525,7 @@ class AccesoGoogleService
             'google_id' => $identidad->googleId,
             'avatar_url' => $identidad->avatar,
             'email_verified_at' => now(),
+            'sin_contrasena' => true,
         ])->save();
 
         $this->auditoriaService->registrar(
