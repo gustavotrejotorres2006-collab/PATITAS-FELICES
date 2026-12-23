@@ -13,7 +13,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.profesionales.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
+        <x-marca.icono nombre="person_add" class="text-lg" />
         Nuevo profesional
     </a>
 @endsection
@@ -43,11 +43,11 @@
                 </x-slot:filtros>
             </x-buscador>
             <a href="{{ route('portal.especialidades.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">clinical_notes</span>
+                <x-marca.icono nombre="clinical_notes" class="text-lg" />
                 Especialidades
             </a>
             <a href="{{ route('portal.bloqueos-agenda.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">event_busy</span>
+                <x-marca.icono nombre="event_busy" class="text-lg" />
                 Bloqueos de agenda
             </a>
         </div>
@@ -72,7 +72,7 @@
                     <div class="flex items-center gap-2">
                         @include('portal.profesionales.partials.estado-agenda', ['profesional' => $profesional])
                         <a href="{{ route('portal.profesionales.edit', $profesional) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                            <x-marca.icono nombre="edit" class="text-lg" />
                             Editar
                         </a>
                     </div>
@@ -80,7 +80,7 @@
             @empty
                 <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                     <div class="flex max-w-md flex-col items-center gap-3">
-                        <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">medical_services</span>
+                        <x-marca.cara quien="canela" class="size-24" />
                         <h3 class="font-bold text-primary">{{ $search !== '' ? 'No encontramos profesionales' : 'Aún no hay profesionales' }}</h3>
                         <p class="text-sm leading-6 text-on-surface-variant">{{ $search !== '' ? 'Prueba con otro nombre, cédula o teléfono.' : 'Registra al equipo para asignar especialidades y horarios.' }}</p>
                     </div>

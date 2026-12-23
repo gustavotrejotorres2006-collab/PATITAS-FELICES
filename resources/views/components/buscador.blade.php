@@ -51,7 +51,7 @@
             @unless ($sinTexto)
                 <div class="relative min-w-0 basis-full sm:basis-0 sm:flex-1">
                     <label for="{{ $id }}-texto" class="sr-only">{{ $etiqueta }}</label>
-                    <span class="material-symbols-outlined pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-xl text-on-surface-variant" aria-hidden="true">search</span>
+                    <x-marca.icono nombre="search" class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-xl text-on-surface-variant" />
                     <input id="{{ $id }}-texto" name="buscar" type="search" value="{{ $termino }}" maxlength="100" placeholder="{{ $placeholder }}" class="campo min-h-12 w-full bg-surface-container-lowest py-3 pr-4 pl-12">
                 </div>
             @endunless
@@ -61,7 +61,7 @@
                     @if ($numeroFiltros > 0)
                         <span class="grid min-w-5 place-items-center rounded-full bg-primary-container px-1 text-xs leading-5 text-on-primary">{{ $numeroFiltros }}</span>
                     @endif
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">expand_more</span>
+                    <x-marca.icono nombre="expand_more" class="text-lg" />
                 </button>
             @endif
             @unless ($sinTexto)
@@ -76,7 +76,7 @@
                 <div class="sticky top-0 z-10 flex items-center justify-between gap-3 bg-surface-container-lowest py-3 lg:hidden">
                     <p class="font-bold text-primary">Filtros</p>
                     <button type="button" x-on:click="cerrar" class="grid size-11 place-items-center rounded-full text-on-surface-variant hover:bg-surface-container-low">
-                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                        <x-marca.icono nombre="close" />
                         <span class="sr-only">Cerrar filtros</span>
                     </button>
                 </div>

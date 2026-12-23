@@ -62,7 +62,7 @@
                 <input id="buscar" name="buscar" type="search" value="{{ $busqueda }}" maxlength="100" aria-describedby="buscar-ayuda @error('buscar') buscar-error @enderror" @error('buscar') aria-invalid="true" @enderror class="campo min-h-12 w-full min-w-0 px-4 py-3">
             </x-campo>
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-5 font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:mb-7">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
+                <x-marca.icono nombre="search" class="text-lg" />
                 Buscar
             </button>
         </form>
@@ -94,7 +94,7 @@
                                 </div>
                                 <a href="{{ route('portal.propietarios.fusion.preview', [$propietario, $candidato]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                     Revisar fusión<span class="sr-only"> con {{ $nombreCandidato }}</span>
-                                    <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                                    <x-marca.icono nombre="arrow_forward" class="text-lg" />
                                 </a>
                             </li>
                         @endforeach

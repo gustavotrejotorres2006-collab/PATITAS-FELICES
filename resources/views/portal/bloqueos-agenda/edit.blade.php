@@ -50,7 +50,7 @@
                             </div>
                             @if ($cita->estaAbierta())
                                 <a href="{{ route('portal.citas.reprogramar', $cita) }}" class="{{ $claseEnlace }}">
-                                    <span class="material-symbols-outlined text-lg" aria-hidden="true">schedule</span>
+                                    <x-marca.icono nombre="schedule" class="text-lg" />
                                     Reprogramar cita
                                 </a>
                             @endif
@@ -77,7 +77,7 @@
                                 </p>
                             </div>
                             <a href="{{ route('portal.hospitalizaciones.index') }}" class="{{ $claseEnlace }}">
-                                <span class="material-symbols-outlined text-lg" aria-hidden="true">local_hospital</span>
+                                <x-marca.icono nombre="local_hospital" class="text-lg" />
                                 Ver tablero de quirófano
                             </a>
                         </article>
@@ -106,7 +106,7 @@
                 @csrf
                 @method('DELETE')
                 <x-boton variante="peligro">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
+                    <x-marca.icono nombre="event_available" class="text-lg" />
                     Eliminar bloqueo
                 </x-boton>
             </form>

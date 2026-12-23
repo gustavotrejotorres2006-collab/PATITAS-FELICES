@@ -6,12 +6,12 @@
 @section('portal-header-actions')
     @if (auth()->user()->esAdministrador())
         <a href="{{ route('portal.ventas.reportes') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
+            <x-marca.icono nombre="summarize" class="text-lg" />
             Reportes
         </a>
     @endif
     <a href="{{ route('portal.ventas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        <x-marca.icono nombre="add" class="text-lg" />
         Cobrar una venta
     </a>
 @endsection

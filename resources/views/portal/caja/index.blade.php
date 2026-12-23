@@ -5,7 +5,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.cajas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
+        <x-marca.icono nombre="summarize" class="text-lg" />
         Historial de cajas
     </a>
 @endsection

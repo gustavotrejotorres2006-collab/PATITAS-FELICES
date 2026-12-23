@@ -34,7 +34,7 @@
                 </div>
             </dl>
             <a href="{{ route('portal.profesionales.edit', $usuario->profesional) }}" class="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                <x-marca.icono nombre="edit" class="text-lg" />
                 Editar ficha del profesional
             </a>
             @foreach (['name', 'email', 'rol'] as $campo)

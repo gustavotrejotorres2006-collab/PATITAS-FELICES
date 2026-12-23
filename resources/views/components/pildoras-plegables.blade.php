@@ -36,7 +36,7 @@
         <details x-ref="mas" @class(['shrink-0 py-1', 'hidden lg:block' => count($enlaces) <= 11])>
             <summary class="{{ $claseBase }} {{ $claseNormal }} cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                 Más <span class="text-xs">({{ $ocultas }})</span>
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">expand_more</span>
+                <x-marca.icono nombre="expand_more" class="text-lg" />
             </summary>
             <div class="absolute inset-x-0 top-full z-30 flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 shadow-lg">
                 <input type="search" x-on:input="filtrar" aria-label="Buscar en {{ $etiqueta }}" placeholder="Buscar" class="campo min-h-11 w-full px-4">

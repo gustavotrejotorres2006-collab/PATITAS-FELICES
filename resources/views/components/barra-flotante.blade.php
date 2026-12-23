@@ -27,7 +27,7 @@
                             x-on:click="ir"
                             class="nav-liquido-tab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                         >
-                            <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $enlace['icon'] }}</span>
+                            <x-marca.icono :nombre="$enlace['icon']" class="text-xl" />
                             <span class="nav-liquido-etiqueta" aria-hidden="true"><span>{{ $enlace['corto'] }}</span></span>
                         </a>
                     </li>

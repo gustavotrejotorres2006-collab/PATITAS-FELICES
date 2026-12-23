@@ -36,7 +36,7 @@
             </div>
             @if ($atencion->hospitalizacion_recomendada)
                 <span class="inline-flex items-center gap-2 rounded-full bg-error-container px-3 py-2 text-sm font-semibold text-on-error-container">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">local_hospital</span>
+                    <x-marca.icono nombre="local_hospital" class="text-lg" />
                     Hospitalización recomendada
                 </span>
             @endif
@@ -80,14 +80,14 @@
                     <form method="POST" action="{{ route('portal.atenciones.cerrar', $atencion) }}" data-confirmacion="¿Cerrar la atención {{ $atencion->folio }}? El expediente ya no admitirá nuevos registros y no se podrá reabrir.">
                         @csrf
                         <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                            <x-marca.icono nombre="lock" class="text-lg" />
                             Cerrar atención
                         </button>
                     </form>
                 @endif
             @else
                 <p role="note" class="flex items-start gap-3 text-sm text-on-surface-variant">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                    <x-marca.icono nombre="lock" class="text-lg" />
                     @if ($atencion->cerrada_at)
                         Cerrada el {{ $atencion->cerrada_at->format('d/m/Y H:i') }} por {{ $atencion->cerradaPor?->name ?? 'un usuario sin cuenta' }}.
                     @else
@@ -178,7 +178,7 @@
                 </form>
             @else
                 <p role="note" class="mt-3 flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                    <x-marca.icono nombre="lock" class="text-lg" />
                     Esta atención está cerrada y no admite cambios en las alergias.
                 </p>
             @endif
@@ -223,7 +223,7 @@
         </form>
         @else
         <p role="note" class="mt-6 flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+            <x-marca.icono nombre="lock" class="text-lg" />
             Esta atención está cerrada y no admite nuevas notas.
         </p>
         @endif

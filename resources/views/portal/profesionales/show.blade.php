@@ -15,7 +15,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.profesionales.edit', $profesional) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+        <x-marca.icono nombre="edit" class="text-lg" />
         Editar perfil y horario
     </a>
 @endsection
@@ -61,7 +61,7 @@
                 </div>
             @else
                 <p role="note" class="flex items-center gap-3 rounded-xl border border-outline-variant/50 bg-surface-container-lowest p-4 text-sm text-on-surface-variant">
-                    <span class="material-symbols-outlined text-lg text-secondary" aria-hidden="true">{{ $profesional->estado === 'activo' ? 'event_available' : 'event_busy' }}</span>
+                    <x-marca.icono :nombre="$profesional->estado === 'activo' ? 'event_available' : 'event_busy'" class="text-lg text-secondary" />
                     {{ $profesional->estado === 'activo' ? 'Sin horarios configurados: se puede agendar a cualquier hora.' : 'Profesional inactivo: no está disponible para agendar.' }}
                 </p>
             @endif

@@ -146,7 +146,7 @@
                             class="{{ $claseCampo }} sm:flex-1"
                         >
                         <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-secondary-container px-5 py-2 text-sm font-semibold text-on-secondary-container transition-colors hover:bg-secondary hover:text-on-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                            <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
+                            <x-marca.icono nombre="search" class="text-xl" />
                             Buscar
                         </button>
                     </div>
@@ -178,7 +178,7 @@
                 <div class="flex flex-col gap-2 border-t border-outline-variant/40 pt-3 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm text-on-surface-variant">¿El cliente aún no está registrado?</p>
                     <a id="registrar-propietario-nuevo" href="{{ route('portal.citas.create', ['nuevo_cliente' => 1]) }}" aria-controls="bloque-propietario-nuevo" class="{{ $claseBotonSecundario }}">
-                        <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
+                        <x-marca.icono nombre="person_add" class="text-xl" />
                         Registrar propietario nuevo
                     </a>
                 </div>
@@ -194,7 +194,7 @@
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm text-on-surface-variant">Registra sus datos de contacto o vuelve al buscador.</p>
                     <a id="buscar-propietario-existente" href="{{ route('portal.citas.create') }}" aria-controls="buscador-propietario-bloque" class="{{ $claseBotonSecundario }}">
-                        <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
+                        <x-marca.icono nombre="search" class="text-xl" />
                         Buscar un propietario existente
                     </a>
                 </div>
@@ -353,7 +353,7 @@
                         <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                             <input id="fecha_horarios" type="date" value="{{ $partesInicio ? "{$partesInicio[1]}-{$partesInicio[2]}-{$partesInicio[3]}" : '' }}" min="{{ now()->format('Y-m-d') }}" aria-describedby="ayuda-horarios estado-horarios" class="{{ $claseCampo }} sm:min-w-0 sm:flex-1 sm:basis-48">
                             <button id="consultar-horarios" type="button" aria-controls="horarios-disponibles" class="{{ $claseBotonSecundario }}">
-                                <span class="material-symbols-outlined text-xl" aria-hidden="true">schedule</span>
+                                <x-marca.icono nombre="schedule" class="text-xl" />
                                 Consultar horarios disponibles
                             </button>
                         </div>
@@ -439,7 +439,7 @@
 
                 <div class="flex flex-wrap gap-3 border-t border-outline-variant/40 pt-4">
                     <button id="confirmar-cita" type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70">
-                        <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+                        <x-marca.icono nombre="event_available" class="text-xl" />
                         <span data-texto-boton>Confirmar cita</span>
                     </button>
                     <a href="{{ route('portal.citas.index') }}" class="min-h-11 content-center rounded-lg px-5 py-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">

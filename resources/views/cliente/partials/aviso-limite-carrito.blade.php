@@ -10,7 +10,7 @@
 
 @if ($lineasLibres <= 5)
     <div role="status" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 text-sm leading-6 text-on-surface">
-        <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
+        <x-marca.icono nombre="info" class="shrink-0 text-xl" />
         <p>
             @if ($lineasLibres < 1)
                 Tu carrito llegó al máximo de {{ $maximoLineas }} productos distintos por pedido. Puedes cambiar cantidades; para agregar otro producto, quita uno o termina esta compra y haz otro pedido.

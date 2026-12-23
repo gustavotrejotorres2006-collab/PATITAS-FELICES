@@ -13,11 +13,11 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.vacunas.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">vaccines</span>
+        <x-marca.icono nombre="vaccines" class="text-lg" />
         Vacunas
     </a>
     <a href="{{ route('portal.servicios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        <x-marca.icono nombre="add" class="text-lg" />
         Nuevo servicio
     </a>
 @endsection
@@ -60,13 +60,14 @@
                         <span class="text-xs text-on-surface-variant">{{ $servicio->duracion_minutos }} min · ${{ number_format((float) $servicio->precio, 2) }} · Usado en {{ $servicio->detalles_cita_count }} citas · {{ $servicio->activo ? 'Activo' : 'Inactivo' }}</span>
                     </div>
                     <a href="{{ route('portal.servicios.edit', $servicio) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                        <x-marca.icono nombre="edit" class="text-lg" />
                         Editar
                     </a>
                 </article>
             @empty
                 <div class="grid min-h-44 place-items-center px-6 py-10 text-center">
                     <div class="flex flex-col items-center gap-3">
+                        <x-marca.cara quien="canela" class="size-24" />
                         <h3 class="font-bold text-primary">{{ $hayFiltros ? 'No encontramos servicios' : 'Aún no hay servicios' }}</h3>
                         <p class="text-sm text-on-surface-variant">{{ $hayFiltros ? 'Prueba con otros filtros.' : 'Registra servicios para ofrecerlos en la agenda.' }}</p>
                     </div>

@@ -30,7 +30,7 @@
                     @csrf
                     <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-outline-variant px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Reenviar enlace
-                        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" />
                     </button>
                 </form>
             @else

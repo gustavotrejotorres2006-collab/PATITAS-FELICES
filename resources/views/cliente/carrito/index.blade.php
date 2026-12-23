@@ -23,7 +23,7 @@
 
         @if ($carritoVacio)
             <section class="tarjeta-bento flex flex-col items-center gap-3 p-8 text-center">
-                <span class="material-symbols-outlined text-5xl text-primary" aria-hidden="true">shopping_cart</span>
+                <x-marca.cara quien="frijol" class="size-24" />
                 <h2 class="text-lg font-bold text-on-surface">Tu carrito está vacío</h2>
                 <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary/90">Explorar la tienda</a>
             </section>
@@ -36,7 +36,7 @@
                                 <img src="{{ Storage::disk('public')->url($linea['producto']->foto_path) }}" alt="" class="aspect-square size-20 rounded-xl bg-surface-container-low object-cover sm:size-28">
                             @else
                                 <div class="grid size-20 place-items-center rounded-xl bg-surface-container-low text-primary sm:size-28" aria-hidden="true">
-                                    <span class="material-symbols-outlined text-3xl">inventory_2</span>
+                                    <x-marca.cara quien="canela" class="size-14" />
                                 </div>
                             @endif
                             <div class="flex min-w-0 flex-col gap-3">

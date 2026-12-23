@@ -66,7 +66,7 @@
                     </dl>
                     @if ($puedeEditar ?? false)
                         <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                            <x-marca.icono nombre="edit" class="text-lg" />
                             Editar ficha
                         </a>
                     @endif
@@ -74,7 +74,7 @@
             @empty
                 <div class="tarjeta-bento grid min-h-48 place-items-center border-dashed px-6 py-10 text-center sm:col-span-2 xl:col-span-3">
                     <div class="flex max-w-md flex-col items-center gap-3">
-                        <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">pets</span>
+                        <x-marca.cara quien="frijol" class="size-24" />
                         <h3 class="font-bold text-primary">{{ $search !== '' ? 'No encontramos mascotas' : 'Aún no hay mascotas' }}</h3>
                         <p class="text-sm leading-6 text-on-surface-variant">{{ $search !== '' ? 'Prueba con otro nombre, código, especie o propietario.' : 'Registra una mascota desde la ficha de su propietario.' }}</p>
                         <a href="{{ route('portal.propietarios.index') }}" class="font-semibold text-primary hover:underline">Ir a propietarios</a>

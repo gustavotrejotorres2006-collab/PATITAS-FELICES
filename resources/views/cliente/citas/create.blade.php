@@ -13,7 +13,7 @@
 
     @if ($avisoLimiteCitas !== null)
         <div role="status" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 text-sm leading-6 text-on-surface">
-            <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
+            <x-marca.icono nombre="info" class="shrink-0 text-xl" />
             <p>{{ $avisoLimiteCitas }} <a href="{{ route('cliente.citas.index') }}" class="font-semibold text-primary underline">Ver mis citas</a></p>
         </div>
     @endif
@@ -78,7 +78,7 @@
         </div>
 
         <button type="submit" data-paso="2" class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
+            <x-marca.icono nombre="search" class="text-xl" />
             Consultar horarios
         </button>
     </form>
@@ -120,7 +120,7 @@
                     </div>
 
                     <button type="submit" @disabled($avisoLimiteCitas !== null) class="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50">
-                        <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+                        <x-marca.icono nombre="event_available" class="text-xl" />
                         Agendar cita
                     </button>
                 </form>

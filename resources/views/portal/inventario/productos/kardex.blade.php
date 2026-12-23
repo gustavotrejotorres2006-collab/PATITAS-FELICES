@@ -61,7 +61,7 @@
                 <input id="hasta" name="hasta" type="date" value="{{ $hasta }}" class="{{ $claseFiltro }}">
             </div>
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <x-marca.icono nombre="search" />
                 Filtrar
             </button>
             @if ($hayFiltros)

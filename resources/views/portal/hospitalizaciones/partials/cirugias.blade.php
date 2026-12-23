@@ -122,12 +122,12 @@
                 </p>
                 <div class="mt-4 flex flex-wrap items-start gap-3">
                     <a href="{{ route('portal.cirugias.reprogramar', $surgery) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                        <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+                        <x-marca.icono nombre="event_available" class="text-xl" />
                         Reprogramar<span class="sr-only"> la cirugía {{ $surgery->folio }}</span>
                     </a>
                     <details class="group w-full sm:w-auto sm:min-w-72" @if ($esCanceladaConError) open @endif>
                         <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-error/40 px-4 py-2 text-sm font-semibold text-error hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-                            <span class="material-symbols-outlined text-xl" aria-hidden="true">event_busy</span>
+                            <x-marca.icono nombre="event_busy" class="text-xl" />
                             Cancelar<span class="sr-only"> la cirugía {{ $surgery->folio }}</span>
                         </summary>
                         <form method="POST" action="{{ route('portal.cirugias.cancelar', $surgery) }}" data-confirmacion="¿Cancelar la cirugía {{ $surgery->folio }}? Esta acción no se puede deshacer." class="mt-3 grid gap-3 rounded-xl bg-surface-container-low p-4">

@@ -71,7 +71,7 @@
 
     <div class="flex items-start gap-4">
         <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-secondary-container/60 text-on-secondary-container">
-            <span class="material-symbols-outlined text-3xl" aria-hidden="true">pets</span>
+            <x-marca.icono nombre="pets" class="text-3xl" />
         </span>
         <div class="min-w-0">
             <h1 class="break-words text-3xl font-bold tracking-tight text-primary sm:text-4xl">{{ $mascota->nombre }}</h1>
@@ -93,7 +93,7 @@
                     @php [$etiquetaEstado, $clasesEstado] = $estilosEstado[$recordatorio['estado']]; @endphp
                     <li class="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-container-low p-4">
                         <div class="flex min-w-0 flex-1 items-start gap-3">
-                            <span class="material-symbols-outlined shrink-0 text-xl text-primary" aria-hidden="true">{{ $recordatorio['icono'] }}</span>
+                            <x-marca.icono :nombre="$recordatorio['icono']" class="shrink-0 text-xl text-primary" />
                             <div class="min-w-0">
                                 <p class="break-words font-semibold text-on-surface">{{ $recordatorio['nombre'] }}</p>
                                 <p class="mt-0.5 text-sm text-on-surface-variant">
@@ -147,7 +147,7 @@
                     @php $estadoRefuerzo = $vacunacion->estadoRefuerzo(); @endphp
                     <li class="tarjeta-bento flex min-w-0 flex-wrap items-start justify-between gap-3 p-4">
                         <div class="flex min-w-0 flex-1 items-start gap-3">
-                            <span class="material-symbols-outlined shrink-0 text-xl text-primary" aria-hidden="true">vaccines</span>
+                            <x-marca.icono nombre="vaccines" class="shrink-0 text-xl text-primary" />
                             <div class="min-w-0">
                                 <p class="break-words font-semibold text-on-surface">{{ $vacunacion->vacuna?->nombre ?? 'Vacuna' }}</p>
                                 <p class="mt-0.5 text-sm text-on-surface-variant">Aplicada el {{ $vacunacion->fecha_aplicacion?->format('d/m/Y') ?? 'fecha no registrada' }}</p>
@@ -173,7 +173,7 @@
                     @php $estado = $estadoDesparasitacion($desparasitacion); @endphp
                     <li class="tarjeta-bento flex min-w-0 flex-wrap items-start justify-between gap-3 p-4">
                         <div class="flex min-w-0 flex-1 items-start gap-3">
-                            <span class="material-symbols-outlined shrink-0 text-xl text-primary" aria-hidden="true">health_metrics</span>
+                            <x-marca.icono nombre="health_metrics" class="shrink-0 text-xl text-primary" />
                             <div class="min-w-0">
                                 <p class="break-words font-semibold text-on-surface">{{ $desparasitacion->producto ?: 'Desparasitación' }}</p>
                                 <p class="mt-0.5 text-sm text-on-surface-variant">Aplicada el {{ $desparasitacion->fecha?->format('d/m/Y') ?? 'fecha no registrada' }}</p>
@@ -192,7 +192,7 @@
     </section>
 
     <aside class="flex items-start gap-3 rounded-2xl bg-surface-container-low p-4 text-sm leading-6 text-on-surface-variant">
-        <span class="material-symbols-outlined shrink-0 text-xl text-primary" aria-hidden="true">medical_information</span>
+        <x-marca.icono nombre="medical_information" class="shrink-0 text-xl text-primary" />
         <p>Los diagnósticos, tratamientos y notas de consulta se revisan directamente con el personal de la clínica.</p>
     </aside>
 @endsection

@@ -37,6 +37,7 @@
         class="relative overflow-hidden rounded-[24px] border border-transparent bg-banner px-6 py-7 text-white shadow-lg dark:border-white/10 sm:px-8 sm:py-8"
     >
         <div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-esmeralda/15 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute right-72 bottom-4 hidden xl:block"><x-marca.asomados class="text-[4.5rem]" /></div>
         <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div class="flex min-w-0 flex-col gap-2">
                 <h2 id="bienvenida-titulo" class="text-balance break-words text-2xl font-bold tracking-tight sm:text-3xl">Hola, {{ $usuario->name }}</h2>
@@ -52,7 +53,7 @@
                 <div class="flex shrink-0 flex-wrap gap-2">
                     <a href="{{ route('cliente.citas.create') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-esmeralda px-5 py-2.5 text-sm font-bold text-on-esmeralda transition-colors hover:bg-esmeralda/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-esmeralda">
                         Agendar cita
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" class="text-lg" />
                     </a>
                     <a href="{{ route('cliente.tienda.index') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         Ir a la tienda
@@ -68,9 +69,9 @@
             <a href="{{ route('cliente.mascotas.index') }}" data-bento-card class="tarjeta-bento tarjeta-bento-interactiva group col-span-2 flex min-h-44 min-w-0 flex-col justify-between gap-6 p-4 sm:p-6">
                 <div class="flex items-start justify-between gap-3">
                     <span class="grid size-11 place-items-center rounded-2xl bg-surface-container text-primary">
-                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
+                        <x-marca.icono nombre="pets" class="text-2xl" />
                     </span>
-                    <span class="material-symbols-outlined -rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" aria-hidden="true">arrow_forward</span>
+                    <x-marca.icono nombre="arrow_forward" class="-rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" />
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="text-sm font-semibold text-on-surface-variant">Mis mascotas</p>
@@ -82,9 +83,9 @@
             <a href="{{ $proximaCita ? route('cliente.citas.show', $proximaCita->id) : route('cliente.citas.create') }}" data-bento-card class="tarjeta-bento tarjeta-bento-interactiva group flex min-h-40 min-w-0 flex-col justify-between gap-6 p-4 sm:p-6">
                 <div class="flex items-start justify-between gap-3">
                     <span class="grid size-11 place-items-center rounded-2xl bg-surface-container text-primary">
-                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">event_available</span>
+                        <x-marca.icono nombre="event_available" class="text-2xl" />
                     </span>
-                    <span class="material-symbols-outlined -rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" aria-hidden="true">arrow_forward</span>
+                    <x-marca.icono nombre="arrow_forward" class="-rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" />
                 </div>
                 <div class="flex min-w-0 flex-col gap-1">
                     <p class="text-sm font-semibold text-on-surface-variant">Próxima cita</p>
@@ -103,9 +104,9 @@
             <a href="{{ route('cliente.pedidos.index') }}" data-bento-card class="tarjeta-bento tarjeta-bento-interactiva group flex min-h-40 min-w-0 flex-col justify-between gap-6 p-4 sm:p-6">
                 <div class="flex items-start justify-between gap-3">
                     <span class="grid size-11 place-items-center rounded-2xl bg-surface-container text-primary">
-                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">receipt_long</span>
+                        <x-marca.icono nombre="receipt_long" class="text-2xl" />
                     </span>
-                    <span class="material-symbols-outlined -rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" aria-hidden="true">arrow_forward</span>
+                    <x-marca.icono nombre="arrow_forward" class="-rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" />
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="text-sm font-semibold text-on-surface-variant">Mis pedidos</p>
@@ -119,7 +120,7 @@
     @if ($solicitudPendiente)
         <section aria-labelledby="solicitud-titulo" class="flex flex-col gap-3 rounded-2xl border border-secondary/30 bg-secondary-container/30 p-5 sm:flex-row sm:items-start sm:gap-4 sm:p-6">
             <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary-container text-on-secondary-container">
-                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                <x-marca.icono nombre="schedule" />
             </span>
             <div class="min-w-0">
                 <h2 id="solicitud-titulo" class="text-lg font-bold text-primary">Tu solicitud de vinculación está en revisión</h2>
@@ -147,7 +148,7 @@
             <section aria-labelledby="sugerida-titulo" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-8">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                     <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
-                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">group</span>
+                        <x-marca.icono nombre="group" class="text-2xl" />
                     </span>
                     <div class="min-w-0">
                         <h2 id="sugerida-titulo" class="text-xl font-bold text-primary">Encontramos una ficha con tu correo</h2>
@@ -160,7 +161,7 @@
                     @csrf
                     <button type="submit" class="{{ $claseBotonPrimario }} w-full sm:w-auto">
                         Solicitar vinculación
-                        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" />
                     </button>
                 </form>
             </section>
@@ -170,7 +171,7 @@
             <section aria-labelledby="alta-titulo" class="tarjeta-bento flex flex-col gap-5 p-5 sm:p-8">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                     <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary-container/60 text-on-secondary-container">
-                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">person_add</span>
+                        <x-marca.icono nombre="person_add" class="text-2xl" />
                     </span>
                     <div class="min-w-0">
                         <h2 id="alta-titulo" class="text-xl font-bold text-primary">
@@ -184,7 +185,7 @@
                 <div class="flex sm:justify-end">
                     <a href="{{ route('cliente.alta.create') }}" class="{{ $hayFichaSugerida ? $claseBotonSecundario : $claseBotonPrimario }} w-full sm:w-auto">
                         Registrar mi ficha
-                        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" />
                     </a>
                 </div>
             </section>
@@ -207,7 +208,7 @@
                         <p class="mt-1 text-sm text-on-surface-variant">Toca una mascota para ver sus vacunas y desparasitaciones.</p>
                     </div>
                     <a href="{{ route('cliente.mascotas.create') }}" class="{{ $claseBotonSecundario }}">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+                        <x-marca.icono nombre="add" class="text-lg" />
                         Agregar mascota
                     </a>
                 </div>
@@ -233,7 +234,7 @@
                     </div>
                     <a href="{{ route('cliente.citas.index') }}" class="{{ $claseBotonSecundario }}">
                         Ver todas
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" class="text-lg" />
                     </a>
                 </div>
 
@@ -274,7 +275,7 @@
     @endif
 
     <aside class="flex items-start gap-3 rounded-2xl bg-surface-container-low p-4 text-sm leading-6 text-on-surface-variant">
-        <span class="material-symbols-outlined shrink-0 text-xl text-primary" aria-hidden="true">medical_information</span>
+        <x-marca.icono nombre="medical_information" class="shrink-0 text-xl text-primary" />
         <p>Por privacidad, aquí solo verás datos generales, vacunas y citas. Los diagnósticos, tratamientos y notas clínicas se consultan directamente en la clínica.</p>
     </aside>
 @endsection

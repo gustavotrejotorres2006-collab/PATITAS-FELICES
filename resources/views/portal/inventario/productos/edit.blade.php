@@ -33,7 +33,7 @@
                 <h2 class="text-2xl font-bold break-words text-primary">{{ $producto->nombre }}</h2>
                 <p class="mt-1 text-on-surface-variant">Producto {{ $activo ? 'activo' : 'inactivo' }}{{ $producto->vacuna ? ' · Vinculado a la vacuna '.$producto->vacuna->nombre : '' }}. Los productos no se eliminan: desactívalo para dejar de comprarlo y consumirlo sin perder su historial.</p>
                 <a href="{{ route('portal.inventario.productos.kardex', $producto) }}" class="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
+                    <x-marca.icono nombre="summarize" class="text-lg" />
                     Ver kardex
                 </a>
             </div>
@@ -53,7 +53,7 @@
                 @endforeach
             </nav>
             <details open id="seccion-datos">
-                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Datos<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Datos<x-marca.icono nombre="expand_more" /></summary>
                 <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-campo name="codigo" label="Código" requerido class="min-w-0">
@@ -69,7 +69,7 @@
                 </div>
             </details>
             <details open id="seccion-clasificacion">
-                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Categoría y clasificación<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Categoría y clasificación<x-marca.icono nombre="expand_more" /></summary>
                 <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <div class="grid gap-5 sm:grid-cols-2">
                 @isset($categoriasJerarquia)
@@ -94,7 +94,7 @@
                 </div>
             </details>
             <details open id="seccion-precios">
-                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Precios y existencias<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Precios y existencias<x-marca.icono nombre="expand_more" /></summary>
                 <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-campo name="costo_referencia" label="Costo de referencia" requerido class="min-w-0">
@@ -113,7 +113,7 @@
                 </div>
             </details>
             <details open id="seccion-tienda">
-                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Tienda y foto<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Tienda y foto<x-marca.icono nombre="expand_more" /></summary>
                 <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <x-campo name="descripcion" label="Descripción">
                 <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000" class="campo w-full min-w-0 px-4 py-3">{{ old('descripcion', $producto->descripcion) }}</textarea>
@@ -135,7 +135,7 @@
                 </div>
             </details>
             <details open id="seccion-uso">
-                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Uso y control<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+                <summary class="hidden min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-outline-variant/40 text-base font-bold text-primary lg:flex">Uso y control<x-marca.icono nombre="expand_more" /></summary>
                 <div class="flex min-w-0 flex-col gap-5 lg:pt-4">
             <fieldset class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <legend class="mb-2 text-sm font-semibold text-primary">Uso y control</legend>

@@ -15,7 +15,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.bloqueos-agenda.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        <x-marca.icono nombre="add" class="text-lg" />
         Nuevo bloqueo
     </a>
 @endsection
@@ -47,7 +47,7 @@
                 <option value="todos" @selected($vigencia === 'todos')>Todos, incluidos los vencidos</option>
             </select>
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <x-marca.icono nombre="search" />
                 Filtrar
             </button>
             @if ($hayFiltros)
@@ -75,14 +75,14 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <a href="{{ route('portal.bloqueos-agenda.edit', $bloqueo) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                            <x-marca.icono nombre="edit" class="text-lg" />
                             Editar
                         </a>
                         <form method="POST" action="{{ route('portal.bloqueos-agenda.destroy', $bloqueo) }}" data-confirmacion="¿Eliminar el bloqueo de {{ $alcanceBloqueo }} del {{ $bloqueo->inicio->format('d/m/Y H:i') }}? Ese horario volverá a estar disponible en la agenda.">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-error/40 px-3 text-sm font-semibold text-error hover:bg-error/10">
-                                <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
+                                <x-marca.icono nombre="event_available" class="text-lg" />
                                 Eliminar
                             </button>
                         </form>
@@ -91,7 +91,7 @@
             @empty
                 <div class="grid min-h-44 place-items-center px-6 py-10 text-center">
                     <div class="flex flex-col items-center gap-3">
-                        <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">event_busy</span>
+                        <x-marca.cara quien="frijol" class="size-24" />
                         <h3 class="font-bold text-primary">{{ $hayFiltros ? 'No encontramos bloqueos' : 'No hay bloqueos vigentes' }}</h3>
                         <p class="text-sm text-on-surface-variant">{{ $hayFiltros ? 'Prueba con otros filtros.' : 'Registra un bloqueo para reservar tiempo de un profesional o cerrar la clínica.' }}</p>
                     </div>

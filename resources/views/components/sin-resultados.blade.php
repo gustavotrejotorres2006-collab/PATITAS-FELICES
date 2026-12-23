@@ -12,8 +12,11 @@
 ])
 
 <div {{ $attributes->class('flex flex-col items-center gap-3 px-5 py-10 text-center') }}>
-    <span class="grid size-14 place-items-center rounded-full bg-surface-container-low text-primary">
-        <span class="material-symbols-outlined text-3xl" aria-hidden="true">{{ $icono }}</span>
+    <span class="relative">
+        <x-marca.cara :quien="$icono === 'search' ? 'frijol' : 'canela'" class="size-24" />
+        <span class="absolute -right-2 bottom-0 grid size-9 place-items-center rounded-full border border-tarjeta-borde bg-surface-container-lowest text-primary">
+            <x-marca.icono :nombre="$icono" class="text-xl" />
+        </span>
     </span>
     <p class="font-semibold text-on-surface">{{ $titulo }}</p>
     <p class="max-w-md text-sm text-on-surface-variant">{{ $mensaje }}</p>

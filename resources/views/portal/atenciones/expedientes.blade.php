@@ -64,7 +64,7 @@
             </div>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <button type="submit" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                    <x-marca.icono nombre="search" />
                     Buscar
                 </button>
                 @if ($hayFiltros)
@@ -93,14 +93,14 @@
                         @endif
                         <a href="{{ route('portal.atenciones.show', $atencion) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
                             Ver expediente
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                            <x-marca.icono nombre="arrow_forward" class="text-lg" />
                         </a>
                     </div>
                 </article>
             @empty
                 <div class="grid min-h-44 place-items-center px-6 py-10 text-center">
                     <div class="flex flex-col items-center gap-3">
-                        <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">clinical_notes</span>
+                        <x-marca.cara quien="canela" class="size-24" />
                         <h3 class="font-bold text-primary">{{ $hayFiltros ? 'No encontramos expedientes' : 'Aún no tienes expedientes' }}</h3>
                         <p class="text-sm text-on-surface-variant">{{ $hayFiltros ? 'Prueba con otros filtros.' : 'Los expedientes aparecerán aquí cuando registres atenciones.' }}</p>
                     </div>

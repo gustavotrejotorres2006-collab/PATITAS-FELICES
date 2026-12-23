@@ -34,7 +34,7 @@
                 'text-primary' => ! $seccionEnMenu,
             ])
         >
-            <span class="material-symbols-outlined text-2xl" aria-hidden="true">menu</span>
+            <x-marca.icono nombre="menu" class="text-2xl" />
             <span class="sr-only">Menú{{ $seccionEnMenu ? ' (sección actual)' : '' }}</span>
         </button>
     </x-barra-flotante>
@@ -48,9 +48,7 @@
         class="menu-movil md:hidden"
     >
         <div class="flex items-center gap-3 border-b border-outline-variant/40 px-5 py-4">
-            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">pets</span>
-            </span>
+            <x-marca.logo class="size-10 shrink-0" />
             <div class="min-w-0 flex-1 leading-tight">
                 <h2 id="menu-movil-titulo" class="truncate text-base font-bold tracking-tight text-primary">Menú</h2>
                 <p class="truncate text-xs font-medium text-on-surface-variant">{{ $nombreClinica }} · Portal de gestión</p>
@@ -60,7 +58,7 @@
                 x-on:click="cerrar"
                 class="grid size-11 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
             >
-                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <x-marca.icono nombre="close" />
                 <span class="sr-only">Cerrar el menú</span>
             </button>
         </div>
@@ -73,7 +71,7 @@
 
         <div class="flex flex-col gap-2 border-t border-outline-variant/40 px-4 py-3">
             <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-3 rounded-2xl px-3.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary">
-                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">open_in_new</span>
+                <x-marca.icono nombre="open_in_new" class="text-[22px]" />
                 Ver sitio público
             </a>
             <div class="rounded-2xl bg-surface-container-low px-3 py-2">

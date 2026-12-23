@@ -35,7 +35,7 @@
     <a href="{{ $destinoAgendar['url'] }}" @if ($destinoAgendar['externo']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
         <span class="sm:hidden">Agendar</span>
         <span class="hidden sm:inline">Agenda una consulta</span>
-        <span class="hidden sm:inline-flex" aria-hidden="true"><span class="material-symbols-outlined text-lg">arrow_forward</span></span>
+        <span class="hidden sm:inline-flex" aria-hidden="true"><x-marca.icono nombre="arrow_forward" class="text-lg" /></span>
         @if ($destinoAgendar['externo'])<span class="sr-only"> (se abre en una pestaña nueva)</span>@endif
     </a>
 @endsection
@@ -109,7 +109,7 @@
             </div>
             <a href="#contacto" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-surface-container-lowest px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary lg:self-auto">
                 Contáctanos
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                <x-marca.icono nombre="arrow_forward" />
             </a>
         </div>
     </section>

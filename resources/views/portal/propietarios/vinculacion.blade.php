@@ -196,7 +196,7 @@
                                     </div>
                                     <div class="flex justify-end">
                                         <button type="submit" class="{{ $claseBotonPrimario }}">
-                                            <span class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
+                                            <x-marca.icono nombre="person_add" class="text-lg" />
                                             Vincular con esta cuenta
                                         </button>
                                     </div>
@@ -220,7 +220,7 @@
                         @error('correo_cuenta') <p id="correo-cuenta-error" class="text-sm text-error">{{ $message }}</p> @enderror
                     </div>
                     <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
+                        <x-marca.icono nombre="search" class="text-lg" />
                         Buscar cuenta
                     </button>
                 </form>
@@ -257,7 +257,7 @@
                         </div>
                         <div class="flex justify-end">
                             <button type="submit" class="{{ $claseBotonPrimario }}">
-                                <span class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
+                                <x-marca.icono nombre="person_add" class="text-lg" />
                                 Vincular tras verificación presencial
                             </button>
                         </div>

@@ -25,9 +25,9 @@
                     'text-primary' => $entrada['active'],
                     'text-on-surface' => ! $entrada['active'],
                 ])>
-                    <span class="material-symbols-outlined shrink-0 text-[22px] text-on-surface-variant" aria-hidden="true">{{ $entrada['icon'] }}</span>
+                    <x-marca.icono :nombre="$entrada['icon']" class="shrink-0 text-[22px] text-on-surface-variant" />
                     <span class="min-w-0 flex-1 truncate">{{ $entrada['label'] }}</span>
-                    <span class="menu-grupo__flecha material-symbols-outlined shrink-0 text-[22px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+                    <x-marca.icono nombre="expand_more" class="menu-grupo__flecha shrink-0 text-[22px] text-on-surface-variant" />
                 </summary>
                 <div class="ml-[1.375rem] flex flex-col gap-1 border-l border-outline-variant/60 py-1 pl-3">
                     @foreach ($entrada['enlaces'] as $enlace)
@@ -51,9 +51,9 @@
                     x-on:focus="mostrarEtiqueta"
                     x-on:blur="ocultarEtiqueta"
                 >
-                    <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">{{ $entrada['icon'] }}</span>
+                    <x-marca.icono :nombre="$entrada['icon']" class="shrink-0 text-[22px]" />
                     <span class="portal-item__texto flex-1">{{ $entrada['label'] }}</span>
-                    <span class="portal-grupo__flecha material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">expand_more</span>
+                    <x-marca.icono nombre="expand_more" class="portal-grupo__flecha shrink-0 text-[20px]" />
                 </summary>
                 <div class="portal-grupo__lista">
                     @foreach ($entrada['enlaces'] as $enlace)

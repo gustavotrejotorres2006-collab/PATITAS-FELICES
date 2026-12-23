@@ -27,6 +27,7 @@
 
         @if ($pedidos->isEmpty())
             <section class="tarjeta-bento p-6 text-center">
+                <x-marca.cara class="mx-auto mb-3 size-24" />
                 <p class="font-semibold text-on-surface">Todavía no tienes pedidos.</p>
                 <p class="mt-2 text-sm text-on-surface-variant">Cuando realices una compra, podrás consultar aquí su estado.</p>
             </section>

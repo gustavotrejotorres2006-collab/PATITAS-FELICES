@@ -90,7 +90,7 @@
     <input type="hidden" name="huella" value="{{ $huella }}">
 
     <div class="flex items-start gap-3">
-        <span class="material-symbols-outlined mt-0.5 text-2xl text-error" aria-hidden="true">lock</span>
+        <x-marca.icono nombre="lock" class="mt-0.5 text-2xl text-error" />
         <div>
             <h2 id="fusion-confirmar-titulo" class="text-xl font-bold text-error">Esta operación no se puede deshacer</h2>
             <p class="mt-1 text-sm leading-6 text-on-surface">

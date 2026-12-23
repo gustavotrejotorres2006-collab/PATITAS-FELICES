@@ -10,7 +10,7 @@
 --}}
 <section aria-labelledby="posibles-duplicados-ficha-titulo" class="flex flex-col gap-4 rounded-2xl border border-secondary/40 bg-surface-container-low p-5 sm:p-6">
     <div class="flex items-start gap-3">
-        <span class="material-symbols-outlined mt-0.5 text-2xl text-secondary" aria-hidden="true">group</span>
+        <x-marca.icono nombre="group" class="mt-0.5 text-2xl text-secondary" />
         <div>
             <h2 id="posibles-duplicados-ficha-titulo" class="text-xl font-bold text-primary">Posibles registros duplicados</h2>
             <p class="mt-1 text-sm text-on-surface-variant">
@@ -41,7 +41,7 @@
                     </a>
                     <a href="{{ route('portal.propietarios.fusion.preview', [$propietario, $duplicado]) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary-container px-3 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Revisar fusión<span class="sr-only"> con {{ $nombreDuplicado }}</span>
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" class="text-lg" />
                     </a>
                 </div>
             </li>
