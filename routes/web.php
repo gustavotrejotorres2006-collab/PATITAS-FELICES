@@ -45,6 +45,7 @@ use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use App\Http\Controllers\Portal\VistaPreviaTiendaController;
 use App\Http\Controllers\PreguntasFrecuentesController;
+use App\Http\Controllers\SitioPublicoController;
 use App\Http\Controllers\WebhookMercadoPagoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +64,12 @@ Route::get('/preguntas-frecuentes', PreguntasFrecuentesController::class)
 
 Route::view('/aviso-de-privacidad', 'public.legal.privacidad')->name('legal.privacidad');
 Route::view('/terminos-y-condiciones', 'public.legal.terminos')->name('legal.terminos');
+
+/*
+ * Archivos para buscadores y herramientas de IA. robots.txt es estático (public/).
+ */
+Route::get('/sitemap.xml', [SitioPublicoController::class, 'sitemap'])->name('sitemap');
+Route::get('/llms.txt', [SitioPublicoController::class, 'llms'])->name('llms');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

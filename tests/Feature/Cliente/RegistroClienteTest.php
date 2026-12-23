@@ -74,7 +74,7 @@ describe('formulario de registro', function (): void {
     it('muestra el formulario con el aviso de privacidad y los enlaces de acceso', function (): void {
         $this->get(route('registro'))
             ->assertOk()
-            ->assertSee(route('registro.store'), false)
+            ->assertSee('action="'.route('registro.store').'"', false)
             ->assertSee(route('legal.privacidad'), false)
             ->assertSee(route('login'), false);
     });
@@ -85,7 +85,7 @@ describe('formulario de registro', function (): void {
         $this->get(route('registro'))
             ->assertOk()
             ->assertSee(CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE)
-            ->assertDontSee(route('registro.store'), false);
+            ->assertDontSee('action="'.route('registro.store').'"', false);
     });
 
     it('enlaza el registro y la recuperación de contraseña desde el inicio de sesión', function (): void {
