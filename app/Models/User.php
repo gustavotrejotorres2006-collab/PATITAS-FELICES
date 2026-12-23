@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 /**
  * Cuenta de acceso del personal o de un cliente (rol Propietario).
@@ -75,6 +76,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
+        'apellidos',
         'email',
         'password',
         'telefono',
@@ -87,6 +89,17 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'role_id' => 'integer',
         ];
+    }
+
+    /**
+     * Nombre sin los apellidos capturados en el registro. Si la cuenta no los
+     * tiene (Google o cuentas anteriores), devuelve el nombre completo.
+     */
+    public function nombreDePila(): string
+    {
+        return $this->apellidos === null
+            ? $this->name
+            : Str::chopEnd($this->name, ' '.$this->apellidos);
     }
 
     /**

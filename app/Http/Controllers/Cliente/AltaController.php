@@ -33,7 +33,8 @@ class AltaController extends Controller
         return view('cliente.alta.create', [
             'correo' => $usuario->email,
             'correoVerificado' => $usuario->email_verified_at !== null,
-            'nombre' => $usuario->name,
+            'nombre' => $usuario->nombreDePila(),
+            'apellidos' => $usuario->apellidos,
             'telefono' => $usuario->telefono,
         ]);
     }

@@ -42,9 +42,12 @@ class RegistroClienteRequest extends FormRequest
         $email = $this->input('email');
         $nombre = $this->input('name');
 
+        $apellidos = $this->input('apellidos');
+
         $this->merge([
             'email' => is_string($email) ? mb_strtolower(trim($email)) : $email,
             'name' => is_string($nombre) ? trim($nombre) : $nombre,
+            'apellidos' => is_string($apellidos) ? trim($apellidos) : $apellidos,
         ]);
     }
 
@@ -54,7 +57,8 @@ class RegistroClienteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'apellidos' => ['required', 'string', 'min:2', 'max:150'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'telefono' => PropietarioRequest::reglas()['telefono'],
             'password' => ['required', 'string', 'confirmed', self::reglaContrasena()],
@@ -69,6 +73,7 @@ class RegistroClienteRequest extends FormRequest
     {
         return [
             'name' => 'nombre',
+            'apellidos' => 'apellidos',
             'email' => 'correo electrónico',
             'telefono' => 'teléfono',
             'password' => 'contraseña',
@@ -89,10 +94,10 @@ class RegistroClienteRequest extends FormRequest
     }
 
     /**
-     * @return array{name: string, email: string, telefono: string, password: string}
+     * @return array{name: string, apellidos: string, email: string, telefono: string, password: string}
      */
     public function datosCuenta(): array
     {
-        return $this->safe()->only(['name', 'email', 'telefono', 'password']);
+        return $this->safe()->only(['name', 'apellidos', 'email', 'telefono', 'password']);
     }
 }

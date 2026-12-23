@@ -71,7 +71,8 @@ it('permite el registro sin enviar la verificación y avisa que la contraseña n
         ->assertSee('por ahora no podemos ayudarte a recuperarla por correo');
 
     $this->post(route('registro.store'), correoProduccionConToken([
-        'name' => 'Laura Méndez',
+        'name' => 'Laura',
+        'apellidos' => 'Méndez',
         'email' => 'laura@example.com',
         'telefono' => '55 1234 5678',
         'password' => 'PatitasSeguras2026',

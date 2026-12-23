@@ -37,7 +37,8 @@ beforeEach(function (): void {
 function registroClienteDatos(array $cambios = []): array
 {
     return [
-        'name' => 'Laura Méndez',
+        'name' => 'Laura',
+        'apellidos' => 'Méndez',
         'email' => 'laura@example.com',
         'telefono' => '55 1234 5678',
         'password' => 'PatitasSeguras2026',
@@ -327,4 +328,17 @@ describe('verificación del correo', function (): void {
 
         Notification::assertNothingSent();
     });
+});
+
+it('propone nombre y apellidos por separado en la ficha de propietario', function (): void {
+    registroClienteSinCorreo();
+
+    $this->post(route('registro.store'), registroClienteDatos(['name' => 'Ana María', 'apellidos' => 'López Ruiz']));
+
+    expect(User::query()->where('email', 'laura@example.com')->firstOrFail()->name)->toBe('Ana María López Ruiz');
+
+    $this->get(route('cliente.alta.create'))
+        ->assertOk()
+        ->assertViewHas('nombre', 'Ana María')
+        ->assertViewHas('apellidos', 'López Ruiz');
 });
