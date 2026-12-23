@@ -41,6 +41,9 @@ use Illuminate\Validation\ValidationException;
  * - Devoluciones parciales: el importe se prorratea en centavos sobre el
  *   acumulado de la línea, de modo que devolver todo en varias veces suma
  *   exactamente el total de la línea.
+ * - Las ventas de la tienda en línea no se devuelven aquí: su reembolso sale de
+ *   Mercado Pago (`DevolucionPedidoService`), con las mismas reglas de plazo,
+ *   cantidades e importes.
  * - Estado de la venta: `devuelta_parcial` o `devuelta` (esta última libera
  *   la cita o la atención para cobrarlas de nuevo).
  */
@@ -151,7 +154,7 @@ class DevolucionService
 
             if ($bloqueada->canal === 'en_linea') {
                 throw ValidationException::withMessages([
-                    'lineas' => 'No se admiten devoluciones de ventas en línea desde caja.',
+                    'lineas' => 'Esta venta es de la tienda en línea. Registra la devolución desde su pedido.',
                 ]);
             }
 
@@ -165,49 +168,7 @@ class DevolucionService
                 ]);
             }
 
-            $lineas = $this->lineas($bloqueada)->keyBy(fn (array $linea): int => $linea['detalle']->id);
-            $productoIds = [];
-            $aDevolver = [];
-
-            foreach ($solicitadas as $linea) {
-                $detalleId = (int) $linea['venta_detalle_id'];
-                $resumen = $lineas->get($detalleId);
-                $campo = "lineas.{$detalleId}.cantidad";
-
-                if ($resumen === null) {
-                    throw ValidationException::withMessages(['lineas' => 'Una de las líneas no pertenece a esta venta.']);
-                }
-
-                $detalle = $resumen['detalle'];
-                $esProducto = $detalle->tipo === VentaService::TIPO_PRODUCTO;
-                $milesimas = $this->milesimas((string) $linea['cantidad'], $esProducto, $campo);
-
-                if ($milesimas > $resumen['disponible']) {
-                    throw ValidationException::withMessages([
-                        $campo => 'De «'.$detalle->descripcion.'» solo quedan '.$this->formatearCantidad($resumen['disponible'], $esProducto).' por devolver.',
-                    ]);
-                }
-
-                $destino = $esProducto ? ($linea['destino'] ?? null) : null;
-
-                if ($esProducto && ! in_array($destino, self::DESTINOS, true)) {
-                    throw ValidationException::withMessages([
-                        "lineas.{$detalleId}.destino" => 'Indica si «'.$detalle->descripcion.'» vuelve al inventario o es merma.',
-                    ]);
-                }
-
-                if ($esProducto && $destino === self::DESTINO_REINGRESO && $detalle->producto_id !== null) {
-                    $productoIds[] = $detalle->producto_id;
-                }
-
-                $aDevolver[] = [
-                    'detalle' => $detalle,
-                    'milesimas' => $milesimas,
-                    'destino' => $destino,
-                    'monto' => $this->importeProrrateado($resumen, $milesimas),
-                ];
-            }
-
+            $aDevolver = $this->calcularLineas($bloqueada, $solicitadas);
             $total = array_sum(array_column($aDevolver, 'monto'));
 
             if ($total <= 0) {
@@ -223,8 +184,6 @@ class DevolucionService
                 ]);
             }
 
-            $this->inventarioService->bloquearProductos($productoIds);
-
             $devolucion = Devolucion::query()->create([
                 'folio' => 'DEV-'.Str::upper((string) Str::ulid()),
                 'venta_id' => $bloqueada->id,
@@ -236,9 +195,7 @@ class DevolucionService
                 'estado' => self::ESTADO_PROCESADA,
             ]);
 
-            foreach ($aDevolver as $linea) {
-                $this->devolverLinea($devolucion, $linea, $user);
-            }
+            $this->registrarLineas($devolucion, $aDevolver, $user);
 
             foreach ($asignaciones as $asignacion) {
                 Reembolso::query()->create([
@@ -250,8 +207,7 @@ class DevolucionService
                 ]);
             }
 
-            $completa = $this->lineas($bloqueada)->every(fn (array $linea): bool => $linea['disponible'] === 0);
-            $bloqueada->update(['estado' => $completa ? VentaService::ESTADO_DEVUELTA : VentaService::ESTADO_DEVUELTA_PARCIAL]);
+            $this->actualizarEstadoVenta($bloqueada);
 
             $this->auditoriaService->registrar(
                 'venta_devuelta',
@@ -276,6 +232,85 @@ class DevolucionService
 
             return $devolucion;
         }, attempts: 3);
+    }
+
+    /**
+     * Valida las líneas solicitadas contra lo que queda por devolver y calcula
+     * el importe de cada una. La venta debe estar bloqueada.
+     *
+     * @param  Collection<int, array{venta_detalle_id: int, cantidad: string, destino?: ?string}>  $solicitadas
+     * @return list<array{detalle: VentaDetalle, milesimas: int, destino: ?string, monto: int}>
+     *
+     * @throws ValidationException
+     */
+    public function calcularLineas(Venta $venta, Collection $solicitadas): array
+    {
+        $lineas = $this->lineas($venta)->keyBy(fn (array $linea): int => $linea['detalle']->id);
+        $aDevolver = [];
+
+        foreach ($solicitadas as $linea) {
+            $detalleId = (int) $linea['venta_detalle_id'];
+            $resumen = $lineas->get($detalleId);
+            $campo = "lineas.{$detalleId}.cantidad";
+
+            if ($resumen === null) {
+                throw ValidationException::withMessages(['lineas' => 'Una de las líneas no pertenece a esta venta.']);
+            }
+
+            $detalle = $resumen['detalle'];
+            $esProducto = $detalle->tipo === VentaService::TIPO_PRODUCTO;
+            $milesimas = $this->milesimas((string) $linea['cantidad'], $esProducto, $campo);
+
+            if ($milesimas > $resumen['disponible']) {
+                throw ValidationException::withMessages([
+                    $campo => 'De «'.$detalle->descripcion.'» solo quedan '.$this->formatearCantidad($resumen['disponible'], $esProducto).' por devolver.',
+                ]);
+            }
+
+            $destino = $esProducto ? ($linea['destino'] ?? null) : null;
+
+            if ($esProducto && ! in_array($destino, self::DESTINOS, true)) {
+                throw ValidationException::withMessages([
+                    "lineas.{$detalleId}.destino" => 'Indica si «'.$detalle->descripcion.'» vuelve al inventario o es merma.',
+                ]);
+            }
+
+            $aDevolver[] = [
+                'detalle' => $detalle,
+                'milesimas' => $milesimas,
+                'destino' => $destino,
+                'monto' => $this->importeProrrateado($resumen, $milesimas),
+            ];
+        }
+
+        return $aDevolver;
+    }
+
+    /**
+     * Guarda las líneas de la devolución y aplica su destino en el inventario.
+     * Debe llamarse dentro de una transacción con la venta bloqueada.
+     *
+     * @param  list<array{detalle: VentaDetalle, milesimas: int, destino: ?string, monto: int}>  $lineas
+     */
+    public function registrarLineas(Devolucion $devolucion, array $lineas, ?User $user): void
+    {
+        $this->inventarioService->bloquearProductos(array_map(
+            fn (array $linea): ?int => $linea['destino'] === self::DESTINO_REINGRESO ? $linea['detalle']->producto_id : null,
+            $lineas,
+        ));
+
+        foreach ($lineas as $linea) {
+            $this->devolverLinea($devolucion, $linea, $user);
+        }
+    }
+
+    /**
+     * Marca la venta como `devuelta` o `devuelta_parcial` según lo pendiente.
+     */
+    public function actualizarEstadoVenta(Venta $venta): void
+    {
+        $completa = $this->lineas($venta)->every(fn (array $linea): bool => $linea['disponible'] === 0);
+        $venta->update(['estado' => $completa ? VentaService::ESTADO_DEVUELTA : VentaService::ESTADO_DEVUELTA_PARCIAL]);
     }
 
     /**
@@ -386,7 +421,7 @@ class DevolucionService
      *
      * @param  array{detalle: VentaDetalle, milesimas: int, destino: ?string, monto: int}  $linea
      */
-    private function devolverLinea(Devolucion $devolucion, array $linea, User $user): void
+    private function devolverLinea(Devolucion $devolucion, array $linea, ?User $user): void
     {
         $detalle = $linea['detalle'];
         $reingresa = $linea['destino'] === self::DESTINO_REINGRESO;

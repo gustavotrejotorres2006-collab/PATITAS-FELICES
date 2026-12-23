@@ -11,6 +11,7 @@ use App\Models\Pedido;
 use App\Models\PedidoDetalle;
 use App\Models\Producto;
 use App\Models\Reembolso;
+use App\Models\SolicitudDevolucionPedido;
 use App\Models\User;
 use App\Models\Venta;
 use App\Models\VentaDetalle;
@@ -47,6 +48,7 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
         private MercadoPagoClient $mercadoPago,
         private AuditoriaService $auditoriaService,
         private InventarioService $inventarioService,
+        private DevolucionService $devolucionService,
     ) {}
 
     public function tipoPagable(): string
@@ -217,7 +219,141 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
     }
 
     /**
-     * Aplica un reembolso ya confirmado por Mercado Pago.
+     * Registra la devolución de una solicitud cuyo reembolso ya confirmó
+     * Mercado Pago: líneas, inventario, reembolso y estado de la venta.
+     *
+     * Es idempotente: solo actúa si la solicitud sigue pendiente. Como el
+     * dinero ya salió, un problema al reingresar la mercancía no impide
+     * registrarlo: las líneas quedan como merma y se audita para ajustarlas.
+     */
+    public function acreditarSolicitud(SolicitudDevolucionPedido $solicitud, ?string $ip = null, ?string $userAgent = null): SolicitudDevolucionPedido
+    {
+        return DB::transaction(function () use ($solicitud, $ip, $userAgent): SolicitudDevolucionPedido {
+            $pedido = Pedido::query()->whereKey($solicitud->pedido_id)->lockForUpdate()->firstOrFail();
+            $pago = $pedido->pagoEnLinea()->lockForUpdate()->firstOrFail();
+            $bloqueada = SolicitudDevolucionPedido::query()->whereKey($solicitud->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! $bloqueada->estaPendiente()) {
+                return $bloqueada;
+            }
+
+            try {
+                DB::transaction(fn () => $this->registrarSolicitud($pedido, $pago, $bloqueada, true, $ip, $userAgent));
+            } catch (ValidationException $exception) {
+                Log::warning('No se pudo reingresar al inventario la mercancía de una devolución ya reembolsada.', [
+                    'solicitud_id' => $bloqueada->id,
+                ]);
+                $bloqueada->refresh();
+                $pedido->refresh();
+                $pago->refresh();
+                $this->registrarSolicitud($pedido, $pago, $bloqueada, false, $ip, $userAgent);
+                $this->auditoriaService->registrar(
+                    'pedido_devolucion_reingreso_por_conciliar',
+                    'pedido',
+                    $pedido->id,
+                    null,
+                    ['solicitud_id' => $bloqueada->id, 'motivo' => $exception->getMessage()],
+                    $bloqueada->usuario_id,
+                    $ip,
+                    $userAgent,
+                );
+            }
+
+            return $bloqueada;
+        }, attempts: 3);
+    }
+
+    /**
+     * Escribe la devolución de una solicitud. Debe llamarse dentro de una
+     * transacción con el pedido, el pago y la solicitud bloqueados.
+     */
+    private function registrarSolicitud(
+        Pedido $pedido,
+        PagoEnLinea $pago,
+        SolicitudDevolucionPedido $solicitud,
+        bool $reingresar,
+        ?string $ip,
+        ?string $userAgent,
+    ): void {
+        $venta = Venta::query()->whereKey($pedido->venta_id)->lockForUpdate()->firstOrFail();
+        $detalles = VentaDetalle::query()->where('venta_id', $venta->id)->get()->keyBy('id');
+        $lineas = array_map(fn (array $linea): array => [
+            'detalle' => $detalles->get($linea['venta_detalle_id'])
+                ?? throw new UnexpectedValueException('La solicitud de devolución incluye una línea ajena a la venta.'),
+            'milesimas' => (int) $linea['milesimas'],
+            'destino' => $reingresar ? $linea['destino'] : DevolucionService::DESTINO_MERMA,
+            'monto' => (int) $linea['monto'],
+        ], $solicitud->lineas);
+
+        $devolucion = Devolucion::query()->create([
+            'folio' => 'DEV-'.Str::upper((string) Str::ulid()),
+            'venta_id' => $venta->id,
+            'usuario_id' => $solicitud->usuario_id,
+            'autorizado_por' => $solicitud->autorizado_por,
+            'fecha' => now(),
+            'motivo' => $solicitud->motivo,
+            'total' => Dinero::deCentavos($solicitud->monto),
+            'estado' => DevolucionService::ESTADO_PROCESADA,
+        ]);
+        $this->devolucionService->registrarLineas($devolucion, $lineas, $solicitud->usuario);
+        $this->registrarReembolso($devolucion, $venta, $pago, $solicitud->monto);
+        $this->devolucionService->actualizarEstadoVenta($venta);
+
+        if ($venta->estado === VentaService::ESTADO_DEVUELTA) {
+            $pedido->update(['estado' => Pedido::ESTADO_REEMBOLSADO]);
+            $pago->forceFill([
+                'estado_mp' => 'refunded',
+                'reembolsado_at' => $pago->reembolsado_at ?? now(),
+            ])->save();
+        }
+
+        $solicitud->update([
+            'estado' => SolicitudDevolucionPedido::ESTADO_ACREDITADA,
+            'devolucion_id' => $devolucion->id,
+            'resuelta_at' => now(),
+        ]);
+
+        $this->auditoriaService->registrar(
+            'pedido_devuelto',
+            'pedido',
+            $pedido->id,
+            null,
+            [
+                'solicitud_id' => $solicitud->id,
+                'devolucion' => $devolucion->folio,
+                'total' => Dinero::deCentavos($solicitud->monto),
+                'lineas' => count($lineas),
+                'mermas' => count(array_filter($lineas, fn (array $linea): bool => $linea['destino'] === DevolucionService::DESTINO_MERMA)),
+                'autorizado_por' => $solicitud->autorizado_por,
+                'estado_venta' => $venta->estado,
+            ],
+            $solicitud->usuario_id,
+            $ip,
+            $userAgent,
+        );
+    }
+
+    /**
+     * Guarda el reembolso por Mercado Pago de una devolución (sin caja).
+     */
+    private function registrarReembolso(Devolucion $devolucion, Venta $venta, PagoEnLinea $pago, int $centavos): void
+    {
+        Reembolso::query()->create([
+            'devolucion_id' => $devolucion->id,
+            'pago_id' => Pago::query()
+                ->where('venta_id', $venta->id)
+                ->where('metodo', self::METODO_MERCADO_PAGO)
+                ->orderBy('id')
+                ->value('id'),
+            'caja_id' => null,
+            'metodo' => self::METODO_MERCADO_PAGO,
+            'monto' => Dinero::deCentavos($centavos),
+            'referencia' => $pago->mp_payment_id,
+        ]);
+    }
+
+    /**
+     * Aplica un reembolso total ya confirmado por Mercado Pago.
      *
      * El pedido se vuelve a bloquear y su estado se revalida aquí, después de
      * la llamada a la API, para cerrar la carrera con la entrega:
@@ -227,7 +363,8 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
      * - `entregado`: la mercancía ya salió; se registra el reembolso sin tocar
      *   el inventario y se deja una auditoría para conciliación.
      *
-     * Si existe venta, se registra una devolución completa con su reembolso
+     * Si hay una solicitud de devolución pendiente, se acredita primero.
+     * Si existe venta, se registra la devolución de lo que falte con su reembolso
      * por `mercado_pago` (sin caja) y la venta queda `devuelta`, de modo que
      * el reporte de ventas resta el ingreso el día del reembolso.
      */
@@ -256,6 +393,19 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
                 'reembolsado_at' => $pagoBloqueado->reembolsado_at ?? now(),
             ])->save();
 
+            $solicitudPendiente = $pedido->solicitudesDevolucion()
+                ->where('estado', SolicitudDevolucionPedido::ESTADO_PENDIENTE)
+                ->first();
+
+            if ($solicitudPendiente !== null) {
+                $this->acreditarSolicitud($solicitudPendiente, $ip, $userAgent);
+                $pedido->refresh();
+
+                if ($pedido->estado === Pedido::ESTADO_REEMBOLSADO) {
+                    return;
+                }
+            }
+
             $estadoAnterior = $pedido->estado;
             $reingresaInventario = in_array(
                 $estadoAnterior,
@@ -279,7 +429,7 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
                     ['estado' => $estadoAnterior],
                     [
                         'estado' => Pedido::ESTADO_REEMBOLSADO,
-                        'total' => Dinero::deCentavos($pagoBloqueado->monto),
+                        'total' => $devolucion->total ?? Dinero::deCentavos($pagoBloqueado->monto),
                         'mp_payment_id' => $pagoBloqueado->mp_payment_id,
                         'motivo' => 'Se reembolsó un pedido ya entregado; la mercancía no se reingresó al inventario.',
                     ],
@@ -296,7 +446,7 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
                 ['estado' => $estadoAnterior],
                 [
                     'estado' => Pedido::ESTADO_REEMBOLSADO,
-                    'total' => Dinero::deCentavos($pagoBloqueado->monto),
+                    'total' => $devolucion->total ?? Dinero::deCentavos($pagoBloqueado->monto),
                     'devolucion' => $devolucion?->folio,
                     'reingreso_inventario' => $devolucion !== null && $reingresaInventario,
                 ],
@@ -308,8 +458,9 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
     }
 
     /**
-     * Registra la devolución completa de la venta en línea del pedido, su
-     * reembolso por Mercado Pago y, si corresponde, el reingreso a los lotes.
+     * Registra la devolución de todo lo que falte por devolver de la venta en
+     * línea del pedido, su reembolso por Mercado Pago y, si corresponde, el
+     * reingreso a los lotes.
      *
      * Debe llamarse dentro de una transacción con el pedido bloqueado.
      */
@@ -328,11 +479,11 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
             return null;
         }
 
-        $detalles = VentaDetalle::query()
-            ->where('venta_id', $venta->id)
-            ->orderBy('id')
-            ->get();
-        $productoIds = $detalles
+        $pendientes = $this->devolucionService->lineas($venta)
+            ->filter(fn (array $linea): bool => $linea['disponible'] > 0);
+        $total = (int) $pendientes->sum('importe_disponible');
+        $productoIds = $pendientes
+            ->pluck('detalle')
             ->where('tipo', VentaService::TIPO_PRODUCTO)
             ->pluck('producto_id')
             ->filter()
@@ -357,19 +508,20 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
             'autorizado_por' => $actor?->getKey(),
             'fecha' => now(),
             'motivo' => 'Reembolso en Mercado Pago del pedido '.$pedido->folio.'.',
-            'total' => $venta->getRawOriginal('total'),
+            'total' => Dinero::deCentavos($total),
             'estado' => DevolucionService::ESTADO_PROCESADA,
         ]);
 
-        foreach ($detalles as $detalle) {
+        foreach ($pendientes as $linea) {
+            $detalle = $linea['detalle'];
             $esProducto = $detalle->tipo === VentaService::TIPO_PRODUCTO;
             $reingresa = $reingresaInventario && $esProducto;
 
             DevolucionDetalle::query()->create([
                 'devolucion_id' => $devolucion->id,
                 'venta_detalle_id' => $detalle->id,
-                'cantidad' => $detalle->getRawOriginal('cantidad'),
-                'monto' => $detalle->getRawOriginal('total'),
+                'cantidad' => number_format($linea['disponible'] / 1000, 3, '.', ''),
+                'monto' => Dinero::deCentavos($linea['importe_disponible']),
                 'condicion_producto' => $reingresa ? DevolucionService::DESTINO_REINGRESO : null,
                 'reingresa_inventario' => $reingresa,
             ]);
@@ -407,21 +559,7 @@ class PedidoPagoProcessor implements ProcesadorPagoEnLinea
             }
         }
 
-        $pagoVenta = Pago::query()
-            ->where('venta_id', $venta->id)
-            ->where('metodo', self::METODO_MERCADO_PAGO)
-            ->orderBy('id')
-            ->first();
-
-        Reembolso::query()->create([
-            'devolucion_id' => $devolucion->id,
-            'pago_id' => $pagoVenta?->id,
-            'caja_id' => null,
-            'metodo' => self::METODO_MERCADO_PAGO,
-            'monto' => $venta->getRawOriginal('total'),
-            'referencia' => $pago->mp_payment_id,
-        ]);
-
+        $this->registrarReembolso($devolucion, $venta, $pago, $total);
         $venta->update(['estado' => VentaService::ESTADO_DEVUELTA]);
 
         return $devolucion;

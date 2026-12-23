@@ -77,6 +77,14 @@ class Pedido extends Model
         return $this->belongsTo(User::class, 'entregado_por');
     }
 
+    /**
+     * Solicitudes de devolución posteriores a la entrega.
+     */
+    public function solicitudesDevolucion(): HasMany
+    {
+        return $this->hasMany(SolicitudDevolucionPedido::class, 'pedido_id');
+    }
+
     public function pagoEnLinea(): MorphOne
     {
         return $this->morphOne(PagoEnLinea::class, 'pagable');

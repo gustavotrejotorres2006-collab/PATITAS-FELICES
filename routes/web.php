@@ -25,6 +25,7 @@ use App\Http\Controllers\Portal\ConfiguracionClinicaController;
 use App\Http\Controllers\Portal\CuentaClienteController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\DevolucionController;
+use App\Http\Controllers\Portal\DevolucionPedidoController;
 use App\Http\Controllers\Portal\EspecialidadController;
 use App\Http\Controllers\Portal\FusionMascotaController;
 use App\Http\Controllers\Portal\FusionPropietarioController;
@@ -269,7 +270,20 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista'])
         Route::get('pedidos/{pedido}', [PortalPedidoController::class, 'show'])
             ->whereNumber('pedido')
             ->name('pedidos.show');
+        Route::get('pedidos/{pedido}/devoluciones/create', [DevolucionPedidoController::class, 'create'])
+            ->whereNumber('pedido')
+            ->name('pedidos.devoluciones.create');
         Route::middleware('throttle:comercial-escritura')->group(function (): void {
+            Route::post('pedidos/{pedido}/devoluciones', [DevolucionPedidoController::class, 'store'])
+                ->whereNumber('pedido')
+                ->name('pedidos.devoluciones.store');
+            Route::patch('pedidos/{pedido}/devoluciones/{solicitud}/comprobar', [DevolucionPedidoController::class, 'comprobar'])
+                ->whereNumber(['pedido', 'solicitud'])
+                ->name('pedidos.devoluciones.comprobar');
+            Route::patch('pedidos/{pedido}/devoluciones/{solicitud}/resolver', [DevolucionPedidoController::class, 'resolver'])
+                ->middleware('role:Administrador')
+                ->whereNumber(['pedido', 'solicitud'])
+                ->name('pedidos.devoluciones.resolver');
             Route::patch('pedidos/{pedido}/listo', [PortalPedidoController::class, 'marcarListo'])
                 ->whereNumber('pedido')
                 ->name('pedidos.listo');

@@ -527,6 +527,133 @@ class PagoEnLineaService
     }
 
     /**
+     * Consulta en Mercado Pago cuánto se ha reembolsado de un pago cobrado.
+     *
+     * - `ninguno`: el cobro está íntegro.
+     * - `parcial`: con `monto` en centavos si la API lo detalla; NULL si solo
+     *   informa que hubo un reembolso parcial (la consulta de una orden no
+     *   garantiza `transactions.refunds[]`).
+     * - `total`: se reembolsó todo.
+     * - `indeterminado`: hay un reembolso en proceso, un contracargo o un
+     *   estado que no permite concluir.
+     *
+     * @return array{estado: 'ninguno'|'parcial'|'total'|'indeterminado', monto: ?int}
+     */
+    public function consultarReembolsos(PagoEnLinea $pago): array
+    {
+        $this->exigirServicioHabilitado();
+
+        if ($pago->mp_payment_id === null) {
+            throw new LogicException('El pago no tiene identificador de Mercado Pago.');
+        }
+
+        [$estado, $detalles, $reembolsos, $acumulado] = $pago->mp_order_id !== null
+            ? $this->reembolsosDeOrden($pago)
+            : $this->reembolsosDePagoHeredado($pago);
+
+        if ($estado === 'refunded') {
+            return ['estado' => 'total', 'monto' => $pago->monto];
+        }
+
+        if ($estado !== 'approved') {
+            return ['estado' => 'indeterminado', 'monto' => null];
+        }
+
+        $suma = 0;
+
+        foreach ($reembolsos as $reembolso) {
+            $estadoReembolso = is_array($reembolso) ? ($reembolso['status'] ?? null) : null;
+
+            if (in_array($estadoReembolso, ['failed', 'rejected', 'canceled', 'cancelled'], true)) {
+                continue;
+            }
+
+            if (! in_array($estadoReembolso, ['processed', 'approved', 'refunded'], true)) {
+                return ['estado' => 'indeterminado', 'monto' => null];
+            }
+
+            $suma += $this->centavosDeApi($reembolso['amount'] ?? null);
+        }
+
+        $suma = $acumulado ?? $suma;
+
+        if ($suma >= $pago->monto) {
+            return ['estado' => 'total', 'monto' => $pago->monto];
+        }
+
+        if ($suma > 0) {
+            return ['estado' => 'parcial', 'monto' => $suma];
+        }
+
+        return array_intersect($detalles, ['partially_refunded', 'refunded']) !== []
+            ? ['estado' => 'parcial', 'monto' => null]
+            : ['estado' => 'ninguno', 'monto' => 0];
+    }
+
+    /**
+     * Estado del cobro, detalles de estado, reembolsos e importe acumulado (si
+     * la API lo informa) de una orden.
+     *
+     * @return array{0: string, 1: list<mixed>, 2: array<mixed>, 3: ?int}
+     */
+    private function reembolsosDeOrden(PagoEnLinea $pago): array
+    {
+        $orden = $this->mercadoPago->obtenerOrden((string) $pago->mp_order_id);
+        $pagoOrden = collect($orden['transactions']['payments'] ?? [])->firstWhere('id', $pago->mp_payment_id);
+
+        if ($orden === null || strcasecmp((string) ($orden['id'] ?? ''), (string) $pago->mp_order_id) !== 0
+            || ($orden['external_reference'] ?? null) !== $pago->external_reference || ! is_array($pagoOrden)) {
+            throw new UnexpectedValueException('Mercado Pago devolvió una orden que no corresponde al pago local.');
+        }
+
+        $detalle = $this->detalleDePagoDeOrden(
+            $pagoOrden,
+            is_string($orden['status'] ?? null) ? $orden['status'] : '',
+            $pago->external_reference,
+            $pago->moneda,
+        );
+        $reembolsos = array_filter(
+            is_array($orden['transactions']['refunds'] ?? null) ? $orden['transactions']['refunds'] : [],
+            fn (mixed $reembolso): bool => ! is_array($reembolso)
+                || in_array($reembolso['transaction_id'] ?? null, [null, $pago->mp_payment_id], true),
+        );
+        $estado = $detalle['status'] === 'partially_refunded' ? 'approved' : $detalle['status'];
+
+        return [$estado, [$orden['status_detail'] ?? null, $detalle['status_detail'], $pagoOrden['status']], $reembolsos, null];
+    }
+
+    /**
+     * Lo mismo que {@see reembolsosDeOrden()} para un pago de la API de Preferences.
+     *
+     * @return array{0: string, 1: list<mixed>, 2: array<mixed>, 3: ?int}
+     */
+    private function reembolsosDePagoHeredado(PagoEnLinea $pago): array
+    {
+        $detalle = $this->mercadoPago->obtenerPago((string) $pago->mp_payment_id);
+
+        if ($detalle === null || (string) ($detalle['id'] ?? '') !== $pago->mp_payment_id
+            || ($detalle['external_reference'] ?? null) !== $pago->external_reference) {
+            throw new UnexpectedValueException('Mercado Pago devolvió un pago que no corresponde al pago local.');
+        }
+
+        return [
+            is_string($detalle['status'] ?? null) ? $detalle['status'] : '',
+            [$detalle['status_detail'] ?? null],
+            is_array($detalle['refunds'] ?? null) ? $detalle['refunds'] : [],
+            isset($detalle['transaction_amount_refunded']) ? $this->centavosDeApi($detalle['transaction_amount_refunded']) : null,
+        ];
+    }
+
+    private function centavosDeApi(mixed $importe): int
+    {
+        if (! is_string($importe) && ! is_int($importe) && ! is_float($importe)) {
+            throw new UnexpectedValueException('Mercado Pago devolvió un reembolso sin importe válido.');
+        }
+
+        return Dinero::aCentavos($importe);
+    }
+
+    /**
      * Asocia la orden consultada con el pago local de su referencia externa.
      *
      * @return string|null Resultado que detiene el proceso, o NULL para seguir.

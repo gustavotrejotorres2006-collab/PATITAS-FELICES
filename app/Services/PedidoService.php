@@ -331,6 +331,10 @@ class PedidoService
                 'detalles.producto' => fn (BelongsTo $query) => $query->withTrashed()->select(['id', 'nombre', 'unidad_base']),
                 'venta.detalles.lotes.lote',
                 'pagoEnLinea',
+                'solicitudesDevolucion' => fn (HasMany $query) => $query->orderBy('id'),
+                'solicitudesDevolucion.devolucion:id,folio',
+                'solicitudesDevolucion.usuario:id,name',
+                'solicitudesDevolucion.autorizador:id,name',
             ])
             ->firstOrFail();
     }

@@ -216,7 +216,7 @@ it('rechaza devolver ventas en línea y no crea devoluciones ni reembolsos', fun
 
     expect(app(DevolucionService::class)->admiteDevolucion($venta))->toBeFalse()
         ->and(fn () => devolucionRegistrar($venta, [$linea->id => ['1']], $admin))
-        ->toThrow(ValidationException::class, 'No se admiten devoluciones de ventas en línea');
+        ->toThrow(ValidationException::class, 'Registra la devolución desde su pedido');
 
     expect(Devolucion::query()->exists())->toBeFalse()
         ->and(Reembolso::query()->exists())->toBeFalse()
