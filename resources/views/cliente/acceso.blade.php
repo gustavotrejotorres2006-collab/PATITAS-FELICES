@@ -10,7 +10,6 @@
 @section('page-heading', 'Formas de entrar')
 
 @section('alertas')
-    <x-alerta-exito variante="suave" />
     <x-alerta-errores :excepto="['password']" />
 @endsection
 

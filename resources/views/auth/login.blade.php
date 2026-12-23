@@ -25,8 +25,6 @@
     @endphp
 
     <x-pantalla-acceso titulo="Iniciar sesión" descripcion="Entra a tu cuenta de cliente o al portal del personal de la clínica.">
-        <x-alerta-exito :mensaje="session('status')" variante="suave" />
-
         <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
             @csrf
 

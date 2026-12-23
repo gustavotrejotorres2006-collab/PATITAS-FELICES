@@ -13,7 +13,6 @@
 
 @section('content')
     <section class="flex min-w-0 flex-col gap-5">
-        <x-alerta-exito />
         <x-alerta-errores />
         <div>
             <h2 class="text-2xl font-bold text-primary">Proveedores</h2>

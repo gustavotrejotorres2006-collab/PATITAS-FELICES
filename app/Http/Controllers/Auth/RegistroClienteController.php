@@ -49,7 +49,7 @@ class RegistroClienteController extends Controller
         $redireccion = redirect()->route('verification.notice');
 
         return $resultado['correo_enviado']
-            ? $redireccion->with('status', 'Te enviamos un enlace para verificar tu correo.')
+            ? $redireccion->with('status', 'Cuenta de '.$resultado['cuenta']->name.' creada. Te enviamos un enlace para verificar tu correo.')
             : $redireccion->withErrors(['email' => RegistroClienteService::MENSAJE_ENVIO_FALLIDO]);
     }
 }

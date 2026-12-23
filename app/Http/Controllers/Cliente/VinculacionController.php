@@ -55,6 +55,6 @@ class VinculacionController extends Controller
 
         return redirect()
             ->route('cliente.inicio')
-            ->with('success', 'Enviamos tu solicitud de vinculación. La clínica la revisará y te avisará cuando esté lista.');
+            ->with('success', 'Solicitud de vinculación enviada. La clínica la revisará y te avisará cuando esté lista.');
     }
 }

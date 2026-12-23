@@ -182,10 +182,10 @@ class HospitalizacionController extends Controller
                 'nombre' => ['required', 'string', 'max:150', Rule::unique('espacios_clinicos', 'nombre')],
                 'tipo' => ['required', Rule::in(['quirofano', 'hospitalizacion'])],
             ]);
-            $service->createSpace($data, $request->user());
+            $espacio = $service->createSpace($data, $request->user());
 
             return $this->redirectToTab('espacios')
-                ->with('success', 'El espacio clínico quedó registrado.');
+                ->with('success', 'Espacio '.$espacio->nombre.' registrado.');
         });
     }
 
@@ -202,10 +202,10 @@ class HospitalizacionController extends Controller
         $this->ensureAtencionAccess($request, $attention);
 
         return $this->withinTab('cirugias', function () use ($data, $request, $service): RedirectResponse {
-            $service->scheduleSurgery($data, $request->user());
+            $cirugia = $service->scheduleSurgery($data, $request->user());
 
             return $this->redirectToTab('cirugias')
-                ->with('success', 'La cirugía quedó programada y se bloquearon los horarios correspondientes.');
+                ->with('success', 'Cirugía '.$cirugia->folio.' programada; sus horarios quedaron reservados.');
         });
     }
 
@@ -229,7 +229,7 @@ class HospitalizacionController extends Controller
             );
 
             return $this->redirectToTab('cirugias')
-                ->with('success', 'La cirugía se canceló y sus horarios quedaron disponibles.');
+                ->with('success', 'Cirugía '.$cirugia->folio.' cancelada; sus horarios quedaron disponibles.');
         });
     }
 
@@ -290,7 +290,7 @@ class HospitalizacionController extends Controller
         );
 
         return $this->redirectToTab('cirugias')
-            ->with('success', 'La cirugía se reprogramó y se reservaron los nuevos horarios.');
+            ->with('success', 'Cirugía '.$cirugia->folio.' reprogramada; se reservaron los nuevos horarios.');
     }
 
     /**
@@ -335,7 +335,7 @@ class HospitalizacionController extends Controller
             $service->completeSurgery($cirugia, $supplies, $request->user());
 
             return $this->redirectToTab('cirugias')
-                ->with('success', 'La cirugía quedó cerrada, los insumos se descontaron por FIFO y el quirófano requiere desinfección.');
+                ->with('success', 'Cirugía '.$cirugia->folio.' cerrada: se descontaron los insumos y el quirófano requiere desinfección.');
         });
     }
 
@@ -365,7 +365,7 @@ class HospitalizacionController extends Controller
             $service->admit($attention, $space, $request->user());
 
             return $this->redirectToTab('hospitalizacion')
-                ->with('success', 'La mascota ingresó al espacio de hospitalización.');
+                ->with('success', ($attention->mascota?->nombre ?? 'La mascota').' ingresó a '.$space->nombre.'.');
         });
     }
 
@@ -392,7 +392,7 @@ class HospitalizacionController extends Controller
             $service->recordMonitoring($hospitalizacion, $data, $request->user());
 
             return $this->redirectToTab('hospitalizacion')
-                ->with('success', 'Se registró el monitoreo y se agregó la nota al expediente clínico.');
+                ->with('success', 'Monitoreo de '.($hospitalizacion->atencion->mascota?->nombre ?? 'la mascota').' registrado en su expediente.');
         });
     }
 
@@ -410,7 +410,7 @@ class HospitalizacionController extends Controller
             $service->discharge($hospitalizacion, $request->user());
 
             return $this->redirectToTab('hospitalizacion')
-                ->with('success', 'Se registró el alta y el espacio quedó pendiente de desinfección.');
+                ->with('success', 'Alta de '.($hospitalizacion->atencion->mascota?->nombre ?? 'la mascota').' registrada; el espacio quedó pendiente de desinfección.');
         });
     }
 
@@ -428,7 +428,7 @@ class HospitalizacionController extends Controller
             $service->disinfect($espacio, $request->user());
 
             return $this->redirectToTab('espacios')
-                ->with('success', 'La desinfección quedó registrada y el espacio está disponible.');
+                ->with('success', 'Desinfección registrada: '.$espacio->nombre.' está disponible.');
         });
     }
 

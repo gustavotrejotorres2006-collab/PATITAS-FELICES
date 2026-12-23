@@ -74,7 +74,7 @@ class CompraController extends Controller
 
         return redirect()
             ->route('portal.inventario.compras.show', $compra)
-            ->with('success', 'La compra se recibió y las existencias quedaron actualizadas.');
+            ->with('success', 'Compra '.$compra->folio.' recibida; las existencias quedaron actualizadas.');
     }
 
     public function show(Compra $compra): View

@@ -4,6 +4,7 @@ import { registrarMovimientoPortal } from './movimiento-portal';
 import { registrarFormularios } from './formularios';
 import { registrarBuscadores } from './buscadores';
 import { registrarAsistente } from './asistente';
+import { registrarAvisos } from './avisos';
 import { activarListasBuscables, registrarComponentes } from './componentes';
 
 registrarNavegacion(Alpine);
@@ -12,6 +13,7 @@ registrarFormularios(Alpine);
 registrarBuscadores(Alpine);
 registrarComponentes(Alpine);
 registrarAsistente(Alpine);
+registrarAvisos(Alpine);
 
 const root = document.documentElement;
 let transitionTimeout;

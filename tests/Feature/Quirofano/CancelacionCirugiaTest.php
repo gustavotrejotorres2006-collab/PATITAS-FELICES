@@ -64,7 +64,7 @@ it('cancela la cirugía con su motivo, guarda quién y cuándo y lo audita', fun
         ->post(route('portal.cirugias.cancelar', $cirugia), ['motivo_cancelacion' => '  El propietario pospuso el procedimiento.  '])
         ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertSessionHasNoErrors()
-        ->assertSessionHas('success', 'La cirugía se canceló y sus horarios quedaron disponibles.');
+        ->assertSessionHas('success', 'Cirugía '.$cirugia->folio.' cancelada; sus horarios quedaron disponibles.');
 
     $cirugia->refresh();
     $auditoria = Auditoria::query()->where('accion', 'cirugia_cancelada')->sole();

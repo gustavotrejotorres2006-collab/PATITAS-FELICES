@@ -10,6 +10,7 @@ use App\Http\Requests\Portal\MovimientoCajaRequest;
 use App\Models\Caja;
 use App\Models\User;
 use App\Services\CajaService;
+use App\Services\FormatoNumero;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -48,7 +49,7 @@ class CajaController extends Controller
      */
     public function abrir(AbrirCajaRequest $request): RedirectResponse
     {
-        $this->cajaService->abrir(
+        $caja = $this->cajaService->abrir(
             $request->user(),
             (string) $request->validated('monto_inicial'),
             $request->ip(),
@@ -57,7 +58,7 @@ class CajaController extends Controller
 
         return redirect()
             ->route($request->validated('destino') === 'venta' ? 'portal.ventas.create' : 'portal.caja.index')
-            ->with('success', 'Abriste tu turno de caja.');
+            ->with('success', 'Caja #'.$caja->id.' abierta con '.FormatoNumero::moneda($caja->monto_inicial).'.');
     }
 
     /**
@@ -82,8 +83,8 @@ class CajaController extends Controller
 
         return $this->redirigirACaja($request->user(), $caja)
             ->with('success', $movimiento->tipo === CajaService::MOVIMIENTO_RETIRO
-                ? 'El retiro se registró en la caja.'
-                : 'El ingreso se registró en la caja.');
+                ? 'Retiro de '.FormatoNumero::moneda($movimiento->monto).' registrado en la caja.'
+                : 'Ingreso de '.FormatoNumero::moneda($movimiento->monto).' registrado en la caja.');
     }
 
     /**
@@ -119,7 +120,7 @@ class CajaController extends Controller
 
         return redirect()
             ->route('portal.cajas.show', $caja)
-            ->with('success', 'La caja se cerró y el arqueo quedó registrado.');
+            ->with('success', 'Caja #'.$caja->id.' cerrada; el arqueo quedó registrado.');
     }
 
     /**

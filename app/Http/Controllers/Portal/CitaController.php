@@ -203,7 +203,7 @@ class CitaController extends Controller
             }
         }
 
-        $registroCitaService->registrar(
+        $cita = $registroCitaService->registrar(
             $datos,
             (int) $request->user()->getKey(),
             $request->ip(),
@@ -212,7 +212,7 @@ class CitaController extends Controller
 
         return redirect()
             ->route('portal.citas.index')
-            ->with('success', 'La cita se agregó a la agenda.');
+            ->with('success', 'Cita de '.$this->referencia($cita).' agendada.');
     }
 
     /**
@@ -229,7 +229,7 @@ class CitaController extends Controller
 
         return redirect()
             ->route('portal.citas.index')
-            ->with('success', 'La cita se canceló y el horario quedó disponible.');
+            ->with('success', 'Cita de '.$this->referencia($cita).' cancelada; el horario quedó disponible.');
     }
 
     /**
@@ -246,7 +246,7 @@ class CitaController extends Controller
 
         return redirect()
             ->route('portal.citas.index')
-            ->with('success', 'La cita quedó confirmada.');
+            ->with('success', 'Cita de '.$this->referencia($cita).' confirmada.');
     }
 
     /**
@@ -303,7 +303,7 @@ class CitaController extends Controller
 
         return redirect()
             ->route('portal.citas.index', ['fecha' => $citaReprogramada->inicio->format('Y-m-d')])
-            ->with('success', 'La cita se reprogramó. Confírmala de nuevo con el cliente.');
+            ->with('success', 'Cita de '.$this->referencia($citaReprogramada).' reprogramada. Confírmala de nuevo con el cliente.');
     }
 
     /**
@@ -320,7 +320,7 @@ class CitaController extends Controller
 
         return redirect()
             ->route('portal.citas.index')
-            ->with('success', 'La cita se marcó como inasistencia y el resto del horario quedó disponible.');
+            ->with('success', 'Cita de '.$this->referencia($cita).' marcada como inasistencia; el resto del horario quedó disponible.');
     }
 
     /**
@@ -349,5 +349,13 @@ class CitaController extends Controller
             Str::contains($categoria, ['corte', 'bano']) => 4,
             default => 5,
         };
+    }
+
+    /**
+     * Mascota y horario de la cita para los avisos: «Luna, 24/12/2026 10:00».
+     */
+    private function referencia(Cita $cita): string
+    {
+        return ($cita->mascota?->nombre ?? 'la mascota').', '.$cita->inicio->format('d/m/Y H:i').',';
     }
 }

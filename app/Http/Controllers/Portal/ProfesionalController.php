@@ -110,7 +110,7 @@ class ProfesionalController extends Controller
 
         return redirect()
             ->route('portal.profesionales.edit', $profesional)
-            ->with('success', 'El profesional se registró. Ahora puedes configurar su horario semanal.');
+            ->with('success', 'Profesional '.trim($profesional->nombre.' '.$profesional->apellido).' registrado. Ahora configura su horario semanal.');
     }
 
     public function show(Profesional $profesional): View
@@ -178,7 +178,7 @@ class ProfesionalController extends Controller
 
         return redirect()
             ->route('portal.profesionales.show', $profesional)
-            ->with('success', 'El perfil y el horario semanal se actualizaron correctamente.');
+            ->with('success', 'Perfil y horario de '.trim($profesional->nombre.' '.$profesional->apellido).' actualizados.');
     }
 
     /**

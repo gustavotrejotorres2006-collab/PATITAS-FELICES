@@ -87,7 +87,7 @@ class ProductoController extends Controller
 
         return redirect()
             ->route('portal.inventario.index')
-            ->with('success', 'El producto se actualizó correctamente.');
+            ->with('success', 'Producto '.$datos['nombre'].' actualizado.');
     }
 
     public function cambiarEstado(CambiarEstadoCatalogoRequest $request, Producto $producto): RedirectResponse
@@ -104,8 +104,8 @@ class ProductoController extends Controller
 
         return back(fallback: route('portal.inventario.index'))
             ->with('success', $estado === 'inactivo'
-                ? 'El producto se desactivó: ya no admite compras ni salidas.'
-                : 'El producto se activó.');
+                ? 'Producto '.$producto->nombre.' desactivado: ya no admite compras ni salidas.'
+                : 'Producto '.$producto->nombre.' activado.');
     }
 
     public function kardex(KardexRequest $request, Producto $producto): View

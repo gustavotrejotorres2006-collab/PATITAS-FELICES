@@ -42,7 +42,7 @@
         (in_array($cita->estado, ['pendiente', 'confirmada', 'pendiente_pago'], true) && $cita->inicio?->isFuture())
         || ($cita->estado === 'cancelada' && $anticipo?->estado === 'pagado' && $anticipo->reembolso_idempotency_key !== null)
     )
-        <form method="POST" action="{{ route('cliente.citas.cancelar', $cita->id) }}" class="w-fit">
+        <form method="POST" action="{{ route('cliente.citas.cancelar', $cita->id) }}" data-confirmacion="{{ $cita->estado === 'cancelada' ? '' : '¿Cancelar tu cita del '.$cita->inicio->format('d/m/Y H:i').'? Esta acción no se puede deshacer.' }}" class="w-fit">
             @csrf
             @method('PATCH')
             <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-full border border-error/40 px-4 py-3 text-sm font-bold text-error transition-colors hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">

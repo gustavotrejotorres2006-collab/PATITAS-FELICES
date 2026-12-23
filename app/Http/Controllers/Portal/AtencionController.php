@@ -212,7 +212,7 @@ class AtencionController extends Controller
 
         return redirect()
             ->route('portal.atenciones.show', $atencion)
-            ->with('success', 'La atención y su expediente clínico quedaron registrados.');
+            ->with('success', 'Atención '.$atencion->folio.' registrada con su expediente clínico.');
     }
 
     /**
@@ -285,7 +285,7 @@ class AtencionController extends Controller
 
         return redirect()
             ->route('portal.atenciones.show', $atencion)
-            ->with('success', 'Se agregó una nueva versión de la nota clínica.');
+            ->with('success', 'Nota clínica agregada a la atención '.$atencion->folio.'.');
     }
 
     /**
@@ -307,7 +307,7 @@ class AtencionController extends Controller
 
         return redirect()
             ->route('portal.atenciones.show', $atencion)
-            ->with('success', 'La atención quedó cerrada; el expediente ya no admite nuevos registros.');
+            ->with('success', 'Atención '.$atencion->folio.' cerrada; el expediente ya no admite nuevos registros.');
     }
 
     /**
@@ -316,7 +316,7 @@ class AtencionController extends Controller
      */
     public function storeAllergy(AlergiaRequest $request, Atencion $atencion, ClinicaService $clinicaService): RedirectResponse
     {
-        $clinicaService->registrarAlergia(
+        $alergia = $clinicaService->registrarAlergia(
             $atencion,
             $this->authenticatedProfessional($request),
             $request->user(),
@@ -327,7 +327,7 @@ class AtencionController extends Controller
 
         return redirect()
             ->route('portal.atenciones.show', $atencion)
-            ->with('success', 'La alergia quedó registrada en la cartilla de la mascota.');
+            ->with('success', 'Alergia a '.$alergia->sustancia.' registrada en la cartilla de la mascota.');
     }
 
     /**
@@ -357,7 +357,7 @@ class AtencionController extends Controller
 
         return redirect()
             ->route('portal.atenciones.show', $atencion)
-            ->with('success', 'La alergia se desactivó; se conserva en el historial.');
+            ->with('success', 'Alergia a '.$alergia->sustancia.' desactivada; se conserva en el historial.');
     }
 
     private function authenticatedProfessional(Request $request): Profesional

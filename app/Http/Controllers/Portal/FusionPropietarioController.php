@@ -81,7 +81,7 @@ class FusionPropietarioController extends Controller
 
         return redirect()
             ->route('portal.propietarios.show', $conservado)
-            ->with('success', "El propietario {$duplicado->codigo} se fusionó en {$conservado->codigo}.");
+            ->with('success', "Propietario {$duplicado->nombre} {$duplicado->apellido} ({$duplicado->codigo}) fusionado en {$conservado->nombre} {$conservado->apellido} ({$conservado->codigo}).");
     }
 
     /**

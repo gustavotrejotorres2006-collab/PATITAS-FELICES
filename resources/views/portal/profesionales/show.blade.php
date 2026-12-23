@@ -22,7 +22,6 @@
 
 @section('content')
     <section class="flex flex-col gap-6">
-        <x-alerta-exito />
         <article class="tarjeta-bento flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-7">
             <div class="flex flex-col gap-2">
                 <h2 class="text-2xl font-bold text-primary">{{ $profesional->nombre }} {{ $profesional->apellido }}</h2>

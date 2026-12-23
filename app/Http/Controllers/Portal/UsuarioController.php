@@ -82,7 +82,7 @@ class UsuarioController extends Controller
 
     public function store(UsuarioRequest $request): RedirectResponse
     {
-        $this->userService->registrarPersonal(
+        $usuario = $this->userService->registrarPersonal(
             $request->datosUsuario(),
             (int) $request->user()->getKey(),
             $request->ip(),
@@ -91,7 +91,7 @@ class UsuarioController extends Controller
 
         return redirect()
             ->route('portal.usuarios.index')
-            ->with('success', 'La cuenta se registró correctamente.');
+            ->with('success', 'Usuario '.$usuario->name.' registrado.');
     }
 
     public function edit(Request $request, User $usuario): View
@@ -107,7 +107,7 @@ class UsuarioController extends Controller
 
     public function update(UsuarioRequest $request, User $usuario): RedirectResponse
     {
-        $this->userService->actualizarPersonal(
+        $usuario = $this->userService->actualizarPersonal(
             $usuario,
             $request->datosUsuario(),
             (int) $request->user()->getKey(),
@@ -118,7 +118,7 @@ class UsuarioController extends Controller
 
         return redirect()
             ->route('portal.usuarios.index')
-            ->with('success', 'La cuenta se actualizó correctamente.');
+            ->with('success', 'Usuario '.$usuario->name.' actualizado.');
     }
 
     public function cambiarEstado(CambiarEstadoUsuarioRequest $request, User $usuario): RedirectResponse
@@ -134,6 +134,6 @@ class UsuarioController extends Controller
         );
 
         return back(fallback: route('portal.usuarios.index'))
-            ->with('success', $estado === 'inactivo' ? 'La cuenta se desactivó.' : 'La cuenta se activó.');
+            ->with('success', 'Usuario '.$usuario->name.($estado === 'inactivo' ? ' desactivado.' : ' activado.'));
     }
 }

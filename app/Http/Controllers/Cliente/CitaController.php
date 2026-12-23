@@ -138,7 +138,7 @@ class CitaController extends Controller
 
         return redirect()
             ->route('cliente.citas.show', $cita->id)
-            ->with('success', 'Tu cita quedó agendada. La clínica la confirmará.');
+            ->with('success', 'Cita de '.($cita->mascota?->nombre ?? 'tu mascota').' agendada para el '.$cita->inicio->format('d/m/Y \\a \\l\\a\\s H:i').'. La clínica la confirmará.');
     }
 
     /**
@@ -155,7 +155,7 @@ class CitaController extends Controller
 
         return redirect()
             ->route('cliente.citas.show', $cita)
-            ->with('success', 'La cita se canceló.');
+            ->with('success', 'Tu cita quedó cancelada.');
     }
 
     /**

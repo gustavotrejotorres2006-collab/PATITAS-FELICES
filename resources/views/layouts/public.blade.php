@@ -148,5 +148,7 @@
                 @endif
             </ul>
         </nav>
+
+        <x-avisos />
     </body>
 </html>

@@ -26,7 +26,6 @@
         $describeUnidad = trim(($tieneLotes ? 'unidad_base-ayuda ' : '').($errors->has('unidad_base') ? 'unidad_base-error' : ''));
     @endphp
     <section class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6">
-        <x-alerta-exito />
         <x-alerta-errores :excepto="['codigo', 'codigo_barras', 'nombre', 'categoria_id', 'unidad_base', 'costo_referencia', 'precio_venta', 'stock_minimo', 'stock_optimo', 'descripcion', 'publicado_tienda', 'descripcion_tienda', 'foto', 'contenido', 'marca_id', 'etapa_vida', 'tamano_mascota', 'especies.*']" />
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">

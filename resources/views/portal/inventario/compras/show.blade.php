@@ -17,7 +17,6 @@
 
 @section('content')
     <section class="flex min-w-0 flex-col gap-5">
-        <x-alerta-exito />
         <div class="min-w-0">
             <h2 class="text-2xl font-bold break-all text-primary">{{ $compra->folio }}</h2>
             <p class="mt-1 text-on-surface-variant">Compra {{ $compra->estado }} el {{ $compra->fecha?->format('d/m/Y') }}{{ $compra->creador ? ' por '.$compra->creador->name : '' }}.</p>

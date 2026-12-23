@@ -31,7 +31,6 @@
         $anticipoPrevio = collect($referencias['citas'] ?? [])->firstWhere('id', (int) $citaPrevia)['anticipo'] ?? null;
     @endphp
     <section class="mx-auto flex max-w-5xl min-w-0 flex-col gap-6">
-        <x-alerta-exito />
         <x-alerta-errores :excepto="$caja === null ? ['monto_inicial'] : []" />
 
         @if ($caja === null)

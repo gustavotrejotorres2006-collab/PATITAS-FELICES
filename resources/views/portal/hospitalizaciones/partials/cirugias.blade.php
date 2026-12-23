@@ -144,7 +144,7 @@
                 </div>
             </div>
             @if (now()->greaterThanOrEqualTo($surgery->programada_at))
-                <form method="POST" action="{{ route('portal.cirugias.completar', $surgery) }}" class="grid gap-3 rounded-xl bg-surface-container-low p-4">
+                <form method="POST" action="{{ route('portal.cirugias.completar', $surgery) }}" data-confirmacion="¿Cerrar la cirugía {{ $surgery->folio }} y descontar los insumos? Esta acción no se puede deshacer." class="grid gap-3 rounded-xl bg-surface-container-low p-4">
                     @csrf
                     <input type="hidden" name="cirugia_completada" value="{{ $surgery->id }}">
                     <h4 class="font-bold text-primary">Cerrar cirugía y registrar insumos</h4>

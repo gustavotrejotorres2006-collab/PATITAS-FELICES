@@ -109,7 +109,7 @@ it('reprograma quirófano, profesionales y horario, reconfirma el consentimiento
         ]))
         ->assertRedirect(route('portal.hospitalizaciones.index', ['pestana' => 'cirugias']))
         ->assertSessionHasNoErrors()
-        ->assertSessionHas('success', 'La cirugía se reprogramó y se reservaron los nuevos horarios.');
+        ->assertSessionHas('success', 'Cirugía '.$cirugia->folio.' reprogramada; se reservaron los nuevos horarios.');
 
     $cirugia->refresh();
     $auditoria = Auditoria::query()->where('accion', 'cirugia_reprogramada')->sole();

@@ -99,6 +99,8 @@
             @endif
         @endauth
 
+        <x-avisos con-errores />
+
         @include('portal.partials.confirmacion')
     </body>
 </html>

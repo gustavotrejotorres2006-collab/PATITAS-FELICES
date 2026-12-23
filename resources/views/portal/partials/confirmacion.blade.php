@@ -6,8 +6,8 @@
     evitar un segundo envío. Es una mejora progresiva: sin JS el formulario se envía igual y el
     backend sigue validando y autorizando la operación.
 
-    Se incluye una sola vez desde layouts.portal; usa delegación de eventos, por lo que también
-    cubre formularios añadidos después de cargar la página.
+    Se incluye una sola vez desde layouts.portal y layouts.cliente; usa delegación de
+    eventos, por lo que también cubre formularios añadidos después de cargar la página.
 --}}
 <script nonce="{{ Vite::cspNonce() }}">
     (() => {

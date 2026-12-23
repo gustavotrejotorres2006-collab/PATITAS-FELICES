@@ -136,8 +136,8 @@ class DevolucionPedidoController extends Controller
         $respuesta = redirect()->route('portal.pedidos.show', $pedido);
 
         return match ($solicitud->estado) {
-            SolicitudDevolucionPedido::ESTADO_ACREDITADA => $respuesta->with('success', 'La devolución se registró y Mercado Pago reembolsó '.Dinero::formatear($solicitud->monto).'.'),
-            SolicitudDevolucionPedido::ESTADO_RECHAZADA => $respuesta->with('success', 'La devolución se cerró sin reembolso. Puedes registrar otra.'),
+            SolicitudDevolucionPedido::ESTADO_ACREDITADA => $respuesta->with('success', 'Devolución del pedido '.$pedido->folio.' registrada: Mercado Pago reembolsó '.Dinero::formatear($solicitud->monto).'.'),
+            SolicitudDevolucionPedido::ESTADO_RECHAZADA => $respuesta->with('success', 'Devolución del pedido '.$pedido->folio.' cerrada sin reembolso. Puedes registrar otra.'),
             default => $respuesta,
         };
     }

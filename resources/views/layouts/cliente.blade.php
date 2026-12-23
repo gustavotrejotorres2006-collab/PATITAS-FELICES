@@ -6,9 +6,10 @@
       título de la página y sus acciones, y contenido sobre el lienzo gris.
     - Móvil: cabecera compacta con la marca y la cuenta, y la barra inferior
       flotante con las secciones y el carrito.
-    - Avisos: por omisión muestra `session('success')` y todos los errores de
-      validación. Las vistas con errores junto a cada campo redefinen la
-      sección `alertas` para no repetirlos.
+    - Avisos: `session('success')` y los errores salen en <x-avisos>, flotante. Además
+      se listan los errores de validación sobre el contenido. Las vistas con
+      errores junto a cada campo redefinen la sección `alertas` para no
+      repetirlos.
     - Pie con los datos de contacto de la clínica.
 
     Secciones: `title`, `page-heading` (título de la página: en escritorio se ve en
@@ -173,7 +174,6 @@
                         @if (array_key_exists('alertas', $__env->getSections()))
                             @yield('alertas')
                         @else
-                            <x-alerta-exito variante="suave" />
                             <x-alerta-errores />
                         @endif
 
@@ -217,5 +217,9 @@
                 </a>
             </x-barra-flotante>
         </div>
+
+        <x-avisos con-errores />
+
+        @include('portal.partials.confirmacion')
     </body>
 </html>

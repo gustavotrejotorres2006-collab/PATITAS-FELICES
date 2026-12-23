@@ -72,7 +72,7 @@ class ServicioController extends Controller
 
     public function store(ServicioRequest $request): RedirectResponse
     {
-        $this->servicioService->registrar(
+        $servicio = $this->servicioService->registrar(
             $request->datosServicio(),
             (int) $request->user()->getKey(),
             $request->ip(),
@@ -81,7 +81,7 @@ class ServicioController extends Controller
 
         return redirect()
             ->route('portal.servicios.index')
-            ->with('success', 'El servicio se registró correctamente.');
+            ->with('success', 'Servicio '.$servicio->nombre.' registrado.');
     }
 
     public function edit(Servicio $servicio): View
@@ -94,7 +94,7 @@ class ServicioController extends Controller
 
     public function update(ServicioRequest $request, Servicio $servicio): RedirectResponse
     {
-        $this->servicioService->actualizar(
+        $servicio = $this->servicioService->actualizar(
             $servicio,
             $request->datosServicio(),
             (int) $request->user()->getKey(),
@@ -104,7 +104,7 @@ class ServicioController extends Controller
 
         return redirect()
             ->route('portal.servicios.index')
-            ->with('success', 'El servicio se actualizó correctamente.');
+            ->with('success', 'Servicio '.$servicio->nombre.' actualizado.');
     }
 
     /**

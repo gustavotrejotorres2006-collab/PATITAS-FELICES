@@ -43,7 +43,7 @@ describe('validar', function (): void {
         $this->actingAs($actor)
             ->patch(route('portal.mascotas.validar', $mascota))
             ->assertRedirect(route('portal.mascotas.show', $mascota))
-            ->assertSessionHas('success', 'La mascota quedó validada.');
+            ->assertSessionHas('success', 'Mascota '.$mascota->nombre.' validada.');
 
         $mascota->refresh();
         $auditoria = Auditoria::query()->where('accion', 'mascota_validada')->sole();

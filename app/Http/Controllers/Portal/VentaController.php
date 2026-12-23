@@ -107,7 +107,7 @@ class VentaController extends Controller
 
         return redirect()
             ->route('portal.ventas.show', $venta)
-            ->with('success', 'La venta '.$venta->folio.' se registró por '.Dinero::formatear(Dinero::aCentavos((string) $venta->total)).'.');
+            ->with('success', 'Venta '.$venta->folio.' registrada por '.Dinero::formatear(Dinero::aCentavos((string) $venta->total)).'.');
     }
 
     public function show(Request $request, Venta $venta): View

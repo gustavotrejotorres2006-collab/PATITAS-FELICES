@@ -28,7 +28,7 @@ it('confirma una cita pendiente futura y registra la auditoría', function (): v
     $this->actingAs($this->recepcionista)
         ->patch(route('portal.citas.confirmar', $cita))
         ->assertRedirect(route('portal.citas.index'))
-        ->assertSessionHas('success', 'La cita quedó confirmada.');
+        ->assertSessionHas('success', 'Cita de '.$cita->mascota->nombre.', 26/11/2026 10:00, confirmada.');
 
     $cita->refresh();
     $auditoria = Auditoria::query()->where('accion', 'cita_confirmada')->sole();
