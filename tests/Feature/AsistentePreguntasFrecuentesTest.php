@@ -62,3 +62,12 @@ it('usa los datos de contacto capturados', function (): void {
     expect(respuestaDe('horario')['lineas'])->toBe(['Nuestro horario: Lunes a viernes de 9 a 18'])
         ->and(respuestaDe('salud')['enlaces'][0])->toBe(['texto' => 'Llamar a la clínica', 'url' => 'tel:5512345678']);
 });
+
+it('protege la ventana del desplazamiento suave del sitio y permite minimizarla o cerrarla', function (): void {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-lenis-prevent', false)
+        ->assertSee('x-on:wheel="rueda"', false)
+        ->assertSee('Minimizar el chat')
+        ->assertSee('Cerrar el chat');
+});
