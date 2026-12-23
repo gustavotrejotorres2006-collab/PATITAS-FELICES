@@ -18,7 +18,7 @@
             <div class="mb-6 flex flex-col gap-2">
                 <h1 class="text-3xl font-bold tracking-tight text-primary">Verifica tu correo</h1>
                 <p class="leading-7 text-on-surface-variant">
-                    Te enviamos un enlace a <span class="font-semibold text-on-surface">{{ $correo }}</span>. Ábrelo para activar tu cuenta y empezar a agendar citas.
+                    Para activar tu cuenta, abre el enlace de verificación en <span class="font-semibold text-on-surface">{{ $correo }}</span>. Si no lo tienes, pulsa «Reenviar enlace».
                 </p>
             </div>
 
