@@ -1,2 +1,4 @@
 User-agent: *
 Disallow:
+
+Sitemap: https://clinicaveterinaria.uptex.com.mx/sitemap.xml
