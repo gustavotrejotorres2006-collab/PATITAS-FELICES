@@ -53,6 +53,7 @@
         @include('layouts.partials.theme-head')
         @include('layouts.partials.material-symbols')
 
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
         @fonts
         @vite(['resources/css/app.css', 'resources/js/theme.js'])
         @stack('head')
@@ -67,9 +68,7 @@
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
                     <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
-                        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
-                            <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
-                        </span>
+                        <img src="{{ asset('favicon.svg') }}" alt="" width="44" height="44" class="size-11 shrink-0">
                         <span class="min-w-0 leading-tight">
                             <span class="block truncate text-lg font-bold tracking-tight">{{ $nombreClinica }}</span>
                             <span class="block truncate text-xs font-medium text-on-surface-variant lg:hidden xl:block">Cuidado veterinario</span>

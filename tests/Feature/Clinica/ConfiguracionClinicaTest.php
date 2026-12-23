@@ -131,7 +131,7 @@ it('dirige los botones de agendar a la cuenta del cliente y nunca a WhatsApp', f
     $enlace = fn (string $texto): string => '/href="'.preg_quote(e($destino), '/').'"[^>]*>\s*(?:<span[^>]*>\s*)?'.preg_quote($texto, '/').'/u';
 
     expect($respuesta->getContent())
-        ->toMatch($enlace('Solicitar una cita'))
+        ->toMatch($enlace('Apartar su cita'))
         ->toMatch($enlace('<span class="sm:hidden">Agendar'))
         ->not->toContain('wa.me/5215516349919?text=');
 })->with([

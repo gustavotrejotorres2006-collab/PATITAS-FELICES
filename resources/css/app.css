@@ -53,8 +53,27 @@
     --breakpoint-lg: 60rem;
 }
 
+/* Paleta de las ilustraciones propias (Canela y Frijol). */
+:root {
+    --ilus-trazo: #1d1f4a;
+    --ilus-fondo: #dfddff;
+    --ilus-suelo: #c5c2f4;
+    --ilus-canela: #e0975a;
+    --ilus-canela-sombra: #b86a3c;
+    --ilus-crema: #fdeeda;
+    --ilus-gato: #5a56a8;
+    --ilus-rosa: #f49aa6;
+    --ilus-sol: #ffc857;
+    --ilus-acento: #10b981;
+}
+
 html.dark {
     color-scheme: dark;
+    --ilus-trazo: #0b0c22;
+    --ilus-fondo: #24244c;
+    --ilus-suelo: #333264;
+    --ilus-gato: #7a75cc;
+    --ilus-crema: #f6e3c8;
     --color-primary: #c3ccff;
     --color-primary-container: #aab7ff;
     --color-on-primary: #111a49;
