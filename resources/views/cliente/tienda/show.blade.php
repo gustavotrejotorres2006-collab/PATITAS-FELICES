@@ -76,6 +76,8 @@
                     {{ $existencia > 0 ? 'Disponible para recoger en recepción.' : 'Por el momento no hay existencias disponibles.' }}
                 </p>
 
+                @include('cliente.partials.politica-devoluciones')
+
                 @if (! $vistaPrevia && $existencia > 0)
                     <form method="POST" action="{{ route('cliente.carrito.store') }}" class="flex flex-col gap-3">
                         @csrf

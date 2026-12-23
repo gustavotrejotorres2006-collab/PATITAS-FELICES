@@ -1,5 +1,7 @@
 <?php
 
+use Database\Factories\ProductoFactory;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
@@ -33,7 +35,8 @@ it('enlaza las páginas legales desde el pie del sitio público', function (): v
     $this->get(route('home'))
         ->assertOk()
         ->assertSee(route('legal.privacidad'))
-        ->assertSee(route('legal.terminos'));
+        ->assertSee(route('legal.terminos'))
+        ->assertSee(route('legal.terminos').'#devoluciones');
 });
 
 it('describe en los términos las formas de acceso disponibles', function (bool $google, bool $correo, string $esperado): void {
@@ -93,4 +96,46 @@ it('explica la cuenta con correo y el almacenamiento del navegador en el aviso d
         ->assertOk()
         ->assertSee('tu contraseña cifrada')
         ->assertSee('almacenamiento de tu navegador');
+});
+
+it('aclara que los precios no incluyen impuestos y que no se factura', function (): void {
+    $this->get(route('legal.terminos'))
+        ->assertOk()
+        ->assertSee('en pesos mexicanos y no incluyen impuestos')
+        ->assertSee('No emitimos facturas fiscales')
+        ->assertDontSee('e incluyen impuestos');
+
+    $this->get(route('legal.privacidad'))->assertOk()->assertDontSee('fiscales');
+});
+
+it('publica la política de devoluciones con el plazo que aplica el sistema', function (int $dias, string $esperado): void {
+    config(['clinica.devoluciones.plazo_dias' => $dias]);
+
+    $this->get(route('legal.terminos'))
+        ->assertOk()
+        ->assertSee('id="devoluciones"', false)
+        ->assertSee($esperado)
+        ->assertSee('los servicios ya prestados no se reembolsan')
+        ->assertSee('Ley Federal de Protección al Consumidor');
+})->with([
+    'un día' => [1, 'tienes 1 día natural desde'],
+    'quince días' => [15, 'tienes 15 días naturales desde'],
+]);
+
+it('enlaza la política de devoluciones desde la tienda y el carrito', function (): void {
+    $producto = ProductoFactory::new()->conStock(3)->create(['publicado_tienda' => true]);
+    $enlace = route('legal.terminos').'#devoluciones';
+
+    $this->actingAs(UserFactory::new()->propietario()->create())
+        ->withSession(['carrito' => [$producto->id => '1.000']]);
+
+    foreach ([
+        route('cliente.tienda.index'),
+        route('cliente.tienda.show', $producto),
+        route('cliente.carrito.index'),
+    ] as $url) {
+        $contenido = $this->get($url)->assertOk()->getContent();
+
+        expect(substr_count($contenido, $enlace))->toBe(2, "Falta el enlace junto a la compra o en el pie de {$url}.");
+    }
 });

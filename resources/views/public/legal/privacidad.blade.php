@@ -12,7 +12,7 @@
 @section('meta-description', 'Aviso de privacidad de '.$nombreClinica.': qué datos personales tratamos, para qué y cómo ejercer tus derechos.')
 
 @section('content')
-    <x-pagina-legal titulo="Aviso de privacidad" actualizado="22 de diciembre de 2026">
+    <x-pagina-legal titulo="Aviso de privacidad" actualizado="23 de diciembre de 2026">
         <p>
             <strong>{{ $nombreClinica }}</strong>@if (filled($direccion)), con domicilio en {{ $direccion }},@endif
             es responsable del tratamiento de los datos personales que nos proporcionas, conforme a la
@@ -34,7 +34,7 @@
             <li>Agendar, confirmar y dar seguimiento a las citas de tus mascotas.</li>
             <li>Llevar el expediente clínico de tus mascotas y avisarte de vacunas o revisiones.</li>
             <li>Procesar compras de la tienda en línea, entregas, devoluciones y reembolsos.</li>
-            <li>Emitir comprobantes y cumplir obligaciones legales y fiscales.</li>
+            <li>Emitir comprobantes de venta y cumplir obligaciones legales.</li>
             <li>Mantener la seguridad de tu cuenta y del sitio.</li>
         </ul>
         <p>

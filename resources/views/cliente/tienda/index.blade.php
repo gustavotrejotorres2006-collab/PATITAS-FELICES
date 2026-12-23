@@ -182,6 +182,7 @@
                     </ul>
 
                     <div class="mt-6">{{ $productos->links() }}</div>
+                    <div class="mt-6">@include('cliente.partials.politica-devoluciones')</div>
                 @endif
             </div>
         </div>

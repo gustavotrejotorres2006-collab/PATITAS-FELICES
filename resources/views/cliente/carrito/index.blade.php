@@ -100,6 +100,7 @@
                         <p class="text-sm font-semibold text-error">{{ $message }}</p>
                     @enderror
                     <p class="text-xs leading-5 text-on-surface-variant">Las existencias se reservan durante 30 minutos al iniciar el pago. El pedido se recoge en recepción.</p>
+                    @include('cliente.partials.politica-devoluciones')
                 </aside>
             </div>
         @endif
