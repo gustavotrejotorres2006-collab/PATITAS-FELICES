@@ -44,6 +44,7 @@ use App\Http\Controllers\Portal\UsuarioController;
 use App\Http\Controllers\Portal\VentaController;
 use App\Http\Controllers\Portal\VinculacionPropietarioController;
 use App\Http\Controllers\Portal\VistaPreviaTiendaController;
+use App\Http\Controllers\PreguntasFrecuentesController;
 use App\Http\Controllers\WebhookMercadoPagoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +56,10 @@ Route::post('/webhooks/mercado-pago', WebhookMercadoPagoController::class)
 Route::get('/', function () {
     return view('public.home');
 })->name('home');
+
+Route::get('/preguntas-frecuentes', PreguntasFrecuentesController::class)
+    ->middleware('throttle:60,1')
+    ->name('preguntas-frecuentes');
 
 Route::view('/aviso-de-privacidad', 'public.legal.privacidad')->name('legal.privacidad');
 Route::view('/terminos-y-condiciones', 'public.legal.terminos')->name('legal.terminos');
