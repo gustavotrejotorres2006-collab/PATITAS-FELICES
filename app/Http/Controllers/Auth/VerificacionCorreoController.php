@@ -14,7 +14,8 @@ use Illuminate\View\View;
 /**
  * Verificación del correo de las cuentas de cliente (`MustVerifyEmail`).
  *
- * `verification.notice` es el destino del middleware `verified` de `mi-cuenta`;
+ * `verification.notice` es el destino de `VerificarCorreoSiEsPosible` en
+ * `mi-cuenta` (sin correo saliente no se exige y regresa al inicio);
  * `verification.verify` es el enlace firmado del correo y `verification.send`
  * reenvía el enlace.
  */
@@ -27,14 +28,11 @@ class VerificacionCorreoController extends Controller
         /** @var User $usuario */
         $usuario = $request->user();
 
-        if ($usuario->hasVerifiedEmail()) {
+        if ($usuario->hasVerifiedEmail() || ! CorreoTransaccionalService::disponible()) {
             return redirect()->route($usuario->portalHomeRouteName());
         }
 
-        return view('auth.verificar-correo', [
-            'correo' => $usuario->email,
-            'correoDisponible' => CorreoTransaccionalService::disponible(),
-        ]);
+        return view('auth.verificar-correo', ['correo' => $usuario->email]);
     }
 
     /**

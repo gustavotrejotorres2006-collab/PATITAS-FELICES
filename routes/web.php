@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\RecuperarContrasenaController;
 use App\Http\Controllers\Auth\RegistroClienteController;
 use App\Http\Controllers\Auth\VerificacionCorreoController;
+use App\Http\Controllers\Cliente\AccesoController;
 use App\Http\Controllers\Cliente\AltaController;
 use App\Http\Controllers\Cliente\CarritoController;
 use App\Http\Controllers\Cliente\CitaController as ClienteCitaController;
@@ -70,9 +71,20 @@ Route::middleware('guest')->group(function (): void {
         ->middleware('throttle:login')
         ->name('login.store');
 
-    Route::middleware('throttle:login-google')->group(function (): void {
-        Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google.redirect');
-        Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
+    Route::get('/auth/google', [GoogleController::class, 'redirect'])
+        ->middleware('throttle:login-google')
+        ->name('auth.google.redirect');
+
+    /*
+     * El correo de Google ya tiene una cuenta sin verificar: el cliente elige
+     * entre demostrar que es suya o empezar una nueva.
+     */
+    Route::get('/login/cuenta-existente', [GoogleController::class, 'conflicto'])->name('auth.google.conflicto');
+    Route::middleware('throttle:google-conflicto')->group(function (): void {
+        Route::post('/login/cuenta-existente/contrasena', [GoogleController::class, 'conflictoContrasena'])
+            ->name('auth.google.conflicto.contrasena');
+        Route::post('/login/cuenta-existente/nueva', [GoogleController::class, 'conflictoNueva'])
+            ->name('auth.google.conflicto.nueva');
     });
 
     /*
@@ -93,6 +105,15 @@ Route::middleware('guest')->group(function (): void {
         ->middleware('throttle:restablecer-contrasena')
         ->name('password.update');
 });
+
+/*
+ * Respuesta de Google, sin `guest`: también completa la vinculación que pide
+ * una cuenta con sesión iniciada. Con sesión y sin vinculación en curso,
+ * redirige al inicio de la cuenta.
+ */
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
+    ->middleware('throttle:login-google')
+    ->name('auth.google.callback');
 
 /*
  * Verificación del correo de las cuentas de cliente (`MustVerifyEmail`).
@@ -129,14 +150,21 @@ Route::middleware(['auth', 'role:Administrador,Recepcionista,Veterinario'])
     });
 
 /*
- * Portal de propietarios (cuentas de cliente con rol Propietario). `verified`
- * lleva a `verification.notice` a las cuentas con el correo sin verificar.
+ * Portal de propietarios (cuentas de cliente con rol Propietario).
+ * `correo.verificado` lleva a `verification.notice` a las cuentas con el
+ * correo sin verificar, solo si la clínica puede enviar el enlace.
  */
-Route::middleware(['auth', 'role:Propietario', 'verified'])
+Route::middleware(['auth', 'role:Propietario', 'correo.verificado'])
     ->prefix('mi-cuenta')
     ->name('cliente.')
     ->group(function (): void {
         Route::get('/', InicioController::class)->name('inicio');
+
+        Route::get('acceso', [AccesoController::class, 'show'])->name('acceso.show');
+        Route::middleware('throttle:cliente-acceso')->group(function (): void {
+            Route::post('acceso/google', [GoogleController::class, 'vincular'])->name('acceso.google.vincular');
+            Route::delete('acceso/google', [AccesoController::class, 'desvincular'])->name('acceso.google.desvincular');
+        });
 
         Route::get('mascotas', [ClienteMascotaController::class, 'index'])->name('mascotas.index');
         Route::get('mascotas/create', [ClienteMascotaController::class, 'create'])->name('mascotas.create');

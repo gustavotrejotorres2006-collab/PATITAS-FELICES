@@ -25,19 +25,13 @@
             <x-alerta-exito :mensaje="session('status')" class="mb-5" />
             <x-alerta-errores class="mb-5" />
 
-            @if ($correoDisponible)
-                <form method="POST" action="{{ route('verification.send') }}">
-                    @csrf
-                    <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-outline-variant px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                        Reenviar enlace
-                        <x-marca.icono nombre="arrow_forward" />
-                    </button>
-                </form>
-            @else
-                <p role="alert" class="rounded-xl border border-outline-variant bg-surface-container px-4 py-3 text-sm leading-6 text-on-surface">
-                    {{ \App\Services\CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE }}
-                </p>
-            @endif
+            <form method="POST" action="{{ route('verification.send') }}">
+                @csrf
+                <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-outline-variant px-5 py-3 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                    Reenviar enlace
+                    <x-marca.icono nombre="arrow_forward" />
+                </button>
+            </form>
         </div>
     </section>
 @endsection

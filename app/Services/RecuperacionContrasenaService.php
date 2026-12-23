@@ -21,7 +21,8 @@ use function Illuminate\Support\defer;
  * revelar si el correo existe ni de qué tipo de cuenta es.
  *
  * Restablecer la contraseña demuestra el control del buzón, así que también
- * marca el correo como verificado; al cambiar el hash de la contraseña,
+ * marca el correo como verificado. Si no lo estaba, además quita la cuenta de
+ * Google vinculada: pudo ponerla quien registró un correo ajeno. Al cambiar el hash de la contraseña,
  * `AuthenticateSession` cierra las sesiones abiertas en otros dispositivos.
  */
 class RecuperacionContrasenaService
@@ -103,7 +104,11 @@ class RecuperacionContrasenaService
                 ]);
 
                 if ($cuenta->email_verified_at === null) {
-                    $cuenta->forceFill(['email_verified_at' => now()]);
+                    $cuenta->forceFill([
+                        'email_verified_at' => now(),
+                        'google_id' => null,
+                        'avatar_url' => null,
+                    ]);
                 }
 
                 $cuenta->save();

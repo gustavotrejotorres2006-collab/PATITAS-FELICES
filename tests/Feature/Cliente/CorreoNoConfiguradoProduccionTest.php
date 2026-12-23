@@ -3,10 +3,9 @@
 /**
  * En producción, los transportes `log` y `array` no envían correos reales:
  * `CorreoTransaccionalService::disponible()` debe tratarlos como «correo no
- * configurado» y desactivar el registro con correo, el reenvío de la
- * verificación y la recuperación de contraseña, con el aviso
- * `MENSAJE_NO_DISPONIBLE`, para que ningún cliente quede sin verificar por un
- * correo que solo se escribió en el log.
+ * configurado»: el registro crea la cuenta sin pedir la verificación, y el
+ * reenvío de la verificación y la recuperación de contraseña se desactivan
+ * con el aviso `MENSAJE_NO_DISPONIBLE`.
  */
 
 use App\Models\User;
@@ -63,23 +62,26 @@ it('sigue considerando configurado el transporte en local', function (string $tr
     expect(CorreoTransaccionalService::disponible())->toBeTrue();
 })->with('transportes sin envío real');
 
-it('desactiva el registro con correo con el aviso', function (string $transporte): void {
+it('permite el registro sin enviar la verificación y avisa que la contraseña no se recupera por correo', function (string $transporte): void {
     config(['mail.default' => $transporte]);
 
     $this->get(route('registro'))
         ->assertOk()
-        ->assertSee(CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE);
+        ->assertSee(route('registro.store'), false)
+        ->assertSee('por ahora no podemos ayudarte a recuperarla por correo');
 
     $this->post(route('registro.store'), correoProduccionConToken([
         'name' => 'Laura Méndez',
         'email' => 'laura@example.com',
+        'telefono' => '55 1234 5678',
         'password' => 'PatitasSeguras2026',
         'password_confirmation' => 'PatitasSeguras2026',
         'acepta_privacidad' => '1',
-    ]))->assertSessionHasErrors(['email' => CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE]);
+    ]))->assertSessionHasNoErrors()->assertRedirect(route('cliente.inicio'));
 
-    $this->assertGuest();
-    expect(User::query()->where('email', 'laura@example.com')->exists())->toBeFalse();
+    $cuenta = User::query()->where('email', 'laura@example.com')->sole();
+    $this->assertAuthenticatedAs($cuenta);
+    expect($cuenta->email_verified_at)->toBeNull();
     Notification::assertNothingSent();
 })->with('transportes sin envío real');
 

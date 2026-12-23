@@ -52,7 +52,7 @@ it('describe en los términos las formas de acceso disponibles', function (bool 
         ->assertSee("Inicias sesión con {$esperado}, y eres responsable");
 })->with([
     'Google y correo' => [true, true, 'tu cuenta de Google o con tu correo y contraseña'],
-    'solo Google' => [true, false, 'tu cuenta de Google'],
+    'Google sin correo saliente' => [true, false, 'tu cuenta de Google o con tu correo y contraseña'],
     'solo correo' => [false, true, 'tu correo y contraseña'],
     'ninguna configurada' => [false, false, 'tu correo y contraseña'],
 ]);

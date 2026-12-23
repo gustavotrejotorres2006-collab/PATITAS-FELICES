@@ -8,8 +8,8 @@
     $direccion = trim((string) ($contacto['direccion'] ?? ''));
     $formasDeAcceso = collect([
         'tu cuenta de Google' => \App\Services\AccesoGoogleService::habilitado(),
-        'tu correo y contraseña' => \App\Services\CorreoTransaccionalService::disponible(),
-    ])->filter()->keys()->whenEmpty(fn ($formas) => $formas->push('tu correo y contraseña'))->implode(' o con ');
+        'tu correo y contraseña' => true,
+    ])->filter()->keys()->implode(' o con ');
     $maximoCitas = app(\App\Services\AnticipoCitaService::class)->maximoCitasAbiertas();
     $plazoDevolucion = app(\App\Services\DevolucionService::class)->plazoDias();
     $minutosRetencion = (int) config('mercadopago.minutos_retencion', 30);

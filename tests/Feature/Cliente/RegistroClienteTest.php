@@ -4,7 +4,7 @@
  * Registro propio de cuentas de cliente con correo y contraseña y
  * verificación del correo (`MustVerifyEmail`).
  *
- * Cubre: formulario y aviso sin correo configurado, alta con el correo sin
+ * Cubre: formulario, registro sin correo saliente, alta con el correo sin
  * verificar, rechazo genérico de correos registrados, contraseña robusta,
  * limitador, verificación con enlace firmado, reenvío del enlace y el
  * bloqueo de `mi-cuenta` hasta verificar.
@@ -39,6 +39,7 @@ function registroClienteDatos(array $cambios = []): array
     return [
         'name' => 'Laura Méndez',
         'email' => 'laura@example.com',
+        'telefono' => '55 1234 5678',
         'password' => 'PatitasSeguras2026',
         'password_confirmation' => 'PatitasSeguras2026',
         'acepta_privacidad' => '1',
@@ -79,15 +80,6 @@ describe('formulario de registro', function (): void {
             ->assertSee(route('login'), false);
     });
 
-    it('muestra el aviso y oculta el formulario si el correo no está configurado', function (): void {
-        registroClienteSinCorreo();
-
-        $this->get(route('registro'))
-            ->assertOk()
-            ->assertSee(CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE)
-            ->assertDontSee(route('registro.store'), false);
-    });
-
     it('enlaza el registro y la recuperación de contraseña desde el inicio de sesión', function (): void {
         $this->get(route('login'))
             ->assertOk()
@@ -115,7 +107,8 @@ describe('alta de la cuenta', function (): void {
             ->and($cuenta->estado)->toBe('activo')
             ->and($cuenta->email_verified_at)->toBeNull()
             ->and($cuenta->google_id)->toBeNull()
-            ->and($cuenta->name)->toBe('Laura Méndez');
+            ->and($cuenta->name)->toBe('Laura Méndez')
+            ->and($cuenta->telefono)->toBe('55 1234 5678');
 
         Notification::assertSentTo($cuenta, VerifyEmail::class);
 
@@ -156,17 +149,33 @@ describe('alta de la cuenta', function (): void {
         'sin números' => [['password' => 'PatitasSegurasYa', 'password_confirmation' => 'PatitasSegurasYa'], 'password'],
         'confirmación distinta' => [['password_confirmation' => 'OtraContrasena2026'], 'password'],
         'sin aceptar el aviso' => [['acepta_privacidad' => null], 'acepta_privacidad'],
+        'sin teléfono' => [['telefono' => ''], 'telefono'],
+        'teléfono con letras' => [['telefono' => 'llámame'], 'telefono'],
         'correo inválido' => [['email' => 'no-es-correo'], 'email'],
     ]);
 
-    it('no crea la cuenta si el correo no está configurado', function (): void {
+    it('crea la cuenta y entra a mi-cuenta sin verificar si no hay correo saliente', function (): void {
         registroClienteSinCorreo();
 
         $this->post(route('registro.store'), registroClienteDatos())
-            ->assertSessionHasErrors(['email' => CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE]);
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('cliente.inicio'));
 
-        $this->assertGuest();
-        expect(User::query()->where('email', 'laura@example.com')->exists())->toBeFalse();
+        $cuenta = User::query()->where('email', 'laura@example.com')->sole();
+        $this->assertAuthenticatedAs($cuenta);
+        expect($cuenta->email_verified_at)->toBeNull();
+        Notification::assertNothingSent();
+
+        $this->get(route('cliente.inicio'))->assertOk();
+        $this->get(route('verification.notice'))->assertRedirect(route('cliente.inicio'));
+    });
+
+    it('vuelve a exigir la verificación cuando el correo saliente está disponible', function (): void {
+        registroClienteSinCorreo();
+        $this->post(route('registro.store'), registroClienteDatos());
+        config(['mail.default' => 'array']);
+
+        $this->get(route('cliente.inicio'))->assertRedirect(route('verification.notice'));
     });
 
     it('limita los registros a 3 por minuto y 10 por hora por IP', function (): void {
