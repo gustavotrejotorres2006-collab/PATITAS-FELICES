@@ -107,7 +107,7 @@
         </main>
 
         {{-- En móvil el pie reserva la altura de la barra flotante. --}}
-        <footer id="contacto" class="border-t border-tarjeta-borde bg-tarjeta pb-28 lg:pb-0">
+        <footer id="contacto" class="border-t border-tarjeta-borde bg-tarjeta pb-44 lg:pb-20">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-col gap-8 py-8 text-sm text-on-surface-variant">
                     @include('layouts.partials.contacto-clinica')
@@ -124,6 +124,8 @@
                 </div>
             </div>
         </footer>
+
+        <x-asistente posicion="bottom-28 lg:bottom-6" />
 
         {{-- Barra inferior flotante del móvil: secciones de la portada y el acceso. --}}
         <nav aria-label="Navegación móvil" data-vt="barra" class="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">

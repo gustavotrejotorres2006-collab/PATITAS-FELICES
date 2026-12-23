@@ -180,7 +180,7 @@
                     </div>
                 </main>
 
-                <footer class="border-t border-tarjeta-borde pb-28 md:pb-0">
+                <footer class="border-t border-tarjeta-borde pb-44 md:pb-20">
                     <div class="px-4 sm:px-6 lg:px-8">
                         <div class="mx-auto flex max-w-7xl flex-col gap-6 py-8 text-sm text-on-surface-variant">
                             @include('layouts.partials.contacto-clinica')
@@ -197,6 +197,11 @@
                     </div>
                 </footer>
             </div>
+
+            {{-- Sin asistente en carrito y pedidos: ahí no debe tapar los botones de pago. --}}
+            @unless (request()->routeIs('cliente.carrito.*', 'cliente.pedidos.*'))
+                <x-asistente posicion="bottom-28 md:bottom-6" />
+            @endunless
 
             <x-barra-flotante :enlaces="$enlacesCliente" etiqueta="Secciones de mi cuenta (móvil)">
                 <a

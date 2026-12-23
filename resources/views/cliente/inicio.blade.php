@@ -37,7 +37,7 @@
         class="relative overflow-hidden rounded-[24px] border border-transparent bg-banner px-6 py-7 text-white shadow-lg dark:border-white/10 sm:px-8 sm:py-8"
     >
         <div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-esmeralda/15 blur-3xl" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute right-72 bottom-4 hidden xl:block"><x-marca.asomados class="text-[4.5rem]" /></div>
+        <div @class(['pointer-events-none absolute bottom-4 hidden xl:block', 'right-72' => $tieneFichas, 'right-8' => ! $tieneFichas])><x-marca.asomados class="text-[4.5rem]" /></div>
         <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div class="flex min-w-0 flex-col gap-2">
                 <h2 id="bienvenida-titulo" class="text-balance break-words text-2xl font-bold tracking-tight sm:text-3xl">Hola, {{ $usuario->name }}</h2>
