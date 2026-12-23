@@ -138,10 +138,6 @@
             <section role="status" class="tarjeta-bento border-dashed p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-primary">Aún no confirmamos que tu correo sea tuyo</h2>
                 <p class="mt-1 leading-7 text-on-surface-variant">Puedes registrar tu ficha y usar tu cuenta. Si ya eras cliente, por ahora no podemos mostrarte tu historial de la clínica.</p>
-                <a href="{{ route('cliente.acceso.show') }}" class="{{ $claseBotonSecundario }} mt-4">
-                    Ver formas de entrar
-                    <x-marca.icono nombre="arrow_forward" class="text-lg" />
-                </a>
             </section>
         @elseif ($solicitudRechazadaReciente)
             <section role="status" class="tarjeta-bento border-dashed p-5 sm:p-6">
@@ -279,19 +275,6 @@
             <p class="text-sm text-on-surface-variant">¿Algún dato cambió? Avísanos en tu próxima visita o por los medios de contacto de la clínica.</p>
         </section>
     @endif
-
-    @unless ($correoSinVerificar && ! $tieneFichas)
-        <section aria-labelledby="acceso-titulo" class="tarjeta-bento flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div class="min-w-0">
-                <h2 id="acceso-titulo" class="text-lg font-bold text-primary">Formas de entrar</h2>
-                <p class="mt-1 text-sm leading-6 text-on-surface-variant">Revisa tu correo de acceso y vincula o quita tu cuenta de Google.</p>
-            </div>
-            <a href="{{ route('cliente.acceso.show') }}" class="{{ $claseBotonSecundario }} shrink-0">
-                Administrar
-                <x-marca.icono nombre="arrow_forward" class="text-lg" />
-            </a>
-        </section>
-    @endunless
 
     <aside class="flex items-start gap-3 rounded-2xl bg-surface-container-low p-4 text-sm leading-6 text-on-surface-variant">
         <x-marca.icono nombre="medical_information" class="shrink-0 text-xl text-primary" />
