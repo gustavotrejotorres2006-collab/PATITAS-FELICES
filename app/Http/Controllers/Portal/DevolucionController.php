@@ -86,6 +86,6 @@ class DevolucionController extends Controller
 
         return redirect()
             ->route('portal.ventas.show', $venta)
-            ->with('success', 'La devolución '.$devolucion->folio.' se registró por '.Dinero::formatear(Dinero::aCentavos((string) $devolucion->total)).'.');
+            ->with('success', 'Devolución '.$devolucion->folio.' registrada por '.Dinero::formatear(Dinero::aCentavos((string) $devolucion->total)).'.');
     }
 }

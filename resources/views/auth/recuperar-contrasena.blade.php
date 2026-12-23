@@ -17,8 +17,6 @@
                 <p class="leading-7 text-on-surface-variant">Escribe el correo de tu cuenta de cliente y te enviaremos un enlace para elegir una contraseña nueva. Si eres parte del personal, pide a un Administrador que la restablezca.</p>
             </div>
 
-            <x-alerta-exito :mensaje="session('status')" class="mb-5" />
-
             @if (! $correoDisponible)
                 <p role="alert" class="rounded-xl border border-outline-variant bg-surface-container px-4 py-3 text-sm leading-6 text-on-surface">
                     {{ \App\Services\CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE }}

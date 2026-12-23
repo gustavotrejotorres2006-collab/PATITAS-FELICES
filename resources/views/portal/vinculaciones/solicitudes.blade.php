@@ -41,7 +41,6 @@
 
 @section('content')
     <section class="mx-auto flex max-w-5xl flex-col gap-6">
-        <x-alerta-exito variante="suave" />
         <x-alerta-errores />
 
         <p class="leading-7 text-on-surface-variant">

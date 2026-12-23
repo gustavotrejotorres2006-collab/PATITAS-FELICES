@@ -37,7 +37,6 @@
 
 @section('content')
     <section class="flex flex-col gap-6">
-        <x-alerta-exito variante="suave" />
 
         @if (($puedeFusionar ?? false) && ($posiblesDuplicados ?? collect())->isNotEmpty())
             @include('portal.propietarios.partials.posibles-duplicados-ficha', ['propietario' => $propietario, 'posiblesDuplicados' => $posiblesDuplicados])

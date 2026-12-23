@@ -66,6 +66,6 @@ class CatalogoVacunaController extends Controller
 
         return redirect()
             ->route('portal.vacunas.index', ['page' => $request->integer('page') ?: null])
-            ->with('success', 'Se actualizó el intervalo de refuerzo de «'.$vacuna->nombre.'».');
+            ->with('success', 'Intervalo de refuerzo de la vacuna '.$vacuna->nombre.' actualizado.');
     }
 }

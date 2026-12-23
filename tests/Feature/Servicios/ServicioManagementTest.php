@@ -263,6 +263,9 @@ describe('servicio desactivado', function (): void {
 
         expect($inactivo->fresh()->activo)->toBeFalse();
 
+        // Sin el aviso «Servicio Consulta retirada actualizado.», que nombra el servicio.
+        session()->forget('success');
+
         $this->get(route('portal.citas.create'))
             ->assertOk()
             ->assertSee($activo->nombre)

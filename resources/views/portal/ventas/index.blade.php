@@ -23,7 +23,6 @@
         $hayFiltros = count($chips) > 0;
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
-        <x-alerta-exito />
         <x-alerta-errores />
         <div>
             <h2 class="text-2xl font-bold text-primary">{{ $esAdministrador ? 'Ventas de todo el personal' : 'Mis ventas' }}</h2>

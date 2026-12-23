@@ -77,7 +77,7 @@ class CarritoController extends Controller
         $carrito[$id] = number_format($cantidad / 1000, 3, '.', '');
         $request->session()->put('carrito', $carrito);
 
-        return redirect()->route('cliente.carrito.index')->with('success', 'El producto se agregó al carrito.');
+        return redirect()->route('cliente.carrito.index')->with('success', $producto->nombre.' se agregó al carrito.');
     }
 
     public function update(UpdateCarritoRequest $request, int $producto): RedirectResponse
@@ -91,7 +91,7 @@ class CarritoController extends Controller
         $carrito[$producto] = number_format($this->milesimas((string) $request->validated('cantidad')) / 1000, 3, '.', '');
         $request->session()->put('carrito', $carrito);
 
-        return redirect()->route('cliente.carrito.index')->with('success', 'Se actualizó la cantidad.');
+        return redirect()->route('cliente.carrito.index')->with('success', 'Cantidad actualizada en el carrito.');
     }
 
     public function destroy(Request $request, int $producto): RedirectResponse

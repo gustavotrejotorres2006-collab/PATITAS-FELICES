@@ -46,7 +46,7 @@ class PedidoController extends Controller
 
         return redirect()
             ->route('portal.pedidos.show', $pedido)
-            ->with('success', 'El pedido quedó listo para recoger.');
+            ->with('success', 'Pedido '.$pedido->folio.' listo para recoger.');
     }
 
     public function entregar(Request $request, Pedido $pedido): RedirectResponse
@@ -60,7 +60,7 @@ class PedidoController extends Controller
 
         return redirect()
             ->route('portal.pedidos.show', $pedido)
-            ->with('success', 'Se registró la entrega del pedido.');
+            ->with('success', 'Pedido '.$pedido->folio.' entregado.');
     }
 
     public function cancelar(Request $request, Pedido $pedido): RedirectResponse
@@ -74,7 +74,7 @@ class PedidoController extends Controller
 
         return redirect()
             ->route('portal.pedidos.show', $pedido)
-            ->with('success', 'Se canceló el pedido y se liberó la reserva.');
+            ->with('success', 'Pedido '.$pedido->folio.' cancelado; se liberaron las existencias.');
     }
 
     public function reembolsar(Request $request, Pedido $pedido): RedirectResponse
@@ -90,6 +90,6 @@ class PedidoController extends Controller
 
         return redirect()
             ->route('portal.pedidos.show', $pedido)
-            ->with('success', 'Se procesó el reembolso del pedido.');
+            ->with('success', 'Reembolso del pedido '.$pedido->folio.' procesado.');
     }
 }

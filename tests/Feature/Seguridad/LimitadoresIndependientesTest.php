@@ -195,7 +195,7 @@ it('redirige al índice al deshacer la vinculación de una ficha eliminada lógi
 
     $this->post(route('portal.vinculaciones.revertir', $vinculacion), limitadoresDatosReversion())
         ->assertRedirect(route('portal.propietarios.index'))
-        ->assertSessionHas('success', 'Se deshizo la vinculación. Los registros del propietario no cambiaron.');
+        ->assertSessionHas('success', 'Vinculación deshecha. Los registros del propietario no cambiaron.');
 
     expect($vinculacion->fresh()->estado)->toBe(VinculacionPropietario::ESTADO_REVERTIDA);
     $this->assertSoftDeleted($this->propietario);

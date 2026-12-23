@@ -12,7 +12,6 @@
 @endsection
 
 @section('content')
-    <x-alerta-exito variante="destacada" class="mb-5" />
     @if ($errors->any())
         <div role="alert" class="mb-5 rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
             <ul class="list-inside list-disc">

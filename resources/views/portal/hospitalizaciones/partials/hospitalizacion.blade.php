@@ -135,7 +135,7 @@
                 @endif
 
                 @if ($hospitalization->monitoreos->contains(fn ($monitoring): bool => filled($monitoring->nota_progreso)))
-                    <form method="POST" action="{{ route('portal.hospitalizaciones.alta', $hospitalization) }}">
+                    <form method="POST" action="{{ route('portal.hospitalizaciones.alta', $hospitalization) }}" data-confirmacion="¿Registrar el alta de {{ $hospitalization->atencion->mascota?->nombre ?? 'la mascota' }}? Esta acción no se puede deshacer.">
                         @csrf
                         <button type="submit" class="min-h-10 w-full rounded-lg border border-error/40 px-4 py-2 text-sm font-bold text-error hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             Registrar alta y enviar espacio a desinfección

@@ -34,6 +34,6 @@ class ConfiguracionClinicaController extends Controller
 
         return redirect()
             ->route('portal.configuracion.edit')
-            ->with('success', 'Los datos de contacto se guardaron correctamente.');
+            ->with('success', 'Datos de contacto de la clínica guardados.');
     }
 }

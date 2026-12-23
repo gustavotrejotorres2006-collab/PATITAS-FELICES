@@ -70,7 +70,7 @@ class ProveedorController extends Controller
 
         return redirect()
             ->route('portal.inventario.proveedores.index')
-            ->with('success', 'El proveedor se actualizó correctamente.');
+            ->with('success', 'Proveedor '.$proveedor->nombre.' actualizado.');
     }
 
     public function cambiarEstado(CambiarEstadoCatalogoRequest $request, Proveedor $proveedor): RedirectResponse
@@ -87,7 +87,7 @@ class ProveedorController extends Controller
 
         return back(fallback: route('portal.inventario.proveedores.index'))
             ->with('success', $estado === 'inactivo'
-                ? 'El proveedor se desactivó: ya no se le pueden recibir compras.'
-                : 'El proveedor se activó.');
+                ? 'Proveedor '.$proveedor->nombre.' desactivado: ya no se le pueden recibir compras.'
+                : 'Proveedor '.$proveedor->nombre.' activado.');
     }
 }

@@ -28,7 +28,6 @@
         $claseFiltro = 'campo min-h-12 bg-surface-container-lowest px-4 py-3';
     @endphp
     <section class="flex flex-col gap-5">
-        <x-alerta-exito />
         <div>
             <h2 class="text-2xl font-bold text-primary">Catálogo de servicios</h2>
             <p class="mt-1 text-on-surface-variant">Administra los servicios que se ofrecen en la agenda. Los servicios no se eliminan: desactívalos para conservar el historial de las citas. <a href="{{ route('portal.categorias-servicio.index') }}" class="font-semibold text-primary">Gestionar categorías</a>.</p>

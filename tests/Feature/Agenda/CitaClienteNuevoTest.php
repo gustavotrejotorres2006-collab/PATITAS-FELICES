@@ -97,7 +97,7 @@ describe('registro con propietario y mascota nuevos', function (): void {
             ->post(route('portal.citas.store'), clienteNuevoDatos($profesional, $servicio))
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('portal.citas.index'))
-            ->assertSessionHas('success', 'La cita se agregó a la agenda.');
+            ->assertSessionHas('success', 'Cita de '.Mascota::query()->sole()->nombre.', 01/12/2026 10:00, agendada.');
 
         $propietario = Propietario::query()->sole();
         $mascota = Mascota::query()->sole();

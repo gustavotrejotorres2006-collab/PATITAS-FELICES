@@ -19,7 +19,6 @@
         $activo = $proveedor->estado === 'activo';
     @endphp
     <section class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6">
-        <x-alerta-exito />
         <x-alerta-errores :excepto="['nombre', 'telefono', 'email', 'direccion']" />
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">

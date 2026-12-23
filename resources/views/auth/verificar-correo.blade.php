@@ -22,7 +22,6 @@
                 </p>
             </div>
 
-            <x-alerta-exito :mensaje="session('status')" class="mb-5" />
             <x-alerta-errores class="mb-5" />
 
             @if ($correoDisponible)

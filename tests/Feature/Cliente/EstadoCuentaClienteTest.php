@@ -80,7 +80,7 @@ describe('desactivar y reactivar', function (): void {
             ->from(route('portal.propietarios.show', $ficha))
             ->patch(route('portal.cuentas-cliente.estado', $cuenta), ['estado' => 'inactivo'])
             ->assertRedirect(route('portal.propietarios.show', $ficha))
-            ->assertSessionHas('success', 'La cuenta de cliente se desactivó y se cerraron sus sesiones.');
+            ->assertSessionHas('success', 'Cuenta de cliente de '.$cuenta->name.' desactivada; se cerraron sus sesiones.');
 
         $cuenta->refresh();
         $auditoria = Auditoria::query()->where('accion', 'cuenta_cliente_desactivada')->sole();
@@ -111,7 +111,7 @@ describe('desactivar y reactivar', function (): void {
         $this->actingAs($administrador)
             ->patch(route('portal.cuentas-cliente.estado', $cuenta), ['estado' => 'activo'])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('success', 'La cuenta de cliente se reactivó.');
+            ->assertSessionHas('success', 'Cuenta de cliente de '.$cuenta->name.' reactivada.');
 
         $auditoria = Auditoria::query()->where('accion', 'cuenta_cliente_activada')->sole();
 

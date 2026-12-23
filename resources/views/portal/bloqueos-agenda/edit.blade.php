@@ -22,7 +22,6 @@
 
 @section('content')
     <div class="mx-auto flex max-w-4xl flex-col gap-6">
-        <x-alerta-exito />
 
         <section aria-labelledby="titulo-afectaciones" class="tarjeta-bento flex flex-col gap-4 p-5 sm:p-7">
             <div>

@@ -54,6 +54,6 @@ class AltaController extends Controller
 
         return redirect()
             ->route('cliente.inicio')
-            ->with('success', 'Registramos tu ficha de propietario. Ya puedes agregar a tus mascotas.');
+            ->with('success', 'Tu ficha de propietario quedó registrada. Ya puedes agregar a tus mascotas.');
     }
 }

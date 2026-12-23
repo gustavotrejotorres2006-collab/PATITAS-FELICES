@@ -20,7 +20,6 @@
     @endphp
 
     <div class="flex flex-col gap-6">
-        <x-alerta-exito />
         <x-alerta-errores />
         <a href="{{ route('portal.pedidos.index') }}" class="inline-flex min-h-10 w-fit items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
             <x-marca.icono nombre="arrow_back" class="text-lg" />
