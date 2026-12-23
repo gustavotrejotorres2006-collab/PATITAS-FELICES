@@ -76,7 +76,7 @@
     <div x-data="panelFiltros" class="flex min-w-0 flex-col gap-4">
         @if ($vistaPrevia)
             <div role="status" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 text-sm leading-6 text-on-surface">
-                <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
+                <x-marca.icono nombre="info" class="shrink-0 text-xl" />
                 <p>Vista previa: así ven los clientes la tienda. Desde aquí no se puede comprar.</p>
             </div>
         @else
@@ -92,14 +92,14 @@
                 <label for="tienda-buscar" class="sr-only">Buscar productos en la tienda</label>
                 <input id="tienda-buscar" name="buscar" type="search" value="{{ $termino }}" maxlength="100" placeholder="Busca alimento, juguetes, medicamentos…" class="campo min-h-12 w-0 min-w-0 flex-1 rounded-full px-5 py-3">
                 <button type="submit" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-4 font-semibold text-on-primary hover:bg-primary sm:px-6">
-                    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                    <x-marca.icono nombre="search" />
                     <span class="sr-only sm:not-sr-only">Buscar</span>
                 </button>
             </form>
             @unless ($vistaPrevia)
             <div class="flex shrink-0 flex-wrap gap-2">
                 <a href="{{ route('cliente.carrito.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                    <span class="material-symbols-outlined text-xl" aria-hidden="true">shopping_cart</span>
+                    <x-marca.icono nombre="shopping_cart" class="text-xl" />
                     Carrito
                 </a>
                 <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Mis pedidos</a>
@@ -128,7 +128,7 @@
                     <div class="sticky top-0 z-10 flex items-center justify-between gap-3 bg-surface-container-lowest py-3 lg:hidden">
                         <p class="font-bold text-primary">Filtros</p>
                         <button type="button" x-on:click="cerrar" class="grid size-11 place-items-center rounded-full text-on-surface-variant hover:bg-surface-container-low">
-                            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                            <x-marca.icono nombre="close" />
                             <span class="sr-only">Cerrar filtros</span>
                         </button>
                     </div>
@@ -148,7 +148,7 @@
                                 @if ($numeroFiltros > 0)
                                     <span class="grid min-w-5 place-items-center rounded-full bg-primary-container px-1 text-xs leading-5 text-on-primary">{{ $numeroFiltros }}</span>
                                 @endif
-                                <span class="material-symbols-outlined text-lg" aria-hidden="true">expand_more</span>
+                                <x-marca.icono nombre="expand_more" class="text-lg" />
                             </button>
                         @endif
                         @if ($ordenes)

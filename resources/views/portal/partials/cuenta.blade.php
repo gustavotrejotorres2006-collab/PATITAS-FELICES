@@ -41,7 +41,7 @@
                     x-on:blur="ocultarEtiqueta"
                     class="portal-item hover:bg-error-container hover:text-on-error-container"
                 >
-                    <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">logout</span>
+                    <x-marca.icono nombre="logout" class="shrink-0 text-[22px]" />
                     <span class="portal-item__texto">Cerrar sesión</span>
                 </button>
             </form>
@@ -59,7 +59,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+                        <x-marca.icono nombre="logout" class="text-lg" />
                         <span>Salir</span>
                     </button>
                 </form>
@@ -79,7 +79,7 @@
             <form method="POST" action="{{ route('logout') }}" class="mt-3">
                 @csrf
                 <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                    <span class="material-symbols-outlined text-xl" aria-hidden="true">logout</span>
+                    <x-marca.icono nombre="logout" class="text-xl" />
                     Cerrar sesión
                 </button>
             </form>

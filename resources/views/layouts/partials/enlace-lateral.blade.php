@@ -14,6 +14,6 @@
     x-on:blur="ocultarEtiqueta"
     @class(['portal-item', 'portal-item--sub' => $sub])
 >
-    <span @class(['material-symbols-outlined shrink-0', 'text-[22px]' => ! $sub, 'text-[18px]' => $sub]) aria-hidden="true">{{ $enlace['icon'] }}</span>
+    <x-marca.icono :nombre="$enlace['icon']" @class(['shrink-0', 'text-[22px]' => ! $sub, 'text-[18px]' => $sub]) />
     <span class="portal-item__texto">{{ $enlace['label'] }}</span>
 </a>

@@ -21,7 +21,7 @@
         @method('PATCH')
         <input type="hidden" name="estado" value="{{ $desactivar ? 'inactivo' : 'activo' }}">
         <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border px-3 text-sm font-semibold {{ $desactivar ? 'border-error/40 text-error hover:bg-error/10' : 'border-outline-variant text-primary hover:bg-surface-container-low' }}">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $desactivar ? 'lock' : 'login' }}</span>
+            <x-marca.icono :nombre="$desactivar ? 'lock' : 'login'" class="text-lg" />
             {{ $desactivar ? 'Desactivar' : 'Activar' }}
         </button>
     </form>

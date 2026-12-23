@@ -21,13 +21,13 @@
     <div class="flex flex-wrap items-center gap-2">
         @if ($puedeEditar ?? false)
             <a href="{{ route('portal.mascotas.edit', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                <x-marca.icono nombre="edit" class="text-lg" />
                 Editar ficha
             </a>
         @endif
         @if ($puedeFusionarMascota)
             <a href="{{ route('portal.mascotas.fusion.create', $mascota) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">pets</span>
+                <x-marca.icono nombre="pets" class="text-lg" />
                 Fusionar con otra mascota
             </a>
         @endif
@@ -41,7 +41,7 @@
         @if ($mascota->estaPendienteDeValidar())
             <div role="note" class="flex flex-col gap-3 rounded-2xl border border-tertiary/40 bg-surface-container-high px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <p class="flex items-start gap-3 text-sm font-semibold text-on-surface">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">schedule</span>
+                    <x-marca.icono nombre="schedule" class="text-lg" />
                     Registrada por el cliente; pendiente de validar
                 </p>
                 @if ($puedeValidar ?? false)
@@ -49,7 +49,7 @@
                         @csrf
                         @method('PATCH')
                         <button type="submit" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-wait disabled:opacity-70 sm:w-auto">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">pets</span>
+                            <x-marca.icono nombre="pets" class="text-lg" />
                             Marcar como validada
                         </button>
                     </form>

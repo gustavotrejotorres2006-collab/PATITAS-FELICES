@@ -66,7 +66,7 @@
                             </div>
                             <a href="{{ route('portal.mascotas.fusion.preview', [$mascota, $candidata]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                 Revisar fusión<span class="sr-only"> con {{ $candidata->nombre }}</span>
-                                <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                                <x-marca.icono nombre="arrow_forward" class="text-lg" />
                             </a>
                         </li>
                     @endforeach

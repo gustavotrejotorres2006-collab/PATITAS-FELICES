@@ -26,7 +26,7 @@
     @if ($esAdministrador)
         <details class="group border-b border-outline-variant/40" @if ($erroresEspacio->hasAny(['nombre', 'tipo'])) open @endif>
             <summary class="flex min-h-12 cursor-pointer list-none items-center gap-2 px-5 py-3 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary sm:px-6 [&::-webkit-details-marker]:hidden">
-                <span class="material-symbols-outlined transition-transform group-open:rotate-45" aria-hidden="true">add</span>
+                <x-marca.icono nombre="add" class="transition-transform group-open:rotate-45" />
                 Agregar espacio
             </summary>
             <x-alerta-errores bag="espacio" :excepto="['nombre', 'tipo']" class="mx-5 mt-2 sm:mx-6" />

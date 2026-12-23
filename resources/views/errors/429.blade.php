@@ -13,7 +13,7 @@
 @section('title', 'Demasiadas solicitudes')
 @section('codigo', '429')
 @section('icono')
-    <span class="material-symbols-outlined text-3xl" aria-hidden="true">schedule</span>
+    <x-marca.icono nombre="schedule" class="text-3xl" />
 @endsection
 @section('titulo-error', 'Demasiadas solicitudes')
 @section('mensaje-error', $mensajeEspera)

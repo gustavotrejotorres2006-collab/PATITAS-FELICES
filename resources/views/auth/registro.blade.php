@@ -38,7 +38,7 @@
 
         @if (! $correoDisponible)
             <p role="alert" class="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3 text-sm leading-6 text-on-surface">
-                <span class="material-symbols-outlined shrink-0 text-xl text-on-surface-variant" aria-hidden="true">info</span>
+                <x-marca.icono nombre="info" class="shrink-0 text-xl text-on-surface-variant" />
                 <span>{{ \App\Services\CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE }}</span>
             </p>
         @else
@@ -100,7 +100,7 @@
 
                 <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                     Crear cuenta
-                    <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                    <x-marca.icono nombre="person_add" />
                 </button>
             </form>
         @endif

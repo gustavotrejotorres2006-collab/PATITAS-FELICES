@@ -7,7 +7,7 @@
 <div data-preloader-portal class="preloader-portal" aria-hidden="true">
     <div class="flex flex-col items-center gap-4 text-center">
         <span class="flex items-center gap-3 text-white">
-            <span class="material-symbols-outlined text-[44px]">pets</span>
+            <x-marca.logo class="size-16 shrink-0" />
             <span class="text-3xl font-bold tracking-tight">{{ config('clinica.nombre') ?: 'Patitas Felices' }}</span>
         </span>
         <span class="text-sm font-medium tracking-wide text-white/55">{{ $subtitulo }}</span>

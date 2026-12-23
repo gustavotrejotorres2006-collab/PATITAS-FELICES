@@ -33,7 +33,7 @@
 <article class="tarjeta-bento flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-start sm:gap-4">
     <div class="flex min-w-0 flex-1 items-start gap-3">
         <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-container text-primary">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+            <x-marca.icono nombre="event_available" class="text-xl" />
         </span>
         <div class="min-w-0 flex-1">
             <h3 class="break-words font-bold text-primary">
@@ -41,7 +41,7 @@
             </h3>
             @if ($horarioCita)
                 <p class="mt-0.5 flex items-center gap-1 text-sm font-semibold text-on-surface">
-                    <span class="material-symbols-outlined text-base text-on-surface-variant" aria-hidden="true">schedule</span>
+                    <x-marca.icono nombre="schedule" class="text-base text-on-surface-variant" />
                     {{ $horarioCita }}
                 </p>
             @endif

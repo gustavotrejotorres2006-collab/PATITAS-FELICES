@@ -51,7 +51,7 @@
         <title>@yield('title', $nombreClinica) · {{ $nombreClinica }}</title>
 
         @include('layouts.partials.theme-head')
-        @include('layouts.partials.material-symbols')
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/theme.js'])
@@ -67,9 +67,7 @@
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-4 sm:gap-6 lg:gap-4 xl:gap-6">
                     <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary md:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
-                        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
-                            <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
-                        </span>
+                        <img src="{{ asset('favicon.svg') }}" alt="" width="44" height="44" class="size-11 shrink-0">
                         <span class="min-w-0 leading-tight">
                             <span class="block truncate text-lg font-bold tracking-tight">{{ $nombreClinica }}</span>
                             <span class="block truncate text-xs font-medium text-on-surface-variant lg:hidden xl:block">Cuidado veterinario</span>
@@ -86,7 +84,7 @@
                         <x-theme-toggle />
                         @if ($mostrarAcceso && ! View::hasSection('sin-acceso-cabecera'))
                             <a href="{{ route($rutaAcceso) }}" title="{{ $etiquetaAcceso }}" class="hidden min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary lg:inline-flex">
-                                <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $iconoAcceso }}</span>
+                                <x-marca.icono :nombre="$iconoAcceso" class="text-lg" />
                                 {{-- Entre `lg` y `xl` queda solo el icono para que la cabecera fija no se parta en dos filas. --}}
                                 <span class="lg:sr-only xl:not-sr-only">{{ $etiquetaAcceso }}</span>
                             </a>
@@ -96,7 +94,7 @@
                         @else
                             <a href="#contacto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-3 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:px-4">
                                 <span>Contáctanos</span>
-                                <span class="hidden sm:inline-flex lg:hidden xl:inline-flex" aria-hidden="true"><span class="material-symbols-outlined text-lg">arrow_forward</span></span>
+                                <span class="hidden sm:inline-flex lg:hidden xl:inline-flex" aria-hidden="true"><x-marca.icono nombre="arrow_forward" class="text-lg" /></span>
                             </a>
                         @endif
                     </div>
@@ -132,7 +130,7 @@
                 @foreach ($seccionesPublicas as $seccion)
                     <li>
                         <a href="{{ $seccion['href'] }}" class="nav-liquido-apilado focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                            <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $seccion['icon'] }}</span>
+                            <x-marca.icono :nombre="$seccion['icon']" class="text-xl" />
                             <span>{{ $seccion['corto'] ?? $seccion['label'] }}</span>
                         </a>
                     </li>
@@ -140,7 +138,7 @@
                 @if ($mostrarAcceso)
                     <li>
                         <a href="{{ route($rutaAcceso) }}" class="nav-liquido-apilado nav-liquido-apilado--acceso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                            <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $iconoAcceso }}</span>
+                            <x-marca.icono :nombre="$iconoAcceso" class="text-xl" />
                             <span>{{ $etiquetaAcceso }}</span>
                         </a>
                     </li>

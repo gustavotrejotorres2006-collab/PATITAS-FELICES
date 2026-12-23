@@ -22,7 +22,7 @@
         @method('PATCH')
         <input type="hidden" name="estado" value="{{ $cuentaActiva ? 'inactivo' : 'activo' }}">
         <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70 {{ $cuentaActiva ? 'border-error/40 text-error hover:bg-error/10 focus-visible:outline-error' : 'border-outline-variant text-primary hover:bg-surface-container-low focus-visible:outline-secondary' }}">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $cuentaActiva ? 'lock' : 'login' }}</span>
+            <x-marca.icono :nombre="$cuentaActiva ? 'lock' : 'login'" class="text-lg" />
             {{ $cuentaActiva ? 'Desactivar cuenta de cliente' : 'Reactivar cuenta de cliente' }}
         </button>
     </form>

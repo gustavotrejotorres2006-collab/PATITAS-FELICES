@@ -30,7 +30,7 @@
         aria-controls="{{ $id }}"
         class="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
     >
-        <span class="material-symbols-outlined text-xl" x-show="oculta" aria-hidden="true">visibility</span>
-        <span class="material-symbols-outlined text-xl" x-show="visible" x-cloak aria-hidden="true">visibility_off</span>
+        <x-marca.icono nombre="visibility" class="text-xl" x-show="oculta" />
+        <x-marca.icono nombre="visibility_off" class="text-xl" x-show="visible" x-cloak />
     </button>
 </div>

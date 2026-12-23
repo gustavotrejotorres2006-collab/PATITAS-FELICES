@@ -91,7 +91,7 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <section aria-label="Ficha del propietario" class="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-container-low p-4">
                         <h3 class="flex items-center gap-2 text-sm font-bold text-primary">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
+                            <x-marca.icono nombre="group" class="text-lg" />
                             Ficha del propietario
                         </h3>
                         @if ($propietario)
@@ -122,7 +122,7 @@
 
                     <section aria-label="Cuenta del cliente" class="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-container-low p-4">
                         <h3 class="flex items-center gap-2 text-sm font-bold text-primary">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                            <x-marca.icono nombre="lock" class="text-lg" />
                             Cuenta que solicita
                         </h3>
                         @if ($cuenta)
@@ -179,9 +179,7 @@
             </article>
         @empty
             <div class="tarjeta-bento flex flex-col items-center gap-3 border-dashed px-5 py-10 text-center">
-                <span class="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
-                    <span class="material-symbols-outlined" aria-hidden="true">group</span>
-                </span>
+                <x-marca.cara quien="frijol" class="size-24" />
                 <h2 class="text-lg font-bold text-primary">{{ $termino === '' ? 'No hay solicitudes pendientes' : 'Ninguna solicitud coincide con la búsqueda' }}</h2>
                 <p class="max-w-md text-sm leading-6 text-on-surface-variant">Cuando un cliente pida vincular su cuenta con su ficha, aparecerá aquí para que la revises.</p>
             </div>

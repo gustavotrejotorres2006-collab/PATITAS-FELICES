@@ -16,19 +16,19 @@
     <div class="flex flex-wrap items-center gap-2">
         @if ($propietario->estado === 'activo')
             <a href="{{ route('portal.citas.create', ['propietario_id' => $propietario->id]) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
+                <x-marca.icono nombre="event_available" class="text-lg" />
                 Agendar cita
             </a>
         @endif
         @if ($puedeEditar ?? false)
             <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                <x-marca.icono nombre="edit" class="text-lg" />
                 Editar
             </a>
         @endif
         @if ($puedeFusionar ?? false)
             <a href="{{ route('portal.propietarios.fusion.create', $propietario) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
+                <x-marca.icono nombre="group" class="text-lg" />
                 Fusionar duplicado
             </a>
         @endif
@@ -85,7 +85,7 @@
                     @endif
                 </div>
                 <a href="{{ route('portal.propietarios.vinculacion.create', $propietario) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $vinculacionActiva ? 'edit' : 'person_add' }}</span>
+                    <x-marca.icono :nombre="$vinculacionActiva ? 'edit' : 'person_add'" class="text-lg" />
                     {{ $vinculacionActiva ? 'Gestionar vinculación' : 'Vincular con una cuenta' }}
                 </a>
             </section>
@@ -99,12 +99,12 @@
                 </div>
                 @if ($propietario->estado === 'activo')
                     <a href="{{ route('portal.propietarios.mascotas.create', request()->boolean('volver_a_cita') ? [$propietario, 'volver_a_cita' => 1] : $propietario) }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+                        <x-marca.icono nombre="add" class="text-lg" />
                         Registrar mascota
                     </a>
                 @else
                     <p role="note" class="flex items-start gap-3 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                        <x-marca.icono nombre="lock" class="text-lg" />
                         Propietario inactivo: no se pueden registrar mascotas nuevas.
                     </p>
                 @endif
@@ -126,6 +126,7 @@
                     </article>
                 @empty
                     <div class="tarjeta-bento border-dashed px-5 py-8 text-center sm:col-span-2 xl:col-span-3">
+                        <x-marca.cara class="mx-auto mb-3 size-20" />
                         <p class="font-semibold text-primary">Todavía no hay mascotas registradas para este propietario.</p>
                         @if ($propietario->estado === 'activo')
                             <p class="mt-1 text-sm text-on-surface-variant">Usa “Registrar mascota” para agregar la primera.</p>

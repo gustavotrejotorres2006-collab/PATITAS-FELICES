@@ -20,7 +20,7 @@
             <img src="{{ Storage::disk('public')->url($producto->foto_path) }}" alt="" loading="lazy" class="size-28 shrink-0 rounded-xl bg-surface-container-low object-contain sm:aspect-square sm:size-auto sm:w-full sm:rounded-none">
         @else
             <span class="grid size-28 shrink-0 place-items-center rounded-xl bg-surface-container-low text-primary sm:aspect-square sm:size-auto sm:w-full sm:rounded-none" aria-hidden="true">
-                <span class="material-symbols-outlined text-5xl">inventory_2</span>
+                <x-marca.cara :quien="$producto->id % 2 ? 'frijol' : 'canela'" class="size-3/4" />
             </span>
         @endif
         <span class="flex min-w-0 flex-1 flex-col gap-1 sm:p-4">
@@ -45,7 +45,7 @@
             <input type="hidden" name="producto_id" value="{{ $producto->id }}">
             <input type="hidden" name="cantidad" value="1">
             <button type="submit" @disabled(count($carrito) >= \App\Services\PedidoService::MAX_LINEAS && ! isset($carrito[$producto->id])) class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
+                <x-marca.icono nombre="add_shopping_cart" class="text-lg" />
                 Agregar
             </button>
         </form>

@@ -13,11 +13,11 @@
         'text-on-surface hover:bg-surface-container-low active:bg-surface-container' => ! $enlace['active'],
     ])
 >
-    <span @class([
-        'material-symbols-outlined shrink-0',
+    <x-marca.icono :nombre="$enlace['icon']" @class([
+        'shrink-0',
         'text-[22px]' => ! $sub,
         'text-[18px]' => $sub,
         'text-on-surface-variant' => ! $enlace['active'],
-    ]) aria-hidden="true">{{ $enlace['icon'] }}</span>
+    ]) />
     <span class="min-w-0 truncate">{{ $enlace['label'] }}</span>
 </a>

@@ -12,7 +12,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.propietarios.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
+        <x-marca.icono nombre="person_add" class="text-lg" />
         Nuevo propietario
     </a>
 @endsection
@@ -53,12 +53,12 @@
                     <p class="text-sm text-on-surface-variant">{{ $propietario->mascotas_count }} {{ $propietario->mascotas_count === 1 ? 'mascota' : 'mascotas' }}</p>
                     @if ($puedeEditar ?? false)
                         <a href="{{ route('portal.propietarios.edit', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                            <x-marca.icono nombre="edit" class="text-lg" />
                             Editar
                         </a>
                     @else
                         <a href="{{ route('portal.propietarios.show', $propietario) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                            <x-marca.icono nombre="arrow_forward" class="text-lg" />
                             Ver ficha
                         </a>
                     @endif
@@ -66,7 +66,7 @@
             @empty
                 <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                     <div class="flex max-w-md flex-col items-center gap-3">
-                        <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">group</span>
+                        <x-marca.cara quien="frijol" class="size-24" />
                         <h3 class="font-bold text-primary">{{ $search !== '' ? 'No encontramos propietarios' : 'Aún no hay propietarios' }}</h3>
                         <p class="text-sm leading-6 text-on-surface-variant">{{ $search !== '' ? 'Prueba con otro nombre, correo, teléfono o código.' : 'Registra al primer propietario para comenzar a organizar sus mascotas.' }}</p>
                     </div>

@@ -5,7 +5,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.caja.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">summarize</span>
+        <x-marca.icono nombre="summarize" class="text-lg" />
         Mi caja
     </a>
 @endsection
@@ -61,7 +61,7 @@
                 </select>
             </div>
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <x-marca.icono nombre="search" />
                 Filtrar
             </button>
             @if ($hayFiltros)

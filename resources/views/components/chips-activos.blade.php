@@ -16,7 +16,7 @@
             <li class="min-w-0 max-w-full">
                 <a href="{{ $chip['url_quitar'] }}" class="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full bg-secondary-container py-1 pr-2 pl-3 text-sm font-semibold text-on-secondary-container hover:opacity-80">
                     <span class="truncate">{{ $chip['etiqueta'] }}: {{ $chip['valor'] }}</span>
-                    <span class="material-symbols-outlined shrink-0 text-base" aria-hidden="true">close</span>
+                    <x-marca.icono nombre="close" class="shrink-0 text-base" />
                     <span class="sr-only">Quitar filtro</span>
                 </a>
             </li>

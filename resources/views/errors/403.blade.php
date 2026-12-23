@@ -33,7 +33,7 @@
 @section('title', 'Acceso denegado')
 @section('codigo', '403')
 @section('icono')
-    <span class="material-symbols-outlined text-3xl" aria-hidden="true">lock</span>
+    <x-marca.icono nombre="lock" class="text-3xl" />
 @endsection
 @section('titulo-error', 'Acceso denegado')
 @section('mensaje-error', $mensajeAcceso)

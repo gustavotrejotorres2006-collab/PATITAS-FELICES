@@ -88,9 +88,7 @@
             <div class="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-80 rounded-full bg-primary/25 blur-3xl" aria-hidden="true"></div>
 
             <a href="{{ route('home') }}" class="flex w-fit items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-                <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15">
-                    <span class="material-symbols-outlined text-2xl" aria-hidden="true">pets</span>
-                </span>
+                <x-marca.logo class="size-11 shrink-0" />
                 <span class="leading-tight">
                     <span class="block text-base font-bold tracking-tight">{{ $nombreClinica }}</span>
                     <span class="block text-xs font-medium text-white/65">Cuidado veterinario</span>
@@ -98,12 +96,13 @@
             </a>
 
             <div class="flex flex-col gap-8">
+                <x-marca.asomados class="text-[7rem]" />
                 <p class="max-w-sm text-balance text-3xl leading-tight font-bold tracking-tight">{{ $lema }}</p>
                 <ul class="flex flex-col gap-3">
                     @foreach ($beneficios as $beneficio)
                         <li data-acceso-beneficio class="flex items-center gap-3 rounded-2xl bg-white/[0.06] px-4 py-3 ring-1 ring-white/10">
                             <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-esmeralda/15 text-esmeralda">
-                                <span class="material-symbols-outlined text-xl" aria-hidden="true">{{ $beneficio['icon'] }}</span>
+                                <x-marca.icono :nombre="$beneficio['icon']" class="text-xl" />
                             </span>
                             <span class="text-sm leading-6 text-white/85">{{ $beneficio['texto'] }}</span>
                         </li>
@@ -116,6 +115,7 @@
 
         <div data-acceso-formulario class="flex flex-col gap-6 px-6 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-12">
             <header class="flex flex-col gap-2">
+                <x-marca.asomados class="text-[4.5rem] lg:hidden" />
                 <h1 class="text-balance text-3xl font-bold tracking-tight text-primary">{{ $titulo }}</h1>
                 @if (filled($descripcion))
                     <p class="leading-7 text-on-surface-variant">{{ $descripcion }}</p>

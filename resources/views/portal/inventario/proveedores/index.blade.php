@@ -39,7 +39,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <a href="{{ route('portal.inventario.proveedores.edit', $proveedor) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                            <x-marca.icono nombre="edit" class="text-lg" />
                             Editar
                         </a>
                         @include('portal.inventario.partials.estado', [
@@ -53,6 +53,7 @@
             @empty
                 <div class="grid min-h-44 place-items-center px-6 py-10 text-center">
                     <div class="flex flex-col items-center gap-3">
+                        <x-marca.cara quien="canela" class="size-24" />
                         <h3 class="font-bold text-primary">Aún no hay proveedores</h3>
                         <p class="text-sm text-on-surface-variant">Regístralos desde el panel de inventario.</p>
                     </div>

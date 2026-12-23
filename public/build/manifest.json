@@ -36,20 +36,13 @@
     "src": "_nunito-sans-700-normal-CLVG92B9.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CTcG-ZAE.css",
+    "file": "assets/app-k5KwMZwm.css",
     "name": "app",
     "names": [
       "app.css"
     ],
     "src": "resources/css/app.css",
-    "isEntry": true,
-    "assets": [
-      "assets/material-symbols-outlined-DRAHEt07.woff2"
-    ]
-  },
-  "resources/fonts/material-symbols-outlined.woff2": {
-    "file": "assets/material-symbols-outlined-DRAHEt07.woff2",
-    "src": "resources/fonts/material-symbols-outlined.woff2"
+    "isEntry": true
   },
   "resources/js/sitio-publico.js": {
     "file": "assets/sitio-publico-DwQwOL0N.js",
@@ -58,7 +51,7 @@
     "isEntry": true
   },
   "resources/js/theme.js": {
-    "file": "assets/theme-DB532ueV.js",
+    "file": "assets/theme-CjrANKGR.js",
     "name": "theme",
     "src": "resources/js/theme.js",
     "isEntry": true

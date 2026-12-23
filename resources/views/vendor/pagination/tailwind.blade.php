@@ -41,11 +41,11 @@
             <div class="flex flex-wrap items-center gap-1 rtl:flex-row-reverse">
                 @if ($paginator->onFirstPage())
                     <span aria-disabled="true" aria-label="{{ __('pagination.previous') }}" class="{{ $claseInactivo }}">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+                        <x-marca.icono nombre="arrow_back" class="text-lg" />
                     </span>
                 @else
                     <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('pagination.previous') }}" class="{{ $claseEnlace }}">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+                        <x-marca.icono nombre="arrow_back" class="text-lg" />
                     </a>
                 @endif
 
@@ -67,11 +67,11 @@
 
                 @if ($paginator->hasMorePages())
                     <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('pagination.next') }}" class="{{ $claseEnlace }}">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" class="text-lg" />
                     </a>
                 @else
                     <span aria-disabled="true" aria-label="{{ __('pagination.next') }}" class="{{ $claseInactivo }}">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" class="text-lg" />
                     </span>
                 @endif
             </div>

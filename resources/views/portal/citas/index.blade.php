@@ -6,7 +6,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.citas.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        <x-marca.icono nombre="add" class="text-lg" />
         <span>Nueva cita</span>
     </a>
 @endsection
@@ -78,7 +78,7 @@
         @if ($citas->isEmpty())
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>
-                    <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">event_busy</span>
+                    <x-marca.icono nombre="event_busy" class="text-4xl text-secondary" />
                     @if ($periodoActivo === null)
                         <p class="mt-2 font-semibold text-primary">No hay citas para mostrar</p>
                         <p class="mt-1 text-sm text-on-surface-variant">Prueba otra fecha o agrega una cita a la agenda.</p>

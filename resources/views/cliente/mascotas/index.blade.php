@@ -17,7 +17,7 @@
         </div>
         @if ($fichas->isNotEmpty())
             <a href="{{ route('cliente.mascotas.create') }}" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:w-auto">
-                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                <x-marca.icono nombre="add" />
                 Agregar mascota
             </a>
         @endif
@@ -31,9 +31,7 @@
         </div>
     @else
         <section class="tarjeta-bento flex flex-col items-center gap-4 border-dashed px-5 py-10 text-center">
-            <span class="grid size-14 place-items-center rounded-full bg-secondary-container/60 text-on-secondary-container">
-                <span class="material-symbols-outlined text-3xl" aria-hidden="true">pets</span>
-            </span>
+            <x-marca.cara class="size-24" />
             <div class="flex max-w-md flex-col gap-2">
                 <h2 class="text-lg font-bold text-primary">Aún no hay mascotas por aquí</h2>
                 @if ($fichas->isNotEmpty())
@@ -42,7 +40,7 @@
                     <p class="leading-7 text-on-surface-variant">Primero necesitamos vincular tu cuenta con tu ficha de la clínica. Desde el inicio puedes ver cómo hacerlo.</p>
                     <a href="{{ route('cliente.inicio') }}" class="mx-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Ir al inicio
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" class="text-lg" />
                     </a>
                 @endif
             </div>

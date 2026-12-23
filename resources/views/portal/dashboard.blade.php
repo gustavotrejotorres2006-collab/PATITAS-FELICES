@@ -50,6 +50,7 @@
         class="relative overflow-hidden rounded-[24px] border border-transparent bg-banner px-6 py-7 text-white shadow-lg dark:border-white/10 sm:px-8 sm:py-8"
     >
         <div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-esmeralda/15 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute right-72 bottom-4 hidden xl:block"><x-marca.asomados class="text-[4.5rem]" /></div>
         <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div class="flex min-w-0 flex-col gap-2">
                 <p class="text-sm font-semibold text-white/70">{{ now()->format('d/m/Y') }} · Vista general</p>
@@ -63,7 +64,7 @@
                 class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-esmeralda px-5 py-2.5 text-sm font-bold text-on-esmeralda transition-colors hover:bg-esmeralda/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-esmeralda lg:self-auto"
             >
                 Ver la agenda del día
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                <x-marca.icono nombre="arrow_forward" class="text-lg" />
             </a>
         </div>
     </section>
@@ -81,9 +82,9 @@
             >
                 <div class="flex items-start justify-between gap-3">
                     <span class="grid size-11 place-items-center rounded-2xl bg-surface-container text-primary">
-                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">{{ $metric['icon'] }}</span>
+                        <x-marca.icono :nombre="$metric['icon']" class="text-2xl" />
                     </span>
-                    <span class="material-symbols-outlined -rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" aria-hidden="true">arrow_forward</span>
+                    <x-marca.icono nombre="arrow_forward" class="-rotate-45 text-xl text-on-surface-variant transition-colors group-hover:text-primary" />
                 </div>
                 <div class="flex flex-col gap-1">
                     <p class="text-sm font-semibold text-on-surface-variant">{{ $metric['label'] }}</p>
@@ -112,7 +113,7 @@
                 'bg-error-container text-on-error-container' => $hayAlertas,
                 'bg-surface-container text-primary' => ! $hayAlertas,
             ])>
-                <span class="material-symbols-outlined text-2xl" aria-hidden="true">inventory_2</span>
+                <x-marca.icono nombre="inventory_2" class="text-2xl" />
             </span>
             <div class="flex flex-col gap-1">
                 <p class="text-sm font-semibold text-on-surface-variant">Alertas de inventario</p>
@@ -147,7 +148,7 @@
                 ])
             >
                 {{ $hayAlertas ? 'Revisar inventario' : 'Ver inventario' }}
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                <x-marca.icono nombre="arrow_forward" class="text-lg" />
             </a>
         </article>
 
@@ -157,7 +158,7 @@
                     <h2 class="font-bold text-primary">Agenda de hoy</h2>
                     <p class="mt-1 text-sm text-on-surface-variant">Próximas citas del día en orden de llegada</p>
                 </div>
-                <span class="material-symbols-outlined text-2xl text-secondary" aria-hidden="true">calendar_month</span>
+                <x-marca.icono nombre="calendar_month" class="text-2xl text-secondary" />
             </div>
             @if ($agendaDeHoy->isEmpty())
                 <div class="grid flex-1 place-items-center px-5 py-8 text-center sm:px-6">
@@ -165,7 +166,7 @@
                         <p class="max-w-sm leading-7 text-on-surface-variant">No hay citas para hoy.</p>
                         <a href="{{ $agendaDelDia }}" class="inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                             Ver la agenda del día
-                            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                            <x-marca.icono nombre="arrow_forward" class="text-lg" />
                         </a>
                     </div>
                 </div>
@@ -175,7 +176,7 @@
                         <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
                             <div class="flex min-w-0 items-center gap-4">
                                 <span class="inline-flex items-center gap-1 whitespace-nowrap font-semibold tabular-nums text-on-surface">
-                                    <span class="material-symbols-outlined text-lg text-secondary" aria-hidden="true">schedule</span>
+                                    <x-marca.icono nombre="schedule" class="text-lg text-secondary" />
                                     {{ $cita->inicio->format('H:i') }}
                                 </span>
                                 <div class="min-w-0">
@@ -195,7 +196,7 @@
                 <div class="border-t border-tarjeta-borde px-5 py-3 sm:px-6">
                     <a href="{{ $agendaDelDia }}" class="inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                         Ver la agenda completa del día
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                        <x-marca.icono nombre="arrow_forward" class="text-lg" />
                     </a>
                 </div>
             @endif
@@ -207,7 +208,7 @@
                     <h2 class="font-bold text-primary">Accesos rápidos</h2>
                     <p class="mt-1 text-sm text-on-surface-variant">Atajos para tareas frecuentes</p>
                 </div>
-                <span class="material-symbols-outlined text-2xl text-secondary" aria-hidden="true">bolt</span>
+                <x-marca.icono nombre="bolt" class="text-2xl text-secondary" />
             </div>
             @foreach ([
                 ['label' => 'Consultar propietarios', 'href' => route('portal.propietarios.index')],
@@ -216,7 +217,7 @@
             ] as $acceso)
                 <a href="{{ $acceso['href'] }}" class="tarjeta-bento-interactiva flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-tarjeta-borde bg-lienzo px-4 py-3 text-sm font-semibold text-primary">
                     {{ $acceso['label'] }}
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                    <x-marca.icono nombre="arrow_forward" class="text-lg" />
                 </a>
             @endforeach
         </article>

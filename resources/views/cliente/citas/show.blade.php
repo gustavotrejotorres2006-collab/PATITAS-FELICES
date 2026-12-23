@@ -46,7 +46,7 @@
             @csrf
             @method('PATCH')
             <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-full border border-error/40 px-4 py-3 text-sm font-bold text-error transition-colors hover:bg-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                <span class="material-symbols-outlined text-xl" aria-hidden="true">event_busy</span>
+                <x-marca.icono nombre="event_busy" class="text-xl" />
                 {{ $cita->estado === 'cancelada' ? 'Consultar reembolso' : 'Cancelar cita' }}
             </button>
         </form>

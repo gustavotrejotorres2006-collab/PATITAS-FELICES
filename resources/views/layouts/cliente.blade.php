@@ -44,7 +44,7 @@
             }
         </script>
         @include('layouts.partials.movimiento-head')
-        @include('layouts.partials.material-symbols')
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/theme.js'])
@@ -75,7 +75,7 @@
                         x-on:blur="ocultarEtiqueta"
                         class="portal-item"
                     >
-                        <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">open_in_new</span>
+                        <x-marca.icono nombre="open_in_new" class="shrink-0 text-[22px]" />
                         <span class="portal-item__texto">Ir al sitio público</span>
                     </a>
                     @auth
@@ -102,7 +102,7 @@
                                 x-on:blur="ocultarEtiqueta"
                                 class="portal-item hover:bg-error-container hover:text-on-error-container"
                             >
-                                <span class="material-symbols-outlined shrink-0 text-[22px]" aria-hidden="true">logout</span>
+                                <x-marca.icono nombre="logout" class="shrink-0 text-[22px]" />
                                 <span class="portal-item__texto">Cerrar sesión</span>
                             </button>
                         </form>
@@ -115,9 +115,7 @@
                     <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 xl:flex-nowrap">
                         <div class="flex min-w-0 flex-1 items-center gap-3">
                             <a href="{{ route('cliente.inicio') }}" class="flex min-w-0 items-center gap-3 rounded-lg text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:hidden">
-                                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary">
-                                    <span class="material-symbols-outlined" aria-hidden="true">pets</span>
-                                </span>
+                                <x-marca.logo class="size-10 shrink-0" />
                                 <span class="min-w-0 leading-tight">
                                     <span class="block truncate text-base font-bold tracking-tight">{{ $nombreClinica }}</span>
                                     <span class="block truncate text-xs font-medium text-on-surface-variant">Mi cuenta</span>
@@ -129,7 +127,7 @@
                                     <p class="text-balance break-words text-xl leading-snug font-bold tracking-tight text-primary" aria-hidden="true">@yield('page-heading')</p>
                                 @elseif ($seccionActual)
                                     <a href="{{ route($seccionActual['route']) }}" class="inline-flex min-h-10 items-center gap-1.5 rounded-full pr-3 pl-1.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                        <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+                                        <x-marca.icono nombre="arrow_back" class="text-xl" />
                                         {{ $seccionActual['label'] }}
                                     </a>
                                 @endif
@@ -147,7 +145,7 @@
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+                                        <x-marca.icono nombre="logout" class="text-lg" />
                                         <span>Salir</span>
                                     </button>
                                 </form>
@@ -201,7 +199,7 @@
                     aria-label="Carrito{{ $totalCarrito > 0 ? ' ('.$totalCarrito.')' : '' }}"
                     class="nav-liquido-vidrio relative grid size-12 shrink-0 place-items-center rounded-full text-primary transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
-                    <span class="material-symbols-outlined text-2xl" aria-hidden="true">shopping_cart</span>
+                    <x-marca.icono nombre="shopping_cart" class="text-2xl" />
                     @if ($totalCarrito > 0)
                         <span class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-error px-1 text-[11px] leading-5 font-bold text-on-error" aria-hidden="true">{{ $totalCarrito }}</span>
                     @endif

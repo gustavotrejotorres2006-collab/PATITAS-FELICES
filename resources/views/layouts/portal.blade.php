@@ -20,7 +20,7 @@
             }
         </script>
         @include('layouts.partials.movimiento-head')
-        @include('layouts.partials.material-symbols')
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/theme.js'])
@@ -54,8 +54,8 @@
                     --}}
                     <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 xl:flex-nowrap">
                         <div class="flex min-w-0 flex-1 items-center gap-3">
-                            <a href="{{ route('home') }}" aria-label="Ir al sitio público" class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary md:hidden">
-                                <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+                            <a href="{{ route('home') }}" aria-label="Ir al sitio público" class="grid size-10 shrink-0 place-items-center rounded-xl md:hidden">
+                                <x-marca.logo class="size-10" />
                             </a>
                             <div class="min-w-0">
                                 {{-- El título largo se parte en líneas (sin recortarse) en pantallas angostas. --}}
@@ -72,7 +72,7 @@
                         ])>
                             @yield('portal-header-actions')
                             <a href="{{ route('home') }}" class="hidden min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary md:inline-flex">
-                                <span class="material-symbols-outlined text-lg" aria-hidden="true">open_in_new</span>
+                                <x-marca.icono nombre="open_in_new" class="text-lg" />
                                 <span>Ver sitio público</span>
                             </a>
                         </div>

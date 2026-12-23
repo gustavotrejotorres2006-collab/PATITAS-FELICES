@@ -32,6 +32,27 @@ const crear = (etiqueta, clase = '', texto = '') => {
 };
 
 /**
+ * Icono propio de un solo trazo, con el mismo estilo que <x-marca.icono>.
+ *
+ * @param {string} trazo atributo `d` sobre una rejilla de 48 px
+ * @param {string} clases
+ */
+function dibujar(trazo, clases) {
+    const espacio = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(espacio, 'svg');
+    const linea = document.createElementNS(espacio, 'path');
+
+    for (const [nombre, valor] of Object.entries({ viewBox: '0 0 48 48', class: clases, fill: 'none', stroke: 'currentColor', 'stroke-width': '3.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) {
+        svg.setAttribute(nombre, valor);
+    }
+
+    linea.setAttribute('d', trazo);
+    svg.append(linea);
+
+    return svg;
+}
+
+/**
  * Mejora un <select>: el control nativo sigue en el formulario (envía el valor y valida),
  * pero queda oculto detrás de un campo de texto con lista filtrable.
  *
@@ -42,7 +63,7 @@ function mejorarSelect(select) {
     const idLista = `lista-buscable-${contadorListas}`;
     const contenedor = crear('div', 'relative min-w-0');
     const entrada = crear('input', `${select.className} w-full pr-10`);
-    const flecha = crear('span', 'material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-on-surface-variant', 'expand_more');
+    const flecha = dibujar('m13 19 11 11 11-11', 'icono pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-on-surface-variant');
     const lista = crear('ul', 'absolute inset-x-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-1 text-sm shadow-lg');
     const aviso = crear('p', 'mt-1 text-sm text-error');
     let visibles = [];
@@ -58,7 +79,6 @@ function mejorarSelect(select) {
     lista.id = idLista;
     lista.setAttribute('role', 'listbox');
     lista.hidden = true;
-    flecha.setAttribute('aria-hidden', 'true');
     aviso.hidden = true;
 
     const etiqueta = select.id ? document.querySelector(`label[for="${CSS.escape(select.id)}"]`) : null;
@@ -351,10 +371,9 @@ const selectorServicios = () => ({
         const chips = elegidas.map((fila) => {
             const item = crear('li');
             const boton = crear('button', 'inline-flex min-h-10 items-center gap-1 rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary', fila.dataset.nombre);
-            const icono = crear('span', 'material-symbols-outlined text-base', 'close');
+            const icono = dibujar('m13 13 22 22m0-22L13 35', 'icono text-base');
             boton.type = 'button';
             boton.setAttribute('aria-label', `Quitar ${fila.dataset.nombre}`);
-            icono.setAttribute('aria-hidden', 'true');
             boton.append(icono);
             boton.addEventListener('click', () => {
                 const casilla = this.casilla(fila);

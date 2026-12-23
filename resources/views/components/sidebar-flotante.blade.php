@@ -36,9 +36,7 @@
     </button>
 
     <a href="{{ $inicio }}" class="mx-3.5 mt-5 mb-3 flex h-12 shrink-0 items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary">
-        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-container text-on-primary">
-            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">pets</span>
-        </span>
+        <x-marca.logo class="size-12 shrink-0" />
         <span class="portal-sidebar__marca min-w-0 leading-tight">
             <span class="block truncate text-base font-bold tracking-tight">{{ $nombreClinica }}</span>
             <span class="block truncate text-xs font-medium text-on-surface-variant">{{ $subtitulo }}</span>

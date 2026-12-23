@@ -18,7 +18,7 @@
     <section class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <p class="max-w-3xl leading-7 text-on-surface-variant">Solo se muestran las citas asignadas a tu perfil. Los expedientes y notas clínicas son confidenciales y no se pueden eliminar.</p>
         <a href="{{ route('portal.atenciones.expedientes') }}" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">clinical_notes</span>
+            <x-marca.icono nombre="clinical_notes" class="text-lg" />
             Ver expedientes
         </a>
     </section>
@@ -41,7 +41,7 @@
         @if ($citas->isEmpty())
             <div class="grid min-h-48 place-items-center px-6 py-10 text-center">
                 <div>
-                    <span class="material-symbols-outlined text-4xl text-secondary" aria-hidden="true">event_available</span>
+                    <x-marca.icono nombre="event_available" class="text-4xl text-secondary" />
                     <p class="mt-2 font-semibold text-primary">{{ $hayFiltros ? 'Ninguna cita coincide con la búsqueda' : 'No tienes citas pendientes de atención' }}</p>
                     <p class="mt-1 text-sm text-on-surface-variant">Las nuevas citas aparecerán aquí cuando estén asignadas a tu perfil.</p>
                 </div>
@@ -83,11 +83,11 @@
                                     @if ($cita->puedeAtenderse())
                                         <a href="{{ route('portal.atenciones.create', $cita) }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                             Atender
-                                            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                                            <x-marca.icono nombre="arrow_forward" class="text-lg" />
                                         </a>
                                     @else
                                         <span aria-disabled="true" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-surface-container-low px-4 py-2 text-sm font-semibold text-on-surface-variant">
-                                            <span class="material-symbols-outlined text-lg" aria-hidden="true">schedule</span>
+                                            <x-marca.icono nombre="schedule" class="text-lg" />
                                             Disponible desde {{ $cita->atendibleDesde()->format('d/m/Y H:i') }}
                                         </span>
                                     @endif

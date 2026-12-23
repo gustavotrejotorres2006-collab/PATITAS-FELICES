@@ -53,8 +53,27 @@
     --breakpoint-lg: 60rem;
 }
 
+/* Paleta de las ilustraciones propias (Canela y Frijol). */
+:root {
+    --ilus-trazo: #1d1f4a;
+    --ilus-fondo: #dfddff;
+    --ilus-suelo: #c5c2f4;
+    --ilus-canela: #e0975a;
+    --ilus-canela-sombra: #b86a3c;
+    --ilus-crema: #fdeeda;
+    --ilus-gato: #5a56a8;
+    --ilus-rosa: #f49aa6;
+    --ilus-sol: #ffc857;
+    --ilus-acento: #10b981;
+}
+
 html.dark {
     color-scheme: dark;
+    --ilus-trazo: #0b0c22;
+    --ilus-fondo: #24244c;
+    --ilus-suelo: #333264;
+    --ilus-gato: #7a75cc;
+    --ilus-crema: #f6e3c8;
     --color-primary: #c3ccff;
     --color-primary-container: #aab7ff;
     --color-on-primary: #111a49;
@@ -340,40 +359,17 @@ html.dark .theme-toggle__particles--oscuro {
 }
 
 /*
- * Material Symbols Outlined servida localmente (subconjunto generado por Google Fonts
- * con `icon_names`; ver resources/fonts/material-symbols.json y `npm run iconos:actualizar`).
- *
- * Las declaraciones son copia del CSS de Google Fonts salvo `font-size`. El `@font-face` y
- * la clase se dejan FUERA de cualquier `@layer` (como la hoja de Google, que se cargaba sin
- * capa), excepto el tamaño: `font-size: 24px` se declara en `@layer base` como valor por
- * defecto para que las utilidades de tamaño (`text-lg`, `text-2xl`, `text-4xl`, etc.)
- * puestas en el mismo elemento prevalezcan, porque `@layer utilities` va después de
- * `@layer base`. Sin utilidad, el icono se sigue viendo a 24px. `line-height: 1` sigue sin
- * capa a propósito: la utilidad cambia el tamaño, pero no la altura de línea del icono.
+ * Iconos propios (<x-marca.icono>): miden 1em, así las utilidades `text-*` fijan
+ * su tamaño (24 px por defecto). En `base` para que `hidden` o `sm:inline` manden.
  */
-@font-face {
-    font-family: 'Material Symbols Outlined';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('../fonts/material-symbols-outlined.woff2') format('woff2');
-}
-
-/* En la capa base para que utilidades como `hidden` o `sm:inline` puedan cambiar su display. */
 @layer base {
-    .material-symbols-outlined {
-        font-family: 'Material Symbols Outlined';
-        font-weight: normal;
-        font-style: normal;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
+    .icono {
         display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        -webkit-font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
+        flex-shrink: 0;
+        width: 1em;
+        height: 1em;
+        font-size: 24px;
+        vertical-align: middle;
     }
 }
 
@@ -382,10 +378,6 @@ html.dark .theme-toggle__particles--oscuro {
     html,
     body {
         overflow-x: clip;
-    }
-
-    .material-symbols-outlined {
-        font-size: 24px;
     }
 
     /*

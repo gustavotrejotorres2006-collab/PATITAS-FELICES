@@ -21,7 +21,7 @@
 
     <div class="flex flex-col gap-6">
         <a href="{{ route('portal.pedidos.index') }}" class="inline-flex min-h-10 w-fit items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+            <x-marca.icono nombre="arrow_back" class="text-lg" />
             Pedidos en línea
         </a>
 

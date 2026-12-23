@@ -80,7 +80,7 @@
 
             <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-3 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                 Entrar
-                <span class="material-symbols-outlined" aria-hidden="true">login</span>
+                <x-marca.icono nombre="login" />
             </button>
         </form>
 

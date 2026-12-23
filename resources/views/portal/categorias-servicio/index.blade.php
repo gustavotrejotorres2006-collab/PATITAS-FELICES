@@ -13,7 +13,7 @@
 
 @section('portal-header-actions')
     <a href="{{ route('portal.categorias-servicio.create') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        <x-marca.icono nombre="add" class="text-lg" />
         Nueva categoría
     </a>
 @endsection
@@ -37,13 +37,14 @@
                         <span class="text-xs text-on-surface-variant">{{ $categoria->servicios_count }} servicios · {{ $categoria->activo ? 'Activa' : 'Inactiva' }}{{ $categoria->esQuirurgica() ? ' · Quirúrgica' : '' }}</span>
                     </div>
                     <a href="{{ route('portal.categorias-servicio.edit', $categoria) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant px-3 text-sm font-semibold text-primary hover:bg-surface-container-low">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                        <x-marca.icono nombre="edit" class="text-lg" />
                         Editar
                     </a>
                 </article>
             @empty
                 <div class="grid min-h-44 place-items-center px-6 py-10 text-center">
                     <div class="flex flex-col items-center gap-3">
+                        <x-marca.cara quien="canela" class="size-24" />
                         <h3 class="font-bold text-primary">{{ $search !== '' ? 'No encontramos categorías' : 'Aún no hay categorías' }}</h3>
                         <p class="text-sm text-on-surface-variant">{{ $search !== '' ? 'Prueba con otro término.' : 'Registra categorías para agrupar los servicios.' }}</p>
                     </div>
