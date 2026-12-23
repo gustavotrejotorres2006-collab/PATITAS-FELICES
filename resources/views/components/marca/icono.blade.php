@@ -27,6 +27,7 @@
         'call' => '<path d="M11 7h7l4 10-5 4c3 6 7 10 13 13l4-5 10 4v7a4 4 0 0 1-4 4C22 43 5 26 7 11a4 4 0 0 1 4-4Z" '.$suave.'/>',
         'cita' => $calendario.$huella(24, 29, .95),
         'clinical_notes' => $portapapeles.'<path d="M24 20v10m-5-5h10M16 36h16"/>',
+        'minimizar' => '<path d="M12 30h24"/>',
         'close' => '<path d="m13 13 22 22m0-22L13 35"/>',
         'consulta' => '<path d="M12 7H9v11a10 10 0 0 0 20 0V7h-3"/><path d="M19 28v4a9 9 0 0 0 18 0v-3"/><circle cx="37" cy="23" r="6" fill="var(--ilus-acento)"/>',
         'edit' => '<path d="M9 39l3-10L32 9a4 4 0 0 1 6 0l1 1a4 4 0 0 1 0 6L19 36Z" '.$suave.'/><path d="m28 13 7 7"/>',

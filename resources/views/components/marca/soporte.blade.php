@@ -2,7 +2,7 @@
     Canela y Frijol con audífonos de soporte: logotipo del asistente de preguntas frecuentes.
     Sin fondo; los colores salen de las variables --ilus-* y cambian con el tema.
 --}}
-<svg {{ $attributes->merge(['class' => 'size-12 shrink-0', 'aria-hidden' => 'true']) }} viewBox="0 0 64 56" focusable="false">
+<svg {{ $attributes->class(['shrink-0', 'size-12' => ! $attributes->has('class')])->merge(['aria-hidden' => 'true']) }} viewBox="0 0 64 56" focusable="false">
     <svg x="31" y="20" width="31" height="32" viewBox="282 226 128 132">@include('components.marca.partials.frijol')</svg>
     <svg x="0" y="8" width="40" height="40" viewBox="74 126 244 244">@include('components.marca.partials.canela')</svg>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
