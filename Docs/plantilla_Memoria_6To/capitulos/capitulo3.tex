@@ -152,7 +152,7 @@ En la Figura~\ref{fig:wireframes} se muestra la distribución de los elementos d
         \node[font=\small] at (3.00,-2.92) {Contraseña};
         \draw[rounded corners] (1.50,-3.40) rectangle ++(3.00,-0.55);
         \node[font=\small] at (3.00,-3.67) {Entrar};
-        \draw[rounded corners] (1.50,-4.15) rectangle ++(3.00,-0.55);
+        \draw[rounded corners] (0.80,-4.15) rectangle ++(4.40,-0.55);
         \node[font=\small] at (3.00,-4.43) {Continuar con Google};
         \draw[rounded corners, thick] (7,0) rectangle ++(6,-5.2);
         \node[font=\bfseries] at (10,-0.4) {Registro};
@@ -175,11 +175,11 @@ En la Figura~\ref{fig:wireframes} se muestra la distribución de los elementos d
         \draw[rounded corners] (1.90,-6.80) rectangle ++(3.90,-0.60);
         \node[font=\small] at (3.85,-7.10) {Título y acciones};
         \draw[rounded corners] (1.90,-7.60) rectangle ++(1.20,-1.10);
-        \node[font=\small] at (2.50,-8.15) {Citas};
+        \node[font=\scriptsize] at (2.50,-8.15) {Citas};
         \draw[rounded corners] (3.25,-7.60) rectangle ++(1.20,-1.10);
-        \node[font=\small] at (3.85,-8.15) {Pacientes};
+        \node[font=\scriptsize] at (3.85,-8.15) {Pacientes};
         \draw[rounded corners] (4.60,-7.60) rectangle ++(1.20,-1.10);
-        \node[font=\small] at (5.20,-8.15) {Alertas};
+        \node[font=\scriptsize] at (5.20,-8.15) {Alertas};
         \draw[rounded corners] (1.90,-8.90) rectangle ++(3.90,-2.10);
         \node[font=\small] at (3.85,-9.95) {Agenda del día};
         \draw[rounded corners, thick] (7,-6) rectangle ++(6,-5.2);
@@ -198,6 +198,28 @@ En la Figura~\ref{fig:wireframes} se muestra la distribución de los elementos d
     \caption{Wireframes del sistema.}
     \label{fig:wireframes}
 \end{figure}
+
+\section{Identidad visual}
+El sitio tiene una identidad propia, dibujada para el proyecto en lugar de usar fotografías de archivo o bibliotecas de iconos genéricas. La encabezan dos mascotas: \textit{Canela}, una perrita color canela, y \textit{Frijol}, un gato morado (Figura~\ref{fig:identidad_mascotas}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.42\textwidth, height=8cm, keepaspectratio]{imagenes/identidad-mascotas.png}
+    \caption{Canela y Frijol, las mascotas de Patitas Felices.}
+    \label{fig:identidad_mascotas}
+\end{figure}
+
+Los elementos de la identidad son los siguientes:
+
+\begin{itemize}
+    \item \textbf{Mascotas:} ilustraciones en SVG que aparecen en la portada, el acceso, los estados vacíos, las páginas de error y la tienda.
+    \item \textbf{Logotipo y favicon:} las caras de Canela y Frijol, sin fondo.
+    \item \textbf{Iconos:} un juego propio en SVG, de trazo redondeado, que toma el color del texto que acompaña. Sustituye a la fuente de iconos externa.
+    \item \textbf{Color:} azul como color principal, apoyado en tonos morados y en fondos neutros; las ilustraciones usan su propia paleta.
+    \item \textbf{Tipografía:} Nunito Sans.
+    \item \textbf{Temas:} la interfaz y las ilustraciones cambian de color entre el tema claro y el oscuro.
+    \item \textbf{Textos:} mensajes en un tono cercano, dirigidos a los dueños de las mascotas.
+\end{itemize}
 
 \section{Diseño de la interfaz}
 Las siguientes figuras muestran la interfaz final del sistema. Las capturas se obtuvieron en un entorno local con datos ficticios.

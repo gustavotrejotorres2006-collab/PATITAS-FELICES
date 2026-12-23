@@ -112,7 +112,7 @@ El asistente guía en tres pasos. Agendar no requiere anticipo.
 
 ### Tienda en línea
 
-Catálogo de productos para recoger en la clínica.
+Catálogo de productos para recoger en la clínica. Los precios no incluyen impuestos y no se emiten facturas.
 
 ![](plantilla_Memoria_6To/imagenes/m-cli-tienda.png)
 
@@ -414,7 +414,7 @@ Panel de productos con existencia, mínimo, precio y estado.
 
 ### Entrada de mercancía
 
-Registra una compra con sus líneas.
+Registra una compra con sus líneas, hasta 100 por compra.
 
 ![](plantilla_Memoria_6To/imagenes/m-compra-nueva.png)
 
