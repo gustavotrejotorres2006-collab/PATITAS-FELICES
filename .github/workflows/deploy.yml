@@ -179,6 +179,10 @@ jobs:
           ESPERA=15
           REGISTRO="$RUNNER_TEMP/post-deploy.log"
 
+          # Sin pipefail, `ssh | tee` devuelve el código de tee (siempre 0) y
+          # un corte de conexión no se reintentaría.
+          set -o pipefail
+
           for intento in $(seq 1 "$INTENTOS"); do
             codigo=0
             ssh -i ~/.ssh/hostinger -p "$SSH_PORT" \
