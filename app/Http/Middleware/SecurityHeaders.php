@@ -29,7 +29,8 @@ use Symfony\Component\HttpFoundation\Response;
  *   desarrollo de Vite, que sirve los recursos desde otro origen.
  *   `form-action` admite además Mercado Pago: los navegadores aplican esa
  *   directiva a las redirecciones que siguen al envío de un formulario, y
- *   «Pagar» responde con una redirección al Checkout Pro.
+ *   «Pagar» responde con una redirección al Checkout Pro. También admite la
+ *   página de Google, a la que redirige «Vincular Google» en Mi cuenta.
  */
 class SecurityHeaders
 {
@@ -43,6 +44,11 @@ class SecurityHeaders
      * (Checkout Pro y sus pasos de autenticación).
      */
     private const DESTINOS_DE_PAGO = 'https://*.mercadopago.com.mx https://*.mercadopago.com https://*.mercadolibre.com';
+
+    /**
+     * Pantalla de consentimiento de Google (`cliente.acceso.google.vincular`).
+     */
+    private const DESTINO_GOOGLE = 'https://accounts.google.com';
 
     /**
      * Agrega las cabeceras de seguridad a la respuesta.
@@ -85,7 +91,7 @@ class SecurityHeaders
             "connect-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self' ".self::DESTINOS_DE_PAGO,
+            "form-action 'self' ".self::DESTINOS_DE_PAGO.' '.self::DESTINO_GOOGLE,
             "frame-ancestors 'self'",
         ]);
     }

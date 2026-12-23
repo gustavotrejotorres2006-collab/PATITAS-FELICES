@@ -92,6 +92,10 @@ class AppServiceProvider extends ServiceProvider
      * - `verificacion-correo`: abrir el enlace firmado, 6/min por cuenta.
      * - `reenvio-verificacion`: reenviar el enlace, 1/min y 5/h por cuenta y
      *   20/h por IP.
+     * - `cliente-acceso`: vincular o desvincular Google, que piden la
+     *   contraseña, 5/min y 20/h por cuenta.
+     * - `google-conflicto`: resolver el conflicto de correo al entrar con
+     *   Google (admite una contraseña), 5/min y 20/h por IP.
      */
     private function configureCuentaClienteRateLimiters(): void
     {
@@ -118,6 +122,22 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('restablecer-contrasena', function (Request $request): Limit {
             return Limit::perMinute(5)->by('restablecer-contrasena|'.$request->ip());
+        });
+
+        RateLimiter::for('cliente-acceso', function (Request $request): array {
+            $cuenta = (string) ($request->user()?->id ?? $request->ip());
+
+            return [
+                Limit::perMinute(5)->by('cliente-acceso|'.$cuenta),
+                Limit::perHour(20)->by('cliente-acceso-hora|'.$cuenta),
+            ];
+        });
+
+        RateLimiter::for('google-conflicto', function (Request $request): array {
+            return [
+                Limit::perMinute(5)->by('google-conflicto|'.$request->ip()),
+                Limit::perHour(20)->by('google-conflicto-hora|'.$request->ip()),
+            ];
         });
 
         RateLimiter::for('verificacion-correo', function (Request $request): Limit {

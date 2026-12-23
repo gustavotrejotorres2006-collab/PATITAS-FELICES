@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Exceptions\CorreoSinVerificarException;
 use App\Models\Propietario;
 use App\Models\User;
+use Closure;
 use Illuminate\Database\DeadlockException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\AbstractUser as SocialiteUser;
@@ -20,10 +24,14 @@ use Laravel\Socialite\AbstractUser as SocialiteUser;
  * - Una cuenta de Propietario existente sin `google_id` se asocia a la cuenta
  *   de Google solo si está activa, con rol activo y Google es autoridad del
  *   correo (ver `googleEsAutoridadDelCorreo()`); si no, la asocia la clínica.
- *   Si el correo de esa cuenta no estaba verificado, Google la reclama: como
- *   Google demuestra la propiedad del buzón, se marca el correo como
- *   verificado y se invalidan la contraseña y el `remember_token` que eligió
- *   quien la registró. Así, registrar antes un correo ajeno no da la cuenta.
+ * - Si esa cuenta tiene el correo SIN verificar nunca se asocia sola: pudo
+ *   registrarla otra persona con un correo ajeno y tener ya sus datos. Se
+ *   lanza `CorreoSinVerificarException` y el titular del buzón elige entre
+ *   demostrar que la cuenta es suya con su contraseña
+ *   (`asociarConContrasena()`) o empezar una cuenta nueva y vacía con su
+ *   correo (`crearLiberandoCorreo()`), que cierra la anterior.
+ * - Con sesión iniciada, el cliente puede vincular o desvincular Google desde
+ *   «Mi cuenta» confirmando su contraseña (`vincular()`, `desvincular()`).
  * - Si no hay cuenta, se crea una de Propietario con contraseña inutilizable.
  * - Nunca se vincula la cuenta con una ficha de `propietarios`: eso lo hace un
  *   Administrador mediante `VinculacionPropietarioService`.
@@ -52,6 +60,17 @@ class AccesoGoogleService
      * Rechazo cuando la cuenta de cliente ya está asociada a otra cuenta de Google.
      */
     public const MENSAJE_OTRA_CUENTA_GOOGLE = 'Tu cuenta de cliente ya está asociada a otra cuenta de Google.';
+
+    /**
+     * Rechazo al vincular una cuenta de Google que ya usa otra cuenta o cuyo
+     * correo pertenece a otra cuenta de la clínica.
+     */
+    public const MENSAJE_GOOGLE_EN_USO = 'No podemos vincular esa cuenta de Google porque ya se usa en otra cuenta. Elige otra o comunícate con la clínica.';
+
+    /**
+     * Rechazo de la contraseña al resolver un conflicto de correo.
+     */
+    public const MENSAJE_CONTRASENA_INCORRECTA = 'La contraseña no es correcta.';
 
     /**
      * Longitud máxima de `users.avatar_url`.
@@ -88,8 +107,24 @@ class AccesoGoogleService
      * se asocia el `google_id`) o una nueva.
      *
      * @throws ValidationException Si la cuenta de Google no puede iniciar sesión.
+     * @throws CorreoSinVerificarException Si el correo pertenece a una cuenta de cliente sin verificar.
      */
     public function resolverCuenta(SocialiteUser $googleUser, ?string $ip = null, ?string $userAgent = null): User
+    {
+        $identidad = $this->identidad($googleUser);
+
+        return $this->enTransaccion(
+            fn (): User => $this->resolverEnTransaccion($identidad, $ip, $userAgent),
+            self::MENSAJE_GENERICO,
+        );
+    }
+
+    /**
+     * Valida los datos que envía Google: exige id y un correo confirmado.
+     *
+     * @throws ValidationException
+     */
+    public function identidad(SocialiteUser $googleUser): IdentidadGoogle
     {
         $googleId = trim((string) $googleUser->getId());
         $correo = Str::lower(trim((string) $googleUser->getEmail()));
@@ -102,16 +137,130 @@ class AccesoGoogleService
             $this->rechazar(self::MENSAJE_CORREO_NO_VERIFICADO);
         }
 
-        $avatar = $this->avatarValido($googleUser->getAvatar());
+        return new IdentidadGoogle(
+            googleId: $googleId,
+            correo: $correo,
+            nombre: $this->nombreDesdeGoogle($googleUser, $correo),
+            avatar: $this->avatarValido($googleUser->getAvatar()),
+            esAutoridad: $this->googleEsAutoridadDelCorreo($googleUser, $correo),
+        );
+    }
 
-        try {
-            return DB::transaction(
-                fn (): User => $this->resolverEnTransaccion($googleUser, $googleId, $correo, $avatar, $ip, $userAgent),
-                attempts: 3,
+    /**
+     * Conflicto de correo, opción «la cuenta es mía»: asocia Google a la
+     * cuenta existente si la contraseña es correcta. Conserva la contraseña y
+     * los datos, porque ambos accesos son de la misma persona.
+     *
+     * @throws ValidationException Con la clave `password` si la contraseña no coincide.
+     */
+    public function asociarConContrasena(IdentidadGoogle $identidad, string $contrasena, ?string $ip = null, ?string $userAgent = null): User
+    {
+        return $this->enTransaccion(function () use ($identidad, $contrasena, $ip, $userAgent): User {
+            $cuenta = $this->bloquearPorCorreo($identidad->correo);
+
+            if ($cuenta === null || ! $this->esCuentaPropietarioActiva($cuenta) || ! Hash::check($contrasena, $cuenta->password)) {
+                throw ValidationException::withMessages(['password' => [self::MENSAJE_CONTRASENA_INCORRECTA]]);
+            }
+
+            if ($cuenta->google_id !== null) {
+                $this->rechazar(self::MENSAJE_OTRA_CUENTA_GOOGLE);
+            }
+
+            $this->rechazarSiGoogleEstaEnUso($identidad, $cuenta);
+
+            return $this->asociar($cuenta, $identidad, $ip, $userAgent);
+        }, self::MENSAJE_GENERICO);
+    }
+
+    /**
+     * Conflicto de correo, opción «empezar una cuenta nueva»: el titular del
+     * buzón recupera su correo sin heredar nada de quien lo registró. La
+     * cuenta anterior se desactiva, pierde el correo, la contraseña y su
+     * Google, y conserva sus registros para que la clínica pueda revisarlos.
+     *
+     * Exige que Google sea autoridad del correo: una cuenta de Google creada
+     * con un correo de otro proveedor no basta para cerrar la cuenta de otro.
+     *
+     * @throws ValidationException
+     */
+    public function crearLiberandoCorreo(IdentidadGoogle $identidad, ?string $ip = null, ?string $userAgent = null): User
+    {
+        return $this->enTransaccion(function () use ($identidad, $ip, $userAgent): User {
+            $anterior = $this->bloquearPorCorreo($identidad->correo);
+
+            if (! $identidad->esAutoridad
+                || ($anterior !== null && ($anterior->email_verified_at !== null || ! $this->esCuentaPropietarioActiva($anterior)))) {
+                $this->rechazar(self::MENSAJE_GENERICO);
+            }
+
+            if ($anterior !== null) {
+                $this->liberarCorreo($anterior, $ip, $userAgent);
+            }
+
+            return $this->crearCuenta($identidad, $ip, $userAgent);
+        }, self::MENSAJE_GENERICO);
+    }
+
+    /**
+     * Vincula una cuenta de Google a la cuenta con sesión iniciada. El correo
+     * de Google puede ser distinto del de la cuenta; solo si es el mismo y
+     * Google es autoridad de él, queda verificado.
+     *
+     * @throws ValidationException Con la clave `google`.
+     */
+    public function vincular(User $usuario, IdentidadGoogle $identidad, ?string $ip = null, ?string $userAgent = null): User
+    {
+        return $this->enTransaccion(function () use ($usuario, $identidad, $ip, $userAgent): User {
+            $cuenta = User::query()->cuentaPropietarioActiva()->whereKey($usuario->getKey())->lockForUpdate()->first();
+
+            if ($cuenta === null) {
+                $this->rechazar(self::MENSAJE_GENERICO, 'google');
+            }
+
+            if ($cuenta->google_id === $identidad->googleId) {
+                return $cuenta;
+            }
+
+            if ($cuenta->google_id !== null) {
+                $this->rechazar(self::MENSAJE_OTRA_CUENTA_GOOGLE, 'google');
+            }
+
+            $this->rechazarSiGoogleEstaEnUso($identidad, $cuenta, 'google');
+
+            return $this->asociar($cuenta, $identidad, $ip, $userAgent);
+        }, self::MENSAJE_GOOGLE_EN_USO, 'google');
+    }
+
+    /**
+     * Quita la cuenta de Google. Quien llama debe haber confirmado antes la
+     * contraseña de la cuenta, que es el acceso que le queda al cliente.
+     */
+    public function desvincular(User $usuario, ?string $ip = null, ?string $userAgent = null): void
+    {
+        DB::transaction(function () use ($usuario, $ip, $userAgent): void {
+            $cuenta = User::query()->whereKey($usuario->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($cuenta->google_id === null) {
+                return;
+            }
+
+            $cuenta->forceFill([
+                'google_id' => null,
+                'avatar_url' => null,
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            $this->auditoriaService->registrar(
+                'cuenta_google_desvinculada',
+                'usuario',
+                $cuenta->id,
+                ['google_asociado' => true],
+                ['google_asociado' => false],
+                $cuenta->id,
+                $ip,
+                $userAgent,
             );
-        } catch (UniqueConstraintViolationException|DeadlockException) {
-            $this->rechazar(self::MENSAJE_GENERICO);
-        }
+        }, attempts: 3);
     }
 
     /**
@@ -166,15 +315,12 @@ class AccesoGoogleService
      * @throws ValidationException
      */
     private function resolverEnTransaccion(
-        SocialiteUser $googleUser,
-        string $googleId,
-        string $correo,
-        ?string $avatar,
+        IdentidadGoogle $identidad,
         ?string $ip,
         ?string $userAgent,
     ): User {
         $porGoogle = User::query()
-            ->where('users.google_id', $googleId)
+            ->where('users.google_id', $identidad->googleId)
             ->lockForUpdate()
             ->first();
 
@@ -183,56 +329,57 @@ class AccesoGoogleService
                 $this->rechazar(self::MENSAJE_GENERICO);
             }
 
-            return $this->actualizarAvatar($porGoogle, $avatar);
+            return $this->actualizarAvatar($porGoogle, $identidad->avatar);
         }
 
-        if (User::query()->personal()->whereRaw('LOWER(users.email) = ?', [$correo])->exists()) {
+        if ($this->esCorreoDelPersonal($identidad->correo)) {
             $this->rechazar(self::MENSAJE_CUENTA_PERSONAL);
         }
 
-        $idPorCorreo = User::query()
+        $porCorreo = $this->bloquearPorCorreo($identidad->correo);
+
+        if ($porCorreo !== null) {
+            return $this->asociarCuentaExistente($porCorreo, $identidad, $ip, $userAgent);
+        }
+
+        return $this->crearCuenta($identidad, $ip, $userAgent);
+    }
+
+    private function esCorreoDelPersonal(string $correo): bool
+    {
+        return User::query()->personal()->whereRaw('LOWER(users.email) = ?', [$correo])->exists();
+    }
+
+    /**
+     * Localiza la cuenta por correo sin bloquear y después bloquea solo esa
+     * fila por clave primaria.
+     */
+    private function bloquearPorCorreo(string $correo): ?User
+    {
+        $id = User::query()
             ->whereRaw('LOWER(users.email) = ?', [$correo])
             ->orderBy('id')
             ->value('id');
 
-        $porCorreo = $idPorCorreo === null
-            ? null
-            : User::query()->whereKey($idPorCorreo)->lockForUpdate()->first();
-
-        if ($porCorreo !== null) {
-            return $this->asociarCuentaExistente($porCorreo, $googleUser, $googleId, $correo, $avatar, $ip, $userAgent);
-        }
-
-        return $this->crearCuenta($googleUser, $googleId, $correo, $avatar, $ip, $userAgent);
+        return $id === null ? null : User::query()->whereKey($id)->lockForUpdate()->first();
     }
 
     /**
-     * Asocia la cuenta de Google a una cuenta de Propietario existente sin
-     * `google_id` (por ejemplo, registrada con correo y contraseña).
-     *
-     * Si el correo no estaba verificado, la cuenta se reclama: su contraseña
-     * la eligió alguien que no demostró controlar el buzón, así que se
-     * reemplaza por una aleatoria (el titular puede restablecerla por correo)
-     * y se rota el `remember_token`. Al cambiar el hash de la contraseña,
-     * `AuthenticateSession` cierra las sesiones abiertas con la anterior.
+     * Asocia la cuenta de Google a una cuenta de Propietario existente, con el
+     * correo verificado y sin `google_id`.
      *
      * Solo se asocia si Google es autoridad del correo: de lo contrario,
      * alguien podría crear una cuenta de Google con un correo ajeno (Google la
      * marca como verificada tras confirmar el buzón una vez, aunque luego el
      * correo cambie de dueño) y tomar la cuenta existente. En ese caso se
-     * rechaza con el mensaje genérico y la asociación la hace la clínica.
+     * rechaza con el mensaje genérico; el cliente puede entrar con su
+     * contraseña y vincular Google desde «Mi cuenta».
      *
      * @throws ValidationException
+     * @throws CorreoSinVerificarException
      */
-    private function asociarCuentaExistente(
-        User $cuenta,
-        SocialiteUser $googleUser,
-        string $googleId,
-        string $correo,
-        ?string $avatar,
-        ?string $ip,
-        ?string $userAgent,
-    ): User {
+    private function asociarCuentaExistente(User $cuenta, IdentidadGoogle $identidad, ?string $ip, ?string $userAgent): User
+    {
         if (User::query()->personal()->whereKey($cuenta->getKey())->exists()) {
             $this->rechazar(self::MENSAJE_CUENTA_PERSONAL);
         }
@@ -241,40 +388,43 @@ class AccesoGoogleService
             $this->rechazar(self::MENSAJE_GENERICO);
         }
 
+        if ($cuenta->email_verified_at === null) {
+            throw new CorreoSinVerificarException($identidad);
+        }
+
         if ($cuenta->google_id !== null) {
             $this->rechazar(self::MENSAJE_OTRA_CUENTA_GOOGLE);
         }
 
-        if (! $this->googleEsAutoridadDelCorreo($googleUser, $correo)) {
+        if (! $identidad->esAutoridad) {
             $this->rechazar(self::MENSAJE_GENERICO);
         }
 
-        $reclamada = $cuenta->email_verified_at === null;
+        return $this->asociar($cuenta, $identidad, $ip, $userAgent);
+    }
 
-        $cuenta->forceFill(['google_id' => $googleId]);
+    /**
+     * Guarda la cuenta de Google en la cuenta ya bloqueada y lo audita. Marca
+     * el correo como verificado solo si Google es autoridad de ese correo.
+     */
+    private function asociar(User $cuenta, IdentidadGoogle $identidad, ?string $ip, ?string $userAgent): User
+    {
+        $verifica = $cuenta->email_verified_at === null
+            && $identidad->esAutoridad
+            && Str::lower((string) $cuenta->email) === $identidad->correo;
 
-        if ($avatar !== null) {
-            $cuenta->forceFill(['avatar_url' => $avatar]);
-        }
-
-        if ($reclamada) {
-            $cuenta->forceFill([
-                'email_verified_at' => now(),
-                'password' => Str::random(64),
-                'remember_token' => Str::random(60),
-            ]);
-        }
-
-        $cuenta->save();
+        $cuenta->forceFill([
+            'google_id' => $identidad->googleId,
+            'avatar_url' => $identidad->avatar ?? $cuenta->avatar_url,
+            'email_verified_at' => $verifica ? now() : $cuenta->email_verified_at,
+        ])->save();
 
         $this->auditoriaService->registrar(
             'cuenta_google_asociada',
             'usuario',
             $cuenta->id,
             ['google_asociado' => false],
-            $reclamada
-                ? ['google_asociado' => true, 'correo_verificado' => true, 'contrasena_invalidada' => true]
-                : ['google_asociado' => true],
+            ['google_asociado' => true, ...($verifica ? ['correo_verificado' => true] : [])],
             $cuenta->id,
             $ip,
             $userAgent,
@@ -284,16 +434,63 @@ class AccesoGoogleService
     }
 
     /**
+     * Rechaza una cuenta de Google que ya entra a otra cuenta, o cuyo correo
+     * es el de otra cuenta (de cliente o del personal): vincularla haría
+     * ambiguo a qué cuenta pertenece.
+     *
+     * @throws ValidationException
+     */
+    private function rechazarSiGoogleEstaEnUso(IdentidadGoogle $identidad, User $cuenta, string $clave = 'email'): void
+    {
+        $enUso = User::query()
+            ->whereKeyNot($cuenta->getKey())
+            ->where(fn (Builder $query) => $query
+                ->where('users.google_id', $identidad->googleId)
+                ->orWhereRaw('LOWER(users.email) = ?', [$identidad->correo]))
+            ->exists();
+
+        if ($enUso) {
+            $this->rechazar(self::MENSAJE_GOOGLE_EN_USO, $clave);
+        }
+    }
+
+    /**
+     * Desactiva la cuenta sin verificar que ocupaba el correo y le quita todos
+     * sus accesos. Cambiar el hash de la contraseña cierra sus sesiones
+     * abiertas (`AuthenticateSession`). El correo se sustituye por uno del
+     * dominio reservado `.invalid`, que nunca recibe mensajes.
+     */
+    private function liberarCorreo(User $cuenta, ?string $ip, ?string $userAgent): void
+    {
+        $cuenta->forceFill([
+            'email' => "cuenta-{$cuenta->id}-".Str::lower(Str::random(12)).'@correo-liberado.invalid',
+            'estado' => 'inactivo',
+            'password' => Str::random(64),
+            'remember_token' => Str::random(60),
+            'google_id' => null,
+            'avatar_url' => null,
+        ])->save();
+
+        $this->auditoriaService->registrar(
+            'correo_cuenta_liberado',
+            'usuario',
+            $cuenta->id,
+            ['estado' => 'activo'],
+            ['estado' => 'inactivo', 'motivo' => 'titular_del_correo_entro_con_google'],
+            null,
+            $ip,
+            $userAgent,
+        );
+    }
+
+    /**
      * Crea la cuenta de Propietario con una contraseña aleatoria que nadie
      * conoce (el cast `hashed` la cifra), de modo que solo puede entrar con Google.
      *
      * @throws ValidationException
      */
     private function crearCuenta(
-        SocialiteUser $googleUser,
-        string $googleId,
-        string $correo,
-        ?string $avatar,
+        IdentidadGoogle $identidad,
         ?string $ip,
         ?string $userAgent,
     ): User {
@@ -304,16 +501,16 @@ class AccesoGoogleService
         }
 
         $cuenta = new User([
-            'name' => $this->nombreDesdeGoogle($googleUser, $correo),
-            'email' => $correo,
+            'name' => $identidad->nombre,
+            'email' => $identidad->correo,
             'password' => Str::random(64),
         ]);
 
         $cuenta->forceFill([
             'role_id' => $rol->id,
             'estado' => 'activo',
-            'google_id' => $googleId,
-            'avatar_url' => $avatar,
+            'google_id' => $identidad->googleId,
+            'avatar_url' => $identidad->avatar,
             'email_verified_at' => now(),
         ])->save();
 
@@ -410,12 +607,30 @@ class AccesoGoogleService
     }
 
     /**
-     * Lanza el rechazo con la clave `email` que muestra la vista de inicio de sesión.
+     * Ejecuta la operación en una transacción con reintentos. Una carrera
+     * contra los índices únicos de `users` se rechaza con el mensaje indicado.
+     *
+     * @param  Closure(): User  $operacion
      *
      * @throws ValidationException
      */
-    private function rechazar(string $mensaje): never
+    private function enTransaccion(Closure $operacion, string $mensaje, string $clave = 'email'): User
     {
-        throw ValidationException::withMessages(['email' => [$mensaje]]);
+        try {
+            return DB::transaction($operacion, attempts: 3);
+        } catch (UniqueConstraintViolationException|DeadlockException) {
+            $this->rechazar($mensaje, $clave);
+        }
+    }
+
+    /**
+     * Lanza el rechazo; la clave por defecto es la que muestra la vista de
+     * inicio de sesión.
+     *
+     * @throws ValidationException
+     */
+    private function rechazar(string $mensaje, string $clave = 'email'): never
+    {
+        throw ValidationException::withMessages([$clave => [$mensaje]]);
     }
 }

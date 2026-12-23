@@ -4,6 +4,8 @@
     Variables (AltaController@create):
     - $correo (string): correo de la cuenta. Se muestra como texto y no se
       envía: el servidor lo fija desde la cuenta autenticada.
+    - $correoVerificado (bool): si no lo está, el correo no se guarda en la ficha.
+    - $nombre y $telefono (?string): datos del registro, como valor inicial.
 
     Campos: nombre (obligatorio), apellido, telefono (obligatorio) y direccion.
     Los errores de cada campo se muestran junto a su control.
@@ -33,7 +35,7 @@
             <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low px-4 py-3">
                 <p class="text-sm font-semibold text-primary">Correo de tu cuenta</p>
                 <p class="break-all text-on-surface">{{ $correo }}</p>
-                <p class="text-xs text-on-surface-variant">Se usa el correo con el que iniciaste sesión.</p>
+                <p class="text-xs text-on-surface-variant">{{ $correoVerificado ? 'Se usa el correo con el que iniciaste sesión.' : 'Aún no está confirmado, así que no se agrega a tu ficha. La clínica te contactará por teléfono.' }}</p>
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
@@ -42,7 +44,7 @@
                     <input
                         id="nombre"
                         name="nombre"
-                        value="{{ old('nombre') }}"
+                        value="{{ old('nombre', $nombre) }}"
                         maxlength="255"
                         autocomplete="given-name"
                         required
@@ -72,7 +74,7 @@
                         id="telefono"
                         name="telefono"
                         type="tel"
-                        value="{{ old('telefono') }}"
+                        value="{{ old('telefono', $telefono) }}"
                         maxlength="50"
                         autocomplete="tel"
                         inputmode="tel"

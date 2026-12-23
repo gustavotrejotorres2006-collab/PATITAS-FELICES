@@ -13,8 +13,8 @@ use Illuminate\View\View;
 /**
  * Registro propio de cuentas de cliente (rol Propietario) con correo y contraseña.
  *
- * Si el envío de correos no está configurado, la vista muestra el aviso de
- * `CorreoTransaccionalService` y el envío del formulario se rechaza.
+ * Funciona también sin correo saliente: la cuenta entra directamente a «Mi
+ * cuenta» con el correo sin verificar (ver `VerificarCorreoSiEsPosible`).
  */
 class RegistroClienteController extends Controller
 {
@@ -28,15 +28,11 @@ class RegistroClienteController extends Controller
     }
 
     /**
-     * Crea la cuenta, inicia su sesión y lleva a la pantalla de verificación.
+     * Crea la cuenta e inicia su sesión. Lleva a la pantalla de verificación
+     * o, si la clínica no puede enviar correos, a «Mi cuenta».
      */
     public function store(RegistroClienteRequest $request): RedirectResponse
     {
-        if (! CorreoTransaccionalService::disponible()) {
-            return back()->withInput($request->safe()->only(['name', 'email']))
-                ->withErrors(['email' => CorreoTransaccionalService::MENSAJE_NO_DISPONIBLE]);
-        }
-
         $resultado = $this->registroClienteService->registrar(
             $request->datosCuenta(),
             $request->ip(),
@@ -45,6 +41,10 @@ class RegistroClienteController extends Controller
 
         Auth::login($resultado['cuenta']);
         $request->session()->regenerate();
+
+        if (! CorreoTransaccionalService::disponible()) {
+            return redirect()->route('cliente.inicio')->with('success', 'Tu cuenta está lista.');
+        }
 
         $redireccion = redirect()->route('verification.notice');
 

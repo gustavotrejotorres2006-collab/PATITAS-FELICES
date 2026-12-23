@@ -14,7 +14,7 @@
         <div class="tarjeta-bento w-full max-w-md p-6 sm:p-8">
             <div class="mb-6 flex flex-col gap-2">
                 <h1 class="text-3xl font-bold tracking-tight text-primary">Recuperar contraseña</h1>
-                <p class="leading-7 text-on-surface-variant">Escribe el correo de tu cuenta de cliente y te enviaremos un enlace para elegir una contraseña nueva. Si eres parte del personal, pide a un Administrador que la restablezca.</p>
+                <p class="leading-7 text-on-surface-variant">@if ($correoDisponible) Escribe el correo de tu cuenta de cliente y te enviaremos un enlace para elegir una contraseña nueva. @endif Si eres parte del personal, pide a un Administrador que la restablezca.</p>
             </div>
 
             <x-alerta-exito :mensaje="session('status')" class="mb-5" />

@@ -23,7 +23,7 @@
         <ul>
             <li><strong>Identificación y contacto:</strong> nombre, teléfono, correo electrónico y domicilio.</li>
             <li><strong>Datos de tus mascotas:</strong> nombre, especie, raza, edad, historial de vacunas, consultas y tratamientos.</li>
-            <li><strong>Cuenta en línea:</strong> si creas tu cuenta con correo, guardamos tu nombre, tu correo electrónico y tu contraseña cifrada, de modo que nadie puede leerla. Si entras con Google, recibimos tu nombre, correo electrónico y foto de perfil; no recibimos tu contraseña de Google.</li>
+            <li><strong>Cuenta en línea:</strong> si creas tu cuenta con correo, guardamos tu nombre, tu correo electrónico, tu teléfono y tu contraseña cifrada, de modo que nadie puede leerla. Si entras con Google, recibimos tu nombre, correo electrónico y foto de perfil; no recibimos tu contraseña de Google.</li>
             <li><strong>Compras y pagos:</strong> productos, citas, montos y la referencia del pago. Los datos de tu tarjeta los procesa directamente Mercado Pago; nosotros no los recibimos ni los guardamos.</li>
         </ul>
         <p>No solicitamos datos personales sensibles.</p>

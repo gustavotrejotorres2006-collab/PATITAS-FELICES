@@ -169,7 +169,8 @@
                             <h1 class="text-balance break-words text-3xl font-bold tracking-tight text-primary md:sr-only">@yield('page-heading')</h1>
                         @endif
 
-                        @hasSection('alertas')
+                        {{-- `@hasSection` sería falso si la sección queda vacía y repetiría los errores de cada campo. --}}
+                        @if (array_key_exists('alertas', $__env->getSections()))
                             @yield('alertas')
                         @else
                             <x-alerta-exito variante="suave" />

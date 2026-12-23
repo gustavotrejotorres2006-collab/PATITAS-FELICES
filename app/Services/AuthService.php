@@ -18,14 +18,16 @@ class AuthService
      * Las cuentas de cliente (rol «Propietario») también inician sesión con
      * contraseña: las registradas con correo la eligen al registrarse y las
      * creadas con Google tienen una aleatoria hasta que la restablecen por
-     * correo. Si su correo no está verificado, el middleware `verified` de
-     * `mi-cuenta` las lleva a la pantalla de verificación.
+     * correo.
+     *
+     * «Recordarme» solo se aplica a las cuentas de cliente: los equipos de la
+     * clínica son compartidos y el portal del personal maneja datos sensibles.
      *
      * @param  array<string, mixed>  $credentials
      *
      * @throws ValidationException
      */
-    public function login(array $credentials): User
+    public function login(array $credentials, bool $recordar = false): User
     {
         $authenticated = Auth::attempt([
             ...$credentials,
@@ -48,6 +50,10 @@ class AuthService
             throw ValidationException::withMessages([
                 'email' => ['No se pudo recuperar la sesión del usuario.'],
             ]);
+        }
+
+        if ($recordar && $user->esPropietario()) {
+            Auth::login($user, true);
         }
 
         return $user;

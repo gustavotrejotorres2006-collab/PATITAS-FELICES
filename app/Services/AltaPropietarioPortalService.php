@@ -67,10 +67,16 @@ class AltaPropietarioPortalService
      * Motivo por el que la cuenta no puede registrar su propia ficha, o NULL
      * si puede hacerlo. Lectura sin bloqueo: `registrarFicha()` lo vuelve a
      * evaluar con la cuenta bloqueada.
+     *
+     * Sin correo saliente, la cuenta sin verificar puede registrar su ficha.
+     * En ese caso no se compara su correo con el de las fichas: el aviso
+     * revelaría a cualquiera si un correo ajeno pertenece a un cliente.
      */
     public function motivoBloqueoAlta(User $cuenta): ?string
     {
-        if ($cuenta->email_verified_at === null) {
+        $verificado = $cuenta->email_verified_at !== null;
+
+        if (! $verificado && CorreoTransaccionalService::disponible()) {
             return self::MENSAJE_CORREO_NO_VERIFICADO;
         }
 
@@ -83,6 +89,10 @@ class AltaPropietarioPortalService
 
         if ($this->vinculacionService->solicitudPendienteDe($cuenta) !== null) {
             return self::MENSAJE_SOLICITUD_PENDIENTE;
+        }
+
+        if (! $verificado) {
+            return null;
         }
 
         $correo = Str::lower(trim((string) $cuenta->email));
@@ -99,7 +109,8 @@ class AltaPropietarioPortalService
     /**
      * Registra la ficha del propio cliente con el correo de la cuenta (no
      * editable), origen `portal`, y la vincula a esa cuenta con el método
-     * `alta_portal`.
+     * `alta_portal`. Un correo sin verificar no se copia a la ficha: podría
+     * ser de otra persona y el personal lo tomaría por un contacto válido.
      *
      * Bloquea la cuenta antes de revalidar para que dos envíos simultáneos no
      * creen dos fichas.
@@ -134,7 +145,9 @@ class AltaPropietarioPortalService
                 'apellido' => $datos['apellido'] ?? null,
                 'telefono' => $datos['telefono'] ?? null,
                 'direccion' => $datos['direccion'] ?? null,
-                'email' => Str::lower(trim((string) $cuentaBloqueada->email)),
+                'email' => $cuentaBloqueada->email_verified_at === null
+                    ? null
+                    : Str::lower(trim((string) $cuentaBloqueada->email)),
             ];
 
             $propietario = $this->propietarioService->registrar($datosFicha, $cuentaBloqueada->id, $ip, $userAgent);
