@@ -20,7 +20,7 @@
     @use('App\Services\Dinero')
     @php
         $claseFiltro = 'campo min-h-12 w-full min-w-0 bg-surface-container-lowest px-4 py-3';
-        $hayFiltros = $usuarioId !== null || $desde !== null || $hasta !== null;
+        $hayFiltros = count($chips) > 0;
     @endphp
     <section class="flex min-w-0 flex-col gap-5">
         <x-alerta-exito />
@@ -30,7 +30,7 @@
             <p class="mt-1 text-on-surface-variant">Consulta las ventas por fecha y abre cada una para ver sus líneas, lotes y pagos.</p>
         </div>
 
-        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.ventas.index')" id="ventas" etiqueta="Buscar ventas" placeholder="Folio, cliente, producto o servicio" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros || count($chips ?? []) > 0" :total="$ventas->total()">
+        <x-buscador :ordenes="$ordenes ?? []" :orden="$orden ?? null" :accion="route('portal.ventas.index')" id="ventas" etiqueta="Buscar ventas" placeholder="Folio, cliente, producto o servicio" :sin-texto="! isset($chips)" :chips="$chips ?? []" :url-limpiar="$urlLimpiar ?? null" :hay-filtros="$hayFiltros" :total="$ventas->total()">
             <x-slot:filtros>
                 @foreach (['estado' => ['Estado', $estados ?? []], 'canal' => ['Canal', $canales ?? []]] as $campo => [$titulo, $valores])
                     @if ($valores)
@@ -58,7 +58,7 @@
 
         <div class="tarjeta-bento min-w-0 overflow-hidden">
             @if ($ventas->isEmpty())
-                <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'No hay ventas con esos filtros.' : 'Aún no hay ventas registradas.' }}</p>
+                <p class="px-5 py-10 text-center text-sm text-on-surface-variant">{{ $hayFiltros ? 'Ninguna venta coincide con la búsqueda o los filtros.' : 'Aún no hay ventas registradas.' }}</p>
             @else
                 <div class="relative overflow-x-auto">
                     <table class="w-full min-w-[48rem] border-collapse text-left text-sm">

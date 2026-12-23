@@ -78,6 +78,8 @@
             </section>
         @endif
 
+        @include('cliente.partials.politica-devoluciones')
+
         <a href="{{ route('cliente.pedidos.index') }}" class="inline-flex min-h-11 w-fit items-center rounded-full px-3 py-2 font-semibold text-primary hover:bg-surface-container-low">Volver a mis pedidos</a>
     </div>
 @endsection
