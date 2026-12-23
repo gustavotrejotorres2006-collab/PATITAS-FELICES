@@ -3,6 +3,7 @@
 
     Variables: $usuario (User) y $conGoogle (bool: Google está configurado).
     Vincular usa solo el botón de Google; desvincular pide la contraseña actual.
+    Las cuentas creadas con Google pueden crear aquí su contraseña.
 --}}
 @extends('layouts.cliente')
 
@@ -30,6 +31,25 @@
                     @endif
                 </p>
             @endif
+
+            @if ($usuario->sin_contrasena)
+                <p class="leading-7 text-on-surface-variant">Crea una contraseña para entrar también escribiendo tu correo, sin usar Google.</p>
+                <form method="POST" action="{{ route('cliente.acceso.contrasena.crear') }}" class="mt-3 flex flex-col gap-5">
+                    @csrf
+                    @method('PUT')
+                    <x-campo name="password" label="Contraseña nueva" requerido ayuda="Mínimo 12 caracteres, con mayúsculas, minúsculas y números.">
+                        <x-campo-contrasena id="password" name="password" autocomplete="new-password" required maxlength="72" />
+                    </x-campo>
+                    <x-campo name="password_confirmation" label="Confirma la contraseña" requerido>
+                        <x-campo-contrasena id="password_confirmation" name="password_confirmation" autocomplete="new-password" required maxlength="72" />
+                    </x-campo>
+                    <div class="flex sm:justify-end">
+                        <x-boton class="w-full justify-center sm:w-auto">Crear contraseña</x-boton>
+                    </div>
+                </form>
+            @else
+                <p class="text-sm leading-6 text-on-surface-variant">Puedes entrar escribiendo tu correo y tu contraseña.</p>
+            @endif
         </section>
 
         @if ($conGoogle || $vinculada)
@@ -52,11 +72,13 @@
                     </p>
                 </div>
 
-                @if ($vinculada)
+                @if ($vinculada && $usuario->sin_contrasena)
+                    <p class="text-sm leading-6 text-on-surface-variant">Para desvincular Google, primero crea una contraseña.</p>
+                @elseif ($vinculada)
                     <form method="POST" action="{{ route('cliente.acceso.google.desvincular') }}" class="flex flex-col gap-5">
                         @csrf
                         @method('DELETE')
-                        <x-campo name="password" label="Tu contraseña" requerido ayuda="No es la de Google. Si siempre has entrado con Google y no tienes contraseña, no puedes desvincularla.">
+                        <x-campo name="password" label="Tu contraseña" requerido ayuda="Es la contraseña de esta página, no la de Google.">
                             <x-campo-contrasena
                                 id="password"
                                 name="password"

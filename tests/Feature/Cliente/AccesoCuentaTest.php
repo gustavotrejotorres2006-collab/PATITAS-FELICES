@@ -391,3 +391,30 @@ it('aplica «Recordarme» solo a las cuentas de cliente', function (string $rol,
     'administrador' => ['administrador', false],
     'recepcionista' => ['recepcionista', false],
 ]);
+
+describe('crear contraseña en una cuenta de Google', function (): void {
+    it('permite después entrar con correo y contraseña', function (): void {
+        $cuenta = UserFactory::new()->propietario()->conGoogle()->create(['sin_contrasena' => true]);
+
+        $this->actingAs($cuenta)->get(route('cliente.acceso.show'))->assertOk()->assertSee('Crear contraseña');
+        $this->put(route('cliente.acceso.contrasena.crear'), ['password' => ACCESO_CONTRASENA, 'password_confirmation' => ACCESO_CONTRASENA])
+            ->assertRedirect(route('cliente.acceso.show'))
+            ->assertSessionHas('success');
+
+        expect($cuenta->refresh()->sin_contrasena)->toBeFalse();
+
+        $this->post(route('logout'));
+        $this->post(route('login.store'), ['email' => $cuenta->email, 'password' => ACCESO_CONTRASENA]);
+        $this->assertAuthenticatedAs($cuenta);
+    });
+
+    it('no deja cambiar sin más la contraseña de quien ya tiene una', function (): void {
+        $cuenta = UserFactory::new()->propietario()->conGoogle()->create(['password' => ACCESO_CONTRASENA]);
+
+        $this->actingAs($cuenta)
+            ->put(route('cliente.acceso.contrasena.crear'), ['password' => 'OtraContrasena2026', 'password_confirmation' => 'OtraContrasena2026'])
+            ->assertForbidden();
+
+        expect(Hash::check(ACCESO_CONTRASENA, $cuenta->refresh()->password))->toBeTrue();
+    });
+});

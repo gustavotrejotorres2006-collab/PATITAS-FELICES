@@ -82,11 +82,25 @@ class User extends Authenticatable implements MustVerifyEmail
         'telefono',
     ];
 
+    /**
+     * Quien cambia su contraseña (aquí o por el correo de recuperación) deja
+     * de estar «sin contraseña».
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (self $usuario): void {
+            if ($usuario->isDirty('password')) {
+                $usuario->sin_contrasena = false;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'sin_contrasena' => 'boolean',
             'role_id' => 'integer',
         ];
     }

@@ -232,6 +232,19 @@ class AccesoGoogleService
     }
 
     /**
+     * Guarda la primera contraseña de una cuenta creada con Google, para que
+     * también pueda entrar con su correo.
+     */
+    public function crearContrasena(User $usuario, string $contrasena, ?string $ip = null, ?string $userAgent = null): void
+    {
+        DB::transaction(function () use ($usuario, $contrasena, $ip, $userAgent): void {
+            $usuario->forceFill(['password' => $contrasena, 'remember_token' => Str::random(60)])->save();
+
+            $this->auditoriaService->registrar('contrasena_creada', 'usuario', $usuario->id, null, ['origen' => 'mi_cuenta'], $usuario->id, $ip, $userAgent);
+        });
+    }
+
+    /**
      * Quita la cuenta de Google. Quien llama debe haber confirmado antes la
      * contraseña de la cuenta, que es el acceso que le queda al cliente.
      */
@@ -512,6 +525,7 @@ class AccesoGoogleService
             'google_id' => $identidad->googleId,
             'avatar_url' => $identidad->avatar,
             'email_verified_at' => now(),
+            'sin_contrasena' => true,
         ])->save();
 
         $this->auditoriaService->registrar(
