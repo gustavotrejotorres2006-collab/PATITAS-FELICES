@@ -262,7 +262,7 @@ Los diagramas siguientes se generaron a partir de las claves foráneas de la bas
 \caption{Relaciones del módulo ``Caja, ventas y pagos\textquotedblright.}\label{fig:er7}
 \end{figure}
 \subsection{Tienda y pagos en línea}
-\sloppy El módulo se compone de las tablas \texttt{pedidos}, \texttt{pedido\_detalles}, \texttt{pagos\_en\_linea}, \texttt{webhooks\_mercado\_pago}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
+\sloppy El módulo se compone de las tablas \texttt{pedidos}, \texttt{pedido\_detalles}, \texttt{pagos\_en\_linea}, \texttt{webhooks\_mercado\_pago}, \texttt{solicitudes\_devolucion\_pedido}. Las tablas en gris punteado pertenecen a otros módulos y aparecen solo como destino de una referencia.
 \begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
@@ -275,7 +275,12 @@ Los diagramas siguientes se generaron a partir de las claves foráneas de la bas
 \node[t] (webhooks-mercado-pago) at (13.0,-3.0) {webhooks\_mercado\_pago};
 \node[t] (pedidos) at (6.5,-1.1) {pedidos};
 \node[ext] (ventas) at (6.5,-3.4) {ventas};
+\node[t] (solicitudes) at (6.5,1.4) {solicitudes\_devolucion\_pedido};
+\node[ext] (devoluciones) at (0.0,1.4) {devoluciones};
 \begin{scope}[on background layer]
+\draw[-{Stealth}, gray!70!black] (solicitudes) to (pedidos);
+\draw[-{Stealth}, gray!70!black] (solicitudes) to (devoluciones);
+\draw[-{Stealth}, gray!70!black] (solicitudes) to (users);
 \draw[-{Stealth}, gray!70!black] (pedidos) to[bend left=4] (ventas);
 \draw[-{Stealth}, gray!70!black] (pedidos) to[bend left=4] (propietarios);
 \draw[-{Stealth}, gray!70!black] (pedidos) to[bend left=4] (users);

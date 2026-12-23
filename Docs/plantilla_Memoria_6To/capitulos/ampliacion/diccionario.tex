@@ -1,5 +1,5 @@
 \section{Diccionario de datos}
-La base de datos cuenta con 77 tablas. A continuación se describe cada una, con sus columnas, el tipo lógico, si la columna es obligatoria y su significado. La abreviatura PK indica clave primaria y FK clave foránea.
+La base de datos cuenta con 78 tablas. A continuación se describe cada una, con sus columnas, el tipo lógico, si la columna es obligatoria y su significado. La abreviatura PK indica clave primaria y FK clave foránea.
 \subsection{Cuentas, roles y auditoría}
 {\small\setstretch{1.15}
 \begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
@@ -1376,6 +1376,31 @@ La base de datos cuenta con 77 tablas. A continuación se describe cada una, con
 \texttt{cantidad} & Decimal & Sí & Cantidad. \\ \hline
 \texttt{precio\_\allowbreak{}unitario} & Decimal & Sí & Precio por unidad. \\ \hline
 \texttt{total} & Decimal & Sí & Importe total. \\ \hline
+\texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
+\texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
+\end{longtable}
+}
+{\small\setstretch{1.15}
+\begin{longtable}{|p{4.6cm}|p{2.4cm}|p{0.9cm}|p{6.1cm}|}
+\caption{Tabla \texttt{solicitudes\_devolucion\_pedido}: reembolsos pedidos para pedidos ya entregados.}\label{tab:dd_solicitudes_devolucion_pedido}\\
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\hline
+\textbf{Columna} & \textbf{Tipo} & \textbf{Obl.} & \textbf{Descripción} \\ \hline
+\endhead
+\texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
+\texttt{pedido\_\allowbreak{}id} & Entero FK & Sí & Referencia a pedidos. \\ \hline
+\texttt{devolucion\_\allowbreak{}id} & Entero FK & No & Referencia a devoluciones; se llena al acreditarse. \\ \hline
+\texttt{clave} & Texto & Sí & Identificador único del envío del formulario. \\ \hline
+\texttt{estado} & Texto & Sí & pendiente, acreditada o rechazada. \\ \hline
+\texttt{monto} & Entero & Sí & Importe por reembolsar, en centavos. \\ \hline
+\texttt{motivo} & Texto & Sí & Motivo de la devolución. \\ \hline
+\texttt{lineas} & JSON & Sí & Líneas solicitadas con cantidad, destino e importe. \\ \hline
+\texttt{usuario\_\allowbreak{}id} & Entero FK & No & Usuario que registró la solicitud. \\ \hline
+\texttt{autorizado\_\allowbreak{}por} & Entero FK & No & Administrador que autorizó. \\ \hline
+\texttt{enviada\_\allowbreak{}at} & Fecha y hora & No & Momento del envío a Mercado Pago. \\ \hline
+\texttt{resuelta\_\allowbreak{}at} & Fecha y hora & No & Momento en que se resolvió. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\* \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\* \hline
 \end{longtable}

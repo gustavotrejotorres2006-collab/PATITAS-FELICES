@@ -185,6 +185,8 @@ Cada formulario se valida en el servidor. Las tablas resumen las reglas declarad
 \texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{lineas.*.destino}} & nullable \\ \hline
 \texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{autorizador\_id}} & nullable, integer, min:\allowbreak{}1 \\ \hline
 \texttt{\seqsplit{StoreDevolucion}} & \texttt{\seqsplit{autorizador\_password}} & nullable, string, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{StoreDevolucionPedido}} & \texttt{\seqsplit{clave}} & required, uuid; además, las reglas de StoreDevolucion \\ \hline
+\texttt{\seqsplit{DevolucionPedido (resolver)}} & \texttt{\seqsplit{reembolsada}} & required, boolean \\ \hline
 \texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{precio}} & prohibited \\ \hline
 \texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{precio\_unitario}} & prohibited \\ \hline
 \texttt{\seqsplit{StoreVenta}} & \texttt{\seqsplit{subtotal}} & prohibited \\ \hline

@@ -275,7 +275,7 @@ Muestra líneas, pagos, lotes surtidos y devoluciones.
 ![](plantilla_Memoria_6To/imagenes/m-venta.png)
 
 1. Para devolver, use la opción de devolución, indique cantidades, destino del producto y motivo.
-2. Se admite dentro de los 30 días y con autorización de un administrador. No aplica a las ventas en línea.
+2. Se admite dentro de los 30 días y con autorización de un administrador. Las ventas en línea se devuelven desde su pedido.
 
 ### Historial de cajas
 
@@ -291,6 +291,17 @@ Bandeja de pedidos de la tienda por estado.
 
 1. Prepare los pagados y márquelos listos.
 2. Entregue al presentarse el cliente.
+
+### Devolver un pedido entregado
+
+![](plantilla_Memoria_6To/imagenes/m-pedido-entregado.png)
+
+![](plantilla_Memoria_6To/imagenes/m-devolucion-pedido.png)
+
+1. Abra el pedido entregado desde Pedidos en línea y elija Registrar devolución.
+2. Indique cantidades, destino del producto y motivo. Recepción necesita la autorización de un administrador.
+3. El reembolso se hace por Mercado Pago; no entregue efectivo.
+4. Si aparece Reembolso por confirmar, use Comprobar reembolso. Si sigue sin confirmarse, un administrador revisa el panel de Mercado Pago e indica si se reembolsó o no.
 
 ### Vista previa de la tienda
 
