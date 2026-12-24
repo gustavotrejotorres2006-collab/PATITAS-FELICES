@@ -28,15 +28,17 @@ class AccesoController extends Controller
     }
 
     /**
-     * Primera contraseña de una cuenta creada con Google.
+     * Crea o cambia la contraseña. Al cambiar el hash, las sesiones de otros
+     * dispositivos dejan de valer (`AuthenticateSession`).
      */
     public function crearContrasena(CrearContrasenaRequest $request): RedirectResponse
     {
-        $this->accesoGoogleService->crearContrasena($request->user(), $request->validated('password'), $request->ip(), $request->userAgent());
+        $primera = $request->user()->sin_contrasena;
+        $this->accesoGoogleService->crearContrasena($request->user(), $request->validated('password_nueva'), $request->ip(), $request->userAgent());
         $request->session()->regenerate();
 
         return redirect()->route('cliente.acceso.show')
-            ->with('success', 'Contraseña creada. Ya puedes entrar con tu correo o con Google.');
+            ->with('success', $primera ? 'Contraseña creada. Ya puedes entrar con tu correo o con Google.' : 'Contraseña actualizada.');
     }
 
     /**
