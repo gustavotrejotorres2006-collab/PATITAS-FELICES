@@ -1269,3 +1269,40 @@ html:has(.asistente-panel:modal) {
 @keyframes asistente-punto {
     50% { translate: 0 -0.25rem; opacity: 1; }
 }
+
+/*
+ * Panel del perfil (popover): crece desde la esquina del botón que lo abre.
+ * Entra con `@starting-style` y sale conservando `display` hasta terminar.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    #menu-cuenta {
+        opacity: 0;
+        transform: translateY(-0.5rem) scale(0.95);
+        transform-origin: top right;
+        transition:
+            opacity 140ms ease-out,
+            transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+            overlay 140ms allow-discrete,
+            display 140ms allow-discrete;
+
+        @media (min-width: 48rem) {
+            transform: translateY(0.5rem) scale(0.95);
+            transform-origin: bottom left;
+        }
+
+        &:popover-open {
+            opacity: 1;
+            transform: none;
+            transition-duration: 220ms;
+
+            @starting-style {
+                opacity: 0;
+                transform: translateY(-0.5rem) scale(0.95);
+
+                @media (min-width: 48rem) {
+                    transform: translateY(0.5rem) scale(0.95);
+                }
+            }
+        }
+    }
+}
