@@ -21,6 +21,8 @@
     $nombreClinica = config('clinica.nombre') ?: 'Patitas Felices';
     $cuentaCliente = auth()->user();
     $inicialCuenta = str($cuentaCliente?->name ?? '')->substr(0, 1)->upper();
+    $claseOpcionCuenta = 'flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-secondary';
+    $claseIconoCuenta = 'grid size-9 shrink-0 place-items-center rounded-full bg-surface-container text-on-surface';
     $totalCarrito = is_array(session('carrito')) ? count(session('carrito')) : 0;
     $enlacesCliente = app(\App\Services\NavegacionService::class)->enlacesCliente();
     $seccionActual = collect($enlacesCliente)->firstWhere('active', true);
@@ -80,22 +82,22 @@
                         <span class="portal-item__texto">Ir al sitio público</span>
                     </a>
                     @auth
-                        <a
-                            href="{{ route('cliente.acceso.show') }}"
-                            data-etiqueta="Mi cuenta y acceso"
+                        <button
+                            type="button"
+                            popovertarget="menu-cuenta"
+                            data-etiqueta="{{ $cuentaCliente->name }}"
                             x-on:mouseenter="mostrarEtiqueta"
                             x-on:mouseleave="ocultarEtiqueta"
                             x-on:focus="mostrarEtiqueta"
                             x-on:blur="ocultarEtiqueta"
-                            class="portal-item"
-                            @if (request()->routeIs('cliente.acceso.*')) aria-current="page" @endif
+                            class="portal-item w-full cursor-pointer text-left"
                         >
                             <span class="grid size-[22px] shrink-0 place-items-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container" aria-hidden="true">{{ $inicialCuenta }}</span>
                             <span class="portal-item__texto min-w-0 flex-1 leading-tight">
                                 <span class="block truncate text-sm font-semibold">{{ $cuentaCliente->name }}</span>
-                                <span class="block truncate text-xs font-normal text-on-surface-variant">Correo, contraseña y Google</span>
+                                <span class="block truncate text-xs font-normal text-on-surface-variant">Cuenta de cliente</span>
                             </span>
-                        </a>
+                        </button>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button
@@ -142,15 +144,14 @@
                         @auth
                             {{-- En escritorio la cuenta vive en el sidebar; en móvil queda en la cabecera. --}}
                             <div class="flex shrink-0 items-center gap-2 md:hidden">
-                                <a href="{{ route('cliente.acceso.show') }}" class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                                    <span aria-hidden="true">{{ $inicialCuenta }}</span>
-                                    <span class="sr-only">{{ $cuentaCliente->name }}: correo, contraseña y Google</span>
-                                </a>
+                                <button type="button" popovertarget="menu-cuenta" aria-label="Menú de tu cuenta" class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary-container text-sm font-bold text-on-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                                    {{ $inicialCuenta }}
+                                </button>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" aria-label="Salir (cerrar sesión)" class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
                                         <x-marca.icono nombre="logout" class="text-lg" />
-                                        <span>Salir</span>
+                                        <span class="sr-only sm:not-sr-only">Salir</span>
                                     </button>
                                 </form>
                             </div>
@@ -206,6 +207,44 @@
             @unless (request()->routeIs('cliente.carrito.*', 'cliente.pedidos.*'))
                 <x-asistente posicion="bottom-28 md:bottom-6" />
             @endunless
+
+            {{-- Panel del perfil. Usa `popover`: se cierra con clic fuera o Esc, sin JavaScript. --}}
+            @auth
+                <div id="menu-cuenta" popover class="fixed inset-auto top-16 right-3 m-0 md:top-auto md:right-auto md:bottom-4 md:left-4 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-tarjeta-borde bg-surface-container-lowest p-3 text-on-surface shadow-2xl sm:right-6">
+                                <div class="rounded-xl p-2 shadow-md ring-1 ring-outline-variant/40">
+                                    <a href="{{ route('cliente.acceso.show') }}" class="{{ $claseOpcionCuenta }}">
+                                        <span class="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-container text-base font-bold text-on-secondary-container" aria-hidden="true">{{ $inicialCuenta }}</span>
+                                        <span class="min-w-0">
+                                            <span class="block truncate font-bold">{{ $cuentaCliente->name }}</span>
+                                            <span class="block truncate text-xs text-on-surface-variant">{{ $cuentaCliente->email }}</span>
+                                        </span>
+                                    </a>
+                                </div>
+                                <div class="mt-3 flex flex-col gap-1">
+                                    <a href="{{ route('cliente.acceso.show') }}" class="{{ $claseOpcionCuenta }}">
+                                        <span class="{{ $claseIconoCuenta }}" aria-hidden="true"><x-marca.icono nombre="lock" class="text-xl" /></span>
+                                        <span class="flex-1 font-semibold">Contraseña y acceso</span>
+                                        <x-marca.icono nombre="arrow_forward" class="text-lg text-on-surface-variant" />
+                                    </a>
+                                    <a href="{{ route('home') }}" class="{{ $claseOpcionCuenta }}">
+                                        <span class="{{ $claseIconoCuenta }}" aria-hidden="true"><x-marca.icono nombre="open_in_new" class="text-xl" /></span>
+                                        <span class="flex-1 font-semibold">Ir al sitio público</span>
+                                        <x-marca.icono nombre="arrow_forward" class="text-lg text-on-surface-variant" />
+                                    </a>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" aria-label="Salir (cerrar sesión)" class="{{ $claseOpcionCuenta }} w-full cursor-pointer text-left">
+                                            <span class="{{ $claseIconoCuenta }}" aria-hidden="true"><x-marca.icono nombre="logout" class="text-xl" /></span>
+                                            <span class="flex-1 font-semibold">Cerrar sesión</span>
+                                        </button>
+                                    </form>
+                                </div>
+                                <p class="mt-2 px-2 text-xs text-on-surface-variant">
+                                    <a href="{{ route('legal.privacidad') }}" class="hover:underline">Privacidad</a> ·
+                                    <a href="{{ route('legal.terminos') }}" class="hover:underline">Condiciones</a>
+                                </p>
+                            </div>
+            @endauth
 
             <x-barra-flotante :enlaces="$enlacesCliente" etiqueta="Secciones de mi cuenta (móvil)">
                 <a

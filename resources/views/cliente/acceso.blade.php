@@ -3,15 +3,15 @@
 
     Variables: $usuario (User) y $conGoogle (bool: Google está configurado).
     Vincular usa solo el botón de Google; desvincular pide la contraseña actual.
-    Las cuentas creadas con Google pueden crear aquí su contraseña.
+    Aquí también se crea o cambia la contraseña.
 --}}
 @extends('layouts.cliente')
 
-@section('title', 'Formas de entrar')
-@section('page-heading', 'Formas de entrar')
+@section('title', 'Contraseña y acceso')
+@section('page-heading', 'Contraseña y acceso')
 
 @section('alertas')
-    <x-alerta-errores :excepto="['password']" />
+    <x-alerta-errores :excepto="['password', 'contrasena_actual', 'password_nueva']" />
 @endsection
 
 @php
@@ -32,24 +32,40 @@
                 </p>
             @endif
 
-            @if ($usuario->sin_contrasena)
-                <p class="leading-7 text-on-surface-variant">Crea una contraseña para entrar también escribiendo tu correo, sin usar Google.</p>
-                <form method="POST" action="{{ route('cliente.acceso.contrasena.crear') }}" class="mt-3 flex flex-col gap-5">
-                    @csrf
-                    @method('PUT')
-                    <x-campo name="password" label="Contraseña nueva" requerido ayuda="Mínimo 12 caracteres, con mayúsculas, minúsculas y números.">
-                        <x-campo-contrasena id="password" name="password" autocomplete="new-password" required maxlength="72" />
+        </section>
+
+        <section aria-labelledby="contrasena-titulo" data-bento-card class="tarjeta-bento flex flex-col gap-4 p-5 sm:p-8">
+            <div class="flex items-center gap-3">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-container text-on-secondary-container" aria-hidden="true">
+                    <x-marca.icono nombre="lock" class="text-2xl" />
+                </span>
+                <h2 id="contrasena-titulo" class="text-xl font-bold text-primary">{{ $usuario->sin_contrasena ? 'Crear contraseña' : 'Cambiar contraseña' }}</h2>
+            </div>
+            <p class="leading-7 text-on-surface-variant">
+                @if ($usuario->sin_contrasena)
+                    Crea una contraseña para entrar también escribiendo tu correo, sin usar Google.
+                @else
+                    Al cambiarla se cierra tu sesión en los demás dispositivos.
+                @endif
+            </p>
+            <form method="POST" action="{{ route('cliente.acceso.contrasena') }}" class="flex flex-col gap-5">
+                @csrf
+                @method('PUT')
+                @unless ($usuario->sin_contrasena)
+                    <x-campo name="contrasena_actual" label="Contraseña actual" requerido>
+                        <x-campo-contrasena id="contrasena_actual" name="contrasena_actual" autocomplete="current-password" required maxlength="255" />
                     </x-campo>
-                    <x-campo name="password_confirmation" label="Confirma la contraseña" requerido>
-                        <x-campo-contrasena id="password_confirmation" name="password_confirmation" autocomplete="new-password" required maxlength="72" />
-                    </x-campo>
-                    <div class="flex sm:justify-end">
-                        <x-boton class="w-full justify-center sm:w-auto">Crear contraseña</x-boton>
-                    </div>
-                </form>
-            @else
-                <p class="text-sm leading-6 text-on-surface-variant">Puedes entrar escribiendo tu correo y tu contraseña.</p>
-            @endif
+                @endunless
+                <x-campo name="password_nueva" label="Contraseña nueva" requerido ayuda="Mínimo 12 caracteres, con mayúsculas, minúsculas y números.">
+                    <x-campo-contrasena id="password_nueva" name="password_nueva" autocomplete="new-password" required maxlength="72" />
+                </x-campo>
+                <x-campo name="password_nueva_confirmation" label="Confirma la contraseña nueva" requerido>
+                    <x-campo-contrasena id="password_nueva_confirmation" name="password_nueva_confirmation" autocomplete="new-password" required maxlength="72" />
+                </x-campo>
+                <div class="flex sm:justify-end">
+                    <x-boton class="w-full justify-center sm:w-auto">{{ $usuario->sin_contrasena ? 'Crear contraseña' : 'Cambiar contraseña' }}</x-boton>
+                </div>
+            </form>
         </section>
 
         @if ($conGoogle || $vinculada)

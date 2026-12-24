@@ -397,7 +397,7 @@ describe('crear contraseña en una cuenta de Google', function (): void {
         $cuenta = UserFactory::new()->propietario()->conGoogle()->create(['sin_contrasena' => true]);
 
         $this->actingAs($cuenta)->get(route('cliente.acceso.show'))->assertOk()->assertSee('Crear contraseña');
-        $this->put(route('cliente.acceso.contrasena.crear'), ['password' => ACCESO_CONTRASENA, 'password_confirmation' => ACCESO_CONTRASENA])
+        $this->put(route('cliente.acceso.contrasena'), ['password_nueva' => ACCESO_CONTRASENA, 'password_nueva_confirmation' => ACCESO_CONTRASENA])
             ->assertRedirect(route('cliente.acceso.show'))
             ->assertSessionHas('success');
 
@@ -408,13 +408,21 @@ describe('crear contraseña en una cuenta de Google', function (): void {
         $this->assertAuthenticatedAs($cuenta);
     });
 
-    it('no deja cambiar sin más la contraseña de quien ya tiene una', function (): void {
-        $cuenta = UserFactory::new()->propietario()->conGoogle()->create(['password' => ACCESO_CONTRASENA]);
+    it('pide la contraseña actual para cambiarla', function (): void {
+        $cuenta = UserFactory::new()->propietario()->create(['password' => ACCESO_CONTRASENA]);
+        $nueva = ['password_nueva' => 'OtraContrasena2026', 'password_nueva_confirmation' => 'OtraContrasena2026'];
 
         $this->actingAs($cuenta)
-            ->put(route('cliente.acceso.contrasena.crear'), ['password' => 'OtraContrasena2026', 'password_confirmation' => 'OtraContrasena2026'])
-            ->assertForbidden();
-
+            ->put(route('cliente.acceso.contrasena'), ['contrasena_actual' => 'Incorrecta2026', ...$nueva])
+            ->assertSessionHasErrors('contrasena_actual');
         expect(Hash::check(ACCESO_CONTRASENA, $cuenta->refresh()->password))->toBeTrue();
+
+        $this->put(route('cliente.acceso.contrasena'), ['contrasena_actual' => ACCESO_CONTRASENA, ...$nueva])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Contraseña actualizada.');
+        expect(Hash::check('OtraContrasena2026', $cuenta->refresh()->password))->toBeTrue();
+
+        $this->get(route('cliente.acceso.show'))->assertOk()->assertSee('Cambiar contraseña');
+        $this->assertAuthenticatedAs($cuenta);
     });
 });

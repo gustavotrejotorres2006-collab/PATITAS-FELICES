@@ -6,17 +6,17 @@ use App\Http\Requests\Auth\RegistroClienteRequest;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Primera contraseña de una cuenta creada con Google.
+ * Crea o cambia la contraseña desde «Mi cuenta». Quien ya tiene una debe
+ * escribir la actual; las cuentas creadas con Google todavía no tienen.
  */
 class CrearContrasenaRequest extends FormRequest
 {
     /**
-     * Solo para cuentas sin contraseña: cambiar una existente va por el correo
-     * de recuperación.
+     * La autorización por rol la aplica `RoleMiddleware` en la ruta.
      */
     public function authorize(): bool
     {
-        return (bool) $this->user()?->sin_contrasena;
+        return true;
     }
 
     /**
@@ -25,7 +25,10 @@ class CrearContrasenaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string', 'confirmed', RegistroClienteRequest::reglaContrasena()],
+            'contrasena_actual' => $this->user()->sin_contrasena
+                ? ['exclude']
+                : ['bail', 'required', 'string', 'max:255', 'current_password'],
+            'password_nueva' => ['required', 'string', 'confirmed', RegistroClienteRequest::reglaContrasena()],
         ];
     }
 
@@ -34,6 +37,17 @@ class CrearContrasenaRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['password' => 'contraseña'];
+        return ['password_nueva' => 'contraseña nueva'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'contrasena_actual.required' => 'Escribe tu contraseña actual.',
+            'contrasena_actual.current_password' => 'La contraseña actual no es correcta.',
+        ];
     }
 }
