@@ -25,13 +25,51 @@ El personal entra con correo y contraseña; el propietario puede usar además su
 
 ### Registro de propietario
 
-Permite crear una cuenta con correo cuando la clínica tiene habilitado el envío de correos.
+Permite crear una cuenta de cliente con correo y contraseña.
 
 ![](plantilla_Memoria_6To/imagenes/m-pub-registro.png)
 
-1. Capture nombre, correo y contraseña.
+1. Capture nombre(s), apellidos, correo, teléfono y contraseña (mínimo 12 caracteres, con mayúsculas, minúsculas y números).
 2. Acepte el aviso de privacidad y los términos.
-3. Confirme su correo con el enlace recibido.
+3. Si recibe un correo de verificación, ábralo para confirmar su cuenta.
+
+### Asistente de preguntas frecuentes
+
+Canela y Frijol responden dudas sobre citas, tienda, pagos y devoluciones desde el botón flotante. No diagnostica: ante síntomas indica cómo comunicarse con la clínica.
+
+![](plantilla_Memoria_6To/imagenes/m-asistente.png)
+
+1. Pulse el botón de la esquina inferior derecha.
+2. Elija una pregunta sugerida o escriba la suya.
+3. Minimice o cierre la ventana cuando termine.
+
+### Asistente en el teléfono
+
+En pantallas pequeñas la conversación ocupa casi toda la pantalla.
+
+![](plantilla_Memoria_6To/imagenes/m-movil-asistente.png)
+
+1. Use la tira de preguntas sugeridas para preguntar sin escribir.
+
+### Contraseña y acceso
+
+El propietario administra aquí su contraseña y la vinculación con Google.
+
+![](plantilla_Memoria_6To/imagenes/m-cli-acceso.png)
+
+1. Pulse su perfil y elija en el panel la opción de la cuenta.
+2. Pulse Vincular con Google para entrar sin escribir su contraseña.
+3. Para cambiar su contraseña escriba la actual y dos veces la nueva; si creó la cuenta con Google, puede crear una.
+4. Para desvincular Google escriba su contraseña.
+
+### Avisos de confirmación
+
+Después de guardar, un aviso flotante dice qué se hizo; se cierra solo o con su botón. Los errores permanecen en pantalla.
+
+![](plantilla_Memoria_6To/imagenes/m-aviso.png)
+
+1. Lea el aviso antes de continuar.
+2. Antes de cancelar una cita, cerrar una cirugía, dar de alta o registrar una salida de inventario, confirme la pregunta.
 
 ### Recuperación de contraseña
 

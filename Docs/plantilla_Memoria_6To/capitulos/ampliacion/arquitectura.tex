@@ -68,6 +68,10 @@ La seguridad se diseñó por capas, de modo que una falla en una medida no deje 
 \textbf{Área} & \textbf{Medida aplicada} & \textbf{Riesgo que reduce} \\ \hline
 \endhead
 Autenticación & Contraseñas con hash bcrypt; sesión regenerada al entrar; cookies cifradas, solo por HTTPS e inaccesibles para JavaScript. & Suplantación y robo de sesión \\ \hline
+Verificación del correo & Con correo saliente configurado, el portal del propietario exige el correo verificado. & Cuentas con correos ajenos \\ \hline
+Cuentas de Google & Una cuenta sin verificar nunca se une sola a la de Google; se demuestra con la contraseña o se abre una cuenta nueva. & Apropiación anticipada de una cuenta \\ \hline
+Cambios sensibles & Cambiar la contraseña y desvincular Google piden la contraseña actual; ambas acciones cierran las sesiones de otros dispositivos. & Uso de una sesión abandonada \\ \hline
+Asistente & Responde con texto propio, sin servicios externos, y con límite de 60 consultas por minuto. & Fuga de datos y abuso \\ \hline
 Autorización & Middleware de rol en cada grupo de rutas y comprobación de pertenencia de cada registro del propietario y del veterinario. & Acceso a datos ajenos (IDOR) \\ \hline
 Entradas & Form Requests con tipos, longitudes y listas de valores permitidos. & Datos maliciosos o incoherentes \\ \hline
 Base de datos & Consultas parametrizadas mediante Eloquent; claves foráneas y restricciones únicas. & Inyección SQL \\ \hline
@@ -75,6 +79,7 @@ Salida & Escape automático de Blade y política de contenido con nonce. & Secue
 Formularios & Token CSRF en toda operación de escritura. & Peticiones falsificadas entre sitios \\ \hline
 Abuso & Límites por minuto, hora y día en acceso, registro, recuperación, pagos y escritura. & Fuerza bruta y envío masivo \\ \hline
 Cabeceras & CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy. & Incrustación y ataques del navegador \\ \hline
+Buscadores & Etiqueta \texttt{noindex} en acceso, contraseña y error. & Exposición de páginas privadas \\ \hline
 Pagos & Verificación de la firma de los webhooks, claves de idempotencia y consulta del estado real en Mercado Pago. & Confirmaciones falsas y cobros repetidos \\ \hline
 Auditoría & Bitácora con usuario, acción, datos anteriores y nuevos, dirección IP y navegador. & Acciones sin responsable \\ \hline
 Secretos & Las claves viven en el archivo de entorno del servidor, fuera del repositorio. & Exposición de credenciales \\ \hline

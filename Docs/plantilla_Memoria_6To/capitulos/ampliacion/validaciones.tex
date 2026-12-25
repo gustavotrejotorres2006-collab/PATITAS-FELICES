@@ -10,13 +10,17 @@ Cada formulario se valida en el servidor. Las tablas resumen las reglas declarad
 \textbf{Formulario} & \textbf{Campo} & \textbf{Reglas} \\ \hline
 \endhead
 \texttt{\seqsplit{RecuperarContrasena}} & \texttt{\seqsplit{email}} & required, string, email:\allowbreak{}rfc, max:\allowbreak{}255 \\ \hline
-\texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{name}} & required, string, min:\allowbreak{}2, max:\allowbreak{}255 \\ \hline
+\texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{name}} & required, string, min:\allowbreak{}2, max:\allowbreak{}100 \\ \hline
+\texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{apellidos}} & required, string, min:\allowbreak{}2, max:\allowbreak{}150 \\ \hline
 \texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{email}} & required, string, email:\allowbreak{}rfc, max:\allowbreak{}255 \\ \hline
 \texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{password}} & required, string, confirmed \\ \hline
 \texttt{\seqsplit{RegistroCliente}} & \texttt{\seqsplit{acepta\_privacidad}} & accepted \\ \hline
 \texttt{\seqsplit{RestablecerContrasena}} & \texttt{\seqsplit{token}} & required, string, max:\allowbreak{}255 \\ \hline
 \texttt{\seqsplit{RestablecerContrasena}} & \texttt{\seqsplit{email}} & required, string, email:\allowbreak{}rfc, max:\allowbreak{}255 \\ \hline
 \texttt{\seqsplit{RestablecerContrasena}} & \texttt{\seqsplit{password}} & required, string, confirmed \\ \hline
+\texttt{\seqsplit{ConfirmarContrasena}} & \texttt{\seqsplit{password}} & required, string, max:\allowbreak{}255, current\_password \\ \hline
+\texttt{\seqsplit{CrearContrasena}} & \texttt{\seqsplit{contrasena\_actual}} & required, string, max:\allowbreak{}255, current\_password (solo si ya tiene contraseña) \\ \hline
+\texttt{\seqsplit{CrearContrasena}} & \texttt{\seqsplit{password\_nueva}} & required, string, confirmed \\ \hline
 \texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{categoria}} & nullable, string, max:\allowbreak{}120 \\ \hline
 \texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{especie}} & nullable, string, max:\allowbreak{}40 \\ \hline
 \texttt{\seqsplit{FiltrarTienda}} & \texttt{\seqsplit{marca}} & nullable, string, max:\allowbreak{}120 \\ \hline

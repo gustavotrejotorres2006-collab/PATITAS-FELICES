@@ -1,5 +1,5 @@
 \section{Anexo V. Rutas de la aplicación}
-Se listan las 184 rutas propias de la aplicación. El portal del personal exige sesión y rol; el del propietario, además, correo verificado.
+Se listan las 194 rutas propias de la aplicación. El portal del personal exige sesión y rol; el del propietario, además, correo verificado.
 {\small\setstretch{1.15}
 \begin{longtable}{|p{1.6cm}|p{6.8cm}|p{6.2cm}|}
 \caption{Rutas: sitio público y cuentas.}\label{tab:rutas0}\\
@@ -16,9 +16,14 @@ GET & \texttt{\seqsplit{/aviso-de-privacidad}} & \texttt{\seqsplit{legal.privaci
 GET & \texttt{\seqsplit{/correo/verificar}} & \texttt{\seqsplit{verification.notice}} \\ \hline
 POST & \texttt{\seqsplit{/correo/verificar/reenviar}} & \texttt{\seqsplit{verification.send}} \\ \hline
 GET & \texttt{\seqsplit{/correo/verificar/\{id\}/\{hash\}}} & \texttt{\seqsplit{verification.verify}} \\ \hline
+GET & \texttt{\seqsplit{/llms.txt}} & \texttt{\seqsplit{llms}} \\ \hline
 GET & \texttt{\seqsplit{/login}} & \texttt{\seqsplit{login}} \\ \hline
 POST & \texttt{\seqsplit{/login}} & \texttt{\seqsplit{login.store}} \\ \hline
+GET & \texttt{\seqsplit{/login/cuenta-existente}} & \texttt{\seqsplit{auth.google.conflicto}} \\ \hline
+POST & \texttt{\seqsplit{/login/cuenta-existente/contrasena}} & \texttt{\seqsplit{auth.google.conflicto.contrasena}} \\ \hline
+POST & \texttt{\seqsplit{/login/cuenta-existente/nueva}} & \texttt{\seqsplit{auth.google.conflicto.nueva}} \\ \hline
 POST & \texttt{\seqsplit{/logout}} & \texttt{\seqsplit{logout}} \\ \hline
+GET & \texttt{\seqsplit{/preguntas-frecuentes}} & \texttt{\seqsplit{preguntas-frecuentes}} \\ \hline
 GET & \texttt{\seqsplit{/productos}} & \texttt{\seqsplit{productos}} \\ \hline
 GET & \texttt{\seqsplit{/recuperar-contrasena}} & \texttt{\seqsplit{password.request}} \\ \hline
 POST & \texttt{\seqsplit{/recuperar-contrasena}} & \texttt{\seqsplit{password.email}} \\ \hline
@@ -26,6 +31,7 @@ GET & \texttt{\seqsplit{/registro}} & \texttt{\seqsplit{registro}} \\ \hline
 POST & \texttt{\seqsplit{/registro}} & \texttt{\seqsplit{registro.store}} \\ \hline
 POST & \texttt{\seqsplit{/restablecer-contrasena}} & \texttt{\seqsplit{password.update}} \\ \hline
 GET & \texttt{\seqsplit{/restablecer-contrasena/\{token\}}} & \texttt{\seqsplit{password.reset}} \\ \hline
+GET & \texttt{\seqsplit{/sitemap.xml}} & \texttt{\seqsplit{sitemap}} \\ \hline
 GET & \texttt{\seqsplit{/terminos-y-condiciones}} & \texttt{\seqsplit{legal.terminos}} \\ \hline
 POST & \texttt{\seqsplit{/webhooks/mercado-pago}} & \texttt{\seqsplit{webhooks.mercado-pago}} \\ \hline
 \end{longtable}
@@ -40,6 +46,10 @@ POST & \texttt{\seqsplit{/webhooks/mercado-pago}} & \texttt{\seqsplit{webhooks.m
 \textbf{Método} & \textbf{Dirección} & \textbf{Nombre} \\ \hline
 \endhead
 GET & \texttt{\seqsplit{/mi-cuenta}} & \texttt{\seqsplit{cliente.inicio}} \\ \hline
+GET & \texttt{\seqsplit{/mi-cuenta/acceso}} & \texttt{\seqsplit{cliente.acceso.show}} \\ \hline
+PUT & \texttt{\seqsplit{/mi-cuenta/acceso/contrasena}} & \texttt{\seqsplit{cliente.acceso.contrasena}} \\ \hline
+POST & \texttt{\seqsplit{/mi-cuenta/acceso/google}} & \texttt{\seqsplit{cliente.acceso.google.vincular}} \\ \hline
+DELETE & \texttt{\seqsplit{/mi-cuenta/acceso/google}} & \texttt{\seqsplit{cliente.acceso.google.desvincular}} \\ \hline
 GET & \texttt{\seqsplit{/mi-cuenta/alta}} & \texttt{\seqsplit{cliente.alta.create}} \\ \hline
 POST & \texttt{\seqsplit{/mi-cuenta/alta}} & \texttt{\seqsplit{cliente.alta.store}} \\ \hline
 GET & \texttt{\seqsplit{/mi-cuenta/carrito}} & \texttt{\seqsplit{cliente.carrito.index}} \\ \hline

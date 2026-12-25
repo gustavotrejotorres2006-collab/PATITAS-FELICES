@@ -12,7 +12,7 @@ PHP 8.4, Laravel 13, Blade, Tailwind CSS 4, Alpine.js, Vite, MariaDB (producció
 
 | Perfil | Funciones principales |
 |---|---|
-| Propietario | Mascotas, citas en línea, tienda y pedidos |
+| Propietario | Cuenta y formas de entrar, mascotas, citas en línea, tienda, pedidos y asistente de preguntas frecuentes |
 | Recepción | Clientes, agenda, caja, ventas y pedidos |
 | Veterinario | Atenciones, expedientes, cirugías y hospitalización |
 | Administrador | Lo de recepción, inventario, catálogos, personal y reportes |
