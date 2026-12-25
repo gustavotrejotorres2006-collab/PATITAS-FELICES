@@ -500,3 +500,28 @@ Los diagramas muestran las funciones disponibles para cada actor; después se es
 \textbf{Poscondición} & Pedido reembolsado. \\ \hline
 \end{tabular}
 \end{table}
+\subsubsection{Cuenta del propietario y atención}
+\begin{table}[H]
+\centering\small
+\caption{CU-34. Administrar las formas de entrar.}\label{tab:cu34}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Propietario, Google \\ \hline
+\textbf{Precondición} & El propietario tiene la sesión iniciada. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Pulsa su perfil y elige en el panel la opción de la cuenta.\item El sistema muestra su correo y el estado de la vinculación con Google.\item Vincula o desvincula Google, o crea o cambia su contraseña.\item El sistema confirma el cambio y lo anota en la bitácora.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item La cuenta de Google ya se usa en otra cuenta: no se vincula.\item Desvincular sin contraseña creada: primero debe crearla.\item Contraseña actual incorrecta: no se cambia.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & La cuenta conserva al menos una forma de entrar. \\ \hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{CU-35. Consultar el asistente de preguntas frecuentes.}\label{tab:cu35}
+\begin{tabular}{|p{3.2cm}|p{11.6cm}|}
+\hline
+\textbf{Actores} & Visitante, Propietario \\ \hline
+\textbf{Precondición} & El visitante está en el sitio público o en el portal. \\ \hline
+\textbf{Flujo principal} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{enumerate}\setlength\itemsep{0pt}\item Abre el botón flotante del asistente.\item Elige una pregunta sugerida o escribe la suya.\item El sistema busca coincidencias de palabras clave.\item Muestra la respuesta y, cuando aplica, un enlace a la acción.\end{enumerate}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Flujos alternos} & \begin{minipage}[t]{11.4cm}\vspace{-2mm}\begin{itemize}\setlength\itemsep{0pt}\item Menciona síntomas: indica que no diagnostica y muestra cómo contactar a la clínica.\item Sin coincidencias: lo dice y ofrece el contacto.\end{itemize}\vspace{-1mm}\end{minipage} \\ \hline
+\textbf{Poscondición} & No se guarda la conversación en el servidor. \\ \hline
+\end{tabular}
+\end{table}

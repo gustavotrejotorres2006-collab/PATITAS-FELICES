@@ -60,7 +60,7 @@ Ningún valor secreto se guarda en Git.
 | `APP_URL`, `APP_ENV`, `APP_DEBUG` | Dirección y modo; en producción la depuración va apagada |
 | `APP_KEY` | Clave de cifrado de cada instalación |
 | `DB_*` | Base de datos |
-| `MAIL_*` | Buzón para verificación y recuperación de cuentas |
+| `MAIL_*` | Buzón SMTP de la clínica; si está configurado, se exige verificar el correo y se envían los enlaces de recuperación |
 | `GOOGLE_CLIENT_*` | Inicio de sesión con Google |
 | `MERCADOPAGO_*` | Cobro en línea y firma de webhooks |
 | `CLINICA_NOMBRE` y contacto | Datos visibles en el sitio |

@@ -31,8 +31,8 @@ Google & Sistema externo. & Autentica a los propietarios mediante OAuth 2.0. \\ 
 \textbf{Id} & \textbf{Módulo} & \textbf{Requisito: el sistema debe...} \\ \hline
 \endhead
 RF-01 & Cuentas y acceso & Permitir que el personal inicie y cierre sesión con correo y contraseña. \\ \hline
-RF-02 & Cuentas y acceso & Permitir que los propietarios entren con su cuenta de Google. \\ \hline
-RF-03 & Cuentas y acceso & Ofrecer el registro de propietarios con correo y verificación del mismo (requiere el buzón de correo configurado). \\ \hline
+RF-02 & Cuentas y acceso & Permitir que los propietarios entren con su cuenta de Google, y vincularla o desvincularla desde su perfil. \\ \hline
+RF-03 & Cuentas y acceso & Registrar propietarios con nombre, apellidos, correo y contraseña; con correo saliente configurado, exigir su verificación. \\ \hline
 RF-04 & Cuentas y acceso & Permitir la recuperación y el restablecimiento de la contraseña mediante un enlace temporal. \\ \hline
 RF-05 & Cuentas y acceso & Administrar las cuentas del personal y asignarles un rol. \\ \hline
 RF-06 & Cuentas y acceso & Activar y desactivar cuentas sin borrar su historial. \\ \hline
@@ -81,6 +81,12 @@ RF-48 & Tienda y pedidos & Reservar existencias al crear un pedido y liberarlas 
 RF-49 & Tienda y pedidos & Cobrar en línea con Mercado Pago y confirmar el pago mediante webhooks. \\ \hline
 RF-50 & Tienda y pedidos & Preparar, entregar, cancelar y reembolsar pedidos. \\ \hline
 RF-51 & Tienda y pedidos & Permitir al personal ver la tienda como la ve el cliente. \\ \hline
+RF-52 & Cuentas y acceso & Permitir crear una contraseña a la cuenta nacida con Google y cambiarla escribiendo la actual. \\ \hline
+RF-53 & Cuentas y acceso & Resolver el caso de un correo sin verificar que después entra con Google, sin unir las cuentas automáticamente. \\ \hline
+RF-54 & Atención al cliente & Responder preguntas frecuentes en un asistente con apariencia de chat, con datos de la clínica. \\ \hline
+RF-55 & Atención al cliente & Derivar a la clínica las consultas sobre síntomas, sin emitir diagnósticos ni recomendar medicamentos. \\ \hline
+RF-56 & Interfaz & Confirmar con un aviso el resultado de cada operación y pedir confirmación antes de las que no se deshacen fácilmente. \\ \hline
+RF-57 & Sitio público & Publicar mapa del sitio, archivo llms.txt y metadatos para buscadores y redes sociales. \\ \hline
 \end{longtable}
 }
 \subsection{Requisitos no funcionales}
@@ -111,5 +117,7 @@ RNF-15 & Mantenibilidad & El esquema de la base se define con migraciones versio
 RNF-16 & Portabilidad & El sistema funciona con MariaDB en producción y SQLite en desarrollo y pruebas. \\ \hline
 RNF-17 & Disponibilidad & Solo se publica una versión si todas las pruebas automatizadas pasan. \\ \hline
 RNF-18 & Privacidad & El sitio publica aviso de privacidad y términos y condiciones. \\ \hline
+RNF-19 & Privacidad & El asistente no envía las preguntas a servicios externos. \\ \hline
+RNF-20 & Seguridad & Las páginas de acceso, recuperación y error no se indexan en buscadores. \\ \hline
 \end{longtable}
 }

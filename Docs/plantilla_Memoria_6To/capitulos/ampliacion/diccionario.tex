@@ -12,9 +12,11 @@ La base de datos cuenta con 78 tablas. A continuación se describe cada una, con
 \endhead
 \texttt{id} & Entero PK & Sí & Identificador del registro. \\ \hline
 \texttt{name} & Texto & Sí & Nombre completo. \\ \hline
+\texttt{apellidos} & Texto & No & Apellidos capturados en el registro. \\ \hline
 \texttt{email} & Texto & Sí & Correo electrónico. \\ \hline
 \texttt{email\_\allowbreak{}verified\_\allowbreak{}at} & Fecha y hora & No & Fecha de verificación del correo. \\ \hline
 \texttt{password} & Texto & Sí & Hash de la contraseña. \\ \hline
+\texttt{sin\_\allowbreak{}contrasena} & Booleano & Sí & Cuenta creada con Google que aún no elige contraseña. \\ \hline
 \texttt{remember\_\allowbreak{}token} & Texto & No & Ficha para recordar la sesión. \\ \hline
 \texttt{created\_\allowbreak{}at} & Fecha y hora & No & Fecha de creación. \\ \hline
 \texttt{updated\_\allowbreak{}at} & Fecha y hora & No & Última modificación. \\ \hline

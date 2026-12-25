@@ -12,13 +12,14 @@ La Tabla~\ref{tab:pruebas_area} cuenta los casos declarados en los archivos de p
 \textbf{Área} & \textbf{Archivos} & \textbf{Casos} \\ \hline
 \endhead
 Agenda & 20 & 227 \\ \hline
-Portal del propietario & 13 & 182 \\ \hline
-Módulos generales (citas, atenciones, catálogos, comandos) & 21 & 166 \\ \hline
+Portal del propietario & 14 & 204 \\ \hline
+Módulos generales (citas, atenciones, catálogos, comandos) & 25 & 192 \\ \hline
 Integridad de datos & 7 & 75 \\ \hline
 Vinculación de cuentas & 4 & 73 \\ \hline
 Autorización por rol & 4 & 69 \\ \hline
 Fusión de duplicados & 5 & 65 \\ \hline
 Ventas y devoluciones & 4 & 62 \\ \hline
+Pagos en línea & 4 & 57 \\ \hline
 Rendimiento de consultas & 12 & 56 \\ \hline
 Seguridad & 5 & 56 \\ \hline
 Búsqueda y filtros & 7 & 52 \\ \hline
@@ -26,7 +27,6 @@ Inventario & 4 & 49 \\ \hline
 Cuentas de usuario & 2 & 48 \\ \hline
 Caracterización de comportamiento & 4 & 47 \\ \hline
 Quirófano & 4 & 44 \\ \hline
-Pagos en línea & 4 & 57 \\ \hline
 Recepción & 2 & 39 \\ \hline
 Atención clínica & 3 & 38 \\ \hline
 Caja & 3 & 35 \\ \hline
@@ -39,11 +39,11 @@ Concurrencia en MariaDB & 1 & 5 \\ \hline
 Formato de datos & 1 & 5 \\ \hline
 Idioma y fechas & 1 & 3 \\ \hline
 Unitarias & 1 & 1 \\ \hline
-\textbf{Total} & \textbf{157} & \textbf{1578} \\ \hline
+\textbf{Total} & \textbf{162} & \textbf{1626} \\ \hline
 \end{longtable}
 }
 \subsection{Resultados}
-La integración continua ejecuta la suite completa en cada publicación y detiene el despliegue si una prueba falla. La última ejecución local registrada, el 23 de diciembre de 2026 con la devolución de pedidos entregados, fue de 2,781 pruebas: 2,776 pasaron y 5 se omitieron.
+La integración continua ejecuta la suite completa en cada publicación y detiene el despliegue si una prueba falla. La última ejecución local registrada, el 23 de diciembre de 2026 con el asistente y los cambios de cuentas, fue de 2,858 pruebas: 2,853 pasaron y 5 se omitieron.
 
 Ese mismo día se hicieron en producción dos compras con Mercado Pago en modo de prueba, de \$24 y \$818, y sus avisos se entregaron con respuesta 200. El reembolso parcial real no se ha probado; su comportamiento está cubierto solo con Mercado Pago simulado.
 \subsection{Casos de aceptación}
